@@ -17,6 +17,26 @@ const {
   formattedPrograms,
 } = useBudgetEntity(slug);
 
+// Catégorie de l'entité. ⚠️ Ne l'afficher QUE si le nom ne la contient pas
+// déjà : « MINISTÈRE » au-dessus de « Ministère de l'Éducation nationale »
+// répète le même mot deux fois. Elle reste nécessaire pour les institutions
+// (« Présidence de la République », « Cour des Comptes »…), dont le nom ne dit
+// pas la nature. Comparaison insensible aux accents et à la casse : le CMS
+// écrit aussi bien « Ministere » que « Ministère ».
+const categorie = computed(() => (level.value === 'institution' ? 'Institution' : 'Ministère'));
+
+const sansAccent = (texte: string) =>
+  texte
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+const afficherCategorie = computed(() => {
+  const nom = entity.value?.name;
+  if (!nom) return true;
+  return !sansAccent(nom).startsWith(sansAccent(categorie.value));
+});
+
 // Statut du texte budgétaire affiché. Règle éditoriale : partout où l'année
 // apparaît, le lecteur doit savoir s'il regarde un PROJET en cours d'examen ou
 // une loi votée — « Budget 2027 » seul serait un contresens.
@@ -166,9 +186,10 @@ const formatBudget = (value: number) => {
 
         <div class="min-w-0 flex-1">
           <p
+            v-if="afficherCategorie"
             class="text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-300"
           >
-            {{ level === 'institution' ? 'Institution' : 'Ministère' }}
+            {{ categorie }}
           </p>
           <p
             v-if="entity"
@@ -218,7 +239,10 @@ const formatBudget = (value: number) => {
           <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
             <!-- Left: Entity Info -->
             <div class="max-w-2xl">
+              <!-- La pastille entière disparaît avec son libellé : garder l'icône
+                   seule au-dessus du titre n'apporterait rien. -->
               <div
+                v-if="afficherCategorie"
                 class="mb-4 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 dark:bg-gray-800"
               >
                 <div
@@ -234,7 +258,7 @@ const formatBudget = (value: number) => {
                   />
                 </div>
                 <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  {{ level === 'institution' ? 'Institution' : 'Ministère' }}
+                  {{ categorie }}
                 </span>
               </div>
 

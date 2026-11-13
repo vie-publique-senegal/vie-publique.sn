@@ -12,11 +12,11 @@ import { describeBudgetVersion } from '#shared/budget-version';
  * Un `height: X%` sur un enfant flex ne se résout pas : toutes les barres
  * sortaient à la même hauteur (156 px), ce qui vidait le graphique de son sens.
  *
- * ⚠️ N'utiliser que des nuances DÉJÀ présentes dans le dépôt : une classe
- * inédite n'est pas générée par l'extracteur et la barre sort TRANSPARENTE
- * (vécu avec `bg-sky-200`, et avec `dark:bg-sky-900` NU : le dépôt ne l'emploie
- * qu'avec opacité, donc seule `dark:bg-sky-900/40` existe). Vérifier la forme
- * EXACTE avec `grep -rhoE 'dark:bg-sky-900[^ "]*' app/`.
+ * ⚠️ Les exercices passés sont en gris NEUTRE et PLEIN, pas en bleu translucide.
+ * `dark:bg-sky-900/40` (une opacité sur une surface) donnait un bleu délavé qui
+ * ne correspondait au ton d'aucune autre surface de la page — c'est exactement
+ * ce que le guide design interdit. Le bleu est réservé au dernier exercice,
+ * qu'il met en évidence.
  *
  * ⚠️ ORDRE : helpers avant les `computed` qui les appellent (cf. CLAUDE.md).
  *
@@ -80,11 +80,7 @@ const bars = computed(() =>
       >
         <div
           class="absolute inset-x-0 bottom-0 rounded-t-md transition-[height] duration-500 motion-reduce:transition-none"
-          :class="
-            bar.estDernier
-              ? 'bg-sky-500 dark:bg-sky-600'
-              : 'bg-sky-100 group-hover:bg-sky-200 dark:bg-sky-900/40'
-          "
+          :class="bar.estDernier ? 'bg-sky-500 dark:bg-sky-600' : 'bg-gray-200 dark:bg-gray-700'"
           :style="{ height: `${bar.hauteur}%` }"
         />
       </div>
