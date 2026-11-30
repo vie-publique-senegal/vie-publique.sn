@@ -357,6 +357,7 @@ export const buildLlmsSections = (siteUrl: string, stats: LlmsStats): string => 
 - [Qui sommes-nous](${siteUrl}/a-propos/qui-sommes-nous) : mission, histoire et équipe de l'association Vie Publique
 - [Financement et indépendance](${siteUrl}/a-propos/financement-independance) : principes de financement et garanties d'indépendance éditoriale
 - [Gouvernance](${siteUrl}/a-propos/gouvernance) : fonctionnement et instances de l'association
+- [Recrutement](${siteUrl}/a-propos/recrutement) : offres d'emploi et de mission de l'association (postes ouverts et archives)
 - [Contact](${siteUrl}/contact) : signaler une erreur, proposer une contribution, demander un accès aux données`;
 };
 

@@ -218,6 +218,43 @@ export default defineSitemapEventHandler(async () => {
       console.warn('Erreur sitemap dossiers:', sitemapError);
     }
 
+    // 3b-bis. Offres de recrutement de l'association (`vp_jobs`).
+    // On inclut aussi les offres closes/pourvues : leurs URLs sont indexées et
+    // la page reste utile (seul le JSON-LD JobPosting disparaît). Le filtre
+    // `status: published` reste indispensable (les brouillons ne sortent jamais).
+    try {
+      const jobs = await directus.request(
+        readItems('vp_jobs', {
+          fields: ['slug', 'date_updated', 'publish_date', 'job_status'],
+          filter: {
+            status: { _eq: 'published' },
+          },
+          limit: -1,
+          sort: ['sort'],
+        }),
+      );
+
+      for (const job of jobs as {
+        slug?: string;
+        date_updated?: string;
+        publish_date?: string;
+        job_status?: string;
+      }[]) {
+        if (!job.slug) continue;
+        const lastmod = toISODate(job.date_updated) || toISODate(job.publish_date);
+        urls.push({
+          loc: `/a-propos/recrutement/${job.slug}`,
+          ...(lastmod && { lastmod }),
+          changefreq: 'weekly',
+          // Une offre ouverte vaut d'être crawlée vite ; une offre close reste
+          // une page d'archive.
+          priority: job.job_status === 'open' ? 0.7 : 0.3,
+        });
+      }
+    } catch (sitemapError) {
+      console.warn('Erreur sitemap offres de recrutement:', sitemapError);
+    }
+
     // 3c. Pages dédiées par organisme de contrôle (rapports d'audit)
     for (const orga of AUDIT_INSTITUTION_PAGES) {
       urls.push({
