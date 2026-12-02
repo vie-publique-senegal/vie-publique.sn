@@ -4,6 +4,12 @@ _Créé le 16/07/2026. Doc canonique du suivi perf. Baseline chiffrée :
 [`../audits/audit-web-vitals-2026-07.md`](../audits/audit-web-vitals-2026-07.md).
 Pistes de correction : items PERF de [`../audits/audit-complet-2026-07.md`](../audits/audit-complet-2026-07.md)._
 
+> **Relevé transverse** : ce doc reste **canonique pour la perf**. Le contrôle périodique qui
+> agrège les autres axes (sécurité de la surface publique, SEO, trafic, cache, e-mail,
+> dépendances) et son catalogue d'outils externes sont dans
+> [`releve-global.md`](./releve-global.md) — le journal perf ci-dessous (§4) y est référencé,
+> pas recopié.
+
 ## 1. Principe
 
 On ne « fait pas un audit » une fois : on suit une **boucle**.

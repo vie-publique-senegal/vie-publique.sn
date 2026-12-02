@@ -39,3 +39,6 @@ coverage/
 *.lcov
 
 .vscode/
+
+# Rapports du relevé global (scripts/releve-global.sh)
+.releve/

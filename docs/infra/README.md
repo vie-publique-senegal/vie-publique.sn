@@ -76,6 +76,8 @@ servent pas encore au déploiement). Détail : [`./ci-cd-github.md`](./ci-cd-git
 - **Uptime Kuma** (<https://kuma.vpsn.cloud>, sur VPS TEST) : checks HTTP des endpoints (`/api/health`, Directus `/server/health`, etc.).
 - **Sentry** (erreurs applicatives front + Nitro) : [`sentry.md`](./sentry.md).
 - Vue d'ensemble du monitoring (schéma) : [`monitoring.md`](./monitoring.md).
+- **Relevé global périodique** (sécu externe, perf, SEO, trafic, cache, e-mail) :
+  [`releve-global.md`](./releve-global.md) — catalogue d'outils, procédure, journal.
 - Plan Prometheus/Grafana/Alertmanager décrit dans [`supervision-infra.md`](./supervision-infra.md) — **non déployé** à ce jour.
 
 ## Sécurité infra
