@@ -217,9 +217,16 @@ w "> Attendu : **1 h1**, **1 canonical**, **1 BreadcrumbList** (émis par \`AppB
 w "> ⚠️ Un JSON-LD dupliqué à l'hydratation est **invisible ici** : il faut le Rich Results Test."
 w ""
 
+# ---------------------------------------------------------------- Search Console
+say "→ Search Console…"
+w "## 7. Search Console — trafic de recherche"
+w ""
+node "$ROOT/scripts/gsc-report.mjs" >>"$OUT" 2>/dev/null   || w "n/d (\`scripts/gsc-report.mjs\` a échoué — Node 18+ requis)"
+w ""
+
 # ---------------------------------------------------------------- Cache / edge
 say "→ Cache edge…"
-w "## 7. Cache / edge (Cloudflare)"
+w "## 8. Cache / edge (Cloudflare)"
 w ""
 w "| URL | 1er hit | 2e hit | age | HTTP/3 |"
 w "| --- | --- | --- | --- | --- |"
@@ -239,7 +246,7 @@ w ""
 
 # ---------------------------------------------------------------- Dépendances
 say "→ npm audit…"
-w "## 8. Dépendances (npm audit, prod)"
+w "## 9. Dépendances (npm audit, prod)"
 w ""
 audit="$(cd "$ROOT" && npm audit --omit=dev --json 2>/dev/null)"
 if [ -n "$audit" ]; then
@@ -256,7 +263,7 @@ fi
 w ""
 
 # ---------------------------------------------------------------- PageSpeed (si clé)
-w "## 9. Web Vitals terrain (PageSpeed / CrUX)"
+w "## 10. Web Vitals terrain (PageSpeed / CrUX)"
 w ""
 if [ -n "${PSI_API_KEY:-}" ]; then
   say "→ PageSpeed Insights…"
@@ -279,7 +286,7 @@ fi
 w ""
 
 # ---------------------------------------------------------------- SSL Labs (collecte)
-w "## 10. Qualys SSL Labs"
+w "## 11. Qualys SSL Labs"
 w ""
 if [ "$QUICK" = "1" ]; then
   w "Sauté (\`--quick\`)."
@@ -315,7 +322,8 @@ w ""
 w "- [ ] securityheaders.com (note \`www\`)"
 w "- [ ] CSP Evaluator (findings \`high\`) — CSP dans \`.releve/csp-$TODAY.txt\`"
 w "- [ ] Observatory : **quels** tests échouent (lien « détail » §2)"
-w "- [ ] GSC : indexation + Signaux Web essentiels · Bing WMT : pages indexées"
+w "- [ ] GSC : **indexation** + Signaux Web essentiels · Bing WMT : pages indexées"
+w "      (le trafic de recherche est déjà relevé en §7 ; seuls ces compteurs sont manuels)"
 w "- [ ] Rich Results Test sur les gabarits modifiés depuis le relevé précédent"
 w "- [ ] Cloudflare Web Analytics (% bon LCP/INP/CLS) + GraphQL (cache hit ratio, WAF)"
 w "- [ ] GA4 (sessions, part mobile, canal IA) · Sentry (nouvelles issues)"

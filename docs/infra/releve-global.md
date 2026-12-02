@@ -54,20 +54,24 @@ C'est la garantie qu'aucun axe ne disparaît silencieusement d'un relevé à l'a
 | 3 | Web Vitals terrain | PageSpeed / CrUX + Cloudflare Web Analytics | ✅ si `PSI_API_KEY`, sinon ✋ | [`mesure-performance.md`](./mesure-performance.md) §4 |
 | 4 | **Cache / edge / WAF** | **Cloudflare** (GraphQL + Web Analytics) | 🔌 `cloudflare-graphql` | §6.3 |
 | 5 | **Trafic / audience** | **GA4** | 🔌 `google-analytics` | §6.3 |
-| 6 | **Indexation & requêtes** | **Search Console** + Bing WMT | ✋ aujourd'hui ; requêtes/trafic automatisables, compteurs d'indexation jamais (voir note) | §6.5 |
+| 6 | **Indexation & requêtes** | **Search Console** + Bing WMT | ✅ script (trafic, requêtes, pages, sitemaps) · ✋ indexation et liens (sans API) | §6.5 |
 | 7 | SEO technique servi | Contrôles SSR + Rich Results Test | ✅ script + ✋ | §6.5 |
 | 8 | Délivrabilité e-mail | DNS + mail-tester | ✅ script + ✋ | §6.4 |
 | 9 | Dépendances & erreurs | `npm audit` + Sentry | ✅ script + 🔌 `sentry` | §6.6 |
 
-> **Search Console : partiellement automatisable, et c'est une limite de l'API, pas un oubli.**
-> Les **requêtes et le trafic de recherche** (clics, impressions, CTR, position) sont exposés
-> par `searchanalytics.query` ; l'état des sitemaps par `sitemaps.list`. En revanche le rapport
-> **« Indexation des pages »** (indexées / exclues et motifs) et le rapport **« Liens »** n'ont
-> **aucune API** — ces deux compteurs resteront manuels quoi qu'on fasse.
-> Piste d'automatisation du reste : **étendre au périmètre Search Console le compte de service
-> déjà utilisé par le MCP `google-analytics`** (procédure dans
-> [`../guidelines/mcp-servers.md`](../guidelines/mcp-servers.md) § « Étendre le compte de
-> service GA4 à la Search Console »), puis appeler l'API depuis le script.
+> **Search Console : automatisé depuis le 02/12/2026, sauf deux rapports.**
+> `scripts/gsc-report.mjs` relève **trafic, requêtes, pages et état des sitemaps** en
+> réutilisant le compte de service du MCP GA4 (`ga-mcp-readonly`, portée
+> `webmasters.readonly`, propriété **`sc-domain:vie-publique.sn`**) — aucune clé
+> supplémentaire. Mise en place : [`../guidelines/mcp-servers.md`](../guidelines/mcp-servers.md)
+> § « Étendre le compte de service GA4 à la Search Console ».
+>
+> En revanche le rapport **« Indexation des pages »** (indexées / exclues et motifs) et le
+> rapport **« Liens »** n'ont **aucune API** — ces deux compteurs resteront manuels quoi qu'on
+> fasse. Ne pas repartir en chercher une.
+>
+> **Bing Webmaster Tools** reste entièrement manuel (une API existe mais demande une clé
+> dédiée ; pas mis en place).
 
 ### 2.1 Sécurité — surface publique
 
@@ -180,7 +184,8 @@ collectés en fin de course (l'API impose un délai entre deux démarrages, et u
 2. **CSP Evaluator** : coller la CSP servie (le script l'exporte) → compter les findings `high`.
 3. **Observatory** : ouvrir le `details_url` rendu par le script → **noter les tests échoués**
    (l'API ne renvoie que la note globale).
-4. **GSC** → Indexation + Signaux Web essentiels ; **Bing WMT** → pages indexées.
+4. **GSC** → **Indexation des pages** + Signaux Web essentiels ; **Bing WMT** → pages
+   indexées. _(Le trafic de recherche, lui, est relevé automatiquement — §7 du rapport.)_
 5. **Rich Results Test** sur une page par gabarit modifié depuis le relevé précédent.
 6. **Cloudflare Web Analytics** → pourcentage de « bon » LCP / INP / CLS.
 7. Une fois par semestre : **mail-tester** (envoi réel), **Ahrefs WT** (backlinks),
@@ -306,11 +311,28 @@ ici — y renvoyer.
 
 | Date | GSC indexées | GSC exclues | CWV « bon » (mobile) | Bing indexées | Anomalies SSR |
 | --- | --- | --- | --- | --- | --- |
-| 02/12/2026 | n/d | n/d | n/d | n/d | 2 `BreadcrumbList` sur `/assemblee-nationale/deputes` |
+| 02/12/2026 | n/d (sans API) | n/d (sans API) | n/d | n/d | 2 `BreadcrumbList` sur `/assemblee-nationale/deputes` |
 
-> `n/d` du 02/12/2026 : GSC et Bing WMT n'ont pas d'accès programmatique configuré (voir la note
-> du §2.0). Les contrôles automatisables sont bons : 1 `<h1>`, 1 canonical et `robots` conformes
-> sur les 4 gabarits testés, 9 fichiers publics en 200.
+> Contrôles automatisables bons : 1 `<h1>`, 1 canonical et `robots` conformes sur les 4
+> gabarits testés, 9 fichiers publics en 200. Les colonnes GSC/Bing restent `n/d` faute d'API
+> (voir §2.0) — elles se remplissent à la main dans l'interface.
+
+**Trafic de recherche (API Search Console, `sc-domain:vie-publique.sn`)**
+
+| Date du relevé | Fenêtre | Clics | Impressions | CTR | Position moy. | Clics vs période précédente |
+| --- | --- | --- | --- | --- | --- | --- |
+| 02/12/2026 | 01/11 → 29/11 (28 j) | **62 577** | **1 683 196** | 3,72 % | 6,2 | **+10 %** |
+
+> Premier relevé automatisé. Top requêtes : « vie publique sn » (pos. 1,0), « journal officiel
+> senegal » (1,6), « lfr 2026 senegal » (2,5), « nomination conseil des ministres » (4,9).
+> Top pages : la LOLF (`/documents/11123/…`, 1 562 clics), `/nomination-senegal` (1 350),
+> l'accueil (1 329), puis le PLFR 2026 et le Code du travail.
+>
+> Deux observations pour le prochain passage : (1) des **PDF servis par `/docs/…`** figurent
+> dans le top 10 des pages (PLFR 2026, guide mobilité JOJ, règlement intérieur), ce qui
+> recoupe la décision de ne pas tracker les PDF en analytics — GSC, lui, les voit ;
+> (2) `sitemap.xml` a été téléchargé le **25/11** contre le **30/11** pour `rss.xml` :
+> normal, mais un écart qui se creuserait mériterait un coup d'œil.
 
 ### 6.6 Dépendances et erreurs
 

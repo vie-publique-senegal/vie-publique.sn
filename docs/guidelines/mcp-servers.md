@@ -87,14 +87,22 @@ pas de nouveau compte**.
    Comme pour GA4, **l'accès aux données se donne dans le produit, pas en IAM**.
 3. Portée OAuth à demander côté client : `https://www.googleapis.com/auth/webmasters.readonly`.
 
+✅ **Fait et vérifié le 02/12/2026.** La propriété est une **propriété de domaine** :
+`sc-domain:vie-publique.sn` (pas une propriété de préfixe d'URL) — c'est cette chaîne exacte
+qu'attend l'API, encodée dans l'URL. L'API Search Console était **déjà activée** dans le projet
+GCP, il n'y a donc eu que l'étape 2 à faire. Vérifier l'accès à tout moment :
+`node scripts/gsc-report.mjs`.
+
 ⚠️ **Accorder la Search Console au compte de service ne fait PAS apparaître d'outils GSC** : le
 serveur `analytics-mcp` ne parle que GA4. Deux voies ensuite :
 
 - **(a) un serveur MCP Search Console tiers** — aucun n'est officiel Google, donc à auditer
   avant de l'ajouter à un `.mcp.json` committé ;
 - **(b) étendre [`scripts/releve-global.sh`](../../scripts/releve-global.sh)** avec un appel
-  direct à l'API en réutilisant le même fichier de clé. **Voie recommandée** : pas de
-  dépendance tierce, et le résultat atterrit directement dans le journal du relevé global.
+  direct à l'API en réutilisant le même fichier de clé. **Voie retenue et implémentée** le
+  02/12/2026 : [`scripts/gsc-report.mjs`](../../scripts/gsc-report.mjs) signe lui-même son JWT
+  RS256 avec le `crypto` de Node — **aucune dépendance npm**, aucun serveur tiers — et rend du
+  markdown que le relevé global injecte en §7.
 
 ⚠️ **Ce que l'API Search Console ne donnera jamais** : le rapport **« Indexation des pages »**
 (nombre de pages indexées / exclues et leurs motifs) et le rapport **« Liens »** n'ont **aucune
