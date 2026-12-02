@@ -54,17 +54,20 @@ C'est la garantie qu'aucun axe ne disparaît silencieusement d'un relevé à l'a
 | 3 | Web Vitals terrain | PageSpeed / CrUX + Cloudflare Web Analytics | ✅ si `PSI_API_KEY`, sinon ✋ | [`mesure-performance.md`](./mesure-performance.md) §4 |
 | 4 | **Cache / edge / WAF** | **Cloudflare** (GraphQL + Web Analytics) | 🔌 `cloudflare-graphql` | §6.3 |
 | 5 | **Trafic / audience** | **GA4** | 🔌 `google-analytics` | §6.3 |
-| 6 | **Indexation & requêtes** | **Search Console** + Bing WMT | ✋ (voir note ci-dessous) | §6.5 |
+| 6 | **Indexation & requêtes** | **Search Console** + Bing WMT | ✋ aujourd'hui ; requêtes/trafic automatisables, compteurs d'indexation jamais (voir note) | §6.5 |
 | 7 | SEO technique servi | Contrôles SSR + Rich Results Test | ✅ script + ✋ | §6.5 |
 | 8 | Délivrabilité e-mail | DNS + mail-tester | ✅ script + ✋ | §6.4 |
 | 9 | Dépendances & erreurs | `npm audit` + Sentry | ✅ script + 🔌 `sentry` | §6.6 |
 
-> **Search Console reste manuel, et c'est un manque assumé.** Le rapport « Liens » n'a pas
-> d'API du tout, mais l'indexation et les requêtes, elles, sont exposées par la **Search
-> Console API**. Piste d'automatisation la plus rentable : **ajouter la portée Search Console
-> au compte de service déjà utilisé par le MCP `google-analytics`** (cf.
-> [`../guidelines/mcp-servers.md`](../guidelines/mcp-servers.md)), puis étendre le script.
-> Tant que ce n'est pas fait, les lignes 6 se remplissent à la main.
+> **Search Console : partiellement automatisable, et c'est une limite de l'API, pas un oubli.**
+> Les **requêtes et le trafic de recherche** (clics, impressions, CTR, position) sont exposés
+> par `searchanalytics.query` ; l'état des sitemaps par `sitemaps.list`. En revanche le rapport
+> **« Indexation des pages »** (indexées / exclues et motifs) et le rapport **« Liens »** n'ont
+> **aucune API** — ces deux compteurs resteront manuels quoi qu'on fasse.
+> Piste d'automatisation du reste : **étendre au périmètre Search Console le compte de service
+> déjà utilisé par le MCP `google-analytics`** (procédure dans
+> [`../guidelines/mcp-servers.md`](../guidelines/mcp-servers.md) § « Étendre le compte de
+> service GA4 à la Search Console »), puis appeler l'API depuis le script.
 
 ### 2.1 Sécurité — surface publique
 
