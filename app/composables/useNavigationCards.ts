@@ -45,7 +45,7 @@ export function useNavigationCards() {
       icon: 'i-heroicons-building-library',
       to: '/gouvernement-senegal',
       count: 89,
-      display: true,
+      display: false,
     },
     {
       title: 'Assemblée',
