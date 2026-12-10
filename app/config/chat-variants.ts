@@ -39,10 +39,17 @@ export const CHAT_DEFAULT_VARIANT = 'gemini';
  * toute variante disponible ; cette liste ne choisit que les liens proposés.
  *
  * `gemini` en premier : dictée Gemini et voix Kiriku sur notre serveur, sans
- * dépendance à AI Hub. Les trois s'ouvrent en wolof (`voiceLang` de la
- * variante) : on compare les voix.
+ * dépendance à AI Hub. Viennent ensuite les deux versions de l'API Kiriku
+ * d'AI Hub, la v1 avant la v2 parce qu'elle répond plus vite (environ 1 s
+ * contre 2 à 20 s pour une phrase), puis la voix de Gemini. Les quatre
+ * s'ouvrent en wolof (`voiceLang` de la variante) : on compare les voix.
  */
-export const CHAT_VOCAL_VARIANTS = ['gemini', 'gemini-voix-kiriku', 'gemini-voix-gemini'];
+export const CHAT_VOCAL_VARIANTS = [
+  'gemini',
+  'gemini-voix-kiriku-v1',
+  'gemini-voix-kiriku',
+  'gemini-voix-gemini',
+];
 
 /**
  * Le corpus interrogé par le RAG, décrit UNE fois : les variantes Gemini
@@ -132,9 +139,9 @@ export const CHAT_VARIANTS: ChatVariant[] = [
   },
   {
     id: 'gemini-voix-kiriku',
-    label: 'Kiriku + Kiriku',
+    label: 'Kiriku v2 + Kiriku v2',
     description:
-      'En wolof, la réponse est lue par la voix Kiriku d’AI Hub Senegal, qui transcrit aussi votre question.',
+      'En wolof, la réponse est lue par la voix Kiriku v2 d’AI Hub Senegal, qui transcrit aussi votre question.',
     status: 'active',
     icon: 'i-heroicons-speaker-wave',
     available: true,
@@ -142,13 +149,38 @@ export const CHAT_VARIANTS: ChatVariant[] = [
     // cette variante se comporte exactement comme `gemini`. D'où le wolof par
     // défaut — le sélecteur de langue permet toujours de repasser en français.
     voiceLang: 'wo-SN',
-    // Nom opaque déclaré côté API (`RAG_KIRIKU_API_PROFILE`) et autorisé dans
-    // les `voice_profiles` du tenant. Sans cela, /speak et /transcribe : 422.
+    // Nom opaque déclaré côté API (`RAG_KIRIKU_API_PROFILE`, ou la liste
+    // `RAG_VOICE_PROFILES`) et autorisé dans les `voice_profiles` du tenant.
+    // Sans cela, /speak et /transcribe : 422. `alt` = l'API Kiriku v2 d'AI Hub.
+    // ⚠️ L'`id` n'a pas pris de suffixe « v2 » : les liens existants le citent.
     voiceProfile: 'alt',
     engines: {
       answer: 'Gemini Flash',
-      dictation: 'M-Kiriku — AI Hub',
-      voice: 'Kiriku — AI Hub',
+      dictation: 'M-Kiriku v2 — AI Hub',
+      voice: 'Kiriku v2 — AI Hub',
+    },
+    warning: AVERTISSEMENT_CORPUS_RAG,
+    starterQuestions: QUESTIONS_RAG,
+    starterQuestionsWolof: QUESTIONS_RAG_WOLOF,
+    loadAdapter: chargerAdaptateurRag,
+  },
+  {
+    id: 'gemini-voix-kiriku-v1',
+    label: 'Kiriku v1 + Kiriku v1',
+    description:
+      'En wolof, la réponse est lue par la voix Kiriku v1 d’AI Hub Senegal, qui transcrit aussi votre question.',
+    status: 'active',
+    icon: 'i-heroicons-speaker-wave',
+    available: true,
+    // Même raison que `gemini-voix-kiriku` : Kiriku ne parle que wolof.
+    voiceLang: 'wo-SN',
+    // Profil `alt3` de l'API (déclaré dans `RAG_VOICE_PROFILES`, autorisé pour
+    // le tenant vpsn) : l'API Kiriku v1 d'AI Hub, dictée et lecture.
+    voiceProfile: 'alt3',
+    engines: {
+      answer: 'Gemini Flash',
+      dictation: 'M-Kiriku v1 — AI Hub',
+      voice: 'Kiriku v1 — AI Hub',
     },
     warning: AVERTISSEMENT_CORPUS_RAG,
     starterQuestions: QUESTIONS_RAG,
