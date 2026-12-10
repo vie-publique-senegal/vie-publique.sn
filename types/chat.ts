@@ -76,8 +76,8 @@ export type ChatPublicConfig = Record<string, unknown>;
 
 export type ChatAdapterFactory = (config: ChatPublicConfig) => ChatAdapter;
 
-/** `active` = POC en cours, `legacy` = conservé pour comparaison, `retired` = abandonné. */
-export type ChatVariantStatus = 'active' | 'legacy' | 'retired';
+/** `active` = POC en cours, `retired` = abandonné. */
+export type ChatVariantStatus = 'active' | 'retired';
 
 /** Moteurs d'une variante : réponse, dictée wolof, lecture wolof. */
 export interface ChatVariantEngines {

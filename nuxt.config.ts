@@ -268,13 +268,14 @@ export default defineNuxtConfig({
     // de toute façon rien sur /api/** (cf-cache-status: DYNAMIC).
     // Pages carte : désactiver SSR (WebGL client-only)
     '/carte/**': { ssr: false },
-    // Banc d'essai chat : /chat pointe sur la variante par défaut.
-    // ⚠️ 302 et NON 301 : la variante par défaut changera au fil des POC, et un
-    // 301 resterait caché indéfiniment dans le navigateur des testeurs. Le jour
-    // du lancement public, /chat deviendra une page à part entière.
-    // Cible dupliquée de CHAT_DEFAULT_VARIANT (app/config/chat-variants.ts) :
-    // nuxt.config ne peut pas importer de module applicatif.
-    '/chat': { redirect: { to: '/chat/gemini', statusCode: 302 } },
+    // Banc d'essai chat : /chat pointe POUR L'INSTANT sur la liste (2026-12-10),
+    // qui mène à l'interface vocale. Avant : la variante par défaut
+    // (CHAT_DEFAULT_VARIANT, app/config/chat-variants.ts), à rétablir ici en dur
+    // le moment venu — nuxt.config ne peut pas importer de module applicatif.
+    // ⚠️ 302 et NON 301 : la cible changera au fil des POC, et un 301 resterait
+    // caché indéfiniment dans le navigateur des testeurs. Le jour du lancement
+    // public, /chat deviendra une page à part entière.
+    '/chat': { redirect: { to: '/chat/liste', statusCode: 302 } },
     // Micro ré-autorisé sur les seules pages de conversation. Le reste du site
     // conserve `microphone=()`. Sans cette exception, le bouton micro
     // fonctionnerait en dev (où les en-têtes sont désactivés) et serait mort en

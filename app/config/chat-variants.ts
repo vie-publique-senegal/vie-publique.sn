@@ -7,7 +7,7 @@ import type { ChatVariant } from '~~/types/chat';
  * du défaut de `/chat`. Ajouter une stack coûte : une entrée ici + un adaptateur.
  * Zéro nouvelle page, zéro modification de la coquille.
  *
- * Les variantes sont nommées PAR STACK (`gemini`, `azure`, `ragflow`), jamais par
+ * Les variantes sont nommées PAR STACK (`gemini`, `ragflow`), jamais par
  * numéro de version : « V2 » désigne déjà autre chose dans le projet rag-platform
  * (le wolof comme langue d'interaction).
  */
@@ -25,16 +25,24 @@ export const CHAT_ASSISTANT_NAME = 'Vie Publique IA';
 export const CHAT_ASSISTANT_TAGLINE =
   'Des réponses sourcées sur les lois, les budgets et les rapports publics.';
 
-/** Cible de la redirection `/chat`. ⚠️ Dupliqué en dur dans les `routeRules` de nuxt.config.ts. */
+/**
+ * Variante par défaut. ⚠️ Depuis le 2026-12-10, `/chat` redirige POUR L'INSTANT
+ * vers `/chat/liste` (`routeRules` de nuxt.config.ts) et non plus vers elle :
+ * cette constante n'est lue par aucun code tant que la redirection n'est pas
+ * rétablie (elle y est dupliquée en dur).
+ */
 export const CHAT_DEFAULT_VARIANT = 'gemini';
 
 /**
- * Variantes proposées dans l'interface vocale en essai (`/chat/vocal/<id>`),
- * mises en avant sur `/chat/liste`. La page accepte toute variante
- * disponible ; cette liste ne choisit que les liens proposés. Les deux sont en
- * wolof par défaut (`voiceLang` de la variante) : on compare les voix.
+ * Variantes proposées dans l'interface vocale (`/chat/vocal/<id>`) : ce sont
+ * les SEULS liens de `/chat/liste`, dans cet ordre. La page vocale accepte
+ * toute variante disponible ; cette liste ne choisit que les liens proposés.
+ *
+ * `gemini` en premier : dictée Gemini et voix Kiriku sur notre serveur, sans
+ * dépendance à AI Hub. Les trois s'ouvrent en wolof (`voiceLang` de la
+ * variante) : on compare les voix.
  */
-export const CHAT_VOCAL_VARIANTS = ['gemini-voix-kiriku', 'gemini-voix-gemini'];
+export const CHAT_VOCAL_VARIANTS = ['gemini', 'gemini-voix-kiriku', 'gemini-voix-gemini'];
 
 /**
  * Le corpus interrogé par le RAG, décrit UNE fois : les variantes Gemini
@@ -95,16 +103,23 @@ const chargerAdaptateurRag = () =>
  * L'hébergement (notre serveur, AI Hub) reste dans `engines`, pour l'équipe.
  * ⚠️ Le libellé figure dans les retours copiés (« Signaler ») : l'`id`, lui,
  * ne change pas et reste la clé de rapprochement.
+ *
+ * `description` : UNE ligne en langage simple, affichée sous le libellé sur
+ * `/chat/liste`. Elle dit ce que le testeur va ENTENDRE, pas l'architecture.
  */
 export const CHAT_VARIANTS: ChatVariant[] = [
   {
     id: 'gemini',
     label: 'Gemini + Kiriku',
-    description:
-      'Lecture wolof par la voix Kiriku, hébergée sur notre propre serveur. Dictée par Gemini.',
+    description: 'En wolof, la réponse est lue par la voix Kiriku, depuis notre propre serveur.',
     status: 'active',
     icon: 'i-simple-icons-googlegemini',
     available: true,
+    // Wolof par défaut depuis le 2026-12-10, comme les deux autres : sans cela
+    // l'interface vocale s'ouvrait en français (Web Speech, voix du navigateur)
+    // et Kiriku n'était entendue qu'après un clic sur « Wolof ». Vaut aussi
+    // pour `/chat/gemini` ; le sélecteur permet toujours de repasser en français.
+    voiceLang: 'wo-SN',
     engines: {
       answer: 'Gemini Flash',
       dictation: 'Gemini',
@@ -119,7 +134,7 @@ export const CHAT_VARIANTS: ChatVariant[] = [
     id: 'gemini-voix-kiriku',
     label: 'Kiriku + Kiriku',
     description:
-      'Dictée et lecture wolof servies par l’API Kiriku d’AI Hub Senegal (modèles M-Kiriku et Kiriku TTS).',
+      'En wolof, la réponse est lue par la voix Kiriku d’AI Hub Senegal, qui transcrit aussi votre question.',
     status: 'active',
     icon: 'i-heroicons-speaker-wave',
     available: true,
@@ -144,7 +159,7 @@ export const CHAT_VARIANTS: ChatVariant[] = [
     id: 'gemini-voix-gemini',
     label: 'Gemini + Gemini',
     description:
-      'Lecture wolof par le TTS de Gemini : il lit les montants, pourcentages et sigles tels quels, sans conversion préalable.',
+      'En wolof, la réponse est lue par la voix de Gemini, qui prononce les montants et les sigles tels quels.',
     status: 'active',
     icon: 'i-heroicons-sparkles',
     available: true,
@@ -163,18 +178,6 @@ export const CHAT_VARIANTS: ChatVariant[] = [
     starterQuestions: QUESTIONS_RAG,
     starterQuestionsWolof: QUESTIONS_RAG_WOLOF,
     loadAdapter: chargerAdaptateurRag,
-  },
-  {
-    id: 'azure',
-    label: 'Azure AI Search',
-    description:
-      'Le chatbot en service depuis 2025, adossé au backend Azure. Conservé comme point de comparaison.',
-    status: 'legacy',
-    icon: 'i-simple-icons-microsoftazure',
-    // Pas d'adaptateur tant que le backend n'est pas branché : faire tester un
-    // faux chat produirait de faux retours, ce qui ruinerait la comparaison.
-    available: false,
-    loadAdapter: undefined,
   },
 ];
 

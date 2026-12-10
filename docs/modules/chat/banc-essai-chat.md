@@ -41,9 +41,9 @@ un composant dédié plutôt que tordre l'interface pour tout le monde.
 
 | URL | Comportement |
 | --- | --- |
-| `/chat` | **302** vers la variante par défaut (`CHAT_DEFAULT_VARIANT`, aujourd'hui `gemini`). |
-| `/chat/liste` | Liste des variantes. |
-| `/chat/<stack>` | Une variante. Nommée **par stack** (`gemini`, `azure`), jamais par n° de version. |
+| `/chat` | **302** vers `/chat/liste` (provisoire, depuis le 2026-12-10 ; avant : la variante par défaut `CHAT_DEFAULT_VARIANT`, `gemini`). |
+| `/chat/liste` | Liste des variantes de l'interface vocale (`CHAT_VOCAL_VARIANTS`) : chaque bouton mène à `/chat/vocal/<id>`. Les `/chat/<stack>` n'y sont plus listées mais restent joignables par URL. |
+| `/chat/<stack>` | Une variante. Nommée **par stack** (`gemini`), jamais par n° de version. |
 | `/chat/gemini-voix-kiriku` | Le RAG `gemini`, voix wolof servie par l'API Kiriku d'AI Hub Senegal (`voiceProfile: 'alt'`, cf. `voix.md` § Profil vocal par variante). |
 | `/chat/gemini-voix-gemini` | Le RAG `gemini`, voix wolof servie par le TTS Gemini (`voiceProfile: 'alt2'`, dictée Gemini par défaut, cf. `voix.md` § Profil vocal par variante). |
 
@@ -304,7 +304,7 @@ SSE.
 | Brique | État |
 | --- | --- |
 | 2 — squelette du banc (registre, routes, coquille, adaptateur factice) | ✅ |
-| 3 — adaptateur Azure | à faire — la variante `azure` tourne encore sur l'adaptateur factice |
+| 3 — adaptateur Azure | à faire — la variante `azure` a été retirée du registre le 2026-12-10 (elle n'avait pas d'adaptateur) ; à recréer avec son adaptateur |
 | 4 — transport Gemini (jeton + parseur SSE, testés unitairement) | ✅ |
 | 5 — adaptateur Gemini (`conversation_id`, sources, erreurs, quotas) | ✅ éprouvé contre l'API — sauf le 429, bloqué côté API |
 | 6 — finitions (traçabilité, états d'erreur, mise en page) | ✅ |
