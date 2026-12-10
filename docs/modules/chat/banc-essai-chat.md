@@ -43,8 +43,10 @@ un composant dédié plutôt que tordre l'interface pour tout le monde.
 | --- | --- |
 | `/chat` | **302** vers `/chat/liste` (provisoire, depuis le 2026-12-10 ; avant : la variante par défaut `CHAT_DEFAULT_VARIANT`, `gemini`). |
 | `/chat/liste` | Liste des variantes de l'interface vocale (`CHAT_VOCAL_VARIANTS`) : chaque bouton mène à `/chat/vocal/<id>`. Les `/chat/<stack>` n'y sont plus listées mais restent joignables par URL. |
+| `/chat/vocal/<id>` | Interface vocale (« micro d'abord ») d'une variante disponible. |
 | `/chat/<stack>` | Une variante. Nommée **par stack** (`gemini`), jamais par n° de version. |
-| `/chat/gemini-voix-kiriku` | Le RAG `gemini`, voix wolof servie par l'API Kiriku d'AI Hub Senegal (`voiceProfile: 'alt'`, cf. `voix.md` § Profil vocal par variante). |
+| `/chat/gemini-voix-kiriku` | Le RAG `gemini`, dictée et voix wolof servies par l'API Kiriku **v2** d'AI Hub Senegal (`voiceProfile: 'alt'`, cf. `voix.md` § Profil vocal par variante). L'`id` n'a pas de suffixe « v2 » : les liens existants le citent. |
+| `/chat/gemini-voix-kiriku-v1` | Le RAG `gemini`, dictée et voix wolof servies par l'API Kiriku **v1** d'AI Hub Senegal (`voiceProfile: 'alt3'`). |
 | `/chat/gemini-voix-gemini` | Le RAG `gemini`, voix wolof servie par le TTS Gemini (`voiceProfile: 'alt2'`, dictée Gemini par défaut, cf. `voix.md` § Profil vocal par variante). |
 
 ⚠️ La redirection `/chat` est un **302, pas un 301** : la variante par défaut changera au fil des

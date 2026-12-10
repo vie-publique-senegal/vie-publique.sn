@@ -51,6 +51,8 @@ de bouton aurait été honnête.
 
 ⚠️ Une phrase par appel à `/speak`, et la promesse de `parler()` les sérialise :
 c'est le tampon de phrases existant qui découpe, rien n'a changé de ce côté.
+Depuis le 2026-12-10, la phrase suivante est synthétisée pendant la lecture de
+la phrase en cours (§ 7, « Une phrase d'avance »).
 Compter ~0,6 s de synthèse par phrase sur le serveur, avant qu'elle ne commence
 à se jouer.
 
@@ -473,21 +475,25 @@ Une variante peut demander à l'API une **autre paire de moteurs serveur** que c
 
 - **Seul `rag-serveur` le lit.** Web Speech reste prioritaire là où il sait faire — le français —,
   donc un profil ne change rien à une conversation française ;
-- **le nom est opaque** (`alt` aujourd'hui) et doit être autorisé dans les `voice_profiles` du
+- **le nom est opaque** (`alt`, `alt2`, `alt3` aujourd'hui) et doit être autorisé dans les `voice_profiles` du
   tenant côté API (`rag-platform`, `docs/decisions/2026-10-11-profils-vocaux.md`). Sinon, `422` :
   la lecture échoue avec le message habituel, le texte reste affiché ;
-- **première utilisation : `/chat/gemini-voix-kiriku`**, où `alt` désigne l'API Kiriku d'AI Hub
-  Senegal (ASR M-Kiriku, TTS Kiriku sur GPU). La variante démarre en wolof (`voiceLang: 'wo-SN'`),
+- **première utilisation : `/chat/gemini-voix-kiriku`**, où `alt` désigne l'API Kiriku **v2** d'AI
+  Hub Senegal (ASR M-Kiriku, TTS Kiriku sur GPU). La variante démarre en wolof (`voiceLang: 'wo-SN'`),
   puisque ce profil ne sert que le wolof.
 - **deuxième : `/chat/gemini-voix-gemini`** (2026-10-16), où `alt2` désigne le **TTS Gemini**.
   Seule la lecture change : la dictée reste le Gemini par défaut. L'API lui passe le texte **brut**,
   sans conversion des nombres ni épellation des sigles, qu'il lit mieux tels quels
   (`rag-platform`, `docs/decisions/2026-10-16-tts-gemini-wolof.md`).
+- **troisième : `/chat/gemini-voix-kiriku-v1`** (2026-12-10), où `alt3` désigne l'API Kiriku **v1**
+  d'AI Hub Senegal, dictée et lecture. Profil déclaré côté API dans `RAG_VOICE_PROFILES`. Elle
+  répond plus vite que la v2 (environ 1 s contre 2 à 20 s pour une phrase), d'où sa place avant
+  elle sur `/chat/liste`.
 
 Chaque variante déclare ses moteurs dans `ChatVariant.engines` (dictée, réponse, voix), affichés
-sur `/chat/liste` : trois variantes d'un même RAG ne se distinguent pas autrement.
+sur `/chat/liste` : quatre variantes d'un même RAG ne se distinguent pas autrement.
 
-⚠️ **Gouvernance** : sur cette variante, l'audio et le texte lu partent chez **AI Hub Senegal** et
+⚠️ **Gouvernance** : sur les deux variantes Kiriku d'AI Hub (v1 et v2), l'audio et le texte lu partent chez **AI Hub Senegal** et
 non chez Google. La mention du § 5 (« transmise à notre service, qui la fait transcrire par un
 prestataire ») reste exacte, sans nommer le prestataire, comme pour Gemini.
 
@@ -498,6 +504,23 @@ Lire la réponse une fois terminée ferait entendre le premier mot plusieurs sec
 (`creerTamponPhrases`) qui émet dès qu'une phrase est complète ; chaque phrase est nettoyée puis
 mise en file. La file est **sérialisée par la promesse de `parler()`** — sans elle, les phrases se
 chevaucheraient.
+
+**Une phrase d'avance** (2026-12-10, moteur serveur seulement). La synthèse d'une phrase prend 3 à
+15 s ; tant qu'elle ne partait qu'à la fin de la lecture de la précédente, ce temps s'entendait
+comme un silence entre chaque phrase. Le moteur sépare donc **obtenir l'audio** (`preparer()`,
+optionnelle dans `MoteurVocal`) de **le jouer** (`jouer()`), et la file de `useLectureVocale` lance
+la synthèse de N+1 dès que la lecture de N commence — ou dès que N+1 entre dans la file, si le flux
+ne l'a pas encore produite.
+
+- **une seule phrase d'avance** : `/speak` est limité à 60 requêtes/min par IP et la clé Kiriku
+  d'AI Hub à 30/min pour tous les visiteurs ; chaque phrase préparée puis coupée est perdue ;
+- **l'ordre reste strict**, même si l'audio de N+1 arrive avant la fin de N ;
+- **un arrêt annule aussi la synthèse anticipée** (même `AbortController`) ; `preparer()` ne garde
+  qu'un Blob, l'objet URL n'est créé qu'au moment de jouer, sur l'élément audio amorcé (iOS) ;
+- **un échec de synthèse anticipée** suit la règle commune : phrase sautée, message, on continue ;
+- Web Speech n'implémente pas `preparer()` : rien ne change en français ;
+- limite : si la synthèse de N+1 dure plus que la lecture de N, il reste un silence égal à la
+  différence. Tests : `test/unit/voice/file-lecture.test.ts`.
 
 **Règles de coupe** (`phrases.ts`, 18 cas de test) :
 
