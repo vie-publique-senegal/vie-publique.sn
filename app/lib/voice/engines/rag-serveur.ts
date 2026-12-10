@@ -1,6 +1,6 @@
 import { creerGestionnaireJeton, gestionnaireJetonPartage } from '../../chat/session-token';
 import { ErreurVocale } from '../types';
-import type { MoteurVocal, OptionsEcoute, OptionsLecture } from '../types';
+import type { EnoncePrepare, MoteurVocal, OptionsEcoute, OptionsLecture } from '../types';
 
 /**
  * Moteur de dictée SERVEUR — enregistre, puis fait transcrire par `POST /transcribe`.
@@ -26,6 +26,11 @@ import type { MoteurVocal, OptionsEcoute, OptionsLecture } from '../types';
  * phrase, synthétisé par un modèle wolof auto-hébergé. Un appel par phrase —
  * c'est le tampon de phrases existant qui découpe, et la promesse de `parler()`
  * qui les sérialise, exactement comme avec Web Speech.
+ *
+ * Obtenir l'audio et le jouer sont deux étapes SÉPARÉES (`preparer()` puis
+ * `jouer()`) : la synthèse prend 3 à 15 s, et la file lance celle de la phrase
+ * suivante pendant que la phrase en cours est lue. Enchaînées, elles laissaient
+ * ce temps en silence entre deux phrases.
  */
 
 /**
@@ -109,6 +114,51 @@ export function creerMoteurRagServeur(deps: DependancesMoteurRag = {}): MoteurVo
       }),
     );
 
+  /**
+   * Obtient l'audio d'une phrase, sans rien jouer.
+   *
+   * ⚠️ Ne rend qu'un Blob : ni élément audio ni objet URL avant `jouer()`. Une
+   * phrase préparée d'avance puis abandonnée (arrêt, nouvelle question) ne
+   * laisse donc rien à libérer.
+   */
+  async function preparer(
+    texte: string,
+    { lang, signal, profil }: OptionsLecture,
+  ): Promise<EnoncePrepare> {
+    const audio = await demander(`${base()}/speak`, {
+      texte,
+      lang,
+      profil,
+      jetons: jetons(),
+      signal,
+    });
+
+    return {
+      async jouer() {
+        if (signal.aborted) return;
+
+        // Un objet URL plutôt qu'une data-URL : le WAV pèse plusieurs centaines
+        // de kilooctets par phrase, et l'encodage base64 en ajouterait un tiers.
+        const url = URL.createObjectURL(audio);
+        // ⚠️ On REJOUE l'élément amorcé plutôt que d'en créer un neuf : un
+        // élément créé ici n'a jamais reçu l'autorisation de l'utilisateur, et
+        // iOS refuse son `play()` — c'est ce qui rendait la lecture muette sur
+        // iPhone le 2026-09-05, alors qu'elle marchait partout ailleurs.
+        lecteur ??= new Audio();
+        lecteur.src = url;
+        lecteur.lang = lang;
+
+        try {
+          await jouer(lecteur, signal);
+        } finally {
+          // Sans révocation, chaque phrase lue laisse son audio en mémoire pour
+          // la durée de la page.
+          URL.revokeObjectURL(url);
+        }
+      },
+    };
+  }
+
   return {
     id: 'rag-serveur',
 
@@ -141,37 +191,13 @@ export function creerMoteurRagServeur(deps: DependancesMoteurRag = {}): MoteurVo
       void lecteur.play().catch(() => {});
     },
 
-    async parler(texte: string, { lang, signal, profil }: OptionsLecture) {
-      if (signal.aborted) return;
-
-      const audio = await demander(`${base()}/speak`, {
-        texte,
-        lang,
-        profil,
-        jetons: jetons(),
-        signal,
-      });
-      if (signal.aborted) return;
-
-      // Un objet URL plutôt qu'une data-URL : le WAV pèse plusieurs centaines
-      // de kilooctets par phrase, et l'encodage base64 en ajouterait un tiers.
-      const url = URL.createObjectURL(audio);
-      // ⚠️ On REJOUE l'élément amorcé plutôt que d'en créer un neuf : un
-      // élément créé ici n'a jamais reçu l'autorisation de l'utilisateur, et
-      // iOS refuse son `play()` — c'est ce qui rendait la lecture muette sur
-      // iPhone le 2026-09-05, alors qu'elle marchait partout ailleurs.
-      lecteur ??= new Audio();
-      lecteur.src = url;
-      lecteur.lang = lang;
-
-      try {
-        await jouer(lecteur, signal);
-      } finally {
-        // Sans révocation, chaque phrase lue laisse son audio en mémoire pour
-        // la durée de la page.
-        URL.revokeObjectURL(url);
-      }
+    async parler(texte: string, options: OptionsLecture) {
+      if (options.signal.aborted) return;
+      const enonce = await preparer(texte, options);
+      await enonce.jouer();
     },
+
+    preparer,
 
     async ecouter({ lang, signal, signalFin, onLangue, profil }: OptionsEcoute) {
       const type = typeSupporte();

@@ -87,6 +87,18 @@ export interface OptionsLecture {
   profil?: string;
 }
 
+/**
+ * Énoncé dont l'audio est DÉJÀ obtenu, prêt à être joué. Rendu par
+ * `MoteurVocal.preparer()`.
+ */
+export interface EnoncePrepare {
+  /**
+   * Joue l'énoncé. Même contrat que `parler()` : résolue quand il est TERMINÉ,
+   * et une annulation (le `signal` donné à `preparer()`) résout.
+   */
+  jouer(): Promise<void>;
+}
+
 export interface MoteurVocal {
   /** Identifiant de diagnostic, affiché dans le pied de conversation. */
   id: string;
@@ -124,6 +136,17 @@ export interface MoteurVocal {
    * Une annulation résout (elle n'est pas un échec).
    */
   parler(texte: string, options: OptionsLecture): Promise<void>;
+
+  /**
+   * Obtient l'audio d'un énoncé SANS le jouer, pour que la file puisse
+   * synthétiser la phrase suivante pendant que la phrase en cours est lue.
+   * Rejette une `ErreurVocale` si la synthèse échoue ou est annulée.
+   *
+   * Optionnelle : seul un moteur dont la synthèse prend du temps (appel
+   * réseau) y gagne. Web Speech l'omet — il n'a rien à obtenir d'avance — et
+   * la file retombe alors sur `parler()`.
+   */
+  preparer?(texte: string, options: OptionsLecture): Promise<EnoncePrepare>;
 
   /**
    * Consomme l'activation utilisateur pour débloquer la synthèse.

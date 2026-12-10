@@ -1,11 +1,14 @@
 import { useLocalStorage } from '@vueuse/core';
+// Chemins RELATIFS : sous vitest, `~` pointe sur la racine du dépôt et non sur
+// `app/`, et ce fichier doit rester importable par test/unit/voice/file-lecture.
 import {
   creerTamponPhrases,
   moteurLecture,
   nettoyerPourLecture,
   vautLaPeineDEtreLu,
-} from '~/lib/voice';
-import type { TamponPhrases } from '~/lib/voice/phrases';
+} from '../lib/voice';
+import type { TamponPhrases } from '../lib/voice/phrases';
+import type { EnoncePrepare } from '../lib/voice/types';
 
 /**
  * Lecture vocale de la réponse AU FIL du flux SSE.
@@ -18,6 +21,14 @@ import type { TamponPhrases } from '~/lib/voice/phrases';
  *
  * La file est SÉRIALISÉE par la promesse de `parler()` : sans elle, les phrases
  * se chevaucheraient.
+ *
+ * UNE PHRASE D'AVANCE : quand le moteur sait `preparer()` (moteur serveur), la
+ * synthèse de la phrase N+1 est lancée dès que la LECTURE de N commence. Sans
+ * cela elle ne partait qu'à la fin de N, et son temps de synthèse (3 à 15 s)
+ * s'entendait comme un silence entre chaque phrase. Une seule d'avance, jamais
+ * plus : `/speak` est limité à 60 requêtes/min par IP, la clé Kiriku d'AI Hub
+ * à 30/min pour TOUS les visiteurs, et chaque phrase préparée puis coupée est
+ * une requête perdue.
  */
 
 /** Sourdine mémorisée entre les sessions. Clé versionnée pour pouvoir migrer. */
@@ -60,6 +71,10 @@ export function useLectureVocale(options: OptionsLectureVocale) {
 
   let tampon: TamponPhrases = creerTamponPhrases();
   let file: string[] = [];
+  /** Phrase sortie de la file et déjà en cours de synthèse. Une seule à la fois. */
+  let avance: Promise<EnoncePrepare> | null = null;
+  /** Vrai pendant qu'un énoncé PRÉPARÉ est joué : seule fenêtre où l'on anticipe. */
+  let enonceEnCours = false;
   let vidageEnCours = false;
   let abandon: AbortController | null = null;
 
@@ -79,9 +94,14 @@ export function useLectureVocale(options: OptionsLectureVocale) {
   const disponible = computed(() => moteur.value !== null);
 
   function arreter() {
+    // Le même contrôleur porte la lecture en cours ET la synthèse anticipée :
+    // l'abandonner coupe les deux. La phrase d'avance est oubliée ici, pour
+    // qu'aucune phrase d'une réponse précédente ne soit lue après un arrêt.
     abandon?.abort();
     abandon = null;
     file = [];
+    avance = null;
+    enonceEnCours = false;
     tampon = creerTamponPhrases();
     enLecture.value = false;
     // ⚠️ Le message décrit L'ÉPISODE de lecture qu'on vient d'interrompre, pas
@@ -96,33 +116,86 @@ export function useLectureVocale(options: OptionsLectureVocale) {
     erreur.value = null;
   }
 
+  function signalerEchec(echec: unknown) {
+    // Un énoncé qui échoue ne doit pas tuer la lecture : on passe au
+    // suivant. Mais on le DIT — l'utilisateur a le texte sous les yeux,
+    // il n'a aucune raison de deviner pourquoi rien ne sort.
+    console.warn('[voix] énoncé non lu', echec);
+    erreur.value = 'La lecture à voix haute n’a pas abouti. Le texte reste affiché.';
+  }
+
+  /**
+   * Lance la synthèse de la phrase suivante, si elle existe et qu'aucune n'est
+   * déjà en avance. Appelée quand la lecture d'un énoncé commence, et quand une
+   * phrase entre dans la file pendant cette lecture (flux SSE : N+1 n'existe
+   * souvent pas encore quand N commence).
+   */
+  function anticiper() {
+    if (!enonceEnCours || avance || !file.length || !actif.value) return;
+    const moteurCourant = moteur.value;
+    if (!moteurCourant?.preparer || !abandon || abandon.signal.aborted) return;
+
+    avance = moteurCourant.preparer(file.shift()!, {
+      lang: options.lang.value,
+      signal: abandon.signal,
+      profil: options.profil,
+    });
+    // L'échec est traité à son tour dans la file, quand la phrase devrait être
+    // lue. Ce `catch` évite seulement un rejet non géré d'ici là.
+    avance.catch(() => {});
+  }
+
   async function traiterFile() {
     if (vidageEnCours) return;
     vidageEnCours = true;
 
     try {
-      while (file.length) {
-        const phrase = file.shift()!;
+      // L'ordre reste strict : la phrase d'avance est sortie de la file AVANT
+      // les autres, elle passe donc toujours en premier — même si sa synthèse
+      // a fini bien avant la lecture de la précédente.
+      while (avance || file.length) {
         const moteurCourant = moteur.value;
-        if (!moteurCourant || !actif.value) break;
+        if (!moteurCourant || !actif.value) {
+          avance = null;
+          break;
+        }
 
         if (!abandon) abandon = new AbortController();
         const signal = abandon.signal;
-        if (signal.aborted) break;
+        const optionsLecture = { lang: options.lang.value, signal, profil: options.profil };
 
         enLecture.value = true;
+
+        // Moteur sans préparation (Web Speech) : comportement d'origine.
+        if (!avance && !moteurCourant.preparer) {
+          try {
+            await moteurCourant.parler(file.shift()!, optionsLecture);
+          } catch (echec) {
+            if (!signal.aborted) signalerEchec(echec);
+          }
+          continue;
+        }
+
+        const preparation = avance ?? moteurCourant.preparer!(file.shift()!, optionsLecture);
+        avance = null;
         try {
-          await moteurCourant.parler(phrase, {
-            lang: options.lang.value,
-            signal,
-            profil: options.profil,
-          });
+          const enonce = await preparation;
+          // Arrêt pendant la synthèse : on ne joue pas. `continue` et non
+          // `break` — une nouvelle lecture a pu remplir la file entre-temps,
+          // et c'est cette boucle qui la videra.
+          if (signal.aborted) continue;
+
+          enonceEnCours = true;
+          anticiper();
+          try {
+            await enonce.jouer();
+          } finally {
+            enonceEnCours = false;
+          }
         } catch (echec) {
-          // Un énoncé qui échoue ne doit pas tuer la lecture : on passe au
-          // suivant. Mais on le DIT — l'utilisateur a le texte sous les yeux,
-          // il n'a aucune raison de deviner pourquoi rien ne sort.
-          console.warn('[voix] énoncé non lu', echec);
-          erreur.value = 'La lecture à voix haute n’a pas abouti. Le texte reste affiché.';
+          // Une synthèse ANNULÉE rejette aussi : ce n'est pas un échec, et le
+          // message ne doit pas réapparaître après `arreter()`.
+          if (!signal.aborted) signalerEchec(echec);
         }
       }
     } finally {
@@ -138,7 +211,11 @@ export function useLectureVocale(options: OptionsLectureVocale) {
       // seule) produirait un silence, ou pire un « point ».
       if (vautLaPeineDEtreLu(propre)) file.push(propre);
     }
-    if (file.length) void traiterFile();
+    if (!file.length) return;
+    // Une lecture est en cours : la nouvelle phrase part en synthèse tout de
+    // suite au lieu d'attendre la fin de l'énoncé.
+    anticiper();
+    void traiterFile();
   }
 
   /**
