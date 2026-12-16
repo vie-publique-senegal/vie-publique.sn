@@ -324,8 +324,10 @@ ici — y renvoyer.
 > l'origine répondait 200. Pics les 19/11 (122 k) et 26/11 (111 k). Cause : la routeRule
 > `/cms/**` posait `max-age=31536000, immutable` sur toutes les réponses, erreurs comprises.
 > Correctif : handlers `server/routes/cms/[...path].ts` et `/docs` via `proxyAsset()`
-> (cache sur 2xx seulement, `no-store` sur erreur). **Côté Cloudflare, à faire à la main :**
-> purger l'URL de l'image, et ajouter une règle de cache qui ne garde aucune 5xx.
+> (cache sur 2xx seulement, `no-store` sur erreur), déployé le 16/12/2026 (commit
+> `b724fda6`) ; URL purgée et règle Cloudflare `cache-images-pdf` complétée (5xx en
+> *No store*) le même jour — détail dans [`cloudfare.md`](./cloudfare.md) § Cache Rules.
+> **À contrôler au prochain relevé** : 502 servies en `HIT` ≈ 0, taux 5xx < 0,1 %.
 > Autre 5xx : 15,6 k réponses 526 (certificat d'origine invalide) sur un sous-domaine
 > interne — sans effet sur le public.
 >

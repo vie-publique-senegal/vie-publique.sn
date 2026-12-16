@@ -250,7 +250,31 @@ Pas nécessaire actuellement.
 
 ```
 Si : URI Path wildcard /cms/* OU URI Path wildcard /docs/*
-Alors : Eligible for cache (Edge TTL non défini = respecte le Cache-Control de l'origine)
+Alors : Eligible for cache
+        Edge TTL : « Use cache-control header if present, cache request with
+                   Cloudflare's default TTL for the response status if not »
+        Status code TTL : Range 500 → 526 = No store      (ajouté le 16/12/2026)
+```
+
+**Incident du 16/12/2026 — 502 figées en cache edge.** La règle n'avait pas d'Edge TTL :
+Cloudflare suivait donc le `Cache-Control` de l'origine, **y compris sur une réponse
+d'erreur**. Or l'ancienne routeRule `/cms/**` posait `max-age=31536000, immutable` sur
+toutes les réponses : une panne passagère de Directus a figé une 502 pour une image
+(305 690 réponses 502 servies en `HIT` en 30 j, visiteurs au Sénégal, alors que l'origine
+répondait 200). Correctifs, tous deux en place :
+
+1. **Côté app** (cause) : `/cms` et `/docs` passent par `proxyAsset()`
+   (`server/utils/asset-proxy-cache.ts`) — cache long sur 2xx seulement, `no-store` sur
+   toute erreur, origine injoignable comprise (commit `b724fda6`).
+2. **Côté Cloudflare** (filet) : le « Status code TTL » 500 → 526 en *No store* ci-dessus.
+   Ne pas le retirer, et ne jamais passer l'Edge TTL en « Ignore cache-control header » :
+   Cloudflare garderait alors aussi les erreurs.
+
+Après un tel incident : **Custom Purge → URL** de la ressource (jamais « Purge Everything »).
+Contrôle : une ressource inexistante doit répondre `cache-control: no-store` —
+
+```bash
+curl -sI "https://www.vie-publique.sn/cms/00000000-0000-0000-0000-000000000000" | grep -i cache-control
 ```
 
 Pourquoi : Cloudflare ne cache par défaut que les URLs **avec extension de fichier
