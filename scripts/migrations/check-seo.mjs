@@ -11,8 +11,10 @@
  * Vérifie, pour chaque adresse de la matrice : code HTTP, balise robots, en-tête
  * X-Robots-Tag (les deux doivent s'accorder), adresse canonique sans paramètre, un seul
  * <h1>, JSON-LD attendu et valide, présence ou absence dans le sitemap ; puis robots.txt,
- * les photographies de portrait (jamais proposées aux moteurs d'images) et l'accès des
- * robots de recherche (classiques et IA).
+ * les fiches de portrait (toutes : indexables sauf exception consignée, titre unique et
+ * accordé au statut, provenance réduite à l'origine, outil d'enregistrement non chargé),
+ * leurs photographies, une fiche inexistante (404, comme une fiche retirée) et l'accès
+ * des robots de recherche (classiques et IA).
  *
  * Ce script dit qu'une page est INDEXABLE, jamais qu'elle est indexée : l'indexation se
  * constate dans Search Console et Bing Webmaster Tools.
@@ -101,13 +103,18 @@ const PAGES = [
     index: true,
     ld: ['Article', 'BreadcrumbList'],
   })),
-  { path: '/migrations/visages', index: false },
-  ...portraits.slice(0, 3).map((portrait) => ({
+  { path: '/migrations/visages', index: true, ld: ['CollectionPage', 'BreadcrumbList'] },
+  ...portraits.map((portrait, i) => ({
     path: `/migrations/visages/${portrait.slug}`,
-    index: false,
-    sheet: true,
+    // Une fiche publiée est indexable, sauf exception consignée par la rédaction.
+    index: portrait.indexable !== false,
+    ld: ['Person', 'BreadcrumbList'],
+    sheet: i + 1,
+    portrait,
   })),
 ];
+/** Titres des fiches, pour vérifier qu'aucun n'est en double. */
+const sheetTitles = [];
 /** Variantes à paramètres : même page, même adresse canonique, jamais une page concurrente. */
 const VARIANTS = [
   '/migrations?compat=1',
@@ -129,7 +136,8 @@ for (const page of PAGES) {
   const { response, body } = await get(page.path);
   const header = response.headers.get('x-robots-tag') ?? '';
   const meta = metaRobots(body);
-  const label = page.sheet ? '/migrations/visages/<fiche>' : page.path;
+  // Jamais de nom dans la sortie de ce script : les fiches sont numérotées.
+  const label = page.sheet ? `/migrations/visages/<fiche ${page.sheet}>` : page.path;
   console.log(label);
   ok(response.status === 200, 'répond 200', `code ${response.status}`);
   ok(meta.length === 1, 'une seule balise robots', `${meta.length} balises`);
@@ -171,6 +179,40 @@ for (const page of PAGES) {
       page.index ? 'dans le sitemap' : 'absente du sitemap',
     );
   }
+  if (page.sheet) {
+    const title = body.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
+    const { portrait } = page;
+    sheetTitles.push(title);
+    ok(title.includes(portrait.nomPublic.replace(/&/g, '&amp;')), 'titre : le nom public');
+    ok(
+      /décès|décéd|mort/i.test(title) === (portrait.statut === 'decede'),
+      'titre : aucun décès sans statut « décès confirmé »',
+    );
+    ok(
+      portrait.statut !== 'signale' || title.includes(`en ${portrait.signalement}`),
+      'titre : un signalement garde son mois',
+    );
+    ok(
+      !portrait.photo || body.includes(`property="og:image" content="${CANONICAL}${portrait.photo.src}"`),
+      'aperçu de partage : la photographie de la fiche',
+    );
+    ok(
+      response.headers.get('referrer-policy') === 'strict-origin',
+      'provenance réduite à l’origine (Referrer-Policy: strict-origin)',
+      response.headers.get('referrer-policy') ?? 'en-tête absent',
+    );
+    ok(/Demander une correction ou un retrait/.test(body), 'lien de correction ou de retrait');
+  }
+  // Clarity : si le site le charge, son chargeur doit s'abstenir sur les pages nominatives.
+  if (/clarity\.ms\/tag/.test(body)) {
+    ok(/migrations\\\/visages/.test(body.match(/<script[^>]*>\(function\(c,l,a,r,i,t,y\)[\s\S]*?<\/script>/)?.[0] ?? ''), 'chargeur Clarity : exclusion des fiches nominatives');
+  }
+}
+if (sheetTitles.length) {
+  console.log('\nFiches de portrait, ensemble');
+  ok(new Set(sheetTitles).size === sheetTitles.length, `${sheetTitles.length} titres, tous différents`);
+  const gone = await get('/migrations/visages/fiche-retiree-controle');
+  ok(gone.response.status === 404, 'fiche inexistante ou retirée : 404', `code ${gone.response.status}`);
 }
 
 console.log('\nVariantes à paramètres');
@@ -184,7 +226,15 @@ for (const path of VARIANTS) {
   );
 }
 ok(!/<loc>[^<]*migrations[^<]*[?&][^<]*<\/loc>/.test(sitemap), 'aucune adresse à paramètre dans le sitemap');
-ok(!/<loc>[^<]*\/migrations\/visages/.test(sitemap), 'aucun portrait dans le sitemap');
+if (!CLOSED) {
+  const sheetLocs = [...sitemap.matchAll(/<loc>[^<]*\/migrations\/visages\/([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const expected = portraits.filter((p) => p.indexable !== false).map((p) => p.slug);
+  ok(
+    sheetLocs.length === expected.length && expected.every((slug) => sheetLocs.includes(slug)),
+    `sitemap : les ${expected.length} fiches publiées et indexables, aucune autre`,
+    `${sheetLocs.length} fiche(s) dans le sitemap`,
+  );
+}
 if (!CLOSED) {
   const dated = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)]
     .map((m) => m[1])
@@ -202,11 +252,13 @@ if (!CLOSED) ok(/Sitemap:\s*https:\/\/www\.vie-publique\.sn\/sitemap\.xml/.test(
 else ok(/Disallow:\s*\/\s*$/m.test(robots), 'environnement fermé : Disallow global');
 
 console.log('\nPhotographies de portrait');
-for (const portrait of portraits.filter((p) => p.photo?.src).slice(0, 3)) {
+for (const portrait of portraits.filter((p) => p.photo?.src)) {
   const { response } = await get(portrait.photo.src);
+  // Proposée aux moteurs d'images, sauf exception consignée (fiche ou photographie).
+  const open = portrait.indexable !== false && portrait.photo.indexable !== false;
   ok(
-    response.status === 200 && noindex(response.headers.get('x-robots-tag')),
-    'servie avec X-Robots-Tag: noindex',
+    response.status === 200 && noindex(response.headers.get('x-robots-tag')) === !open,
+    open ? 'servie sans X-Robots-Tag: noindex' : 'exception : servie avec X-Robots-Tag: noindex',
     `code ${response.status}, en-tête « ${response.headers.get('x-robots-tag') ?? ''} »`,
   );
 }

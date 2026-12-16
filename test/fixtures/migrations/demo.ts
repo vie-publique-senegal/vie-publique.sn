@@ -180,7 +180,7 @@ export const demoPortraitRows = [
   sheet(20, SHEETS[0]!, { validation: 'a-valider', nom_public: `Brouillon ${PRIVATE_MARKER}` }),
   // Fiche RETIRÉE (suspendue) : ne doit apparaître nulle part.
   sheet(21, SHEETS[1]!, { suspendu: 'oui', nom_public: `Retiree ${PRIVATE_MARKER}` }),
-  // Fiche de mineur : jamais publiée.
+  // Fiche de mineur SANS validation éditoriale propre (`validation_mineur`) : non publiée.
   sheet(22, SHEETS[2]!, { mineur: 'oui', nom_public: `Mineur ${PRIVATE_MARKER}` }),
 ];
 

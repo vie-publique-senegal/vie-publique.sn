@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { PORTRAIT_SITUATION } from '#shared/migrations-editorial';
-import { MIGRATIONS_NAME, MIGRATIONS_PATHS, MIGRATIONS_TITLE_TEMPLATE } from '~/config/migrations';
+import {
+  buildMigrationsBreadcrumb,
+  buildPortraitPerson,
+  isPortraitIndexable,
+  portraitSeo,
+  portraitSituation,
+} from '#shared/migrations-seo';
+import { MIGRATIONS_NAME, MIGRATIONS_PATHS } from '~/config/migrations';
 import type { MigrationsPortraitLinkType } from '~~/types/migrations';
 
 /**
@@ -8,11 +15,12 @@ import type { MigrationsPortraitLinkType } from '~~/types/migrations';
  * `/migrations/visages/<slug>`.
  *
  * Seules les fiches PUBLIÉES existent : validées, avec l'accord de diffusion de la
- * famille, sans mineur identifiable (voir toPublicPortraits). Tout autre slug
- * répond 404. La fiche ne montre que les champs publics ; ni contact, ni note de
- * travail, ni preuve d'accord n'atteignent cette page.
- * Une fiche nominative reste TOUJOURS en `noindex` (posé par le layout), même
- * quand le reste de la section est référencé.
+ * famille (voir toPublicPortraits). Tout autre slug répond 404 — c'est aussi ce que
+ * devient une fiche retirée. La fiche ne montre que les champs publics ; ni contact,
+ * ni note de travail, ni preuve d'accord n'atteignent cette page.
+ * Une fiche publiée est INDEXABLE (base documentaire publique : un proche doit pouvoir
+ * la retrouver par une recherche), sauf si la rédaction l'a marquée `indexable: false`.
+ * Titre et description suivent le statut réel : jamais un décès déduit d'une disparition.
  */
 definePageMeta({ layout: 'migrations', colorMode: 'light' });
 
@@ -75,34 +83,77 @@ const linkGroups = LINK_GROUPS.map((group) => ({
 onMounted(() => useMigrationsAnalytics().track('migrations_view_portraits', { surface: 'fiche' }));
 
 // ─── SEO (en dernier) ────────────────────────────────────────────────────────
-// Fiche nominative : `noindex` posé par le layout, quel que soit le référencement
-// du reste de la section. Elle garde un titre et une description propres pour le partage.
-const seoTitle = `${portrait.nomPublic} · Les visages du drame`;
-const seoDescription = pending
-  ? 'Fiche en cours de validation — prévisualisation privée.'
-  : reported
-    ? `${situationLabel}. Portrait publié par l’${MIGRATIONS_NAME} avec l’accord de la famille.`
-    : `${PORTRAIT_SITUATION[portrait.statut]}. Dernières nouvelles : ${portrait.dernieresNouvelles}. Portrait publié par l’${MIGRATIONS_NAME} avec l’accord de la famille.`;
+// Titre et description uniques, composés des seuls champs validés et accordés au statut
+// réel (`portraitSeo`). Une fiche en prévisualisation privée n'est jamais indexable
+// (serveur de développement) ; elle garde un libellé neutre.
+const seo = pending
+  ? {
+      title: `${portrait.nomPublic} – ${portraitSituation(portrait)}`,
+      description: 'Fiche en cours de validation — prévisualisation privée.',
+    }
+  : portraitSeo(portrait);
 const siteUrl = String(useRuntimeConfig().public.siteUrl || 'https://www.vie-publique.sn').replace(
   /\/$/,
   '',
 );
 const pageUrl = `${siteUrl}${MIGRATIONS_PATHS.faces}/${portrait.slug}`;
+/** Aperçu de partage (WhatsApp, Facebook…) : la photographie de la fiche quand elle existe. */
+const shareImage =
+  portrait.photo && !pending
+    ? { url: `${siteUrl}${portrait.photo.src}`, alt: `Portrait de ${portrait.nomPublic}` }
+    : null;
+const personSchema = buildPortraitPerson(portrait, {
+  siteUrl,
+  description: `${portraitSituation(portrait)}.`,
+});
+const breadcrumbSchema = buildMigrationsBreadcrumb(siteUrl, [
+  { name: MIGRATIONS_NAME, path: MIGRATIONS_PATHS.dashboard },
+  { name: 'Les visages du drame', path: MIGRATIONS_PATHS.faces },
+  { name: portrait.nomPublic, path: `${MIGRATIONS_PATHS.faces}/${portrait.slug}` },
+]);
 
 useSeoMeta({
-  title: seoTitle,
-  description: seoDescription,
+  title: seo.title,
+  description: seo.description,
   ogUrl: pageUrl,
-  ogTitle: seoTitle,
-  ogDescription: seoDescription,
+  ogTitle: seo.title,
+  ogDescription: seo.description,
   ogType: 'article',
+  articleModifiedTime: portrait.miseAJour || undefined,
   twitterCard: 'summary',
-  twitterTitle: seoTitle,
-  twitterDescription: seoDescription,
+  twitterTitle: seo.title,
+  twitterDescription: seo.description,
+  ...(shareImage && {
+    ogImage: shareImage.url,
+    ogImageAlt: shareImage.alt,
+    // Les dimensions de l'image de partage de la section ne valent pas pour un portrait.
+    ogImageWidth: null,
+    ogImageHeight: null,
+    twitterImage: shareImage.url,
+    twitterImageAlt: shareImage.alt,
+  }),
 });
+// Publiée mais non ouverte aux moteurs par la rédaction : `noindex`, balise et en-tête.
+useMigrationsRobots({ documented: isPortraitIndexable(portrait) });
 useHead({
-  titleTemplate: MIGRATIONS_TITLE_TEMPLATE,
+  // Marque complète sur les fiches : le titre doit se suffire dans un résultat de recherche.
+  titleTemplate: '%s | Vie Publique Sénégal',
   link: [{ rel: 'canonical', href: pageUrl }],
+  // Données structurées : la personne et le fil d'Ariane — jamais pour une fiche en attente.
+  script: pending
+    ? []
+    : [
+        {
+          key: 'ld-migrations-fil',
+          type: 'application/ld+json',
+          innerHTML: JSON.stringify(breadcrumbSchema),
+        },
+        {
+          key: 'ld-portrait',
+          type: 'application/ld+json',
+          innerHTML: JSON.stringify(personSchema),
+        },
+      ],
 });
 </script>
 
@@ -185,6 +236,13 @@ useHead({
             </dd>
           </div>
         </dl>
+        <p v-if="!pending" class="obs-t3 mt-5 text-sm leading-relaxed">
+          <template v-if="portrait.miseAJour">
+            Fiche mise à jour le
+            <time :datetime="portrait.miseAJour">{{ formatDate(portrait.miseAJour) }}</time> ·
+          </template>
+          <NuxtLink to="/contact" class="obs-link">Demander une correction ou un retrait</NuxtLink>
+        </p>
       </header>
 
       <MigrationsPhoto

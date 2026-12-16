@@ -955,7 +955,11 @@ const figure = computed(() => {
                       </NuxtLink>
                       · {{ formatDate(event.dateFait) }}
                     </li>
-                    <li v-for="portrait in portraitsAt(placeShown)" :key="portrait.id">
+                    <li
+                      v-for="portrait in portraitsAt(placeShown)"
+                      :key="portrait.id"
+                      data-clarity-mask="true"
+                    >
                       <NuxtLink :to="portraitLink(portrait.slug)" class="obs-link">
                         {{ portrait.nomPublic }}
                       </NuxtLink>

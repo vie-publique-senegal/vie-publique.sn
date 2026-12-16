@@ -26,11 +26,11 @@ export async function useMigrationsDirectory() {
   }
 
   // Prévisualisation privée (développement seulement) : fiches en cours de validation.
-  let excluded: { mineur: number; retrait: number } | null = null;
+  let excluded: { sansNom: number; retrait: number; mineurs: number } | null = null;
   if (import.meta.dev && priv) {
     const { data } = await useAsyncData('migrations-prive-annuaire', loadPrivate);
     portraits = (data.value?.portraits ?? []).map(toPortraitCard);
-    excluded = data.value?.ecartees ?? null;
+    excluded = data.value ? { ...data.value.ecartees, mineurs: data.value.mineurs } : null;
     attribution = false;
     updatedAt = null;
   }

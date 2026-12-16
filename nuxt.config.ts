@@ -1,5 +1,8 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import migrationsPortraitsIndex from './app/assets/data/migrations/portraits-index.json';
+import { IDENTIFYING_PAGE_JS } from './shared/migrations-privacy';
+import { portraitPhotoRobotsRules } from './shared/migrations-seo';
 
 // Lire la version depuis package.json
 const packageJson = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8'));
@@ -285,14 +288,18 @@ export default defineNuxtConfig({
     '/chat/**': {
       security: { headers: { permissionsPolicy: { microphone: ['self'] } } },
     },
-    // Observatoire des migrations — personnes privées. Seconde barrière, indépendante
-    // du rendu de la page : l'annuaire et les fiches nominatives sortent en `noindex`
-    // (en-tête + balise), et les photographies de portrait ne sont pas proposées aux
-    // moteurs d'images. ⚠️ Ne PAS doubler d'un Disallow robots.txt : un robot bloqué
-    // ne lit plus ces directives (règle Google sur `X-Robots-Tag` des images).
-    '/migrations/visages': { robots: 'noindex, follow' },
-    '/migrations/visages/**': { robots: 'noindex, follow' },
-    '/migrations-media/portraits/**': { headers: { 'X-Robots-Tag': 'noindex' } },
+    // Observatoire des migrations — « Les visages du drame » est une base documentaire
+    // publique (doctrine du 16/12/2026) : annuaire, fiches publiées et photographies sont
+    // indexables. Seule exception, consignée fiche par fiche par la rédaction : une
+    // photographie marquée non indexable reçoit `X-Robots-Tag: noindex` (règles calculées
+    // depuis la donnée publiée ; aucune tant qu'aucune exception n'existe). ⚠️ Ne PAS
+    // doubler d'un Disallow robots.txt : un robot bloqué ne lit plus cette directive.
+    ...portraitPhotoRobotsRules(migrationsPortraitsIndex.portraits as never),
+    // Fiche nominative : la page suivante (et tout site lié) ne reçoit que l'origine comme
+    // provenance, jamais l'adresse qui porte le nom — ni `document.referrer`, ni `Referer`.
+    '/migrations/visages/**': {
+      security: { headers: { referrerPolicy: 'strict-origin' } },
+    },
     // Images de l'Observatoire : sans en-tête, leur durée de cache dépendait des réglages
     // par défaut de Cloudflare. Une heure, puis revalidation par ETag : une photo ou la
     // carte de secours remplacée sous le même nom n'est jamais servie plus d'une heure.
@@ -751,7 +758,10 @@ export default defineNuxtConfig({
           ? [
               {
                 key: 'microsoft-clarity',
-                innerHTML: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${process.env.CLARITY_PROJECT_ID}");`,
+                // Jamais sur une fiche de portrait ni sur l'annuaire ouvert sur une recherche
+                // par nom : Clarity enregistre l'adresse, le titre et le contenu de la page,
+                // sans réglage par page (`shared/migrations-privacy.ts`).
+                innerHTML: `(function(c,l,a,r,i,t,y){if(${IDENTIFYING_PAGE_JS})return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${process.env.CLARITY_PROJECT_ID}");`,
               },
             ]
           : []),
@@ -786,11 +796,10 @@ export default defineNuxtConfig({
     // La recherche interne est noindex (règle SEO §10 CLAUDE.md) → hors sitemap
     // Le banc d'essai chat est interne : noindex + hors sitemap, mais PAS de
     // Disallow robots.txt (fichier public → publierait l'inventaire des POC).
-    // Observatoire des migrations : référencé depuis le 16/12/2026, SAUF l'annuaire des
-    // portraits et les fiches nominatives (noms et photos de personnes privées), en
-    // `noindex` et hors sitemap. Les pages référencées et leurs dates réelles sont
-    // poussées par la source dynamique (`shared/migrations-seo.ts`).
-    exclude: ['/recherche', '/chat', '/chat/**', '/migrations/visages', '/migrations/visages/**'],
+    // Observatoire des migrations : référencé depuis le 16/12/2026, annuaire et fiches de
+    // portrait compris. Les pages référencées et leurs dates réelles sont poussées par la
+    // source dynamique (`shared/migrations-seo.ts`) : une fiche retirée en disparaît.
+    exclude: ['/recherche', '/chat', '/chat/**'],
   },
 
   // Robots.txt

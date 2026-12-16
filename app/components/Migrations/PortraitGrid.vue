@@ -46,7 +46,8 @@ const identity = (p: MigrationsPortraitCard) => [p.age, p.localite].filter(Boole
 </script>
 
 <template>
-  <div>
+  <!-- Noms, photographies et liens nominatifs : masqués dans les enregistrements Clarity -->
+  <div data-clarity-mask="true">
     <!-- Portraits avec photographie : un même cadre pour tous -->
     <ul
       v-if="withPhoto.length"

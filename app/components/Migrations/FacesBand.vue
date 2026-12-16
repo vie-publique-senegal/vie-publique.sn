@@ -35,12 +35,12 @@ const linkLabel = (p: MigrationsFeaturedPortrait) =>
 </script>
 
 <template>
-  <!-- `data-nosnippet` : prénoms et âges ne sont jamais repris dans un extrait de moteur de recherche -->
-  <section class="obs-faces" aria-labelledby="visages-accueil-titre" data-nosnippet>
+  <section class="obs-faces" aria-labelledby="visages-accueil-titre">
     <div class="obs-wrap obs-faces-inner">
       <h2 id="visages-accueil-titre" class="obs-serif obs-faces-title">Les visages du drame</h2>
 
-      <ul class="obs-faces-list" @focusin="reveal">
+      <!-- Noms, photographies et liens nominatifs : masqués dans les enregistrements Clarity -->
+      <ul class="obs-faces-list" data-clarity-mask="true" @focusin="reveal">
         <li v-for="portrait in portraits" :key="portrait.slug">
           <NuxtLink
             :to="portraitLink(portrait.slug)"

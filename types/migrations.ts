@@ -627,13 +627,22 @@ export interface MigrationsPortrait {
   recit: string;
   /** Fil des informations disponibles, du plus ancien au plus récent. */
   chronologie: { date: string; texte: string }[];
-  photo: { src: string; credit: string } | null;
+  /**
+   * `indexable: false` = la photographie n'est pas proposée aux moteurs d'images
+   * (`X-Robots-Tag: noindex`, absente du sitemap et des données structurées).
+   */
+  photo: { src: string; credit: string; indexable?: false } | null;
   /** Témoignages vidéo, reportages, publications d'origine, articles complémentaires. */
   liens: MigrationsPortraitLink[];
   sourcePublique: { titre: string; url: string } | null;
   /** Date de dernière vérification (AAAA-MM-JJ). */
   miseAJour: string;
   evenementId: string | null;
+  /**
+   * `false` = fiche publiée mais non proposée aux moteurs (`noindex`, hors sitemap).
+   * Absent = indexable : seule l'exception est écrite.
+   */
+  indexable?: false;
 }
 
 /**
@@ -655,6 +664,8 @@ export type MigrationsPortraitCard = Pick<
   | 'departLieu'
   | 'photo'
   | 'evenementId'
+  | 'miseAJour'
+  | 'indexable'
 >;
 
 /** Entrée de la sélection éditoriale du bandeau des visages (`visages-accueil.json`). */

@@ -15,10 +15,11 @@
  *   app/assets/data/migrations/portraits-index.json  cartes courtes (annuaire, tableau de bord)
  *
  * Retirer une fiche : passer `suspendu` à « oui » (ou supprimer la ligne) dans le
- * lot, puis relancer l'import. Aucune collecte automatique : ce script ne lit
+ * lot, puis relancer l'import ; le script signale les photographies devenues orphelines
+ * (procédure complète, cache et désindexation : doc du module, « Retirer une fiche »). Aucune collecte automatique : ce script ne lit
  * qu'un fichier local, jamais un réseau social ni un service en ligne.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   parseCsv,
@@ -85,6 +86,21 @@ for (const portrait of portraits) {
   }
 }
 
+// Retrait : une photographie qui n'appartient plus à aucune fiche publiée reste servie tant
+// que son fichier existe. Le script ne supprime rien ; il dit quoi supprimer.
+const used = new Set(
+  portraits.flatMap((portrait) => {
+    const file = portrait.photo?.src.split('/').pop();
+    return file ? [file, file.replace(/\.(jpe?g|png|webp)$/i, '-360.$1')] : [];
+  }),
+);
+const orphans = readdirSync(PHOTOS).filter((file) => /\.(jpe?g|png|webp)$/i.test(file) && !used.has(file));
+if (orphans.length) {
+  console.warn(
+    `⚠ ${orphans.length} photographie(s) sans fiche publiée dans public/migrations-media/portraits/ — à supprimer, puis purger le cache : ${orphans.join(', ')}`,
+  );
+}
+
 // La mention du partenaire se règle par `--attribution` : un import la conserve.
 write(
   portraits,
@@ -93,5 +109,5 @@ write(
 );
 console.log(
   `✔ ${portraits.length} fiche(s) publiée(s) sur ${rows.length} ligne(s) du lot — ` +
-    `${rows.length - portraits.length} écartée(s) (non validée, sans accord, suspendue, mineur ou incomplète).`,
+    `${rows.length - portraits.length} écartée(s) (non validée, sans accord, suspendue, incomplète, ou mineur sans validation propre).`,
 );

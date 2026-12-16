@@ -8,8 +8,11 @@
  *
  * Ce qui est montré : uniquement ce que le fichier de relecture contient. Aucun
  * récit n'est rédigé, aucune situation n'est déduite (« à vérifier » partout).
+ * Les fiches de mineurs (ou dont le repère mentionne un enfant) sont montrées comme les
+ * autres et comptées à part : leur publication demande une validation éditoriale propre
+ * (doctrine du 16/12/2026 — l'âge seul n'écarte plus personne).
  * Ce qui est écarté :
- *   - les fiches de mineurs, sans nom, ou dont le repère mentionne un enfant ;
+ *   - les fiches sans nom relevé ;
  *   - les fiches signalées pour un éventuel retrait ;
  *   - toute photographie dont le rattachement n'est pas « explicite » dans
  *     l'inventaire, et celles des fiches d'homonymes à distinguer.
@@ -52,13 +55,16 @@ const hostOf = (url: string) => {
 export interface PrivatePreview {
   portraits: MigrationsPortrait[];
   /** Décompte des fiches écartées, par motif (pour le bandeau de relecture). */
-  ecartees: { mineur: number; retrait: number };
+  ecartees: { sansNom: number; retrait: number };
+  /** Fiches montrées qui concernent un mineur ou mentionnent un enfant. */
+  mineurs: number;
   total: number;
 }
 
 export function toPrivatePreview(sheet: Row[], inventory: Row[]): PrivatePreview {
   const portraits: MigrationsPortrait[] = [];
-  const ecartees = { mineur: 0, retrait: 0 };
+  const ecartees = { sansNom: 0, retrait: 0 };
+  let mineurs = 0;
   const slugs = new Set<string>();
 
   for (const row of sheet) {
@@ -70,17 +76,19 @@ export function toPrivatePreview(sheet: Row[], inventory: Row[]): PrivatePreview
     const repere = pick(row, 'repère');
     const controle = pick(row, 'contrôle');
 
-    if (
-      !name ||
-      (years !== null && years < 18) ||
-      /mineur|enfant|bébé|fillette|nourrisson/i.test(`${repere} ${controle}`)
-    ) {
-      ecartees.mineur++;
+    if (!name) {
+      ecartees.sansNom++;
       continue;
     }
     if (/retrait demandé|priorité un éventuel retrait/i.test(controle)) {
       ecartees.retrait++;
       continue;
+    }
+    if (
+      (years !== null && years < 18) ||
+      /mineur|enfant|bébé|fillette|nourrisson/i.test(`${repere} ${controle}`)
+    ) {
+      mineurs++;
     }
 
     const mine = inventory.filter((line) => text(line.id_interne) === id);
@@ -158,5 +166,5 @@ export function toPrivatePreview(sheet: Row[], inventory: Row[]): PrivatePreview
   portraits.sort(
     (a, b) => Number(!!b.photo) - Number(!!a.photo) || (b.annee ?? 0) - (a.annee ?? 0),
   );
-  return { portraits, ecartees, total: sheet.length };
+  return { portraits, ecartees, mineurs, total: sheet.length };
 }

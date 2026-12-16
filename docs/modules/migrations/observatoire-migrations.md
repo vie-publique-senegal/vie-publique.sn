@@ -21,9 +21,11 @@
 > (bibliothèque, catalogue des sources, méthodologie, glossaire) passe sur
 > `/migrations/ressources` ; l'annuaire complet des portraits sur `/migrations/visages`.
 > Données consolidées le 12/12/2026. **Référencement ouvert le 16/12/2026** pour le tableau de
-> bord, Ressources, la chronologie et les fiches d'événement ; annuaire et fiches de portrait
-> en `noindex`, hors sitemap (voir « Référencement, données structurées et mesure
-> d'audience »). Toujours aucune entrée depuis l'accueil du site.
+> bord, Ressources, la chronologie et les fiches d'événement. **Doctrine du 16/12/2026** :
+> « Les visages du drame » est une base documentaire publique — annuaire, fiches publiées et
+> photographies sont indexables, l'âge seul n'écarte plus une fiche (voir « Les visages du
+> drame » et « Référencement, données structurées et mesure d'audience »). Lien permanent
+> dans le pied de page du site ; toujours aucune entrée depuis l'accueil.
 > Briefs d'origine (non versionnés) : V1, V2, V2.1, V2.2, V2.3 — chaque brief remplace les règles
 > visuelles et de structure du précédent, **jamais** ses règles de lecture des données.
 >
@@ -39,7 +41,7 @@ Six routes, **toutes** dans le layout `migrations` (même en-tête, même pied d
 | `/migrations` | Tableau de bord : sept sections au défilement continu, centré sur les données | Migration irrégulière au Sénégal et route des Canaries \| Vie Publique (titre exact, sans suffixe) |
 | `/migrations/ressources` | « Sources et méthodologie » : bibliothèque, catalogue, méthodologie, glossaire | Migration irrégulière au Sénégal – Sources et données \| Vie Publique |
 | `/migrations/visages` | Annuaire des portraits publiés | Migrants disparus sur la route des Canaries \| Vie Publique |
-| `/migrations/visages/<slug>` | Fiche d'un portrait (404 si non publié) | nom public · Les visages du drame \| Vie Publique |
+| `/migrations/visages/<slug>` | Fiche d'un portrait (404 si non publié ou retiré) | nom public – situation datée \| Vie Publique Sénégal (`portraitSeo`) |
 | `/migrations/evenements` | Chronologie complète, filtres année + localité (`annee`, `localite`) | Naufrages et secours en mer au Sénégal \| Vie Publique |
 | `/migrations/evenements/<slug>` | Fiche d'un événement (404 si inconnu ou non publié) | titre de l'événement \| Vie Publique |
 
@@ -509,10 +511,96 @@ date). Les articles se rattacheront par une étiquette de localité quand la ré
 
 ## Les visages du drame (portraits)
 
-Règles **non négociables** (brief V2) : import uniquement depuis un lot éditorial autorisé ;
-**aucune collecte sur les réseaux sociaux** ; ne livrer au navigateur que les champs publics
-validés ; contacts des familles, preuves d'accord et notes de travail **hors du dépôt, du HTML
-et des exports** ; **aucune fiche identifiable de mineur** ; pas de formulaire de signalement.
+### Vocation et doctrine (16/12/2026)
+
+La rubrique a vocation à devenir une **base documentaire publique de référence** sur les
+personnes disparues sur les routes migratoires depuis le Sénégal. Elle doit permettre aux
+familles de retrouver ce qui est publié, à quelqu'un qui cherche un proche sur Internet de
+trouver sa fiche, aux témoins de contribuer à l'actualisation, aux journalistes et aux
+chercheurs de disposer d'informations documentées, et elle garde la mémoire des personnes.
+Le travail documentaire est mené avec le journaliste Ayoba Faye, à partir de témoignages et
+de photographies notamment communiqués par les familles. **Être trouvée par un moteur de
+recherche fait donc partie de la fonction d'une fiche.**
+
+Cette doctrine **remplace** deux règles antérieures : le `noindex` systématique de l'annuaire
+et des fiches, et l'exclusion automatique de toute fiche de mineur.
+
+Ce qui ne change pas : import uniquement depuis un lot éditorial autorisé ; **aucune collecte
+sur les réseaux sociaux** ; ne livrer au navigateur que les champs publics validés ; contacts
+des familles, preuves d'accord et notes de travail **hors du dépôt, du HTML et des exports** ;
+aucun dossier de travail publié automatiquement ; pas de formulaire de signalement.
+
+### Précautions éditoriales
+
+- **Mineurs.** L'âge seul n'écarte plus personne. La colonne `mineur` reste obligatoire
+  (« oui » ou « non » ; vide = fiche incomplète, non publiée). Une fiche `mineur = oui` n'est
+  publiée que si la rédaction a consigné une validation **propre à ce cas**
+  (`validation_mineur = oui`) : intérêt de l'enfant à être retrouvé ou reconnu, accord des
+  représentants légaux, risques examinés (exposition, traite, représailles, situation
+  administrative). Sans cette colonne, la fiche reste hors publication. Les pièces restent
+  dans le dossier de travail. Aucune de ces colonnes ne sort dans la donnée publique.
+- **Photographies.** Pas de photo sans crédit. Publier une photographie suppose que la
+  personne qui l'a transmise pouvait le faire (famille, auteur) ; une image reprise d'une
+  publication tierce, ou portant le filigrane d'un média, demande l'accord de ce tiers. Une
+  photographie dont la diffusion est admise mais pas l'exposition dans les moteurs d'images
+  se marque `photo_indexation = non` (en-tête `X-Robots-Tag: noindex`, absente du sitemap et
+  des données structurées).
+- **Accord des familles et des représentants légaux.** `accord_diffusion = oui` est un
+  **drapeau** : la preuve (qui a donné l'accord, quand, pour quoi — nom, photographie,
+  référencement) est tenue hors dépôt par la rédaction. Une fiche dont la famille admet la
+  publication mais pas le référencement se marque `indexation = non` : elle reste en ligne,
+  en `noindex`, hors sitemap.
+- **Situations sensibles.** Ne rien publier qui expose la personne ou ses proches :
+  itinéraire d'un tiers, passeur présumé nommé, situation administrative, état de santé,
+  lieu de détention, coordonnées. En cas de doute, la fiche attend.
+- **Correction et retrait.** Lien « Demander une correction ou un retrait » en haut et en bas
+  de chaque fiche et sur l'annuaire (page `/contact`). Une demande de la famille se traite
+  sans délai et sans justification à fournir : voir « Retirer une fiche ».
+- **Personnes retrouvées.** Dès que le contact est rétabli, la fiche passe à
+  `statut = retrouve` avec `dernieres_nouvelles` et `mise_a_jour` : le titre, la description
+  et les données structurées suivent au build suivant. Demander alors à la personne ou à sa
+  famille si la fiche doit rester : une personne retrouvée a un intérêt fort à ne plus
+  apparaître dans une recherche sur son nom — le retrait est alors la règle, le maintien
+  l'exception consentie.
+- **Statuts, toujours distingués** : `signale` (signalement daté, repris tel quel : « Signalé
+  sans nouvelles en octobre 2024 »), `disparu` (disparition vérifiée : « Sans nouvelles
+  depuis … »), `decede` (« Décès confirmé », jamais déduit), `retrouve` (« Contact
+  rétabli »). La date de situation actualisée est `mise_a_jour`. Ni lieu, ni âge, ni date,
+  ni circonstance ne sont complétés quand la donnée manque.
+
+### Retirer une fiche
+
+1. Dans le lot (hors dépôt) : `suspendu = oui` ou ligne supprimée, puis
+   `npm run migrations:portraits -- <lot.csv>`. Supprimer la photographie et sa vignette de
+   `public/migrations-media/portraits/` (le script liste les fichiers devenus orphelins).
+   En urgence : `-- --vider` retire toutes les fiches.
+2. Déployer. L'adresse de la fiche répond **404**, elle sort du sitemap, de l'annuaire, du
+   tableau de bord et des données structurées au même build ; la photographie répond 404.
+   Google traite 404 et 410 de la même façon : pas de liste des fiches retirées à tenir (elle
+   conserverait les noms dans le dépôt).
+3. Cloudflare : purger l'adresse de la fiche et celles des deux fichiers image (les images
+   sont en cache une heure).
+4. Moteurs : Search Console → Suppressions → demande pour l'adresse de la fiche **et** pour
+   celle de l'image (effet en un jour environ, pendant six mois, le temps que le 404 soit
+   constaté) ; Bing Webmaster Tools → blocage d'URL (90 jours, renouvelable).
+5. Vérifier : `npm run migrations:seo-verifier` (matrice et sitemap), puis l'adresse à la main.
+   Une copie peut subsister ailleurs (archives du Web, captures, reprises) : le dire à la
+   famille, et lui indiquer le formulaire de Google pour les résultats la concernant.
+
+### État des autorisations au 16/12/2026
+
+Les 24 fiches publiées portent `validation = publie`, `accord_diffusion = oui`,
+`mineur = non`, statut `signale`, sans récit ; leurs photographies sont créditées
+« publication d'Ayoba Faye sur X ». Ces valeurs ont été posées en bloc, sur décision de la
+rédaction, par le script de construction du lot (hors dépôt). **Le dépôt ne permet pas
+d'établir**, fiche par fiche : l'accord de la famille, l'accord portant sur la photographie,
+ni un accord portant sur le référencement — ces trois points sont à consigner hors dépôt.
+Aucun statut individuel n'a été modifié par le passage à la nouvelle doctrine. Restent en
+attente (28 lignes, hors dépôt) : 11 sans âge renseigné, 7 retraits à vérifier, 5 sans
+photographie rattachée, 3 homonymes, 2 « mineur, enfant mentionné ou nom absent ». Le script
+de construction hors dépôt applique encore l'ancienne règle d'âge : il n'a pas été modifié.
+
+### Fonctionnement
 
 - **Trois jeux strictement séparés** : données de **travail** (fichier de relecture interne,
   hors dépôt), données **validées** (`portraits.json`, liste blanche), données de
@@ -522,15 +610,18 @@ et des exports** ; **aucune fiche identifiable de mineur** ; pas de formulaire d
   lot **à valider** au format du modèle. Le script **refuse d'écrire dans le dépôt**. Rien n'y
   est publiable : `validation = a-valider`, `nom_public`, `statut` et `accord_diffusion` vides
   (une ancienne publication ne dit rien de la situation actuelle), nom relevé relégué en
-  colonne `travail_…`, mineur ou personne sans nom vidés de toute identité, aucune adresse de
-  réseau social reprise comme source.
+  colonne `travail_…`, mineur marqué `mineur = oui` avec la mention de la validation propre à
+  obtenir, personne sans nom laissée sans fiche, aucune adresse de réseau social reprise comme
+  source.
 - **Valider** : le journaliste partenaire complète le lot (colonnes de
   `scripts/migrations/source/modele-portraits.csv`) et le transmet hors dépôt.
   `npm run migrations:portraits -- <lot.csv>` écrit `portraits.json`.
 - `toPublicPortraits()` est une **liste blanche** : toute colonne inconnue (dont `travail_…`)
   est ignorée. Une fiche n'est publiée que si `validation = publie`, `accord_diffusion = oui`,
-  `mineur = non` (vide = écartée), `suspendu ≠ oui`, avec nom public, statut et date de
-  validation. Statuts : `disparu`, `decede`, `retrouve` = situation **vérifiée**, avec
+  `mineur` renseigné (« non », ou « oui » avec `validation_mineur = oui`), `suspendu ≠ oui`,
+  avec nom public, statut et date de validation. Colonnes facultatives `indexation = non` et
+  `photo_indexation = non` : seule l'exception est écrite dans la donnée publique
+  (`indexable: false`). Statuts : `disparu`, `decede`, `retrouve` = situation **vérifiée**, avec
   `dernieres_nouvelles` obligatoire ; `signale` = **signalement daté repris tel quel**, avec
   `signalement` obligatoire (mois, « octobre 2024 ») — toujours affiché « Signalé sans
   nouvelles en <mois> », jamais comme la situation d'aujourd'hui. Le **récit est facultatif** :
@@ -540,22 +631,19 @@ et des exports** ; **aucune fiche identifiable de mineur** ; pas de formulaire d
   photographie rattachée explicitement, statut `signale`, sans récit, mention du partenaire
   activée. Lot et script de construction **hors dépôt**
   (`../observatoire-migrations-prive/lot-portraits-valides.csv`, `construire-lot-valide.ts`).
-  Restent hors du lot (`lot-portraits-en-attente.csv`) : mineur et enfant mentionné, retraits
-  à vérifier, homonymes, fiches sans photo, et **fiches sans âge renseigné** (majorité à
-  confirmer avant toute publication).
+  Restent hors du lot (`lot-portraits-en-attente.csv`) : voir « État des autorisations ».
 - **Tableau de bord** : huit portraits au plus, sans filtre. **Annuaire** `/migrations/visages` :
   introduction, encadré « Une rubrique, pas un bilan » (la galerie n'est **jamais** présentée
   comme une liste des personnes disparues), recherche par nom, filtres année / localité /
   situation, affichage progressif (24 par 24), date de dernière actualisation, lien de
-  correction ou de retrait. Les fiches restent en `noindex` même après le lancement.
+  correction ou de retrait. Annuaire et fiches publiées sont **indexables**.
 - **Fiche** `/migrations/visages/<slug>` : slug = colonne `slug` ou nom public (homonymes
   distingués par l'identifiant). Un slug non publié répond **404**. Champs : photo créditée,
   nom, âge au signalement, localité d'origine, date et lieu du départ, dernières nouvelles,
   situation vérifiée, récit, chronologie, liens (témoignages vidéo, reportages, publications
-  d'origine, articles), événement lié, date de vérification, demande de correction/retrait.
-- **Retrait rapide** : `suspendu = oui` (ou ligne supprimée) puis réimport ; en urgence,
-  `-- --vider`. Les photos vont dans `public/migrations-media/portraits/` (les retirer aussi).
-- « Demander une correction ou un retrait » mène à la page `/contact` existante.
+  d'origine, articles), événement lié, date de mise à jour, demande de correction/retrait
+  (en tête de fiche et en bas, vers la page `/contact` existante). Titre et description
+  uniques par `portraitSeo()` ; aperçu de partage = la photographie de la fiche.
 - **Mention du journaliste partenaire et de l'initiative #PortésDisparus** : le texte est prêt
   (annuaire et fiches) mais n'est rendu que si `attribution.active` vaut `true`
   (`npm run migrations:portraits -- <lot.csv> --attribution oui`). À activer **après son accord**.
@@ -587,8 +675,10 @@ portraits sur le tableau de bord, la galerie sur `/migrations/visages`, les fich
   un miroir) et la photo si son rattachement est « explicite » dans l'inventaire. Aucun récit
   n'est rédigé ; la situation vaut partout « à vérifier » (`a-verifier`, valeur refusée par
   `toPublicPortraits`).
-- **Ce qui est écarté** : mineurs et fiches mentionnant un enfant, fiches signalées pour un
-  éventuel retrait, images non attribuées, photos des fiches d'homonymes.
+- **Ce qui est écarté** : fiches sans nom relevé, fiches signalées pour un éventuel retrait,
+  images non attribuées, photos des fiches d'homonymes. Les fiches de mineurs ou mentionnant
+  un enfant sont montrées et **comptées à part** dans le bandeau de relecture (validation
+  éditoriale propre requise).
 - `?demo=1` reprend la main sur ce mode (données fictives).
 
 ## Layout, navigation, thème
@@ -778,6 +868,10 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 15/12/2026 | Bandeau des visages après les chiffres clés, à l'essai ; grille des portraits alignée par rangées communes | Retour du journaliste partenaire : visibilité des visages dès l'accueil ; les noms sur deux lignes décalaient les précisions des cartes voisines |
 | 16/12/2026 | Bandeau validé : prénoms et âges, fond sable clair, titre « Les visages du drame », lien « Découvrir leurs histoires », répartition ≈ 30 / 70 sur ordinateur ; variante sans prénoms, autres fonds et paramètres `?bandeau` / `?fond` supprimés | Arbitrage après essai ; le titre ne rattache plus les portraits aux chiffres de la période affichée |
 | 16/12/2026 | Carte de l'ouverture : masques simples sans `mask-composite`, cadre en longueurs explicites, repli `vh` ; mode de compatibilité `?compat=1` / `?compat=2` et image de secours ; contrôle visuel `migrations:carte-verifier` | Carte presque invisible en direct le 15/12 (Chrome < 120 : masque mal préfixé) ; carte absente sur Safari ordinateur |
+| 16/12/2026 | **Nouvelle doctrine des portraits** : annuaire, fiches publiées et photographies indexables et dans le sitemap ; `data-nosnippet` retiré ; l'âge seul n'écarte plus une fiche (`validation_mineur`) ; exceptions `indexation` / `photo_indexation` fiche par fiche | La rubrique est une base documentaire publique : être trouvée par un proche fait partie de sa fonction. Remplace la ligne suivante pour les portraits |
+| 16/12/2026 | Une fiche de portrait est toujours chargée comme un document à part entière ; GA4 reçoit un chemin et un titre génériques ; Clarity et le pixel Meta ne s'exécutent pas sur les fiches ; `Referrer-Policy: strict-origin` | La page vue automatique de GA4 ignore toute surcharge d'adresse en navigation interne (constaté) ; Clarity n'a pas de réglage par page |
+| 16/12/2026 | `Person` + fil d'Ariane sur les fiches ; pas de `ProfilePage` | Google réserve `ProfilePage` aux profils de créateurs affiliés au site |
+| 16/12/2026 | Lien « Observatoire des migrations » dans le pied de page du site (libellé court demandé), sans préchargement ; la rangée de liens passe à la ligne entre deux liens | Aucune page indexable ne menait à la section. ⚠️ Ce pied de page n'est pas affiché sous 768 px : sur téléphone, le lien existe dans le HTML mais n'est pas visible (entrée à prévoir dans `/menu`) |
 | 16/12/2026 | Référencement ouvert : tableau de bord, Ressources, chronologie et fiches d'événement indexables sur l'hôte public de production ; annuaire et fiches de portrait en `noindex`, hors sitemap ; photos de portrait en `X-Robots-Tag: noindex`, noms hors extraits (`data-nosnippet`) | Lancement public du 21/12/2026 ; personnes privées protégées en attendant l'arbitrage éditorial |
 | 16/12/2026 | Données structurées : Vie Publique `publisher`, jamais `creator` ; ni licence ni fichier à télécharger déclarés | Ne pas s'attribuer les données de tiers, ne rien inventer |
 | 16/12/2026 | Performance : vignettes et variantes d'images produites par script ; hydratation différée, mutualisation des tracés SVG et report supplémentaire de `gtag.js` étudiés et écartés (mesures dans la doc) | Gain réel sur la chronologie (2,2 Mo → 0,6 Mo) ; gains marginaux ou risque sur la carte pour le reste |
@@ -961,40 +1055,42 @@ Le référencement de la section est **ouvert** depuis le 16/12/2026 (conférenc
 | `/migrations/ressources` | indexable | oui | Sources, méthodologie, glossaire |
 | `/migrations/evenements` | indexable | oui | Chronologie |
 | `/migrations/evenements/<slug>` | indexable si documentée | oui si indexable | `isEventIndexable` : validée, datée, au moins une source publique, 200 caractères de texte. Sinon `noindex, follow`, hors sitemap |
-| `/migrations/visages` | `noindex, follow` | non | Noms et photos de personnes privées : **en attente de l'arbitrage éditorial** (`MIGRATIONS_FACES_INDEXABLE`) |
-| `/migrations/visages/<slug>` | `noindex, follow` | non | Fiche nominative : **jamais** indexable, quel que soit le réglage |
+| `/migrations/visages` | indexable | oui | Entrée de la base documentaire (doctrine du 16/12/2026) |
+| `/migrations/visages/<slug>` | indexable si publiée | oui si indexable | Fiche publiée = indexable, avec sa photographie dans le sitemap. Exception consignée par la rédaction : `indexable: false` → `noindex, follow`, hors sitemap. Fiche non publiée ou retirée : **404** |
 | Toute adresse, hors hôte public de production | `noindex, nofollow` | — | Préproduction, démonstration, développement |
 
 - **Production publique seulement.** La page n'est indexable que si le site se déclare en
   production (`site.env`, donc `NUXT_SITE_ENV` absent ou `production`) **et** si l'hôte de la
   requête est l'hôte canonique (`www.vie-publique.sn`). Un autre domaine pointé sur le même
   build reste en `noindex`, quelle que soit sa configuration.
-- **Seconde barrière** dans `nuxt.config.ts` (`routeRules`) : `/migrations/visages` et
-  `/migrations/visages/**` en `noindex, follow`, indépendamment du rendu de la page.
 - **Pas de `Disallow`** dans `robots.txt` sur la section : un robot bloqué ne lit plus le
   `noindex` (ni l'en-tête des images).
 - **Avant le 16/12/2026**, le site envoyait deux signaux contraires : en-tête
   `X-Robots-Tag: index, follow` (module robots) et balise `noindex, nofollow` (layout). La plus
   restrictive l'emportait ; les deux s'accordent désormais.
 
-### Personnes privées : ce que les moteurs voient
+### Portraits : ce que les moteurs voient
 
-Le tableau de bord, indexable, affiche des prénoms et âges (bandeau) et huit cartes avec nom,
-âge et signalement (section 07), avec leurs photographies. Protections en place :
+Depuis la doctrine du 16/12/2026, les noms complets, les photographies, les textes
+alternatifs (« Portrait de <nom> ») et les adresses nominatives sont **proposés aux moteurs** :
+annuaire, fiches, section 07 et bandeau du tableau de bord. Ont été retirés : le `noindex` de
+l'annuaire et des fiches, leurs règles de route, l'exclusion du sitemap, l'en-tête
+`X-Robots-Tag: noindex` posé sur toutes les photographies de portrait, et `data-nosnippet` sur
+le bandeau et la section 07. Le bandeau garde ses prénoms courts (composition graphique) ; le
+nom complet reste dans le nom accessible du lien et le texte alternatif.
 
-1. **Photographies** : `X-Robots-Tag: noindex` sur `/migrations-media/portraits/**`. C'est la
-   méthode que Google documente pour tenir une image hors de Google Images où qu'elle soit
-   intégrée ; elle exige que l'image reste explorable.
-2. **Extraits** : `data-nosnippet` sur le bandeau et sur la grille de la section 07. Les noms ne
-   sont jamais repris dans un extrait de résultat ni dans un résumé généré (Google, Bing).
-3. **Fiches et annuaire** en `noindex`, hors sitemap ; aucun nom dans les données structurées,
-   dans `llms.txt` ni dans un événement de mesure d'audience.
+Deux exceptions restent possibles, fiche par fiche, et ne se décident qu'à la rédaction :
+`indexation = non` (fiche en ligne, `noindex`, hors sitemap) et `photo_indexation = non`
+(photographie servie avec `X-Robots-Tag: noindex` : règles de route calculées au build par
+`portraitPhotoRobotsRules()` depuis `portraits-index.json`).
 
-**Limite à connaître** : `data-nosnippet` n'empêche pas le texte d'être indexé. Bing le dit
-explicitement ; Google ne le précise pas. Une recherche sur un nom complet peut donc faire
-remonter `/migrations`. Pour l'exclure tout à fait, il faudrait ne plus rendre ces noms côté
-serveur sur le tableau de bord (ou n'y garder que les prénoms) : **décision éditoriale**, non
-prise.
+**Fiche individuelle** : titre « <nom public> – <situation datée> | Vie Publique Sénégal »
+(`portraitSituation`) ; description composée des seuls champs validés (`portraitSeo`) ; adresse
+canonique sans paramètre ; `og:title`, `og:description`, `og:image` = photographie de la fiche
+(aperçu WhatsApp), `article:modified_time` ; date « Fiche mise à jour le … » visible ; fil
+d'Ariane ; lien de correction ou de retrait en tête de fiche. L'exemple « Sans nouvelles
+depuis novembre 2023 » n'est employé que pour le statut `disparu` : un signalement (`signale`)
+s'écrit « Signalé sans nouvelles en novembre 2023 », parce qu'il ne dit rien d'aujourd'hui.
 
 ### Paramètres d'adresse
 
@@ -1011,8 +1107,10 @@ de développement (`import.meta.dev`) : en production il rend la page réelle.
 `server/api/__sitemap__/urls.ts` pousse les entrées de `migrationsSitemapEntries()` avec leur
 **vraie date** : tableau de bord = date de consolidation des données ou dernier bilan d'un
 événement ; Ressources = consolidation de la bibliothèque ; chronologie et fiches = dernier
-bilan vérifié, publication ou révision. `sitemap.exclude` n'écarte plus que
-`/migrations/visages` et `/migrations/visages/**`.
+bilan vérifié, publication ou révision ; annuaire = date d'actualisation du lot ; fiche de
+portrait = `miseAJour`, avec sa photographie (`image:image`) quand elle est indexable.
+`sitemap.exclude` ne contient plus rien de la section : une fiche retirée du lot sort du
+fichier de données, donc du sitemap, au même build.
 
 ### Données structurées
 
@@ -1026,6 +1124,16 @@ JSON-LD brut, `innerHTML`, une `key` par bloc (règles du site). La section n'ut
 | `/migrations/ressources` | `CollectionPage` (documents), `DataCatalog`, un `Dataset` par organisme producteur, `DefinedTermSet` (glossaire), `BreadcrumbList` | `creator` = l'organisme d'origine |
 | `/migrations/evenements` | `CollectionPage` + `ItemList` des fiches référencées, `BreadcrumbList` | Jamais un brouillon |
 | `/migrations/evenements/<slug>` | `Article` (jamais `Event`), `BreadcrumbList` | `dateModified` = dernier bilan ou révision |
+| `/migrations/visages` | `CollectionPage` + `ItemList` des fiches indexables, `BreadcrumbList` | Jamais une fiche non publiée |
+| `/migrations/visages/<slug>` | `Person`, `BreadcrumbList` | Nom, formule de situation datée, photographie si indexable, localité d'origine si validée, publications liées (`subjectOf`). **Ni date de naissance, ni date de décès, ni adresse.** |
+
+**`ProfilePage` n'est pas employé**, après lecture de la documentation de Google
+(16/12/2026) : ce balisage est « designed for any site where creators (either people or
+organizations) share first-hand perspectives » et exige que la personne soit « affiliated with
+the overall website ». Une fiche documentaire rédigée par un tiers sur une personne disparue
+n'entre pas dans ce cadre. `Person` seul ne donne aucun affichage enrichi : il aide seulement
+le moteur à rattacher le nom à la page. Il n'existe pas de résultat enrichi pour les
+personnes disparues.
 
 Tout vient des données : dates (`dateConsolidation`), couverture temporelle (années des
 observations et des documents), couverture géographique (`perimetre` de l'organisme),
@@ -1081,11 +1189,8 @@ jusqu'à l'initialisation de gtag (sinon un événement émis à l'ouverture ser
 
 - **Aucune donnée personnelle dans les paramètres** : ni nom, ni identifiant de portrait, ni
   texte saisi dans la recherche de l'annuaire (un test le vérifie).
-- **Point ouvert** : GA4 joint à chaque envoi l'adresse et le titre de la page. Sur une fiche
-  de portrait, ils contiennent le nom de la personne (contenu publié, pas une donnée sur le
-  visiteur). Le masquer demanderait de reprendre l'envoi des pages vues pour tout le site.
-- Un événement émis à l'ouverture d'une page atteinte par navigation interne peut porter le
-  titre de la page précédente (l'adresse, elle, est la bonne) : s'appuyer sur l'adresse.
+- **Identités** : voir « Identités et outils tiers » ci-dessous — l'adresse et le titre d'une
+  fiche ne sont plus transmis.
 - **Vérifié le 16/12/2026 sur le build** (envois vers Google interceptés, rien de transmis) :
   `gtag.js` absent au chargement puis chargé au repos, une page vue initiale, une page vue
   par navigation interne sans doublon, chaque événement ci-dessus émis, deux zooms = un seul
@@ -1096,6 +1201,87 @@ jusqu'à l'initialisation de gtag (sinon un événement émis à l'ouverture ser
   pour tout le site.
 - Pour exploiter les paramètres dans GA4, les déclarer en **dimensions personnalisées**
   (`section`, `view`, `figure`, `surface`, `scope`, `period`, `source`, `target`).
+
+### Identités et outils tiers (GA4, Clarity, pixel Meta)
+
+L'adresse et le titre d'une fiche portent le nom de la personne : c'est voulu pour le
+navigateur, les liens publics et les moteurs. Ces identités ne doivent en revanche pas partir
+vers un outil de mesure ou de publicité. Règles dans `shared/migrations-privacy.ts`.
+
+**Constats (requêtes réellement émises, 16/12/2026)** :
+
+- GA4 joint `page_location`, `page_title` et `page_referrer` à **chaque** événement, y compris
+  les événements automatiques (défilement, clic sortant, engagement). `gtag('set', …)` les
+  remplace pour la page vue initiale et les événements suivants — **mais pas pour la page vue
+  automatique émise lors d'une navigation interne** : celle-ci relit l'adresse réelle du
+  navigateur et prend la page précédente comme provenance (seul le titre suit la surcharge).
+  La « rédaction des données » de l'administration GA4 ne couvre que les paramètres de
+  requête et les adresses électroniques, pas le chemin.
+- Clarity enregistre l'adresse, le `<title>`, `og:title` et le contenu de la page, redémarre à
+  chaque changement d'historique, et n'a aucun réglage par page. Son masquage
+  (`data-clarity-mask`) vide le texte, `src` et `href` des éléments masqués, mais l'adresse
+  d'un lien **cliqué** part quand même (lecture du code de `clarity-js`).
+- Le pixel Meta transmet l'adresse du document (`dl`) et la provenance (`rl`) ; un
+  `consent revoke` met les événements en file et les rejoue. **Il n'est pas actif en
+  production** (`FACEBOOK_PIXEL_ID` vide au 16/12/2026).
+
+**Ce qui est en place** :
+
+1. **Une fiche est toujours un document à part entière**
+   (`app/plugins/migrations-portrait-boundary.client.ts`) : toute navigation dont le départ
+   ou l'arrivée est une fiche se fait par chargement complet, jamais par navigation interne.
+   C'est ce qui rend le reste déterministe ; le coût est un rechargement à l'entrée et à la
+   sortie d'une fiche.
+2. **GA4** (`app/plugins/migrations-analytics-identity.client.ts`, `enforce: 'pre'` : le
+   greffon de `nuxt-gtag` met sa commande `config` en file dès le démarrage, il faut passer
+   avant lui) : sur une fiche,
+   `page_location` = `/migrations/visages/portrait` (seuls les paramètres `utm_*` sont
+   gardés), `page_title` = « Fiche de portrait | Les visages du drame », `page_referrer`
+   neutralisé de la même façon. La mesure reste **agrégée** : pages vues et événements de
+   toutes les fiches sous un seul chemin. Sur l'annuaire, la recherche par nom d'un lien
+   partagé se lit dans `?nom=` (et non `?q=` : GA4 émet de lui-même un événement de recherche,
+   texte compris, pour `q`, `s`, `search`, `query`, `keyword`) ; ce paramètre est retiré de
+   l'adresse transmise.
+3. **Provenance** : `Referrer-Policy: strict-origin` sur `/migrations/visages/**` — la page
+   suivante, et tout site lié depuis la fiche, ne reçoivent que l'origine.
+4. **Clarity** : son chargeur (`nuxt.config.ts`) ne s'exécute pas sur une fiche ni sur
+   l'annuaire ouvert avec `?nom=`. Sur les pages collectives, les blocs nominatifs (bandeau,
+   grilles de portraits, portraits liés d'un lieu ou d'un événement) portent
+   `data-clarity-mask="true"` ; l'enregistrement est arrêté dès l'appui sur un lien de fiche,
+   avant que le clic soit noté (`app/layouts/migrations.vue`).
+5. **Pixel Meta** : jamais initialisé sur une fiche ni sur l'annuaire ouvert avec `?nom=`
+   (`app/plugins/analytics-idle.client.ts`).
+
+**Limites connues** : `clarity('stop')` / `clarity('start')` existent dans le code de Clarity
+mais ne sont pas documentés ; dans un enregistrement Clarity, les blocs masqués apparaissent
+vides (cartes de portraits illisibles en relecture de session, cartes de chaleur conservées).
+Dans GA4, on ne sait plus quelle fiche est consultée : c'est le but.
+
+**Contrôle mené le 16/12/2026** sur un build de production local, dans Chrome, tous les envois
+vers Google, Clarity et Meta étant interceptés (rien n'a quitté le poste). Scénario à rejouer
+après toute retouche de ces greffons : arrivée directe sur une fiche, fiche → annuaire,
+annuaire → fiche, fiche → fiche puis retour arrière, tableau de bord → fiche par le bandeau,
+annuaire ouvert avec `?nom=`. Pour chaque requête (corps décompressé, en-tête `Referer`
+compris), aucun slug ni nom des 24 fiches ne doit apparaître. Résultats : GA4 émet bien une
+page vue par fiche, sous le chemin et le titre génériques ; aucune requête Clarity ni Meta
+depuis une fiche ; provenance réduite à l'origine sur la page suivante. Le masquage a été
+vérifié avec le moteur réel de Clarity (`clarity.js` 0.8.78, démarré sous un identifiant de
+test) : sans les attributs de masquage, les identités partent (témoin) ; avec, aucune, clic
+sur une carte compris. **Non vérifié** : le comportement du projet Clarity du site lui-même
+(son script ne renvoie rien depuis ce poste — à contrôler dans le tableau de bord Clarity),
+la réception réelle dans GA4, et le pixel Meta en conditions réelles (inactif en production ;
+essayé avec un identifiant de test).
+
+**Consentement — recommandation séparée, non mise en œuvre.** Le site charge GA4 et Clarity
+sans recueillir de choix. Proposition, à décider pour tout le site : (1) un bandeau de
+consentement à deux catégories (mesure d'audience, enregistrement de session / publicité) ;
+(2) Google Consent Mode v2 en mode « basique » — `gtag('consent','default',{…'denied'})`
+avant tout chargement, `update` après le choix, aucun script chargé avant consentement ;
+(3) Clarity chargé seulement après accord (`clarity('consentv2', …)` ou chargement
+conditionnel) ; (4) le pixel Meta, s'il est activé un jour, derrière la même catégorie
+publicité ; (5) le choix conservé dans un stockage propre au site, révocable depuis le pied
+de page ; (6) la page « Règles de confidentialité » mise à jour avec la liste des outils. Le
+chargement différé déjà en place (`analytics-idle.client.ts`) est le bon point d'insertion.
 
 ### Performance (mesures de laboratoire du 16/12/2026)
 
@@ -1148,6 +1334,19 @@ Pistes étudiées et **non retenues**, avec leur mesure :
   utilisés. Le CSS réellement superflu est dans la feuille commune du site (`entry.css`,
   48 ko) : chantier global, hors de cette passe.
 
+**Portraits (même protocole, build local, après la nouvelle doctrine)** — l'annuaire devient
+une page d'entrée depuis les moteurs : ses cartes recevaient l'original de chaque photographie.
+`Photo.vue` propose désormais la vignette `<slug>-360.jpg` aux grilles (annuaire, section 07).
+
+| Page, mobile lent | LCP | Images | Remarque |
+| --- | --- | --- | --- |
+| `/migrations/visages` | 4,55 s → **2,05 s** | 1 297 → 248 ko | ordinateur : 0,76 → 0,35 s |
+| `/migrations/visages/<fiche>` | 2,40 s | 143 ko | photographie chargée en priorité ; ordinateur 0,41 s |
+
+Une fiche se charge toujours comme un document entier (voir « Identités et outils tiers ») :
+compter un rechargement à l'entrée et à la sortie, là où une navigation interne était
+instantanée. CLS 0 sur les deux pages. Aucune donnée terrain.
+
 ### Cache
 
 - HTML de la section : jamais mis en cache (pas de `swr`, `cf-cache-status: DYNAMIC`). Les
@@ -1162,8 +1361,10 @@ Pistes étudiées et **non retenues**, avec leur mesure :
 ### Contrôles
 
 - `npm run test -- test/unit/migrations/seo.test.ts` : la règle, la configuration, le sitemap,
-  les données structurées (29 tests). Échoue si le `noindex` revient ou si une fiche nominative
-  devient indexable.
+  les données structurées, les titres des fiches, les mineurs et autorisations, la
+  neutralisation des identités (51 tests). Échoue si le `noindex` systématique revient, si une
+  fiche retirée ou fermée aux moteurs reste dans le sitemap, si un titre parle de décès sans
+  statut `decede`, ou si l'adresse d'une fiche peut atteindre un outil de mesure.
 - `npm run migrations:seo-verifier` : le **HTML réellement servi**. Par défaut, la production.
   Build local servi comme la production :
   `BASE_URL=http://localhost:3111 HOST=www.vie-publique.sn npm run migrations:seo-verifier` ;
@@ -1172,9 +1373,9 @@ Pistes étudiées et **non retenues**, avec leur mesure :
 ### Après un déploiement
 
 1. `npm run migrations:seo-verifier` : tout doit passer (robots, canoniques, sitemap, JSON-LD,
-   photos de portrait, accès des robots).
-2. Purger dans Cloudflare `/migrations-media/portraits/*` (les copies en cache n'ont pas encore
-   l'en-tête `X-Robots-Tag`), puis relancer le contrôle.
+   les 24 fiches de portrait et leurs photographies, accès des robots).
+2. Purger dans Cloudflare `/migrations-media/portraits/*` et `/migrations/visages*` si une
+   version antérieure a été mise en cache avec `X-Robots-Tag: noindex`, puis relancer.
 3. `npm run migrations:carte-verifier` sur la production, en rendu normal, `QUERY='?compat=1'`
    et `QUERY='?compat=2'` : les trois modes derrière Cloudflare.
 4. Service worker en conditions réelles (il est désactivé dans les builds de test) : ouvrir
@@ -1190,7 +1391,12 @@ Pistes étudiées et **non retenues**, avec leur mesure :
    (pas pour Google, qui n'y participe pas) mais n'est pas en place sur le site.
 7. Aperçus de partage : WhatsApp, Facebook (Sharing Debugger), LinkedIn (Post Inspector), X.
 8. GA4, vue « Temps réel » : les événements `migrations_*` arrivent. L'émission par le
-   navigateur est vérifiée en local ; la **réception** ne se constate que là.
+   navigateur est vérifiée en local ; la **réception** ne se constate que là. Ouvrir une
+   fiche de portrait : la page vue doit apparaître sous `/migrations/visages/portrait`, jamais
+   sous un nom ; dans Clarity, aucune session ne doit porter l'adresse d'une fiche.
+9. Portraits : Search Console → inspecter l'annuaire et deux fiches (« indexable », canonique
+   choisie = déclarée), demander l'indexation ; vérifier l'aperçu WhatsApp d'une fiche
+   (photographie, titre avec la situation datée).
 
 **Cloudflare, à vérifier à la main** (pas d'accès au tableau de bord depuis le dépôt) : Bot
 Fight Mode / Super Bot Fight Mode n'interceptent pas les robots vérifiés ; « Block AI bots »
@@ -1393,7 +1599,9 @@ ne sont pas repris ; PDF de l'OIM et du ministère espagnol de l'Intérieur (403
 - [ ] Rédaction : textes de méthode et dossiers validés.
 - [ ] Partenaire : premier lot importé et `attribution.active` à `true` depuis le 13/12/2026 ;
       accord écrit d'Ayoba Faye sur la mention et sur chaque fiche **à consigner hors dépôt**.
-- [ ] Familles : accord de diffusion consigné hors dépôt pour chaque portrait ; aucun mineur.
+- [ ] Familles : accord consigné hors dépôt pour chaque portrait — diffusion, photographie,
+      référencement (voir « État des autorisations au 16/12/2026 »). Fiche de mineur :
+      validation éditoriale propre (`validation_mineur`).
 - [ ] Photos : droits et crédits de chaque image (voir « Photos attendues ») — en particulier
       les deux photos de presse des événements, et les portraits portant un filigrane tiers.
 - [ ] Carte : tracé Maroc / Sahara occidental validé ; localités « probables » confirmées avec
@@ -1405,8 +1613,8 @@ ne sont pas repris ; PDF de l'OIM et du ministère espagnol de l'Intérieur (403
       et fiches d'événement indexables ; annuaire et fiches de portrait en `noindex, follow`.
 - [x] `sitemap.exclude` (`nuxt.config.ts`) réduit à `/migrations/visages` et
       `/migrations/visages/**` ; entrées datées poussées par la source dynamique.
-- [ ] Rédaction : arbitrage sur le référencement de l'annuaire `/migrations/visages`
-      (`MIGRATIONS_FACES_INDEXABLE`) et sur l'affichage des noms complets sur le tableau de bord.
+- [x] Rédaction (16/12/2026) : annuaire et fiches de portrait référencés, noms complets
+      conservés sur le tableau de bord et l'annuaire (base documentaire publique).
 - [ ] Frontex : décision « à confirmer » sur octobre 2026 réexaminée avec le dernier fichier
       (`frontexStatutsMensuels`), et levée si la valeur est corrigée.
 - [x] JSON-LD (`Dataset`, `DataCatalog`, `CollectionPage`, `BreadcrumbList`, avec `key`),

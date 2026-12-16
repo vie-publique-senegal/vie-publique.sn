@@ -1379,7 +1379,7 @@ useHead({
               </p>
             </DevOnly>
             <!-- Noms de personnes privées : jamais repris dans un extrait de résultat de recherche -->
-            <MigrationsPortraitGrid :portraits="portraits.selection" data-nosnippet />
+            <MigrationsPortraitGrid :portraits="portraits.selection" />
             <p class="mt-10">
               <MigrationsNavLink :path="MIGRATIONS_PATHS.faces" class="obs-cta is-primary">
                 Voir tous les portraits <span aria-hidden="true">&nbsp;→</span>

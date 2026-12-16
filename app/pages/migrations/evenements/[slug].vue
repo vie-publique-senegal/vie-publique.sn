@@ -337,7 +337,7 @@ useHead({
 
         <section v-if="portraits.length" aria-labelledby="evt-portraits" class="mt-10">
           <h2 id="evt-portraits" class="obs-block-title">Portraits liés à cet événement</h2>
-          <ul class="obs-rule mt-3 border-t">
+          <ul class="obs-rule mt-3 border-t" data-clarity-mask="true">
             <li v-for="portrait in portraits" :key="portrait.id" class="obs-rule border-b py-3">
               <NuxtLink :to="portraitLink(portrait.slug)" class="group block">
                 <span class="obs-serif obs-t1 block text-lg leading-snug group-hover:underline">

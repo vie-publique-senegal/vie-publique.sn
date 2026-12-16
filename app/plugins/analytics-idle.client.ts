@@ -9,7 +9,14 @@
  *
  * nuxt-gtag est en `initMode: 'manual'` (nuxt.config.ts) — ne pas le repasser en
  * 'auto', ça rechargerait gtag.js dans le chemin critique.
+ *
+ * Identités (Observatoire des migrations, `shared/migrations-privacy.ts`) : l'adresse et
+ * le titre d'une fiche de portrait portent un nom. GA4 reçoit à la place un chemin et un
+ * titre génériques, posés par `migrations-analytics-identity.client.ts` avant la
+ * configuration du module ; le pixel Meta, lui, n'est pas chargé sur ces pages.
  */
+import { isIdentifyingPage } from '#shared/migrations-privacy';
+
 export default defineNuxtPlugin(() => {
   if (process.env.NODE_ENV !== 'production') return;
 
@@ -22,12 +29,16 @@ export default defineNuxtPlugin(() => {
     if (started) return;
     started = true;
 
+    const { pathname, search } = window.location;
+    const identifying = isIdentifyingPage(pathname, search);
+
     // GA4 (gtag.js) — no-op si GTAG_ID absent (module désactivé → mock)
     initialize();
 
     // Facebook Pixel
     const w = window as unknown as { fbq?: (...args: unknown[]) => void };
-    if (fbPixelId && !w.fbq) {
+    // Jamais sur une page qui porte une identité : le pixel transmet l'adresse du document.
+    if (fbPixelId && !w.fbq && !identifying) {
       /* eslint-disable */
       !(function (f: any, b: any, e: any, v: any, n?: any, t?: any, s?: any) {
         if (f.fbq) return;

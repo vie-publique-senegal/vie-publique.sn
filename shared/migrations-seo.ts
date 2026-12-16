@@ -1,5 +1,11 @@
 import { periodYear } from './migrations';
-import type { MigrationsEvent, MigrationsLibrary, MigrationsSnapshot } from '../types/migrations';
+import type {
+  MigrationsEvent,
+  MigrationsLibrary,
+  MigrationsPortrait,
+  MigrationsPortraitCard,
+  MigrationsSnapshot,
+} from '../types/migrations';
 
 /**
  * Référencement de l'Observatoire des migrations : UNE seule source de décision pour la
@@ -10,9 +16,12 @@ import type { MigrationsEvent, MigrationsLibrary, MigrationsSnapshot } from '../
  * (`test/unit/migrations/seo.test.ts`).
  *
  * Règles qui ne se négocient pas ici :
- *  - une fiche nominative (`/migrations/visages/<slug>`) n'est JAMAIS indexable ;
- *  - l'annuaire `/migrations/visages` reste en `noindex` tant que la rédaction n'a pas
- *    arbitré (`facesIndexable`) ;
+ *  - « Les visages du drame » est une base documentaire publique (doctrine du
+ *    16/12/2026) : l'annuaire et chaque fiche PUBLIÉE sont indexables, sauf la fiche
+ *    que la rédaction a marquée `indexable: false` ;
+ *  - une fiche non publiée n'existe pas (404) : rien à indexer, rien dans le sitemap ;
+ *  - le titre d'une fiche suit le statut réel : une disparition n'est jamais un décès,
+ *    un signalement daté n'est jamais présenté comme la situation d'aujourd'hui ;
  *  - hors de l'hôte public de production, rien n'est indexable ;
  *  - Vie Publique n'est jamais déclaré producteur (`creator`) d'une donnée d'un tiers ;
  *  - aucune licence, date ou adresse de téléchargement n'est inventée : champ absent
@@ -42,15 +51,16 @@ export interface MigrationsRobotsInput {
   kind: MigrationsPageKind;
   /** `MIGRATIONS_INDEXABLE` : le référencement de la section est décidé. */
   launched: boolean;
-  /** `MIGRATIONS_FACES_INDEXABLE` : arbitrage éditorial sur l'annuaire des portraits. */
-  facesIndexable: boolean;
   /** Le site se déclare indexable (`site.env === 'production'`, module `@nuxtjs/seo`). */
   siteIndexable: boolean;
   /** Hôte de la requête (rendu serveur) ; `null` côté navigateur. */
   host: string | null;
   /** Hôte canonique de production (`www.vie-publique.sn`). */
   canonicalHost: string;
-  /** Fiche d'événement : suffisamment documentée (`isEventIndexable`). */
+  /**
+   * Fiche d'événement : suffisamment documentée (`isEventIndexable`). Fiche de portrait :
+   * indexation autorisée (`isPortraitIndexable`). `false` = publiée, mais en `noindex`.
+   */
   documented?: boolean;
 }
 
@@ -61,10 +71,40 @@ export interface MigrationsRobotsInput {
 export function migrationsRobots(input: MigrationsRobotsInput): string | null {
   const publicHost = input.host === null || input.host === input.canonicalHost;
   if (!input.launched || !input.siteIndexable || !publicHost) return 'noindex, nofollow';
-  if (input.kind === 'sheet') return 'noindex, follow';
-  if (input.kind === 'directory' && !input.facesIndexable) return 'noindex, follow';
-  if (input.kind === 'event' && input.documented === false) return 'noindex, follow';
+  if ((input.kind === 'event' || input.kind === 'sheet') && input.documented === false) {
+    return 'noindex, follow';
+  }
   return null;
+}
+
+/** Une fiche publiée est indexable, sauf exception consignée par la rédaction. */
+export const isPortraitIndexable = (portrait: { indexable?: false }): boolean =>
+  portrait.indexable !== false;
+
+/** Photographie proposée aux moteurs d'images : fiche indexable et photo sans réserve. */
+export const isPortraitPhotoIndexable = (portrait: {
+  indexable?: false;
+  photo: { indexable?: false } | null;
+}): boolean =>
+  !!portrait.photo && isPortraitIndexable(portrait) && portrait.photo.indexable !== false;
+
+/**
+ * Règles d'en-tête des photographies NON proposées aux moteurs (`X-Robots-Tag: noindex`),
+ * une par fichier et par vignette. Calculées depuis la donnée publiée au moment du build
+ * (`nuxt.config.ts`) : aucune règle tant qu'aucune exception n'est consignée.
+ */
+export function portraitPhotoRobotsRules(
+  portraits: { indexable?: false; photo: { src: string; indexable?: false } | null }[],
+): Record<string, { headers: Record<string, string> }> {
+  const rules: Record<string, { headers: Record<string, string> }> = {};
+  for (const portrait of portraits) {
+    if (!portrait.photo || isPortraitPhotoIndexable(portrait)) continue;
+    const { src } = portrait.photo;
+    for (const path of [src, src.replace(/\.(jpe?g|png|webp)$/i, '-360.$1')]) {
+      rules[path] = { headers: { 'X-Robots-Tag': 'noindex' } };
+    }
+  }
+  return rules;
 }
 
 /** Longueur minimale du résumé d'une fiche d'événement référencée. */
@@ -101,20 +141,28 @@ export function eventLastmod(event: MigrationsEvent): string | undefined {
 export interface MigrationsSitemapEntry {
   loc: string;
   lastmod?: string;
+  /** Photographie de la fiche, si elle est proposée aux moteurs d'images. */
+  images?: { loc: string; title: string }[];
 }
 
 /**
- * Entrées de la section dans le sitemap : les trois pages générales et les fiches
- * d'événement référencées, chacune avec sa vraie date. Ni l'annuaire des portraits,
- * ni aucune fiche nominative.
+ * Entrées de la section dans le sitemap, chacune avec sa vraie date : les pages
+ * générales, les fiches d'événement référencées, l'annuaire des portraits et chaque
+ * fiche de portrait PUBLIÉE et indexable. Une fiche retirée de la publication sort du
+ * fichier de données, donc du sitemap, au même build.
  */
 export function migrationsSitemapEntries(data: {
   snapshotDate: string;
   libraryDate: string;
   events: MigrationsEvent[];
+  /** Cartes des portraits publiés (`portraits-index.json`). */
+  portraits?: MigrationsPortraitCard[];
+  /** Date d'actualisation du lot de portraits. */
+  portraitsDate?: string | null;
 }): MigrationsSitemapEntry[] {
   const indexable = data.events.filter(isEventIndexable);
   const eventsDate = latest(indexable.map(eventLastmod));
+  const sheets = (data.portraits ?? []).filter(isPortraitIndexable);
   return [
     { loc: '/migrations', lastmod: latest([data.snapshotDate, eventsDate]) },
     { loc: '/migrations/ressources', lastmod: latest([data.libraryDate]) },
@@ -123,7 +171,84 @@ export function migrationsSitemapEntries(data: {
       loc: `${EVENTS}/${event.slug}`,
       lastmod: eventLastmod(event),
     })),
+    ...(sheets.length
+      ? [{ loc: FACES, lastmod: latest([data.portraitsDate, ...sheets.map((p) => p.miseAJour)]) }]
+      : []),
+    ...sheets.map((portrait) => ({
+      loc: `${FACES}/${portrait.slug}`,
+      lastmod: latest([portrait.miseAJour]),
+      ...(isPortraitPhotoIndexable(portrait) && {
+        images: [{ loc: portrait.photo!.src, title: `Portrait de ${portrait.nomPublic}` }],
+      }),
+    })),
   ];
+}
+
+// ─── Fiches de portrait : titre et description ───────────────────────────────
+
+/**
+ * Situation d'une fiche, en une formule datée. Le statut décide de tout : un
+ * signalement garde son mois (« Signalé sans nouvelles en octobre 2024 ») et n'affirme
+ * rien d'aujourd'hui ; « Sans nouvelles depuis … » est réservé à une disparition
+ * vérifiée ; un décès n'est écrit que confirmé. Rien n'est déduit ni complété.
+ */
+export function portraitSituation(
+  portrait: Pick<MigrationsPortrait, 'statut' | 'signalement' | 'dernieresNouvelles'>,
+): string {
+  switch (portrait.statut) {
+    case 'signale':
+      return `Signalé sans nouvelles en ${portrait.signalement}`;
+    case 'disparu':
+      return `Sans nouvelles depuis ${portrait.dernieresNouvelles}`;
+    case 'decede':
+      return 'Décès confirmé';
+    case 'retrouve':
+      return 'Contact rétabli';
+    default:
+      return 'Fiche en cours de validation';
+  }
+}
+
+/**
+ * Titre et description d'une fiche, composés des seuls champs validés. Un champ absent
+ * n'est pas remplacé : ni lieu, ni âge, ni date, ni circonstance inventés.
+ */
+export function portraitSeo(
+  portrait: Pick<
+    MigrationsPortrait,
+    | 'nomPublic'
+    | 'statut'
+    | 'age'
+    | 'signalement'
+    | 'dernieresNouvelles'
+    | 'localite'
+    | 'departLieu'
+    | 'departDate'
+  >,
+): { title: string; description: string } {
+  const who = portrait.age ? `${portrait.nomPublic}, ${portrait.age}` : portrait.nomPublic;
+  const situation: Record<string, string> = {
+    signale: `signalé sans nouvelles en ${portrait.signalement}`,
+    disparu: `sans nouvelles depuis ${portrait.dernieresNouvelles}`,
+    decede: 'décès confirmé',
+    retrouve: 'contact rétabli avec ses proches',
+  };
+  const departure = [portrait.departLieu, portrait.departDate].filter(Boolean).join(', ');
+  const verified = portrait.statut !== 'signale' && portrait.statut !== 'a-verifier';
+  const sentences = [
+    `${who} : ${situation[portrait.statut] ?? 'fiche en cours de validation'}.`,
+    portrait.localite && `Localité d’origine : ${portrait.localite}.`,
+    departure && `${verified ? 'Départ' : 'Départ rapporté'} : ${departure}.`,
+    verified &&
+      portrait.statut !== 'disparu' &&
+      portrait.dernieresNouvelles &&
+      `Dernières nouvelles : ${portrait.dernieresNouvelles}.`,
+    'Ce que l’on sait, les sources et la date de vérification. Correction ou retrait sur demande.',
+  ];
+  return {
+    title: `${portrait.nomPublic} – ${portraitSituation(portrait)}`,
+    description: sentences.filter(Boolean).join(' '),
+  };
 }
 
 // ─── Données structurées ─────────────────────────────────────────────────────
@@ -312,6 +437,68 @@ export function buildEventsCollection(
         position: i + 1,
         name: event.titre,
         url: `${siteUrl}${EVENTS}/${event.slug}`,
+      })),
+    },
+  };
+}
+
+/**
+ * Fiche de portrait : la personne (`Person`), sans rien affirmer que la fiche ne dise.
+ * Ni date de naissance, ni date de décès, ni adresse : ces champs n'existent pas dans
+ * la donnée. `ProfilePage` n'est pas employé — Google le réserve aux profils tenus par
+ * la personne elle-même (créateur, auteur, membre), ce qu'une fiche documentaire
+ * rédigée par un tiers n'est pas.
+ */
+export function buildPortraitPerson(
+  portrait: MigrationsPortrait,
+  options: { siteUrl: string; description: string },
+): Json {
+  const { siteUrl } = options;
+  const pageUrl = `${siteUrl}${FACES}/${portrait.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': `${pageUrl}#personne`,
+    name: portrait.nomPublic,
+    description: options.description,
+    mainEntityOfPage: pageUrl,
+    ...(isPortraitPhotoIndexable(portrait) && { image: `${siteUrl}${portrait.photo!.src}` }),
+    ...(portrait.localite && { homeLocation: { '@type': 'Place', name: portrait.localite } }),
+    ...(portrait.liens.length && {
+      subjectOf: portrait.liens.map((link) => ({
+        '@type': link.type === 'video' ? 'VideoObject' : 'CreativeWork',
+        name: link.titre,
+        url: link.url,
+        ...(link.media && { publisher: { '@type': 'Organization', name: link.media } }),
+      })),
+    }),
+  };
+}
+
+/** Annuaire : la liste des fiches publiées et indexables. */
+export function buildFacesCollection(
+  portraits: MigrationsPortraitCard[],
+  options: { siteUrl: string; title: string; description: string; updatedAt: string | null },
+): Json {
+  const { siteUrl } = options;
+  const listed = portraits.filter(isPortraitIndexable);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    url: `${siteUrl}${FACES}`,
+    name: options.title,
+    description: options.description,
+    inLanguage: 'fr',
+    dateModified: latest([options.updatedAt, ...listed.map((p) => p.miseAJour)]),
+    isPartOf: { '@type': 'WebSite', url: siteUrl },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: listed.length,
+      itemListElement: listed.map((portrait, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: portrait.nomPublic,
+        url: `${siteUrl}${FACES}/${portrait.slug}`,
       })),
     },
   };

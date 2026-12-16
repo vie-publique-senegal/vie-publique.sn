@@ -60,13 +60,36 @@ qualifié et au moins une source publique obligatoires).
 | `story` | text | Récit validé |
 | `photo`, `photo_credit` | file / string | Pas de photo sans crédit |
 | `source_title`, `source_url` | string | Source publique validée |
-| `consent_confirmed` | boolean | **Drapeau seulement** (la preuve reste hors CMS) |
-| `is_minor` | boolean | `true` → jamais publié dans cette version |
+| `person_status` (complément) | ajouter `reported` | Signalement daté repris tel quel (statut `signale` actuel), avec `reported_month` (string) |
 | `suspended` | boolean | Retrait immédiat sans suppression |
+
+**Champs administratifs — privés, jamais renvoyés par l'API publique** (doctrine du
+16/12/2026 ; aujourd'hui : colonnes `validation`, `accord_diffusion`, `mineur`,
+`validation_mineur`, `indexation`, `photo_indexation` du lot hors dépôt). À ranger dans un
+groupe de champs réservé au rôle éditorial, exclu du rôle du jeton du site :
+
+| Champ | Type | Rôle |
+| --- | --- | --- |
+| `editorial_validation` | enum `pending` / `validated` / `rejected` | Statut de validation éditoriale, distinct de `status` (publication technique) |
+| `publication_authorized` | boolean | Autorisation de publication (famille ou représentants légaux) — drapeau, la preuve reste hors CMS |
+| `photo_authorized` | boolean | Autorisation de diffusion de la photographie (famille, auteur, média) |
+| `indexing_authorized` | boolean, défaut `true` | Autorisation de référencement de la fiche ; `false` → `noindex`, hors sitemap |
+| `photo_indexing_authorized` | boolean, défaut `true` | `false` → photographie servie avec `X-Robots-Tag: noindex` |
+| `is_minor` | boolean | Personne mineure au moment des faits |
+| `minor_validation` | boolean | Validation éditoriale propre aux mineurs (intérêt de l'enfant, représentants légaux, risques) — requise si `is_minor` |
+| `last_verified` | date | Date de dernière vérification (déjà listée : seule cette date est publique) |
+| `authorization_note` | text | Qui a donné l'accord, quand, pour quoi — ou renvoi vers la pièce hors CMS |
+| `withdrawal_requested_at` | datetime, nullable | Demande de retrait reçue (traçabilité du délai de traitement) |
+
+`person_status` (situation de la personne) reste un champ **public**, distinct de ces statuts.
 | `event` | M2O → `migration_event`, nullable | Lien vers l'événement |
 
-L'API du site filtrerait `status = published`, `consent_confirmed = true`, `is_minor = false`,
-`suspended = false`, et ne demanderait que les champs publics.
+L'API du site filtrerait `status = published`, `editorial_validation = validated`,
+`publication_authorized = true`, `suspended = false`, et — pour une personne mineure —
+`minor_validation = true` (l'âge seul n'écarte plus une fiche) ; elle ne demanderait que les
+champs publics et n'exposerait des champs administratifs que leurs deux conséquences :
+`indexable: false` et `photo.indexable: false`. Le sitemap et les règles d'en-tête des
+photographies se calculeraient sur les mêmes drapeaux. Rien de ceci n'est développé.
 
 ### Portraits mis en avant sur le tableau de bord (bandeau « Les visages du drame »)
 

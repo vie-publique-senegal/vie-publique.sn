@@ -467,7 +467,7 @@ describe('sources', () => {
 describe('portraits : seuls les champs publics validés sortent', () => {
   const portraits = toPublicPortraits(demoPortraitRows);
 
-  it('écarte les fiches non validées, suspendues ou de mineurs', () => {
+  it('écarte les fiches non validées, suspendues, ou de mineur sans validation propre', () => {
     expect(portraits.map((p) => p.id)).toEqual(
       Array.from({ length: 9 }, (_, i) => `fiche-fictive-${i + 1}`),
     );
@@ -642,6 +642,7 @@ describe('portraits : seuls les champs publics validés sortent', () => {
         'evenementId',
         'id',
         'localite',
+        'miseAJour',
         'nomPublic',
         'photo',
         'signalement',
@@ -686,13 +687,21 @@ describe('fichier de travail → lot à valider : rien n’est publiable', () =>
     expect(toPublicPortraits(lot.map((row) => ({ ...row, validation: 'publie' })))).toEqual([]);
   });
 
-  it('vide de toute identité une personne mineure ou non identifiée', () => {
-    for (const row of lot.slice(1)) {
-      expect(row.mineur).toBe('oui');
-      expect(row.travail_nom_releve).toBe('');
-      expect(row.age).toBe('');
-      expect(row.source_url).toBe('');
-    }
+  it('marque une personne mineure sans l’écarter, et demande une validation propre', () => {
+    const minor = lot[1]!;
+    expect(minor.mineur).toBe('oui');
+    expect(minor.validation_mineur).toBe('');
+    expect(minor.travail_nom_releve).toBe('Enfant Fictif');
+    expect(minor.age).toBe('15 ans');
+    expect(minor.travail_a_verifier).toMatch(/validation éditoriale propre/);
+  });
+
+  it('ne prépare aucune fiche pour une personne sans nom relevé', () => {
+    const unnamed = lot[2]!;
+    expect(unnamed.travail_nom_releve).toBe('');
+    expect(unnamed.age).toBe('');
+    expect(unnamed.source_url).toBe('');
+    expect(unnamed.travail_a_verifier).toMatch(/non identifiée/);
   });
 
   it('ne reprend jamais une publication de réseau social comme source', () => {

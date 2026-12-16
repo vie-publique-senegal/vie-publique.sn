@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isPortraitSheetPath } from '#shared/migrations-privacy';
 import { SOCIAL_LINKS } from '~/config/social-links';
 import {
   MIGRATIONS_EXPLORE,
@@ -195,8 +196,35 @@ useSeoMeta({
 
 // Référencement : balise et en-tête robots décidés en un seul endroit
 // (`shared/migrations-seo.ts`). Pas de Disallow dans robots.txt : un robot doit pouvoir
-// lire le `noindex` des fiches nominatives.
+// lire le `noindex` d'une fiche que la rédaction n'ouvre pas aux moteurs.
 useMigrationsRobots();
+
+// Clarity et liens nominatifs. Le masquage (`data-clarity-mask`) vide le texte, la
+// photographie et l'adresse des liens dans l'enregistrement, mais Clarity note à part
+// l'adresse de tout lien CLIQUÉ, masqué ou non (code de clarity-js, lu le 16/12/2026).
+// On arrête donc l'enregistrement dès l'appui sur un lien de fiche, avant le clic ; s'il
+// n'y a finalement pas de navigation (nouvel onglet, appui annulé), il reprend.
+type ClarityWindow = { clarity?: (method: string) => void };
+let clarityResume: ReturnType<typeof setTimeout> | undefined;
+const guardSheetLink = (event: Event) => {
+  if (event instanceof KeyboardEvent && event.key !== 'Enter') return;
+  const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+  if (!link || !isPortraitSheetPath(new URL(link.href).pathname)) return;
+  const clarity = (window as unknown as ClarityWindow).clarity;
+  if (!clarity) return;
+  clarity('stop');
+  clearTimeout(clarityResume);
+  clarityResume = setTimeout(() => clarity('start'), 3000);
+};
+onMounted(() => {
+  window.addEventListener('pointerdown', guardSheetLink, true);
+  window.addEventListener('keydown', guardSheetLink, true);
+});
+onBeforeUnmount(() => {
+  clearTimeout(clarityResume);
+  window.removeEventListener('pointerdown', guardSheetLink, true);
+  window.removeEventListener('keydown', guardSheetLink, true);
+});
 
 useHead({
   htmlAttrs: { class: themeClass },

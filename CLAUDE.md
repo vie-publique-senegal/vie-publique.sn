@@ -122,10 +122,25 @@ Règles qui ne se devinent pas dans le code :
   ne s'appliquent PAS à cette section.
 - **Portraits : statut `signale`** = signalement daté repris tel quel, toujours affiché avec son
   mois (« Signalé sans nouvelles en octobre 2024 »), jamais comme la situation actuelle. Récit
-  facultatif : ne jamais en rédiger un pour remplir une fiche. Pas de fiche sans âge confirmé majeur.
+  facultatif : ne jamais en rédiger un pour remplir une fiche. Statuts toujours distingués
+  (`signale`, `disparu`, `decede`, `retrouve`) : **jamais un décès déduit d'une disparition**,
+  jamais un lieu, un âge, une date ou une circonstance inventés — titres et descriptions des
+  fiches passent par `portraitSeo()` / `portraitSituation()` (`shared/migrations-seo.ts`).
+- **Portraits : doctrine du 16/12/2026 — base documentaire publique.** « Les visages du drame »
+  doit pouvoir être trouvée par un proche, un témoin, un journaliste : l'annuaire, **chaque
+  fiche publiée** et sa photographie sont **indexables** et dans le sitemap ; noms complets,
+  adresses nominatives et textes alternatifs sont conservés ; pas de `data-nosnippet`. Le
+  `noindex` systématique des portraits et l'exclusion automatique des mineurs sont
+  **abrogés** : ne pas les rétablir. Exceptions décidées par la rédaction, fiche par fiche :
+  `indexation = non`, `photo_indexation = non` (seul `indexable: false` sort dans la donnée).
+- **Portraits : mineurs.** L'âge seul n'écarte plus une fiche. `mineur` reste obligatoire ; une
+  fiche `mineur = oui` n'est publiée qu'avec `validation_mineur = oui` (validation éditoriale
+  propre : intérêt de l'enfant, représentants légaux, risques). Jamais de publication
+  automatique d'un dossier de travail ; ne modifier aucun statut individuel sans justificatif.
 - **Portraits et événements** : uniquement des contenus validés, à travers les adaptateurs en
   liste blanche de `shared/migrations-editorial.ts`. Jamais de collecte sur les réseaux, jamais
-  de contact familial, de preuve d'accord ni de fiche de mineur dans le dépôt ou le HTML.
+  de contact familial, de preuve d'accord ni d'information administrative (validation, accord,
+  minorité, autorisations) dans le dépôt ou le HTML.
 - **Carte (section 05)** : trois vues dans l'ordre Départs au Sénégal (défaut) · Événements ·
   Route atlantique ; identifiants d'URL `vue=departs|evenements|route` inchangés. Zoom et
   déplacement par `d3-zoom` **chargé à la demande** dans `Map.vue` (pas de moteur cartographique,
@@ -167,7 +182,8 @@ Règles qui ne se devinent pas dans le code :
   affichées au-dessus) ; chaque photographie de portrait doit avoir sa vignette `<slug>-360.jpg`.
 - **Images de la section** dans `public/migrations-media/` — **jamais** `public/migrations/`,
   qui masquerait la route `/migrations` (même piège que `public/llms.txt`).
-- **Fiches de portrait** : `/migrations/visages/<slug>`, en `noindex` même après le lancement. Les données
+- **Fiches de portrait** : `/migrations/visages/<slug>`, indexables une fois publiées (404 pour
+  une fiche non publiée ou retirée — procédure de retrait dans la doc du module). Les données
   de travail du journaliste partenaire ne sont jamais importées telles quelles : lot préparé
   **hors dépôt** (`migrations:portraits:preparer`), publié seulement après validation.
 - **Prévisualisation privée des portraits** : `npm run migrations:preview-private` (dev local
@@ -176,17 +192,28 @@ Règles qui ne se devinent pas dans le code :
   ces données dans le dépôt.
 - **Référencement ouvert le 16/12/2026** (`MIGRATIONS_INDEXABLE = true`). Une seule règle :
   `migrationsRobots()` dans `shared/migrations-seo.ts`, appliquée par `useMigrationsRobots()`
-  (balise **et** en-tête `X-Robots-Tag`, toujours identiques). Indexables : `/migrations`,
-  `/migrations/ressources`, `/migrations/evenements` et les fiches d'événement documentées
-  (`isEventIndexable`) — **sur l'hôte public de production seulement**. **Jamais indexables** :
-  les fiches nominatives ; l'annuaire `/migrations/visages` reste en `noindex` tant que
-  `MIGRATIONS_FACES_INDEXABLE` vaut `false` (arbitrage éditorial). Pas de `Disallow` robots.txt
-  sur la section. Photos de portrait servies en `X-Robots-Tag: noindex` ; noms du tableau de
-  bord sous `data-nosnippet`. Adresse canonique **sans paramètre** sur chaque page (période,
-  carte, `compat`, `presentation`, `utm_*`), jamais de `noindex` sur ces variantes.
+  (balise **et** en-tête `X-Robots-Tag`, toujours identiques). Indexables **sur l'hôte public
+  de production seulement** : `/migrations`, `/migrations/ressources`, `/migrations/evenements`,
+  les fiches d'événement documentées (`isEventIndexable`), l'annuaire `/migrations/visages` et
+  les fiches de portrait publiées (`isPortraitIndexable`). Pas de `Disallow` robots.txt sur la
+  section. Adresse canonique **sans paramètre** sur chaque page (période, carte, `compat`,
+  `presentation`, `utm_*`), jamais de `noindex` sur ces variantes.
+- **Identités et outils tiers** (`shared/migrations-privacy.ts`) : l'adresse et le titre d'une
+  fiche portent un nom — bons pour les moteurs, **jamais transmis à GA4, Clarity ou au pixel
+  Meta**. (1) Une fiche est toujours un **document à part entière** : toute navigation depuis
+  ou vers une fiche est un chargement complet (`migrations-portrait-boundary.client.ts`) — ne
+  pas le retirer : la page vue automatique de GA4 ignore toute surcharge d'adresse en
+  navigation interne. (2) GA4 reçoit `/migrations/visages/portrait` et un titre générique,
+  posés avant la configuration du module (`migrations-analytics-identity.client.ts`, `enforce: 'pre'`). (3) Clarity
+  et le pixel Meta ne s'exécutent pas sur une fiche ; blocs nominatifs des pages collectives
+  sous `data-clarity-mask="true"`. (4) `Referrer-Policy: strict-origin` sur les fiches. Tout
+  nouvel outil tiers doit suivre la même règle.
 - **Données structurées de la section** : Vie Publique est `publisher`, **jamais `creator`**
   d'une donnée d'un tiers ; ni `license`, ni `distribution`, ni date inventées (champ absent
   de la donnée = propriété absente). Fil d'Ariane émis par la page (pas d'`<AppBreadcrumb>` ici).
+  Fiche de portrait = `Person` (nom, situation datée, photo, publications liées), **jamais
+  `ProfilePage`** (réservé par Google aux profils de créateurs affiliés au site), jamais de
+  date de naissance ou de décès.
 - **Mesure d'audience de la section** : uniquement par `useMigrationsAnalytics()` (liste fermée
   d'événements `migrations_*`, documentée) ; jamais de nom, d'identifiant de portrait ni de
   texte de recherche en paramètre ; jamais de mesure en continu (zoom, déplacement, souris).

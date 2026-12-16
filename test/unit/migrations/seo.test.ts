@@ -5,10 +5,25 @@ import { describe, expect, it } from 'vitest';
 import libraryJson from '../../../app/assets/data/migrations/bibliotheque.json';
 import eventsJson from '../../../app/assets/data/migrations/evenements.json';
 import portraitsIndex from '../../../app/assets/data/migrations/portraits-index.json';
+import portraitsJson from '../../../app/assets/data/migrations/portraits.json';
 import snapshotJson from '../../../app/assets/data/migrations/snapshot.json';
-import { toPublicEvents } from '../../../shared/migrations-editorial';
+import { toPublicEvents, toPublicPortraits } from '../../../shared/migrations-editorial';
+import {
+  DIRECTORY_SEARCH_PARAM,
+  IDENTIFYING_PAGE_JS,
+  PORTRAIT_ANALYTICS_PATH,
+  analyticsUrl,
+  isIdentifyingPage,
+  isPortraitSheetPath,
+} from '../../../shared/migrations-privacy';
 import {
   buildDashboardDataset,
+  buildFacesCollection,
+  buildPortraitPerson,
+  isPortraitIndexable,
+  portraitPhotoRobotsRules,
+  portraitSeo,
+  portraitSituation,
   buildEventsCollection,
   buildMigrationsBreadcrumb,
   buildResourcesGraph,
@@ -18,13 +33,20 @@ import {
   migrationsSitemapEntries,
   type MigrationsRobotsInput,
 } from '../../../shared/migrations-seo';
-import type { MigrationsLibrary, MigrationsSnapshot } from '../../../types/migrations';
+import type {
+  MigrationsLibrary,
+  MigrationsPortrait,
+  MigrationsPortraitCard,
+  MigrationsSnapshot,
+} from '../../../types/migrations';
 
 /**
  * Non-régression du référencement de l'Observatoire (ouvert le 16/12/2026).
  *
- * Deux accidents à empêcher : le retour du `noindex` sur les pages publiques, et
- * l'indexation d'une fiche nominative ou de l'annuaire des portraits. Ces tests lisent la
+ * Accidents à empêcher : le retour du `noindex` sur les pages publiques — annuaire et
+ * fiches de portrait compris depuis la doctrine du 16/12/2026 —, l'indexation d'une
+ * fiche non publiée ou que la rédaction n'ouvre pas aux moteurs, un titre qui déduirait
+ * un décès d'une disparition, et un nom transmis à un outil de mesure. Ces tests lisent la
  * règle (`shared/migrations-seo.ts`), la configuration et les données ; le HTML réellement
  * servi est contrôlé par `npm run migrations:seo-verifier`.
  */
@@ -34,10 +56,11 @@ const SITE = 'https://www.vie-publique.sn';
 const snapshot = snapshotJson as unknown as MigrationsSnapshot;
 const library = libraryJson as unknown as MigrationsLibrary;
 const events = toPublicEvents(eventsJson.evenements);
+const cards = portraitsIndex.portraits as MigrationsPortraitCard[];
+const sheets = portraitsJson.portraits as MigrationsPortrait[];
 
 const production: Omit<MigrationsRobotsInput, 'kind'> = {
   launched: true,
-  facesIndexable: false,
   siteIndexable: true,
   host: 'www.vie-publique.sn',
   canonicalHost: 'www.vie-publique.sn',
@@ -51,24 +74,17 @@ describe('référencement : configuration', () => {
     expect(config).toMatch(/export const MIGRATIONS_INDEXABLE = true;/);
   });
 
-  it('l’annuaire des portraits attend l’arbitrage éditorial', () => {
-    expect(config).toMatch(/export const MIGRATIONS_FACES_INDEXABLE = false;/);
-  });
-
-  it('le sitemap n’exclut plus la section, mais toujours les portraits', () => {
+  it('le sitemap n’exclut ni la section ni les portraits', () => {
     const exclude = nuxt.match(/exclude:\s*\[([\s\S]*?)\]/)?.[1] ?? '';
-    expect(exclude).toContain("'/migrations/visages'");
-    expect(exclude).toContain("'/migrations/visages/**'");
-    expect(exclude).not.toMatch(/'\/migrations'/);
-    expect(exclude).not.toMatch(/'\/migrations\/\*\*'/);
+    expect(exclude).not.toContain('migrations');
   });
 
-  it('seconde barrière : règles de route sur les portraits et leurs photographies', () => {
-    expect(nuxt).toMatch(/'\/migrations\/visages':\s*\{\s*robots:\s*'noindex, follow'/);
-    expect(nuxt).toMatch(/'\/migrations\/visages\/\*\*':\s*\{\s*robots:\s*'noindex, follow'/);
-    expect(nuxt).toMatch(
-      /'\/migrations-media\/portraits\/\*\*':\s*\{\s*headers:\s*\{\s*'X-Robots-Tag':\s*'noindex'/,
-    );
+  it('plus de noindex systématique : ni règle de route, ni drapeau, ni en-tête global des photos', () => {
+    expect(nuxt).not.toMatch(/'\/migrations\/visages[^']*':\s*\{\s*robots:/);
+    expect(nuxt).not.toMatch(/'\/migrations-media\/portraits\/\*\*'/);
+    expect(config).not.toContain('MIGRATIONS_FACES_INDEXABLE');
+    // L'exception se consigne fiche par fiche : les règles sont calculées depuis la donnée.
+    expect(nuxt).toContain('portraitPhotoRobotsRules(');
   });
 
   it('aucun Disallow robots.txt sur la section (un robot bloqué ne lit pas le noindex)', () => {
@@ -99,17 +115,18 @@ describe('référencement : règle robots', () => {
     expect(migrationsRobots({ ...production, kind: 'event', documented: true })).toBeNull();
   });
 
-  it('une fiche nominative n’est JAMAIS indexable, quel que soit le réglage', () => {
-    for (const facesIndexable of [false, true]) {
-      expect(migrationsRobots({ ...production, facesIndexable, kind: 'sheet' })).toBe(
-        'noindex, follow',
-      );
-    }
+  it('annuaire et fiches de portrait publiées sont indexables', () => {
+    expect(migrationsRobots({ ...production, kind: 'directory' })).toBeNull();
+    expect(migrationsRobots({ ...production, kind: 'sheet' })).toBeNull();
+    expect(migrationsRobots({ ...production, kind: 'sheet', documented: true })).toBeNull();
   });
 
-  it('l’annuaire reste en noindex tant que l’arbitrage n’est pas rendu', () => {
-    expect(migrationsRobots({ ...production, kind: 'directory' })).toBe('noindex, follow');
-    expect(migrationsRobots({ ...production, facesIndexable: true, kind: 'directory' })).toBeNull();
+  it('une fiche que la rédaction n’ouvre pas aux moteurs reste en noindex', () => {
+    expect(migrationsRobots({ ...production, kind: 'sheet', documented: false })).toBe(
+      'noindex, follow',
+    );
+    expect(isPortraitIndexable({})).toBe(true);
+    expect(isPortraitIndexable({ indexable: false })).toBe(false);
   });
 
   it('une fiche d’événement trop mince reste en noindex', () => {
@@ -142,6 +159,8 @@ describe('référencement : sitemap', () => {
     snapshotDate: snapshot.dateConsolidation,
     libraryDate: library.dateConsolidation,
     events,
+    portraits: cards,
+    portraitsDate: portraitsIndex.dateActualisation,
   });
   const locs = entries.map((entry) => entry.loc);
 
@@ -154,11 +173,58 @@ describe('référencement : sitemap', () => {
     for (const event of sheets) expect(locs).toContain(`/migrations/evenements/${event.slug}`);
   });
 
-  it('ne contient ni l’annuaire, ni aucune fiche nominative', () => {
-    expect(locs.some((loc) => loc.startsWith('/migrations/visages'))).toBe(false);
-    for (const portrait of portraitsIndex.portraits as { slug: string }[]) {
-      expect(locs.some((loc) => loc.includes(portrait.slug))).toBe(false);
+  it('contient l’annuaire et chaque fiche de portrait publiée et indexable, datée', () => {
+    expect(cards.length).toBeGreaterThan(0);
+    expect(locs).toContain('/migrations/visages');
+    for (const card of cards.filter(isPortraitIndexable)) {
+      const entry = entries.find((e) => e.loc === `/migrations/visages/${card.slug}`);
+      expect(entry?.lastmod).toBe(card.miseAJour);
     }
+    expect(locs.filter((loc) => loc.startsWith('/migrations/visages/'))).toHaveLength(
+      cards.filter(isPortraitIndexable).length,
+    );
+  });
+
+  it('une fiche retirée, non publiée ou fermée aux moteurs sort du sitemap', () => {
+    const [first, second, ...rest] = cards;
+    const after = migrationsSitemapEntries({
+      snapshotDate: snapshot.dateConsolidation,
+      libraryDate: library.dateConsolidation,
+      events,
+      // La première est retirée du lot ; la deuxième reste publiée, sans indexation.
+      portraits: [{ ...second!, indexable: false }, ...rest],
+    }).map((entry) => entry.loc);
+    expect(after).not.toContain(`/migrations/visages/${first!.slug}`);
+    expect(after).not.toContain(`/migrations/visages/${second!.slug}`);
+    expect(after).toContain(`/migrations/visages/${rest[0]!.slug}`);
+    // Sans aucune fiche, l'annuaire n'est pas proposé non plus.
+    expect(
+      migrationsSitemapEntries({
+        snapshotDate: snapshot.dateConsolidation,
+        libraryDate: library.dateConsolidation,
+        events,
+        portraits: [],
+      }).some((entry) => entry.loc.startsWith('/migrations/visages')),
+    ).toBe(false);
+  });
+
+  it('la photographie d’une fiche n’est proposée que si rien ne s’y oppose', () => {
+    const card = cards.find((c) => c.photo)!;
+    const entryOf = (portrait: MigrationsPortraitCard) =>
+      migrationsSitemapEntries({
+        snapshotDate: snapshot.dateConsolidation,
+        libraryDate: library.dateConsolidation,
+        events,
+        portraits: [portrait],
+      }).find((entry) => entry.loc.endsWith(`/${portrait.slug}`));
+    expect(entryOf(card)!.images?.[0]?.loc).toBe(card.photo!.src);
+    const closed = { ...card, photo: { ...card.photo!, indexable: false as const } };
+    expect(entryOf(closed)!.images).toBeUndefined();
+    expect(Object.keys(portraitPhotoRobotsRules([card]))).toEqual([]);
+    expect(portraitPhotoRobotsRules([closed])).toEqual({
+      [card.photo!.src]: { headers: { 'X-Robots-Tag': 'noindex' } },
+      [card.photo!.src.replace(/\.jpg$/, '-360.jpg')]: { headers: { 'X-Robots-Tag': 'noindex' } },
+    });
   });
 
   it('ne contient aucune adresse à paramètre', () => {
@@ -270,6 +336,8 @@ describe('référencement : données structurées', () => {
       'app/pages/migrations/ressources.vue',
       'app/pages/migrations/evenements/index.vue',
       'app/pages/migrations/evenements/[slug].vue',
+      'app/pages/migrations/visages/index.vue',
+      'app/pages/migrations/visages/[slug].vue',
     ]) {
       const source = read(page);
       const scripts = source.match(/type: 'application\/ld\+json'/g) ?? [];
@@ -282,11 +350,16 @@ describe('référencement : données structurées', () => {
 });
 
 describe('référencement : personnes privées et mesure d’audience', () => {
-  it('les noms du tableau de bord ne sont jamais repris en extrait', () => {
-    expect(read('app/components/Migrations/FacesBand.vue')).toMatch(/<section[^>]*data-nosnippet/);
-    expect(read('app/pages/migrations/index.vue')).toMatch(
-      /<MigrationsPortraitGrid[^>]*data-nosnippet/,
-    );
+  it('plus de `data-nosnippet` sur les noms : la rubrique doit pouvoir être trouvée', () => {
+    for (const file of [
+      'app/components/Migrations/FacesBand.vue',
+      'app/components/Migrations/PortraitGrid.vue',
+      'app/pages/migrations/index.vue',
+      'app/pages/migrations/visages/index.vue',
+      'app/pages/migrations/visages/[slug].vue',
+    ]) {
+      expect(read(file)).not.toContain('data-nosnippet');
+    }
   });
 
   it('aucun événement de mesure ne transmet un nom, un identifiant de portrait ou une recherche', () => {
@@ -324,5 +397,288 @@ describe('référencement : personnes privées et mesure d’audience', () => {
       if (!src?.startsWith('/migrations-media/evenements/')) continue;
       expect(existsSync(join(root, 'public', src.replace(/\.jpg$/, '-480.jpg')))).toBe(true);
     }
+  });
+});
+
+describe('fiches de portrait : titre, description, données structurées', () => {
+  const base: MigrationsPortrait = {
+    id: 'T-1',
+    slug: 'personne-fictive',
+    nomPublic: 'Personne Fictive',
+    statut: 'signale',
+    age: '31 ans',
+    dernieresNouvelles: '',
+    signalement: 'octobre 2024',
+    annee: 2024,
+    localite: null,
+    departDate: null,
+    departLieu: null,
+    recit: '',
+    chronologie: [],
+    photo: { src: '/migrations-media/portraits/personne-fictive.jpg', credit: 'crédit' },
+    liens: [],
+    sourcePublique: null,
+    miseAJour: '2026-12-13',
+    evenementId: null,
+  };
+
+  it('accorde la formule au statut réel, sans jamais déduire un décès', () => {
+    expect(portraitSituation(base)).toBe('Signalé sans nouvelles en octobre 2024');
+    expect(
+      portraitSituation({ ...base, statut: 'disparu', dernieresNouvelles: 'novembre 2023' }),
+    ).toBe('Sans nouvelles depuis novembre 2023');
+    expect(portraitSituation({ ...base, statut: 'decede' })).toBe('Décès confirmé');
+    expect(portraitSituation({ ...base, statut: 'retrouve' })).toBe('Contact rétabli');
+    for (const statut of ['signale', 'disparu', 'retrouve'] as const) {
+      const { title, description } = portraitSeo({
+        ...base,
+        statut,
+        dernieresNouvelles: 'novembre 2023',
+      });
+      expect(`${title} ${description}`).not.toMatch(/décès|décéd|mort|victime/i);
+    }
+  });
+
+  it('un signalement garde son mois et n’affirme rien d’aujourd’hui', () => {
+    const { title, description } = portraitSeo(base);
+    expect(title).toBe('Personne Fictive – Signalé sans nouvelles en octobre 2024');
+    expect(description).toContain('signalé sans nouvelles en octobre 2024');
+    expect(`${title} ${description}`).not.toMatch(/depuis/);
+  });
+
+  it('n’écrit que les champs présents : ni lieu, ni âge, ni date inventés', () => {
+    const bare = portraitSeo({ ...base, age: null });
+    expect(bare.description).toMatch(/^Personne Fictive : /);
+    expect(bare.description).not.toMatch(/Départ|Localité|\d ans/);
+    const full = portraitSeo({
+      ...base,
+      localite: 'Localité fictive',
+      departLieu: 'Ville fictive',
+      departDate: '30 octobre 2023',
+    });
+    expect(full.description).toContain('Localité d’origine : Localité fictive.');
+    // Signalement : le départ est « rapporté », pas établi.
+    expect(full.description).toContain('Départ rapporté : Ville fictive, 30 octobre 2023.');
+  });
+
+  it('chaque fiche publiée a un titre et une description qui lui sont propres', () => {
+    const seo = sheets.map((sheet) => portraitSeo(sheet));
+    expect(new Set(seo.map((s) => s.title)).size).toBe(sheets.length);
+    expect(new Set(seo.map((s) => s.description)).size).toBe(sheets.length);
+    for (const [i, sheet] of sheets.entries()) {
+      expect(seo[i]!.title.startsWith(`${sheet.nomPublic} – `)).toBe(true);
+      expect(/décès/i.test(seo[i]!.title)).toBe(sheet.statut === 'decede');
+    }
+  });
+
+  it('Person : rien que la fiche ne dise, et pas de ProfilePage', () => {
+    const person = buildPortraitPerson(
+      {
+        ...base,
+        liens: [
+          {
+            type: 'publication',
+            titre: 'Publication',
+            media: 'Média',
+            url: 'https://exemple.sn/a',
+          },
+        ],
+      },
+      { siteUrl: SITE, description: 'Signalé sans nouvelles en octobre 2024.' },
+    ) as any;
+    expect(person['@type']).toBe('Person');
+    expect(person.name).toBe('Personne Fictive');
+    expect(person.mainEntityOfPage).toBe(`${SITE}/migrations/visages/personne-fictive`);
+    expect(person.image).toBe(`${SITE}/migrations-media/portraits/personne-fictive.jpg`);
+    expect(person.subjectOf[0].url).toBe('https://exemple.sn/a');
+    for (const invented of [
+      'birthDate',
+      'deathDate',
+      'address',
+      'gender',
+      'nationality',
+      'homeLocation',
+    ]) {
+      expect(person).not.toHaveProperty(invented);
+    }
+    expect(JSON.stringify(person)).not.toContain('ProfilePage');
+    // Photographie fermée aux moteurs : absente des données structurées.
+    const closed = buildPortraitPerson(
+      { ...base, photo: { ...base.photo!, indexable: false } },
+      { siteUrl: SITE, description: '' },
+    ) as any;
+    expect(closed).not.toHaveProperty('image');
+  });
+
+  it('annuaire : la liste ne cite que les fiches indexables', () => {
+    const list = buildFacesCollection([cards[0]!, { ...cards[1]!, indexable: false }], {
+      siteUrl: SITE,
+      title: 't',
+      description: 'd',
+      updatedAt: '2026-12-13',
+    }) as any;
+    expect(list['@type']).toBe('CollectionPage');
+    expect(list.mainEntity.numberOfItems).toBe(1);
+    expect(list.mainEntity.itemListElement[0].url).toBe(
+      `${SITE}/migrations/visages/${cards[0]!.slug}`,
+    );
+  });
+
+  it('la fiche pose la règle robots, le fil d’Ariane, la date et le lien de retrait', () => {
+    const page = read('app/pages/migrations/visages/[slug].vue');
+    expect(page).toContain('useMigrationsRobots({ documented: isPortraitIndexable(portrait) })');
+    expect(page).toContain("key: 'ld-migrations-fil'");
+    expect(page).toContain('articleModifiedTime');
+    expect(page).toContain('<time :datetime="portrait.miseAJour">');
+    expect(page).toMatch(/to="\/contact"[^>]*>Demander une correction ou un retrait/);
+    expect(page).toContain('statusCode: 404');
+  });
+});
+
+describe('portraits : mineurs et autorisations', () => {
+  const row = {
+    id: 'T-9',
+    validation: 'publie',
+    accord_diffusion: 'oui',
+    mineur: 'non',
+    suspendu: 'non',
+    nom_public: 'Personne Fictive',
+    statut: 'signale',
+    signalement: 'octobre 2024',
+    mise_a_jour: '2026-12-13',
+    photo: 'personne-fictive.jpg',
+    photo_credit: 'crédit',
+  };
+
+  it('l’âge seul n’écarte plus personne : une fiche de mineur validée en propre est publiée', () => {
+    expect(toPublicPortraits([{ ...row, mineur: 'oui', validation_mineur: 'oui' }])).toHaveLength(
+      1,
+    );
+  });
+
+  it('sans validation éditoriale propre, une fiche de mineur n’est pas publiée', () => {
+    expect(toPublicPortraits([{ ...row, mineur: 'oui' }])).toEqual([]);
+    expect(toPublicPortraits([{ ...row, mineur: 'oui', validation_mineur: 'non' }])).toEqual([]);
+    // La colonne reste obligatoire : une fiche qui ne dit rien est incomplète.
+    expect(toPublicPortraits([{ ...row, mineur: '' }])).toEqual([]);
+  });
+
+  it('validation, accord et suspension gardent la main, mineur ou non', () => {
+    const minor = { ...row, mineur: 'oui', validation_mineur: 'oui' };
+    expect(toPublicPortraits([{ ...minor, validation: 'a-valider' }])).toEqual([]);
+    expect(toPublicPortraits([{ ...minor, accord_diffusion: '' }])).toEqual([]);
+    expect(toPublicPortraits([{ ...minor, suspendu: 'oui' }])).toEqual([]);
+  });
+
+  it('aucune information administrative ne sort : seule l’exception d’indexation est écrite', () => {
+    const [open] = toPublicPortraits([{ ...row, mineur: 'oui', validation_mineur: 'oui' }]);
+    expect(open).not.toHaveProperty('indexable');
+    expect(open!.photo).not.toHaveProperty('indexable');
+    expect(JSON.stringify(open)).not.toMatch(/mineur|validation|accord/);
+    const [closed] = toPublicPortraits([{ ...row, indexation: 'non', photo_indexation: 'non' }]);
+    expect(closed!.indexable).toBe(false);
+    expect(closed!.photo!.indexable).toBe(false);
+  });
+
+  it('les données publiées ne portent aucune colonne administrative', () => {
+    expect(JSON.stringify(portraitsJson.portraits)).not.toMatch(
+      /"(mineur|validation|validation_mineur|accord_diffusion|suspendu|indexation)"/,
+    );
+  });
+});
+
+describe('outils de mesure : aucune identité transmise', () => {
+  const O = SITE;
+
+  it('reconnaît une fiche nominative, jamais l’annuaire', () => {
+    expect(isPortraitSheetPath('/migrations/visages/prenom-nom')).toBe(true);
+    expect(isPortraitSheetPath('/migrations/visages/prenom-nom/?x=1')).toBe(true);
+    expect(isPortraitSheetPath('/migrations/visages')).toBe(false);
+    expect(isPortraitSheetPath('/migrations/visages/')).toBe(false);
+    expect(isPortraitSheetPath('/migrations/evenements/prenom-nom')).toBe(false);
+  });
+
+  it('remplace l’adresse d’une fiche par un chemin générique, campagne conservée', () => {
+    expect(analyticsUrl(`${O}/migrations/visages/prenom-nom`, O)).toBe(
+      `${O}${PORTRAIT_ANALYTICS_PATH}`,
+    );
+    expect(analyticsUrl(`${O}/migrations/visages/prenom-nom?utm_source=wa&compat=1#recit`, O)).toBe(
+      `${O}${PORTRAIT_ANALYTICS_PATH}?utm_source=wa`,
+    );
+    for (const slug of cards.map((card) => card.slug)) {
+      expect(analyticsUrl(`${O}/migrations/visages/${slug}`, O)).not.toContain(slug);
+    }
+  });
+
+  it('retire la recherche par nom de l’adresse de l’annuaire', () => {
+    expect(analyticsUrl(`${O}/migrations/visages?nom=Prenom+Nom&annee=2024`, O)).toBe(
+      `${O}/migrations/visages?annee=2024`,
+    );
+    expect(isIdentifyingPage('/migrations/visages', '?nom=Prenom')).toBe(true);
+    expect(isIdentifyingPage('/migrations/visages', '?annee=2024')).toBe(false);
+    // Jamais un nom de paramètre que GA4 lit comme une recherche du site.
+    expect(['q', 's', 'search', 'query', 'keyword']).not.toContain(DIRECTORY_SEARCH_PARAM);
+    expect(read('app/pages/migrations/visages/index.vue')).toContain("queryValue('nom')");
+  });
+
+  it('laisse intactes les autres adresses, du site ou d’ailleurs', () => {
+    for (const url of [
+      `${O}/migrations?periode=2026`,
+      `${O}/migrations/visages`,
+      'https://x.com/a/status/1',
+      '',
+    ]) {
+      expect(analyticsUrl(url, O)).toBe(url);
+    }
+  });
+
+  it('la condition du chargeur Clarity suit la même règle', () => {
+    const blocked = (pathname: string, search = '') =>
+      new Function('location', `return ${IDENTIFYING_PAGE_JS}`)({ pathname, search }) as boolean;
+    expect(blocked('/migrations/visages/prenom-nom')).toBe(true);
+    expect(blocked('/migrations/visages', '?nom=x')).toBe(true);
+    expect(blocked('/migrations/visages')).toBe(false);
+    expect(blocked('/migrations')).toBe(false);
+    expect(blocked('/')).toBe(false);
+    expect(read('nuxt.config.ts')).toContain('if(${IDENTIFYING_PAGE_JS})return;');
+  });
+
+  it('une fiche n’est jamais atteinte ni quittée par navigation interne', () => {
+    const guard = read('app/plugins/migrations-portrait-boundary.client.ts');
+    expect(guard).toContain('isPortraitSheetPath(to.path)');
+    expect(guard).toContain('isPortraitSheetPath(from.path)');
+    expect(guard).toContain('window.location.assign(to.fullPath)');
+  });
+
+  it('GA4 est réglé avant la configuration du module ; le pixel Meta ne démarre pas sur une fiche', () => {
+    const identity = read('app/plugins/migrations-analytics-identity.client.ts');
+    // Avant le greffon de nuxt-gtag, qui met `config` en file dès le démarrage.
+    expect(identity).toContain("enforce: 'pre'");
+    expect(identity).toContain('options.config = { ...options.config, ...neutral }');
+    expect(identity).toContain("})('set', neutral)");
+    expect(identity).toContain('page_location: pageLocation');
+    expect(identity).toContain('page_referrer: pageReferrer');
+    expect(identity).toContain('page_title: PORTRAIT_ANALYTICS_TITLE');
+    expect(read('app/plugins/analytics-idle.client.ts')).toMatch(
+      /fbPixelId && !w\.fbq && !identifying/,
+    );
+  });
+
+  it('la provenance d’une fiche se réduit à l’origine', () => {
+    expect(read('nuxt.config.ts')).toMatch(
+      /'\/migrations\/visages\/\*\*':\s*\{\s*security:\s*\{\s*headers:\s*\{\s*referrerPolicy:\s*'strict-origin'/,
+    );
+  });
+
+  it('les blocs nominatifs des pages collectives sont masqués dans Clarity', () => {
+    for (const file of [
+      'app/components/Migrations/FacesBand.vue',
+      'app/components/Migrations/PortraitGrid.vue',
+      'app/components/Migrations/Explorer.vue',
+      'app/pages/migrations/evenements/[slug].vue',
+    ]) {
+      expect(read(file)).toContain('data-clarity-mask="true"');
+    }
+    expect(read('app/layouts/migrations.vue')).toContain("clarity('stop')");
   });
 });

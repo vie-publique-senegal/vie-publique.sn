@@ -6,6 +6,8 @@ import { migrationsSitemapEntries } from '#shared/migrations-seo';
 import { toPublicEvents } from '#shared/migrations-editorial';
 import migrationsLibrary from '~~/app/assets/data/migrations/bibliotheque.json';
 import migrationsEvents from '~~/app/assets/data/migrations/evenements.json';
+import migrationsPortraits from '~~/app/assets/data/migrations/portraits-index.json';
+import type { MigrationsPortraitCard } from '~~/types/migrations';
 import migrationsSnapshot from '~~/app/assets/data/migrations/snapshot.json';
 
 export default defineSitemapEventHandler(async () => {
@@ -13,18 +15,21 @@ export default defineSitemapEventHandler(async () => {
 
   // Observatoire des migrations : pages générales et fiches d'événement référencées,
   // avec leur vraie date (consolidation des données, dernier bilan d'une fiche). Données
-  // locales : aucune dépendance au CMS. Jamais l'annuaire des portraits ni une fiche
-  // nominative (règle : `shared/migrations-seo.ts`).
+  // locales : aucune dépendance au CMS. L'annuaire des portraits et les fiches publiées
+  // et indexables y figurent, avec leur photographie (règle : `shared/migrations-seo.ts`).
   try {
     const entries = migrationsSitemapEntries({
       snapshotDate: migrationsSnapshot.dateConsolidation,
       libraryDate: migrationsLibrary.dateConsolidation,
       events: toPublicEvents(migrationsEvents.evenements),
+      portraits: migrationsPortraits.portraits as MigrationsPortraitCard[],
+      portraitsDate: migrationsPortraits.dateActualisation,
     });
     for (const entry of entries) {
       urls.push({
         loc: entry.loc,
         ...(entry.lastmod && { lastmod: entry.lastmod }),
+        ...(entry.images && { images: entry.images }),
         changefreq: 'weekly',
         priority: entry.loc === '/migrations' ? 0.9 : 0.7,
       });

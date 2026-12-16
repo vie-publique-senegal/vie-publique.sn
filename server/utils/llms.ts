@@ -351,6 +351,7 @@ export const buildLlmsSections = (siteUrl: string, stats: LlmsStats): string => 
 - [${MIGRATIONS_NAME}](${siteUrl}/migrations) : tableau de bord de la migration irrégulière au Sénégal et de la route atlantique vers les îles Canaries — arrivées aux Canaries, décès et disparitions documentés, départs signalés du littoral sénégalais, carte et chronologie. Chaque chiffre est donné avec sa période et sa source ; les sources ne sont jamais additionnées entre elles
 - [Sources et méthodologie](${siteUrl}/migrations/ressources) : rapports et jeux de données utilisés (ministère espagnol de l'Intérieur, CILMI, OIM, Caminando Fronteras, Frontex, HCR), organismes producteurs, méthode de lecture des chiffres, glossaire
 - [Chronologie des événements](${siteUrl}/migrations/evenements) : naufrages, secours en mer et pirogues sans nouvelles au départ du Sénégal, chacun avec ses sources
+- [Les visages du drame](${siteUrl}/migrations/visages) : base documentaire sur des personnes parties vers les Canaries et dont les proches sont sans nouvelles — une fiche par personne, publiée avec l'accord de la famille, avec la date du signalement et les sources ; un signalement n'est jamais présenté comme un décès
 
 ## Élections
 

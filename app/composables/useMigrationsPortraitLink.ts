@@ -34,7 +34,8 @@ export function useMigrationsPrivateLoader() {
   return () =>
     $fetch<{
       portraits: import('~~/types/migrations').MigrationsPortrait[];
-      ecartees: { mineur: number; retrait: number };
+      ecartees: { sansNom: number; retrait: number };
+      mineurs: number;
       total: number;
     }>(`${origin}/__migrations-prive/portraits.json`, { cache: 'no-store' });
 }

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { PORTRAIT_SITUATION } from '#shared/migrations-editorial';
-import { MIGRATIONS_PATHS, MIGRATIONS_TITLE_TEMPLATE } from '~/config/migrations';
+import { buildFacesCollection, buildMigrationsBreadcrumb } from '#shared/migrations-seo';
+import { MIGRATIONS_NAME, MIGRATIONS_PATHS, MIGRATIONS_TITLE_TEMPLATE } from '~/config/migrations';
 
 /**
  * Annuaire des portraits — `/migrations/visages`.
  *
  * Seules les fiches PUBLIÉES y figurent : validées, avec l'accord de diffusion de
- * la famille, sans mineur identifiable (voir toPublicPortraits). La page charge
+ * la famille (voir toPublicPortraits). Page indexable : c'est l'entrée de la base
+ * documentaire, celle qu'un proche doit pouvoir trouver. La page charge
  * les CARTES des portraits, jamais leurs récits (ils restent dans les fiches).
  *
  * La galerie n'est ni un bilan, ni une liste exhaustive des personnes disparues :
@@ -23,7 +25,9 @@ const queryValue = (key: string) => {
   const raw = route.query[key];
   return typeof raw === 'string' ? raw : '';
 };
-const search = ref(queryValue('q'));
+// Recherche par nom : paramètre `nom`, et non `q` — GA4 émet de lui-même un événement de
+// recherche (avec le texte saisi) pour tout paramètre `q`, `s`, `search`, `query`, `keyword`.
+const search = ref(queryValue('nom'));
 const year = ref(queryValue('annee'));
 const place = ref(queryValue('localite'));
 const status = ref(queryValue('situation') in PORTRAIT_SITUATION ? queryValue('situation') : '');
@@ -63,9 +67,38 @@ useSeoMeta({
   twitterTitle: seoTitle,
   twitterDescription: seoDescription,
 });
+// Données structurées : jamais pour l'aperçu de développement (fiches fictives ou en attente).
+const structured =
+  demo || priv
+    ? []
+    : [
+        {
+          key: 'ld-migrations-fil',
+          type: 'application/ld+json',
+          innerHTML: JSON.stringify(
+            buildMigrationsBreadcrumb(siteUrl, [
+              { name: MIGRATIONS_NAME, path: MIGRATIONS_PATHS.dashboard },
+              { name: 'Les visages du drame', path: MIGRATIONS_PATHS.faces },
+            ]),
+          ),
+        },
+        {
+          key: 'ld-migrations-visages',
+          type: 'application/ld+json',
+          innerHTML: JSON.stringify(
+            buildFacesCollection(portraits, {
+              siteUrl,
+              title: seoTitle,
+              description: seoDescription,
+              updatedAt,
+            }),
+          ),
+        },
+      ];
 useHead({
   titleTemplate: MIGRATIONS_TITLE_TEMPLATE,
   link: [{ rel: 'canonical', href: `${siteUrl}${MIGRATIONS_PATHS.faces}` }],
+  script: structured,
 });
 </script>
 
@@ -77,8 +110,9 @@ useHead({
         <strong>Prévisualisation privée</strong> · {{ portraits.length }} fiches en cours de
         validation, lues dans le dossier hors dépôt. Rien n’est publié ni publiable en l’état.
         <template v-if="excluded">
-          Écartées : {{ excluded.mineur }} (mineur ou enfant mentionné), {{ excluded.retrait }}
-          (retrait à vérifier).
+          Écartées : {{ excluded.sansNom }} (sans nom relevé), {{ excluded.retrait }} (retrait à
+          vérifier). {{ excluded.mineurs }} fiche(s) de mineur ou mentionnant un enfant : validation
+          éditoriale propre requise.
         </template>
       </p>
       <p v-else-if="demo" class="obs-directory-demo" role="status">

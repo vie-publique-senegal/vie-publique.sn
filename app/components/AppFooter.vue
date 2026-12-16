@@ -5,7 +5,17 @@ import { SOURCE_CODE_LABEL, SOURCE_CODE_URL } from '~/config/source-code';
 const currentYear = new Date().getFullYear();
 
 const linksSocial = MAIN_FOOTER_SOCIAL_LINKS;
-const links = [
+const links: { label: string; to: string; external?: boolean; prefetch?: boolean }[] = [
+  {
+    // Lien permanent vers l'Observatoire des migrations irrégulières (maillage interne :
+    // la section n'était liée depuis aucune page indexable). Sans préchargement : son
+    // tableau de bord est lourd et ne doit pas être téléchargé depuis chaque page du site.
+    // Libellé court demandé pour ce pied de page (16/12/2026) ; dans la section elle-même, le
+    // nom complet vient toujours de `MIGRATIONS_NAME`.
+    label: 'Observatoire des migrations',
+    to: '/migrations',
+    prefetch: false,
+  },
   {
     label: 'À Propos',
     to: '/a-propos/qui-sommes-nous',
@@ -62,12 +72,16 @@ const links = [
 
     <!-- Footer Links Row -->
     <div class="flex flex-col items-center justify-center gap-4 md:flex-row lg:gap-6">
-      <ul class="flex flex-col items-center gap-4 md:flex-row lg:gap-6">
+      <!-- Sept liens : la rangée passe à la ligne entre deux liens, jamais au milieu d'un libellé -->
+      <ul
+        class="flex flex-col items-center gap-4 md:flex-row md:flex-wrap md:justify-center md:gap-y-2 lg:gap-x-6"
+      >
         <li v-for="link in links" :key="link.label">
           <ULink
             :to="link.to"
             :external="link.external"
-            class="text-sm text-gray-500 underline hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
+            :prefetch="link.prefetch"
+            class="whitespace-nowrap text-sm text-gray-500 underline hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
           >
             {{ link.label }}
           </ULink>

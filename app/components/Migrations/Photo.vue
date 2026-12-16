@@ -38,10 +38,18 @@ const src = computed(() =>
  * l'original à un écran qui n'en a pas besoin.
  */
 const LOCAL = /^\/migrations-media\/photos\/(.+)\.jpg$/;
+/**
+ * Portraits : chaque photographie a sa vignette de 360 px (`<slug>-360.jpg`, contrôlée par un
+ * test). Les grilles (annuaire, section 07) n'ont pas besoin de l'original, haut de 1 000 px
+ * et large d'environ 700 px ; la fiche, elle, le reçoit toujours sur un écran dense.
+ */
+const PORTRAIT = /^(\/migrations-media\/portraits\/[^/]+)\.jpg$/;
 const srcset = computed(() => {
   if (!props.photo) return undefined;
   if (isCms.value)
     return WIDTHS.map((w) => `${useCmsImage(props.photo!.src, 75)}&width=${w} ${w}w`).join(', ');
+  if (PORTRAIT.test(props.photo.src))
+    return `${props.photo.src.replace(PORTRAIT, '$1-360.jpg')} 360w, ${props.photo.src} 700w`;
   const width = 'width' in props.photo ? props.photo.width : null;
   return LOCAL.test(props.photo.src) && width
     ? [

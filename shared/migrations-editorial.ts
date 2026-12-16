@@ -30,6 +30,7 @@ type Raw = Record<string, unknown>;
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 const textOrNull = (value: unknown): string | null => text(value) || null;
 const yes = (value: unknown): boolean => /^(oui|true|1)$/i.test(text(value));
+const no = (value: unknown): boolean => /^(non|false|0)$/i.test(text(value));
 const httpsOrNull = (value: unknown): string | null => {
   const url = text(value);
   if (!/^https:\/\//.test(url)) return null;
@@ -88,8 +89,18 @@ const lines = (value: unknown): string[][] =>
 
 /**
  * Fiches publiables d'un lot brut. Une fiche est écartée si elle n'est pas
- * validée, si l'accord de diffusion n'est pas acquis, si elle est suspendue, si
- * elle concerne une personne mineure, ou s'il lui manque un champ public requis.
+ * validée, si l'accord de diffusion n'est pas acquis, si elle est suspendue, ou
+ * s'il lui manque un champ public requis.
+ *
+ * Minorité (doctrine du 16/12/2026) : l'âge seul n'écarte plus personne. La colonne
+ * `mineur` reste obligatoire (« oui » ou « non » : une fiche qui ne le dit pas est
+ * incomplète). Une fiche `mineur = oui` n'est publiée que si la rédaction a consigné
+ * une validation propre à ce cas — `validation_mineur = oui` : intérêt de l'enfant,
+ * accord des représentants légaux, risques examinés. Les pièces restent hors dépôt.
+ *
+ * Référencement : une fiche publiée est indexable, sauf `indexation = non` ; sa
+ * photographie est proposée aux moteurs d'images, sauf `photo_indexation = non`.
+ * Seule l'exception est écrite dans la donnée publique (`indexable: false`).
  * Le récit est facultatif : sans récit, la fiche ne montre que les faits validés.
  */
 export function toPublicPortraits(rows: Raw[]): MigrationsPortrait[] {
@@ -102,8 +113,9 @@ export function toPublicPortraits(rows: Raw[]): MigrationsPortrait[] {
     if (text(row.validation).toLowerCase() !== PUBLISHED) continue;
     if (!yes(row.accord_diffusion)) continue;
     if (yes(row.suspendu)) continue;
-    // Pas de fiche identifiable de mineur : champ vide ou autre que « non » = écartée.
-    if (text(row.mineur).toLowerCase() !== 'non') continue;
+    const minor = text(row.mineur).toLowerCase();
+    if (minor !== 'non' && minor !== 'oui') continue;
+    if (minor === 'oui' && !yes(row.validation_mineur)) continue;
 
     const nomPublic = text(row.nom_public);
     const statut = text(row.statut).toLowerCase() as MigrationsPortraitStatus;
@@ -147,7 +159,11 @@ export function toPublicPortraits(rows: Raw[]): MigrationsPortrait[] {
       // Une photo sans crédit n'est pas publiée.
       photo:
         photoSrc && photoCredit && /^[\w.-]+\.(jpe?g|png|webp)$/i.test(photoSrc)
-          ? { src: `/migrations-media/portraits/${photoSrc}`, credit: photoCredit }
+          ? {
+              src: `/migrations-media/portraits/${photoSrc}`,
+              credit: photoCredit,
+              ...(no(row.photo_indexation) && { indexable: false as const }),
+            }
           : null,
       liens: lines(row.liens)
         .map((cells): MigrationsPortraitLink | null => {
@@ -164,6 +180,7 @@ export function toPublicPortraits(rows: Raw[]): MigrationsPortrait[] {
           : null,
       miseAJour,
       evenementId: textOrNull(row.evenement_id),
+      ...(no(row.indexation) && { indexable: false as const }),
     });
   }
   return out;
@@ -188,6 +205,8 @@ export function toPortraitCard(portrait: MigrationsPortrait): MigrationsPortrait
     departLieu: portrait.departLieu,
     photo: portrait.photo,
     evenementId: portrait.evenementId,
+    miseAJour: portrait.miseAJour,
+    ...(portrait.indexable === false && { indexable: false as const }),
   };
 }
 
@@ -240,7 +259,10 @@ export const PORTRAIT_COLUMNS = [
   'validation',
   'accord_diffusion',
   'mineur',
+  'validation_mineur',
   'suspendu',
+  'indexation',
+  'photo_indexation',
   'nom_public',
   'slug',
   'statut',
@@ -289,8 +311,9 @@ const isPressUrl = (value: unknown): boolean => {
  *   - `validation` vaut « a-valider », `accord_diffusion` et `statut` restent vides
  *     (une ancienne publication ne dit rien de la situation actuelle) ;
  *   - le nom relevé va dans une colonne de travail, pas dans `nom_public` ;
- *   - une personne mineure, ou sans nom, est marquée `mineur = oui` et vidée de
- *     toute identité ;
+ *   - une personne mineure est marquée `mineur = oui` : sa fiche suit le même chemin
+ *     que les autres, avec une validation éditoriale propre (`validation_mineur`) ;
+ *   - une personne sans nom relevé n'a pas de fiche à préparer (ligne vide, annotée) ;
  *   - une publication sur un réseau social n'est jamais reprise comme source.
  * Le résultat est destiné à un fichier HORS dépôt, complété par le journaliste.
  */
@@ -306,7 +329,7 @@ export function fromWorkingSheet(rows: Raw[]): Record<string, string>[] {
       const name = pick(row, 'nom');
       const age = pick(row, 'âge') || pick(row, 'age');
       const years = /^\d+$/.test(age) ? Number(age) : null;
-      const minor = (years !== null && years < 18) || !name || /mineur/i.test(pick(row, 'repère'));
+      const minor = (years !== null && years < 18) || /mineur/i.test(pick(row, 'repère'));
       const press = [pick(row, 'source compl'), pick(row, 'publication'), pick(row, 'lien')].find(
         isPressUrl,
       );
@@ -315,11 +338,12 @@ export function fromWorkingSheet(rows: Raw[]): Record<string, string>[] {
       );
       out.id = id;
       out.validation = 'a-valider';
-      out.mineur = minor ? 'oui' : '';
-      if (minor) {
-        out.travail_a_verifier = 'Personne mineure ou non identifiée : ne pas diffuser.';
+      if (!name) {
+        out.travail_a_verifier = 'Personne non identifiée : pas de fiche sans nom confirmé.';
         return out;
       }
+      // Une minorité constatée est notée ; sinon la colonne reste à remplir par la rédaction.
+      out.mineur = minor ? 'oui' : '';
       out.age = years !== null ? `${years} ans` : age;
       out.depart_lieu = pick(row, 'départ');
       out.dernieres_nouvelles = pick(row, 'dernier contact');
@@ -329,7 +353,14 @@ export function fromWorkingSheet(rows: Raw[]): Record<string, string>[] {
       }
       out.travail_nom_releve = name;
       out.travail_repere = pick(row, 'repère');
-      out.travail_a_verifier = pick(row, 'contrôle');
+      out.travail_a_verifier = [
+        minor
+          ? 'Personne mineure : validation éditoriale propre requise (intérêt de l’enfant, accord des représentants légaux, risques) avant toute publication.'
+          : '',
+        pick(row, 'contrôle'),
+      ]
+        .filter(Boolean)
+        .join(' ');
       return out;
     })
     .filter((row): row is Record<string, string> => row !== null);

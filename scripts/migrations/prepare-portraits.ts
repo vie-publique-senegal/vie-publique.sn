@@ -11,7 +11,7 @@
  *   - le nom relevé reste en colonne de travail — `nom_public` est à remplir avec
  *     le nom autorisé par la famille ;
  *   - la situation actuelle n'est jamais déduite d'une ancienne publication ;
- *   - une personne mineure est marquée et vidée de toute identité ;
+ *   - une personne mineure est marquée `mineur = oui` : validation éditoriale propre requise ;
  *   - une publication de réseau social n'est jamais reprise comme source.
  * Le journaliste complète le lot, puis : npm run migrations:portraits -- <lot.csv>.
  */
@@ -48,5 +48,5 @@ writeFileSync(
 const minors = rows.filter((row) => row.mineur === 'oui').length;
 console.log(
   `✔ ${rows.length} fiche(s) à valider écrite(s) dans ${output} — aucune n'est publiable en l'état` +
-    (minors ? ` ; ${minors} marquée(s) « mineur », sans identité.` : '.'),
+    (minors ? ` ; ${minors} marquée(s) « mineur » : validation éditoriale propre requise.` : '.'),
 );
