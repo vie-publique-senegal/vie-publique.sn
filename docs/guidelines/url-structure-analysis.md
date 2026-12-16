@@ -425,12 +425,12 @@ Ce document recense **toutes les URLs** du projet, leur type, leur fonction et l
 
 ---
 
-## 🔀 3. ROUTES PROXY (Nitro routeRules)
+## 🔀 3. ROUTES PROXY (handlers Nitro)
 
 | Route | Cible | Cache | Description |
 |-------|-------|-------|-------------|
-| `/cms/**` | `cms.vie-publique.sn/assets/**` | 1 an (immutable) | Images & médias CMS |
-| `/docs/**` | `cms.vie-publique.sn/assets/**` | 24h | Documents CMS (PDF, etc.) |
+| `/cms/**` | `cms.vie-publique.sn/assets/**` | 30 j sur 2xx, `no-store` sur erreur | Images & médias CMS (`server/routes/cms/[...path].ts`) |
+| `/docs/**` | `cms.vie-publique.sn/assets/**` | 24h sur 2xx, `no-store` sur erreur | Documents CMS (`server/routes/docs/[...path].ts`) |
 | `/api/**` | - | no-cache | Headers API |
 
 ---

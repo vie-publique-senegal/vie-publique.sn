@@ -44,3 +44,9 @@ coverage/
 
 # Rapports du relevé global (scripts/releve-global.sh)
 .releve/
+
+# Clés de comptes de service — clés PRIVÉES, jamais dans le dépôt ni dans une image.
+# Le chemin se déclare dans le .env (CONSOLE_GOOGLE_CLE) ; le fichier reste ici, ignoré.
+keys/
+*.p12
+*-service-account*.json

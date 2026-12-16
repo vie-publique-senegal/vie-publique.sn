@@ -213,10 +213,14 @@ l'origine** sur toutes les réponses cachables. Conséquence constatée : le `no
 par Nitro sur `/sw.js` (routeRule) était réécrit en `max-age=14400` → chaque mise à jour du
 service worker (donc de la PWA et des apps mobiles) mettait **jusqu'à 4 h** à atteindre les
 utilisateurs. Avec « Respect Existing Headers », c'est l'application qui décide : assets
-`/_nuxt/**` et images `/cms/**` gardent leur `max-age` long explicite (routeRules), `sw.js`
+`/_nuxt/**` et images `/cms/**` gardent leur `max-age` long explicite (routeRules / handler `/cms`), `sw.js`
 son `no-cache`, et le HTML n'est pas caché navigateur (correct pour du SSR/SWR).
 ⚠️ Corollaire : toute nouvelle ressource statique doit définir son `Cache-Control` côté
 app (routeRules) — Cloudflare n'ajoute plus de valeur par défaut.
+⚠️ Second corollaire : Cloudflare respecte aussi le `Cache-Control` d'une **réponse
+d'erreur**. Un proxy ne doit poser son cache long que sur les 2xx (`proxyAsset()`,
+`server/utils/asset-proxy-cache.ts`) — sinon une 502 passagère reste figée en edge (incident
+`/cms` constaté au relevé du 16/12/2026).
 
 ---
 

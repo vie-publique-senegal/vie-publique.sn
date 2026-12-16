@@ -256,11 +256,9 @@ export default defineNuxtConfig({
     '/documents/**': { swr: 600 },
     '/conseil-des-ministres': { swr: 300 },
     '/conseil-des-ministres/**': { swr: 600 },
-    // Essayer routeRules en premier
-    '/cms/**': {
-      proxy: `${process.env.CMS_API_URL || 'https://cms.vie-publique.sn'}/assets/**`,
-      headers: { 'cache-control': 'max-age=31536000, immutable' },
-    },
+    // '/cms/**' : servi par server/routes/cms/[...path].ts. ⚠️ Ne PAS revenir à une
+    // routeRule proxy + `headers` : le cache d'un an s'appliquait AUSSI aux erreurs et
+    // Cloudflare figeait des 502 (305 k au relevé du 16/12/2026).
     // '/docs/**' : servi par server/routes/docs/[...path].ts (proxy + Link canonical
     // par fichier — une routeRule proxy ne permet que des headers statiques).
     // ⚠️ Pas de routeRule `cache-control` sur '/api/**' : les routes en

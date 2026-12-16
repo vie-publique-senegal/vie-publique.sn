@@ -59,7 +59,11 @@
    3. GA4 → Admin → Gestion des accès à la propriété → ajouter l'e-mail du compte de
       service en rôle **Lecteur** (l'accès aux données se donne DANS Analytics, pas en IAM) ;
    4. variable d'environnement **utilisateur** `GOOGLE_APPLICATION_CREDENTIALS` = chemin du
-      JSON, puis **redémarrer VS Code entièrement**.
+      JSON, puis **redémarrer VS Code entièrement**. Sur **macOS**, déclarer plutôt
+      `GOOGLE_APPLICATION_CREDENTIALS` (chemin absolu) dans le bloc `env` de
+      `.claude/settings.local.json` (non versionné) : le serveur MCP et
+      `scripts/gsc-report.mjs` lancés par Claude Code l'héritent. Une ligne dans `.env` ne
+      suffit pas (ni le MCP ni le script ne le lisent).
 
    ⚠️ « Connected » dans `/mcp` ne prouve PAS l'auth : ce serveur stdio démarre sans
    credentials et n'échoue qu'à l'appel des outils (« default credentials were not found »

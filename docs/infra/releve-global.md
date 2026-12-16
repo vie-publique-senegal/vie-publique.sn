@@ -70,8 +70,9 @@ C'est la garantie qu'aucun axe ne disparaît silencieusement d'un relevé à l'a
 > rapport **« Liens »** n'ont **aucune API** — ces deux compteurs resteront manuels quoi qu'on
 > fasse. Ne pas repartir en chercher une.
 >
-> **Bing Webmaster Tools** reste entièrement manuel (une API existe mais demande une clé
-> dédiée ; pas mis en place).
+> **Bing Webmaster Tools** : API utilisable depuis le 16/12/2026 avec la clé `bing_api_key`
+> du `.env` (`https://ssl.bing.com/webmaster/api.svc/json/<Méthode>?siteUrl=https://vie-publique.sn/&apikey=…`,
+> méthodes `GetRankAndTrafficStats`, `GetQueryStats`, `GetPageStats`, `GetCrawlStats`).
 
 ### 2.1 Sécurité — surface publique
 
@@ -269,6 +270,7 @@ ici — y renvoyer.
 | Date | Sessions/sem (GA4) | Part mobile | Bing sessions/sem | Canal IA sessions/sem | Cache hit ratio | Menaces WAF/sem |
 | --- | --- | --- | --- | --- | --- | --- |
 | 02/12/2026 | **24 330** | **57,6 %** | **1 953** | **902** (dont ChatGPT 851) | n/d | n/d |
+| 16/12/2026 | **22 294** (sem. 50) | **52,2 %** | **~2 070** | **~940** (ChatGPT 3 803 / 30 j) | **55,0 %** | **~4 350** |
 
 > Fenêtre : 7 jours glissants (GA4 property `vie-publique.sn`, fuseau Africa/Dakar).
 > Répartition des canaux : Organic Search 15 983 · Direct 3 614 · Organic Social 2 196 ·
@@ -286,6 +288,51 @@ ici — y renvoyer.
 > **Cache hit ratio et menaces WAF en `n/d`** : les MCP `cloudflare-graphql` et
 > `cloudflare-dns-analytics` demandent une autorisation OAuth, impossible en session non
 > interactive. À relever au prochain passage en session interactive (`/mcp`).
+
+> **Relevé du 16/12/2026** — GA4 et Search Console par API (compte de service
+> `ga-mcp-readonly`), Bing par l'API Webmaster, Cloudflare par `cloudflare-graphql`.
+> Colonnes Bing, IA et menaces = moyenne 30 j (16/11 → 15/12) ramenée à la semaine ; sessions =
+> semaine ISO 50 (07 → 13/12) ; part mobile et cache = 30 j.
+>
+> **GA4, 30 j contre les 30 j précédents** : sessions 101 347 (+19 %), utilisateurs 67 409
+> (+23 %), pages vues 289 072 (+17 %), engagement 58,3 % (−2 pts), durée moyenne 3 min 02.
+> Canaux : Organic Search 70 645 (+16 %) · Direct 17 461 (+47 %, voir ci-dessous) ·
+> Unassigned 5 937 · Organic Social 4 782 (+121 %) · AI Assistant 4 040 (+9 %) · Referral 364.
+> Sources : google 61 342 · bing 8 870 · launcher/PWA 5 125 (**80,7 % d'engagement**, le
+> meilleur public) · chatgpt.com 3 803 · t.co 1 981 · linkedin 929 · facebook (cumul) 1 523.
+> Sénégal 78 976 sessions sur 102 323.
+>
+> **Robots dans GA4 — à neutraliser pour lire la tendance.** La hausse du Direct est
+> surtout artificielle : Singapour 2 928 sessions directes (0,2 % d'engagement, 0,06 s),
+> Chine 530, une partie des États-Unis (2 770 à 19 s), pic du 16 au 19/11 (jusqu'à 1 227
+> directes/jour à 22 % d'engagement), `/documents/6757/…` (loi de 1974) en 493 entrées
+> directes à 1 % d'engagement. Le Direct Sénégal (7 675 sessions, 54 %, 3 min) est sain.
+> → Lire GA4 sur Sénégal + France ou en excluant Singapour / Chine. Hors robots, la
+> croissance des sessions est d'environ +15 %.
+> `/newsletter` : 1 131 entrées directes à 30 % d'engagement — source inconnue, baliser les
+> liens partagés (`utm_`).
+>
+> **Cloudflare, 30 j contre les 30 j précédents** : requêtes 14,51 M (+17 %), pages vues
+> edge 1,76 M (+14 %, robots compris), visiteurs uniques 384 k (+63 %, IP robots comprises),
+> transfert 5,05 To (+22 %), menaces 18 627 (−70 %). **Cache hit ratio 55 %, sous la cible
+> de 75 %.** Robots sur 7 j : Googlebot 38,5 k · bingbot 28,7 k · Claude 18,9 k ·
+> ChatGPT-User 7,7 k · OAI-SearchBot 6,8 k · Perplexity 2,4 k · GPTBot 1,3 k.
+>
+> **Incident corrigé : 502 figées en cache edge sur `/cms`.** 307 k réponses 502 en 30 j
+> (2,1 % des requêtes), dont **305 690 sur une seule image** `/cms/ca531146-…`, servies
+> **depuis le cache Cloudflare** (`cacheStatus: hit`) à des visiteurs au Sénégal, alors que
+> l'origine répondait 200. Pics les 19/11 (122 k) et 26/11 (111 k). Cause : la routeRule
+> `/cms/**` posait `max-age=31536000, immutable` sur toutes les réponses, erreurs comprises.
+> Correctif : handlers `server/routes/cms/[...path].ts` et `/docs` via `proxyAsset()`
+> (cache sur 2xx seulement, `no-store` sur erreur). **Côté Cloudflare, à faire à la main :**
+> purger l'URL de l'image, et ajouter une règle de cache qui ne garde aucune 5xx.
+> Autre 5xx : 15,6 k réponses 526 (certificat d'origine invalide) sur un sous-domaine
+> interne — sans effet sur le public.
+>
+> **Réponses IA (interfaces, 3 mois)** : Search Console « IA générative » 58,5 k clics pour
+> 910 k impressions (6,4 % de CTR), ~400 → ~950 clics/jour de mi-septembre à décembre.
+> Bing « AI Performance » : 140,5 k citations, ~700 → 3–4 k/jour, pages citées ~70 → ~300
+> (citations dans Copilot, pas des visites).
 
 ### 6.4 E-mail
 
@@ -312,6 +359,7 @@ ici — y renvoyer.
 | Date | GSC indexées | GSC exclues | CWV « bon » (mobile) | Bing indexées | Anomalies SSR |
 | --- | --- | --- | --- | --- | --- |
 | 02/12/2026 | n/d (sans API) | n/d (sans API) | n/d | n/d | 2 `BreadcrumbList` sur `/assemblee-nationale/deputes` |
+| 16/12/2026 | n/d (sans API) | n/d (sans API) | n/d | **38 826** (API Bing, 15/12) | non relevé |
 
 > Contrôles automatisables bons : 1 `<h1>`, 1 canonical et `robots` conformes sur les 4
 > gabarits testés, 9 fichiers publics en 200. Les colonnes GSC/Bing restent `n/d` faute d'API
@@ -322,6 +370,7 @@ ici — y renvoyer.
 | Date du relevé | Fenêtre | Clics | Impressions | CTR | Position moy. | Clics vs période précédente |
 | --- | --- | --- | --- | --- | --- | --- |
 | 02/12/2026 | 01/11 → 29/11 (28 j) | **62 577** | **1 683 196** | 3,72 % | 6,2 | **+10 %** |
+| 16/12/2026 | 15/11 → 13/12 (28 j) | **63 034** | **1 878 499** | 3,36 % | 6,5 | **+8 %** |
 
 > Premier relevé automatisé. Top requêtes : « vie publique sn » (pos. 1,0), « journal officiel
 > senegal » (1,6), « lfr 2026 senegal » (2,5), « nomination conseil des ministres » (4,9).
@@ -333,6 +382,19 @@ ici — y renvoyer.
 > recoupe la décision de ne pas tracker les PDF en analytics — GSC, lui, les voit ;
 > (2) `sitemap.xml` a été téléchargé le **25/11** contre le **30/11** pour `rss.xml` :
 > normal, mais un écart qui se creuserait mériterait un coup d'œil.
+
+> **Relevé du 16/12/2026.** Le CTR recule (3,72 → 3,36 %) et la position glisse (6,2 → 6,5)
+> pendant que les impressions montent : de nouvelles requêtes s'affichent en 1re page sans
+> être cliquées. Gisements de clics (position 5–7, CTR faible) : « conseil des ministres »
+> 22 553 impr. / pos. 6,7 / 445 clics · `/nomination-senegal` 53 229 impr. / pos. 6,2 /
+> 2 229 clics · `/documents/446/constitution-senegal` 21 467 impr. / pos. 6,1 / 691 clics →
+> retravailler titres et descriptions. Le PDF du règlement intérieur de l'Assemblée
+> (`/docs/…`, 968 clics) est la 4e page la plus cliquée.
+>
+> **Bing (API Webmaster)** : ~430 clics/sem début septembre → **2 114** semaine du 02/11 (pic,
+> réforme du Code du travail) → 1 528 semaine du 07/12. Exploration saine le 15/12 : 40 151
+> réponses 2xx, 6 en 5xx. Top pages : accueil, Journal officiel, dossier et lois du Code du
+> travail. Gisement : « joj dakar 2026 », 3 995 impr. en pos. 4,8 pour 34 clics.
 
 ### 6.6 Dépendances et erreurs
 

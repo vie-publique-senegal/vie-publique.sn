@@ -58,13 +58,11 @@ export default defineEventHandler(async (event) => {
   }
 
   const cmsBase = config.cmsApiUrl || 'https://cms.vie-publique.sn';
-  return proxyRequest(event, `${cmsBase}/assets/${path}`, {
-    onResponse(evt) {
-      // Même politique de cache que l'ancienne routeRule.
-      setResponseHeader(evt, 'cache-control', 'max-age=86400');
-      if (canonical) {
-        setResponseHeader(evt, 'Link', `<${canonical}>; rel="canonical"`);
-      }
-    },
+  // Cache 1 jour sur 2xx seulement ; une erreur n'est jamais mise en cache
+  // (cf. server/utils/asset-proxy-cache.ts).
+  return proxyAsset(event, `${cmsBase}/assets/${path}`, 'max-age=86400', (evt, status) => {
+    if (canonical && status >= 200 && status < 300) {
+      setResponseHeader(evt, 'Link', `<${canonical}>; rel="canonical"`);
+    }
   });
 });

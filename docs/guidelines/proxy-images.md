@@ -35,17 +35,7 @@ export default defineNuxtConfig({
     } : {}
   },
 
-  // Routes proxy pour la production (URL résolue au build depuis CMS_API_URL)
-  routeRules: {
-    '/cms/**': {
-      proxy: `${process.env.CMS_API_URL || 'https://cms.vie-publique.sn'}/assets/**`,
-      headers: { 'cache-control': 'max-age=31536000, immutable' }
-    },
-    '/docs/**': {
-      proxy: `${process.env.CMS_API_URL || 'https://cms.vie-publique.sn'}/assets/**`,
-      headers: { 'cache-control': 'max-age=86400' }
-    }
-  },
+  // En production : PAS de routeRule proxy pour /cms ni /docs (voir ci-dessous).
 
   image: {
     domains: ['localhost', 'vie-publique.sn', 'www.vie-publique.sn'],
@@ -92,6 +82,21 @@ export default defineEventHandler(async (event) => {
   return response._data
 })
 ```
+
+### Production : handlers `server/routes/cms/[...path].ts` et `server/routes/docs/[...path].ts`
+
+Les deux proxys passent par `proxyAsset()` (`server/utils/asset-proxy-cache.ts`) :
+
+| Route | Cache sur 2xx | Cache sur erreur |
+| --- | --- | --- |
+| `/cms/**` | `public, max-age=2592000` (30 j) | `no-store` |
+| `/docs/**` | `max-age=86400` (+ `Link` canonical) | `no-store` |
+
+⚠️ **Ne pas revenir à une routeRule `proxy` + `headers`** : ses en-têtes s'appliquent
+aussi aux réponses d'erreur. Avec `max-age=31536000, immutable`, une panne passagère de
+Directus faisait garder une 502 par Cloudflare — 305 690 réponses 502 servies depuis le
+cache edge pour une seule image au relevé du 16/12/2026 (`docs/infra/releve-global.md` §6.3).
+La query string (`?width=…&format=webp`) est transmise telle quelle à Directus.
 
 ## Utilisation
 
