@@ -22,6 +22,12 @@ const props = withDefaults(
     eager?: boolean;
     /** Masque légende et crédit (ils sont alors donnés à côté). */
     bare?: boolean;
+    /**
+     * Légende et crédit repliés derrière un bouton « Crédit photo », posé sur l'image.
+     * Pour les photos d'ambiance des sections seulement : jamais pour un portrait ni pour
+     * la photo d'un événement, dont la légende et la mention restent toujours visibles.
+     */
+    fold?: boolean;
   }>(),
   { ratio: '3/2', sizes: '(min-width: 1024px) 60vw, 100vw', placeholder: '', eager: false },
 );
@@ -65,7 +71,7 @@ const showPlaceholder = import.meta.dev && !!props.placeholder;
 </script>
 
 <template>
-  <figure v-if="photo" class="obs-photo">
+  <figure v-if="photo" class="obs-photo" :class="{ 'is-folded': fold && !bare }">
     <div class="obs-photo-frame" :style="{ aspectRatio: ratio }">
       <img
         :src="src"
@@ -79,7 +85,30 @@ const showPlaceholder = import.meta.dev && !!props.placeholder;
         :height="full?.height ?? undefined"
       />
     </div>
-    <figcaption v-if="!bare" class="obs-t3 mt-2 text-xs leading-relaxed">
+    <!-- Replié : un élément natif, qui s'ouvre sans JavaScript et au clavier -->
+    <div v-if="fold && !bare" class="obs-photo-fold">
+      <details>
+        <summary>Crédit photo</summary>
+        <p>
+          <span v-if="full?.legende" class="obs-t2 mr-1">{{ full.legende }}</span>
+          <span>Photo : {{ photo.credit }}</span>
+          <template v-if="full?.source">
+            ·
+            <a
+              v-if="full.sourceUrl"
+              :href="full.sourceUrl"
+              target="_blank"
+              rel="noopener"
+              class="obs-link"
+            >
+              {{ full.source }}<span class="sr-only"> (nouvel onglet)</span>
+            </a>
+            <template v-else>{{ full.source }}</template>
+          </template>
+        </p>
+      </details>
+    </div>
+    <figcaption v-else-if="!bare" class="obs-t3 mt-2 text-xs leading-relaxed">
       <span v-if="full?.legende" class="obs-t2 mr-1">{{ full.legende }}</span>
       <span>Photo : {{ photo.credit }}</span>
       <template v-if="full?.source">
@@ -120,6 +149,68 @@ const showPlaceholder = import.meta.dev && !!props.placeholder;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Crédit replié : une pastille dans le coin de l'image, le texte au clic. */
+.obs-photo.is-folded {
+  position: relative;
+}
+
+.obs-photo-fold {
+  position: absolute;
+  inset: auto 0.5rem 0.5rem;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.obs-photo-fold details {
+  max-width: 100%;
+  border-radius: 999px;
+  background: rgb(7 29 43 / 0.72);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  pointer-events: auto;
+}
+
+.obs-photo-fold details[open] {
+  border-radius: 8px;
+  background: rgb(7 29 43 / 0.9);
+}
+
+.obs-photo-fold summary {
+  display: flex;
+  width: fit-content;
+  min-height: 1.75rem;
+  align-items: center;
+  margin-left: auto;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.obs-photo-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.obs-photo-fold summary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.obs-photo-fold p {
+  padding: 0 0.7rem 0.55rem;
+  color: #e6edf0;
+}
+
+.obs-photo-fold p :is(span, a) {
+  color: inherit;
+}
+
+.obs-photo-fold p a {
+  text-decoration: underline;
 }
 
 .obs-photo-slot {

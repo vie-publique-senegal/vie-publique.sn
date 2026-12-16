@@ -107,6 +107,7 @@ useHead({
         sizes="(min-width: 1024px) 72rem, 100vw"
         eager
         class="mb-10"
+        fold
       />
       <MigrationsTimeline
         v-if="events.length"

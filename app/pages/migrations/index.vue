@@ -1064,6 +1064,7 @@ useHead({
               ratio="4/3"
               sizes="(min-width: 1024px) 34rem, 100vw"
               class="obs-sequence-photo"
+              fold
             />
           </div>
 
@@ -1202,6 +1203,7 @@ useHead({
                 ratio="3/2"
                 sizes="(min-width: 1024px) 30rem, 100vw"
                 class="obs-shore-photo"
+                fold
               />
             </div>
 
@@ -1533,6 +1535,7 @@ useHead({
             ratio="21/9"
             sizes="(min-width: 1024px) 60rem, 100vw"
             class="mb-8"
+            fold
           />
           <template v-if="portraits.selection.length">
             <DevOnly>
