@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatNumber } from '#shared/format';
 import { AUDIT_LABELS, MONTH_NAMES, expandMonths } from '#shared/migrations';
-import { yearEndCaveat } from '#shared/migrations-periods';
+import { formatStatPeriod, parseStatPeriod, yearEndCaveat } from '#shared/migrations-periods';
 import { buildMigrationsBreadcrumb, buildResourcesGraph } from '#shared/migrations-seo';
 import libraryJson from '~/assets/data/migrations/bibliotheque.json';
 import photosJson from '~/assets/data/migrations/photos.json';
@@ -40,6 +40,18 @@ const { snapshot, model } = useMigrationsData();
 const { arrivals, toll, departures, operations, embarkation } = model;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+// Documents du catalogue où les mêmes chiffres se lisent (référence d'origine inchangée).
+const alternativesOf = (doc: MigrationsLibrary['documents'][number]) =>
+  (doc.alternatives ?? []).flatMap((id) => library.documents.filter((d) => d.id === id));
+
+// Dernière année de la série des interceptions (année entière ou cumul en cours).
+const lastInterception = operations.persons.at(-1) ?? null;
+const lastInterceptionWhen = lastInterception
+  ? lastInterception.complete
+    ? `en ${lastInterception.year}`
+    : formatStatPeriod(parseStatPeriod(lastInterception.obs.periode), 'detaille').toLowerCase()
+  : '';
 
 const fold = (value: string) => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -392,6 +404,18 @@ useHead({
                       <dt>Limites</dt>
                       <dd>{{ doc.limites }}</dd>
                     </div>
+                    <div v-if="doc.alternatives?.length">
+                      <dt>Autre consultation</dt>
+                      <dd>
+                        <template v-for="(alt, i) in alternativesOf(doc)" :key="alt.id">
+                          {{ i ? ' ; ' : '' }}
+                          <a :href="alt.url" target="_blank" rel="noopener" class="obs-link">
+                            {{ alt.organisme }}{{ alt.publieLe ? `, ${alt.publieLe}` : '' }}
+                            <span class="sr-only"> : {{ alt.publication }} (nouvel onglet)</span>
+                          </a>
+                        </template>
+                      </dd>
+                    </div>
                   </dl>
                 </details>
               </div>
@@ -620,12 +644,15 @@ useHead({
                   {{ expandMonths(lastDeparture.periode).toLowerCase() }}. Cette observation est
                   partielle : elle ne donne pas le total des départs.
                 </p>
-                <p v-if="operations.arrested && operations.boats">
+                <p v-if="lastInterception">
                   <strong>Les interceptions</strong> sont des opérations des autorités sénégalaises
-                  : le CILMI recense {{ formatNumber(operations.arrested.value) }} personnes
-                  interpellées et {{ formatNumber(operations.boats.value) }} embarcations
-                  arraisonnées en {{ operations.year }}. Elles ne s’ajoutent pas aux départs
-                  signalés, qui excluent les départs empêchés.
+                  : {{ formatNumber(lastInterception.value) }} interceptions recensées
+                  {{ lastInterceptionWhen }}. Les sources ne disent pas si une personne interceptée
+                  plusieurs fois est comptée plusieurs fois. Une hausse peut traduire davantage de
+                  tentatives de départ comme des contrôles renforcés.
+                  <strong>Les embarcations arraisonnées</strong> sont comptées à part. Rien de tout
+                  cela ne s’ajoute aux départs signalés, qui excluent les départs empêchés, ni aux
+                  sauvetages, ni aux arrivées.
                 </p>
                 <p>
                   C’est pourquoi l’Observatoire ne soustrait jamais les départs des arrivées, et ne

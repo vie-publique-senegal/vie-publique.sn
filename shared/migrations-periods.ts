@@ -194,7 +194,9 @@ export function formatStatPeriod(period: StatPeriod, format: StatPeriodFormat = 
   const sameYear = a.y === b.y;
 
   if (format === 'detaille') {
-    const from = `${dayLabel(a.d)} ${MONTHS[a.m]}${sameYear ? '' : ` ${a.y}`}`;
+    // Deux jours du même mois : le mois n'est dit qu'une fois (« Du 1er au 24 novembre 2026 »).
+    const month = sameYear && a.m === b.m ? '' : ` ${MONTHS[a.m]}`;
+    const from = `${dayLabel(a.d)}${month}${sameYear ? '' : ` ${a.y}`}`;
     return `Du ${from} au ${dayLabel(b.d)} ${MONTHS[b.m]} ${b.y}`;
   }
   const abbr = period.publication === 'bulletin' ? BULLETIN_ABBR : ABBR;
@@ -205,7 +207,8 @@ export function formatStatPeriod(period: StatPeriod, format: StatPeriodFormat = 
       : `${cap(from)} – ${abbr[b.m]} ${b.y}`;
   }
   // Une borne qui tombe en cours de mois compte : les jours restent visibles.
-  const from = `${dayLabel(a.d)} ${ABBR[a.m]}${sameYear ? '' : ` ${a.y}`}`;
+  const fromMonth = sameYear && a.m === b.m ? '' : ` ${ABBR[a.m]}`;
+  const from = `${dayLabel(a.d)}${fromMonth}${sameYear ? '' : ` ${a.y}`}`;
   return `${from} – ${dayLabel(b.d)} ${ABBR[b.m]} ${b.y}`;
 }
 
@@ -280,4 +283,13 @@ export function reportStatusLabel(period: StatPeriod): string {
 /** Dernier jour couvert, pour classer des bilans par fraîcheur (AAAA-MM-JJ). */
 export function coverageEnd(period: StatPeriod): string {
   return period.end ?? (period.referenceYear !== null ? `${period.referenceYear}-12-31` : '');
+}
+
+/**
+ * Date d'arrêt d'un cumul, en clair : « 24 novembre 2026 » (ou « 24 nov. » en bref,
+ * sous une colonne dont l'année est déjà lisible). À faire précéder de « au ».
+ */
+export function cutoffLabel(end: string, short = false): string {
+  const { y, m, d } = parts(end);
+  return short ? `${dayLabel(d)} ${ABBR[m]}` : `${dayLabel(d)} ${MONTHS[m]} ${y}`;
 }

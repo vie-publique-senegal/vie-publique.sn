@@ -6,12 +6,18 @@ import {
   frontexRows,
   latestTollPeriod,
   monthSpanLabel,
+  OPERATION_READING,
   observationToRow,
+  operationRows,
+  periodYear,
 } from '#shared/migrations';
 import { countryCodeOf } from '#shared/migrations-countries';
 import { buildDashboardDataset, buildMigrationsBreadcrumb } from '#shared/migrations-seo';
 import {
+  cutoffLabel,
+  formatStatPeriod,
   monthRangeLabel,
+  parseStatPeriod,
   reportStatusLabel,
   shortStatPeriod,
   yearEndCaveat,
@@ -64,12 +70,90 @@ const signedPct1 = (pct: number) =>
 const absPct = (pct: number) => `${Math.abs(Math.round(pct))} %`;
 const rowsOf = (...values: (MigrationsValue | null | undefined)[]): MigrationsDataRow[] =>
   values.filter((v): v is MigrationsValue => Boolean(v)).map((v) => observationToRow(v.obs));
+// ─── Section 04 · interceptions des autorités sénégalaises ───
+// Tout vient du modèle : années, valeurs, date d'arrêt, part de la sous-période.
+const groupOfSource = (id: string) => snapshot.sources.find((s) => s.id === id)?.groupe ?? id;
+const detailedPeriod = (periode: string) => formatStatPeriod(parseStatPeriod(periode), 'detaille');
+const opsPartial = operations.persons.find((p) => !p.complete) ?? null;
+const opsCutoff = opsPartial?.end ? cutoffLabel(opsPartial.end) : null;
+const opsPeriod = operations.persons.length
+  ? opsCutoff
+    ? `${operations.persons[0]!.year} – ${opsCutoff}`
+    : `${operations.persons[0]!.year} – ${operations.persons.at(-1)!.year}`
+  : '';
+const opsItems = operations.persons.map((p) => ({
+  label: String(p.year),
+  value: p.value,
+  partial: !p.complete,
+  note: p.end ? `au ${cutoffLabel(p.end, true)}` : undefined,
+  hint: p.end ? `${detailedPeriod(p.obs.periode)}, année incomplète` : 'Année entière',
+}));
+// Lignes du tableau et du CSV : chacune dit sa place (retenue, confirmation, sous-ensemble).
+const opsRows = operationRows(operations);
+const opsFocus = operations.focus
+  ? {
+      periode: detailedPeriod(operations.focus.obs.periode),
+      value: operations.focus.value,
+      share: Math.round(operations.focus.sharePct),
+    }
+  : null;
+/** Mots de chaque organisme pour les personnes concernées, avec les périodes où il les emploie. */
+const opsWording = [...new Set(opsRows.map((r) => groupOfSource(r.idSource)))]
+  .map((groupe) => {
+    const own = opsRows.filter(
+      (r) =>
+        groupOfSource(r.idSource) === groupe &&
+        r.unite !== 'embarcations' &&
+        !r.lecture?.startsWith(OPERATION_READING.subset),
+    );
+    return {
+      groupe,
+      terms: [...new Set(own.map((r) => r.indicateur))]
+        .map((term) => {
+          const periods = own
+            .filter((r) => r.indicateur === term)
+            .map((r) => periodYear(r.periode));
+          return `« ${term.toLowerCase()} » (${[...new Set(periods)].join(', ')})`;
+        })
+        .join(', '),
+    };
+  })
+  .filter((w) => w.terms);
+const opsConfirmed = operations.persons
+  .filter((p) => p.confirmations.length)
+  .map((p) => ({
+    year: p.year,
+    value: p.value,
+    count: p.confirmations.length + 1,
+    groups: [...new Set([p.obs, ...p.confirmations].map((o) => groupOfSource(o.idSource)))].join(
+      ', ',
+    ),
+  }));
+const opsBoatsMissing = operations.boats.filter((b) => !b.point).map((b) => b.year);
+
 // Filtres locaux : lus dans l'URL de façon SYNCHRONE (rendu serveur correct sur un
 // lien partagé), puis gardés en mémoire. Un clic ne touche ni l'URL ni l'historique.
 const queryValue = (key: string) => {
   const raw = route.query[key];
   return typeof raw === 'string' ? raw : null;
 };
+// Étrangers parmi les personnes interpellées : part calculée depuis les deux valeurs publiées.
+const pct1 = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+const opsOrigin = operations.origin
+  ? {
+      year: operations.origin.year,
+      total: operations.origin.total.value,
+      foreigners: operations.origin.foreigners.value,
+      others: operations.origin.others,
+      foreignShare: pct1(operations.origin.foreignPct),
+      source: (() => {
+        const source = snapshot.sources.find(
+          (s) => s.id === operations.origin!.foreigners.obs.idSource,
+        );
+        return source ? source.organisme : '';
+      })(),
+    }
+  : null;
 const formatDate = (iso: string | null) =>
   iso
     ? new Date(iso).toLocaleDateString('fr-FR', {
@@ -1207,6 +1291,7 @@ useHead({
               <!-- Évolution par période -->
               <MigrationsFigure
                 id="fig-departs-signales"
+                class="xl:col-span-2"
                 method="arrivees-departs"
                 title="Départs signalés, par période"
                 :periode="`${expandMonths(departures[0]!.periode)} à ${expandMonths(departures.at(-1)!.periode).toLowerCase()}`"
@@ -1242,38 +1327,115 @@ useHead({
                 </template>
               </MigrationsFigure>
 
-              <!-- Opérations des autorités : une autre mesure, à part -->
+              <!-- Interceptions des autorités : une autre mesure, à part -->
               <MigrationsFigure
-                v-if="operations.arrested || operations.boats"
+                v-if="opsItems.length"
                 id="fig-operations"
+                class="xl:col-span-2"
                 method="arrivees-departs"
-                :title="`Opérations des autorités sénégalaises en ${operations.year}`"
-                subtitle="Interceptions recensées par le CILMI, distinctes des départs signalés"
-                :periode="operations.year"
-                unite="personnes ; embarcations"
-                :rows="rowsOf(operations.arrested, operations.boats)"
-                csv-name="observatoire-migrations-operations-senegal"
+                title="Les interceptions au Sénégal"
+                subtitle="Interceptions recensées par les autorités sénégalaises, par année. Une mesure distincte des départs signalés."
+                :periode="opsPeriod"
+                unite="interceptions ; embarcations"
+                :rows="opsRows"
+                csv-name="observatoire-migrations-interceptions-senegal"
               >
-                <dl class="obs-keys">
-                  <div v-if="operations.arrested">
-                    <dd class="obs-keys-num obs-num">
-                      {{ formatNumber(operations.arrested.value) }}
-                    </dd>
-                    <dt class="obs-keys-label">
-                      <MigrationsIcon name="people" />personnes interpellées
-                    </dt>
+                <div class="obs-ops">
+                  <MigrationsColumnChart
+                    :items="opsItems"
+                    :partial-legend="
+                      opsCutoff ? `Année en cours : chiffres arrêtés au ${opsCutoff}.` : undefined
+                    "
+                    tall
+                  />
+
+                  <!-- Étrangers parmi les personnes interpellées : une phrase, part calculée -->
+                  <p v-if="opsOrigin" class="obs-ops-origin">
+                    <strong class="obs-num">{{ opsOrigin.foreignShare }} %</strong>
+                    <span>
+                      des personnes interpellées en {{ opsOrigin.year }} étaient de nationalité
+                      étrangère, soit {{ formatNumber(opsOrigin.foreigners) }} personnes sur
+                      {{ formatNumber(opsOrigin.total) }}.
+                    </span>
+                  </p>
+
+                  <div class="obs-ops-side">
+                    <!-- Lecture éditoriale : la part est calculée depuis les deux valeurs publiées -->
+                    <p v-if="opsFocus" class="obs-ops-note">
+                      {{ opsFocus.periode }}, les autorités sénégalaises ont intercepté
+                      <strong class="obs-num">{{ formatNumber(opsFocus.value) }} personnes</strong>,
+                      soit <strong class="obs-num">{{ opsFocus.share }} %</strong> du total recensé
+                      depuis le début de l’année.
+                    </p>
+
+                    <!-- Embarcations : une autre unité, donc à part et en petit -->
+                    <div
+                      v-if="operations.boats.some((b) => b.point)"
+                      class="obs-rule mt-6 border-t pt-5"
+                    >
+                      <p class="obs-axis-title flex items-center gap-1.5">
+                        <MigrationsIcon name="boat" />Embarcations arraisonnées
+                      </p>
+                      <dl class="obs-ops-boats">
+                        <div v-for="b in operations.boats" :key="b.year">
+                          <dt class="obs-t2 text-sm">
+                            {{ b.year }}
+                            <span v-if="b.point?.end" class="obs-t3 text-xs">
+                              · au {{ cutoffLabel(b.point.end, true) }}
+                            </span>
+                          </dt>
+                          <dd v-if="b.point" class="obs-num obs-t1 text-2xl font-semibold">
+                            {{ formatNumber(b.point.value) }}
+                          </dd>
+                          <dd v-else class="obs-t3 text-sm leading-8">Non disponible</dd>
+                        </div>
+                      </dl>
+                    </div>
+
+                    <p class="obs-t3 mt-5 text-[13px] leading-relaxed">
+                      Une hausse des interceptions peut traduire à la fois davantage de tentatives
+                      de départ et des contrôles renforcés. Ces chiffres ne s’ajoutent ni aux
+                      départs signalés, ni aux arrivées aux Canaries.
+                    </p>
                   </div>
-                  <div v-if="operations.boats">
-                    <dd class="obs-keys-num obs-num">
-                      {{ formatNumber(operations.boats.value) }}
-                    </dd>
-                    <dt class="obs-keys-label">
-                      <MigrationsIcon name="boat" />embarcations arraisonnées
-                    </dt>
-                  </div>
-                </dl>
+                </div>
+
                 <template #method>
-                  <p>Valeurs relevées sur le site officiel du CILMI.</p>
+                  <p>
+                    Chaque source garde son vocabulaire :
+                    <template v-for="(w, i) in opsWording" :key="w.groupe">
+                      {{ i ? ' ; ' : '' }}{{ w.groupe }}, {{ w.terms }}</template
+                    >. Aucune ne précise si une personne interceptée plusieurs fois est comptée
+                    plusieurs fois : ces chiffres ne sont pas un nombre de personnes distinctes.
+                  </p>
+                  <p v-for="c in opsConfirmed" :key="c.year">
+                    {{ c.year }} : {{ c.count }} publications ({{ c.groups }}) donnent la même
+                    valeur, {{ formatNumber(c.value) }}. Elle n’est comptée qu’une fois.
+                  </p>
+                  <p v-if="opsOrigin">
+                    En {{ opsOrigin.year }}, {{ formatNumber(opsOrigin.foreigners) }} des
+                    {{ formatNumber(opsOrigin.total) }} personnes interpellées au Sénégal étaient
+                    des étrangers, soit {{ opsOrigin.foreignShare }} % ({{ opsOrigin.source }}). La
+                    source ne dit pas la nationalité des {{ formatNumber(opsOrigin.others) }} autres
+                    personnes : ce solde est calculé, il n’est pas un nombre de Sénégalais publié.
+                    Cette répartition ne vaut ni pour les départs, ni pour les arrivées aux
+                    Canaries, ni pour une autre année.
+                  </p>
+                  <p v-if="opsCutoff">
+                    L’année en cours s’arrête au {{ opsCutoff }} : elle n’est pas comparée en
+                    pourcentage aux années entières.
+                  </p>
+                  <p v-if="opsBoatsMissing.length">
+                    Embarcations arraisonnées : aucun chiffre publié pour
+                    {{ opsBoatsMissing.join(', ') }} dans les sources consultées. Une donnée non
+                    disponible n’est pas un zéro.
+                  </p>
+                  <p>
+                    Départs signalés par l’<MigrationsSigle s="OIM" />, interceptions des autorités,
+                    embarcations arraisonnées, sauvetages et arrivées aux Canaries ne mesurent pas
+                    la même chose. Les additionner ne donnerait pas le nombre de personnes qui ont
+                    tenté de partir.
+                  </p>
                 </template>
               </MigrationsFigure>
             </div>
@@ -2053,6 +2215,116 @@ useHead({
   color: var(--obs-ink-2);
   font-size: 0.875rem;
   line-height: 1.35;
+}
+
+/* Interceptions : lecture éditoriale (filet sable) et embarcations, en ligne compacte. */
+.theme-migrations .obs-ops-note {
+  border-left: 3px solid var(--obs-sand);
+  padding-left: 0.9rem;
+  color: var(--obs-ink);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.theme-migrations .obs-ops {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (min-width: 1024px) {
+  .theme-migrations .obs-ops {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.75rem 3.5rem;
+    align-items: center;
+  }
+}
+
+/* Deux colonnes : le graphique et les nationalités à gauche, la lecture à droite. */
+@media (min-width: 1024px) {
+  .theme-migrations .obs-ops > :first-child {
+    grid-column: 1;
+  }
+
+  .theme-migrations .obs-ops-origin {
+    grid-column: 1;
+  }
+
+  .theme-migrations .obs-ops-side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Mode présentation : le bloc tient dans l'écran, sans défilement. Le graphique est le
+   seul élément qui cède de la hauteur (jusqu'à 7rem), le texte garde sa taille. */
+html.obs-presenting #fig-operations.is-presented {
+  padding-block: clamp(0.75rem, 2vh, 2.5rem);
+}
+
+html.obs-presenting #fig-operations.is-presented > * {
+  flex: none;
+}
+
+html.obs-presenting #fig-operations.is-presented > .obs-ops {
+  flex: 0 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: 1rem;
+  align-items: stretch;
+}
+
+html.obs-presenting #fig-operations.is-presented .obs-ops > :first-child {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+html.obs-presenting #fig-operations.is-presented .obs-ops > :first-child > * {
+  flex: none;
+}
+
+html.obs-presenting #fig-operations.is-presented .obs-ops > :first-child > ul:first-child {
+  flex: 0 1 20rem;
+  height: auto;
+  min-height: 7rem;
+}
+
+html.obs-presenting #fig-operations.is-presented .obs-ops-side {
+  align-self: center;
+}
+
+html.obs-presenting #fig-operations.is-presented .obs-figure-caption {
+  margin-bottom: 0.75rem;
+}
+
+html.obs-presenting #fig-operations.is-presented .obs-figure-foot {
+  margin-top: 0.75rem;
+}
+
+/* Part d'étrangers : le pourcentage en tête, la phrase à côté. Sans cadre ni filet : la
+   lecture mise en avant du bloc reste l'observation sur novembre (filet sable). */
+.theme-migrations .obs-ops-origin {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  color: var(--obs-ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.theme-migrations .obs-ops-origin strong {
+  flex: none;
+  color: var(--obs-ink);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.theme-migrations .obs-ops-boats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
 }
 
 /* Périodes du bloc d'ouverture : sur une ligne dès que la colonne le permet. */

@@ -76,7 +76,7 @@ alors toujours affichée sur la fiche, avec la légende et le crédit.
 | `#vue-ensemble` | 01 Vue d'ensemble | Bandeau bleu océan : symbole + nom, H1, deux actions, carte interactive (courbes **schématiques**), sélecteur `[2026 · Provisoire] [2025] [2024] [2023]`, trois indicateurs datés et sourcés |
 | `#arrivees` | 02 Les arrivées aux Canaries | Années complètes (pleine largeur, titre calculé) ; cumul à date égale : personnes et embarcations côte à côte, évolutions calculées ; **« Les Sénégalais sur la route des Canaries »** : une figure `#fig-frontex-senegal` à trois vues (`serie=courbe\|chaleur\|tableau`) ; tableau unique CILMI / Frontex `#fig-ecarts-senegalais` |
 | `#bilan-humain` | 03 Le bilan humain des traversées | Trois niveaux : (1) bloc bleu océan = **dernier bilan documenté** (période et statut au-dessus du chiffre, photo `bilan-humain`) ; (2) `fig-bilan-humain` = colonnes des **bilans annuels** de la route des Canaries ; (3) `fig-bilan-humain-routes` = part de la route des Canaries, barres à 100 % par bilan, bilan provisoire à part |
-| `#profils` | 04 Qui part du Sénégal ? | Bloc sable (sélecteur de période, **trois indicateurs sur une ligne** : personnes, embarcations, part de Sénégalais avec drapeau, + photo `profils`) ; nationalités ; hommes/femmes/enfants en deux lectures (`profil=evolution`) ; départs par période ; opérations CILMI à part |
+| `#profils` | 04 Qui part du Sénégal ? | Bloc sable (sélecteur de période, **trois indicateurs sur une ligne** : personnes, embarcations, part de Sénégalais avec drapeau, + photo `profils`) ; nationalités ; hommes/femmes/enfants en deux lectures (`profil=evolution`) ; départs par période (pleine largeur) ; **« Les interceptions au Sénégal »** (`#fig-operations`, pleine largeur) : colonnes par année, embarcations arraisonnées à part |
 | `#carte` | 05 La carte des départs et des événements | Une carte, trois vues dans cet ordre : **Départs au Sénégal** (par défaut, sur le **cumul** des bulletins ; ou bulletin par bulletin) · Événements · Route atlantique (`vue=departs\|evenements\|route`). Zoom et déplacement, infobulles, classement synchronisé, fiche par localité, plein écran |
 | `#actualites` | 06 Actualités et chronologie des drames | Trois articles illustrés (Directus `news`, étiquette `migrations`) — **bloc masqué s'il n'y en a aucun** ; chronologie illustrée (`Timeline.vue`) : cinq derniers événements, lien vers `/migrations/evenements` |
 | `#visages` | 07 Les visages du drame | **Quatre portraits au plus** (`PORTRAITS_ON_DASHBOARD`), lien « Voir tous les portraits → » ; état vide sobre tant qu'aucun lot n'est importé |
@@ -238,7 +238,10 @@ Les titres de graphiques, les pourcentages (−62 %, +73 %), l'écart CILMI / Fr
 - **Lieux de départ** : un lieu ne porte que ce que la carte de son bulletin publie. Aucune part
   nationale (nationalités, sexe, âge) n'est appliquée à une localité. Les lieux **détaillent**
   le total de la période, ils ne s'y ajoutent pas.
-- Opérations recensées (CILMI) : jamais ajoutées aux départs ; avertissement lisible.
+- **Interceptions des autorités sénégalaises** (CILMI, ministère de l'Intérieur) : jamais
+  ajoutées aux départs signalés, aux sauvetages ni aux arrivées ; jamais présentées comme un
+  nombre de personnes distinctes ; jamais de taux d'évolution entre une année entière et une
+  année en cours. Détail : « Section 04 : les interceptions au Sénégal ».
 - **Gris = donnée inconnue**, et rien d'autre. Statuts d'audit en toutes lettres.
 - **Lieux d'un événement** : quatre natures jamais confondues — lieu de départ, lieu des
   dernières nouvelles, lieu de l'incident ou du secours, localité de résidence des personnes
@@ -331,7 +334,7 @@ extrapolation d'une année en cours, rouge / vert / flèches, pictogrammes. L'an
 
 - **Pictogrammes** (`Migrations/Icon.vue`, SVG en ligne, contour fin) : `people`, `boat`
   (pirogue), `up` / `down`. Posés seulement sur : « Personnes arrivées » / « Embarcations
-  arrivées », les chiffres clés de « Qui part du Sénégal ? », les interceptions du CILMI.
+  arrivées », les chiffres clés de « Qui part du Sénégal ? », les embarcations arraisonnées.
   Toujours décoratifs (`aria-hidden`), le libellé reste. **Jamais** sur les décès et
   disparitions, ni sur les détections Frontex (une détection n'est pas une personne unique).
   Pas de pictogramme sur le bilan des fiches d'événement : il mêle décès et disparitions.
@@ -380,6 +383,123 @@ extrapolation d'une année en cours, rouge / vert / flèches, pictogrammes. L'an
 - Règles : couleurs par rang (`MIGRATIONS_SERIES_COLORS`, même couleur pour une catégorie dans
   les trois graphiques) ; pourcentages de la source, tels quels ; **aucun effectif par
   catégorie** n'est calculé à partir d'un pourcentage arrondi.
+
+### Section 04 : les interceptions au Sénégal (16/12/2026)
+
+Bloc `#fig-operations` (ancre inchangée, intitulé « Les interceptions au Sénégal »). Il remplace
+les deux chiffres de 2025 par une série annuelle.
+
+**Données** (`annexe-v2.json`, vue « Focus Sénégal », segment « Opérations recensées ») :
+
+| Année | Valeur | Période | Indicateur (mot de la source) | Source | Place |
+| --- | --- | --- | --- | --- | --- |
+| 2024 | 5 192 | année complète | Interceptions | MINT26 | retenue |
+| 2024 | 5 192 | 2024 | Personnes interceptées | CIL24 | confirmation |
+| 2025 | 6 662 | 2025 | Personnes interpellées | CILB | retenue |
+| 2025 | 6 662 | 2025 | Personnes interpellées | CIL25 | confirmation |
+| 2025 | 6 662 | 2025 | Interceptions | MINT26 | confirmation |
+| 2025 | 3 983 | 2025 | Étrangers parmi les personnes interpellées | CIL25 | sous-ensemble des 6 662 |
+| 2026 | 16 287 | 1er janv.–24 nov. 2026 | Personnes interceptées | MINT26 | retenue |
+| 2026 | 9 149 | 1er nov.–24 nov. 2026 | Personnes interceptées | MINT26 | sous-ensemble du cumul |
+| 2025 | 63 | 2025 | Embarcations arraisonnées | CILB | retenue |
+| 2025 | 63 | 2025 | Embarcations arraisonnées | CIL25 | confirmation |
+| 2026 | 134 | 1er janv.–24 nov. 2026 | Embarcations arraisonnées | MINT26 | retenue |
+
+Sources (toutes lues en entier le 16/12/2026, sauf CILB) :
+
+- `MINT26` : entretien du ministre de l'Intérieur et de la Sécurité publique, paru dans
+  *L'Observateur* du 7 décembre 2026 et repris sur `interieur.gouv.sn`. La page n'écrit pas
+  l'année des chiffres « du 1er janvier au 24 novembre » : 2026 est l'année de l'entretien.
+  Aucun nombre d'embarcations pour 2024 ni 2025, aucune définition de l'interception.
+- `CIL24` : dépêche APS du 27 mai 2025, propos du secrétaire permanent du CILMI (« 5192
+  personnes ont été interceptées en 2024 par les forces de défense et de sécurité »). Aucun
+  nombre d'embarcations.
+- `CIL25` : dépêche APS du **9 juin 2026** (déjà au catalogue pour les 4 918 Sénégalais
+  arrivés aux Canaries ; `publieLe` et `tri` corrigés). Elle redit pour 2025 les 6 662
+  interpellations et les 63 embarcations, et ajoute « 3 983 étrangers représentant près de
+  60 % des personnes arrêtées ».
+- `CILB` : bilan 2024–2025 du CILMI, **référence officielle d'origine, conservée** avec son
+  adresse. Le site `cilmi.gouv.sn` était **inaccessible lors du contrôle du 16/12/2026**
+  (nom introuvable ce jour-là) : c'est un constat daté, pas une disparition. La fiche du
+  catalogue propose `CIL25` en « Autre consultation » (`alternatives` dans `editorial.json`).
+
+**Modèle** (`buildOperations`, `shared/migrations.ts` → `model.operations`) :
+
+- `persons` : **une valeur par année**. Les trois indicateurs (« Personnes interpellées »,
+  « Interceptions », « Personnes interceptées ») gardent chacun leur mot dans les données, le
+  tableau et le CSV ; la série les rapproche parce que le ministère les compare lui-même.
+- **Deux sources, une même année** : la première consignée est la référence, l'autre va dans
+  `confirmations` (2025 : CILB, confirmée par MINT26). Valeurs différentes → `operationConflicts`
+  → **l'import refuse l'instantané**. Rien n'est arbitré en silence.
+- `complete` / `end` : une année n'est entière que si la période le dit (« 2024 · année
+  complète », « 2025 ») ; un cumul parti du 1er janvier porte sa date d'arrêt.
+- `focus` : sous-période publiée d'un cumul (même source, **même date d'arrêt**). Sa part
+  (`sharePct`) est **calculée** (9 149 ÷ 16 287), jamais saisie. Elle n'entre pas dans la série.
+- `origin` : étrangers parmi les personnes d'une année (même période que le total). Le solde
+  (`others` = 6 662 − 3 983) est **calculé**, cité seulement dans « Méthode » : la dépêche
+  ne dit **pas** que ce sont des Sénégalais, et ne donne aucune autre nationalité.
+  Aucune ligne « Sénégalais interpellés » n'est créée dans les données. Cette répartition ne
+  vaut que pour les interpellations au Sénégal en 2025 : ni départs, ni arrivées, ni 2026.
+- `operationRows` : lignes du tableau et du CSV, chacune avec sa **lecture** (« Valeur
+  retenue », « Confirmation… : ne pas additionner », « Sous-ensemble… : ne pas additionner »).
+  Le CSV de ce bloc porte une colonne `lecture` en tête ; les autres CSV sont inchangés.
+- `boats` : une case par année de la série ; `point: null` = non publié, affiché « Non
+  disponible ». Aucune ligne à zéro, aucune ligne vide dans les données.
+
+**Affichage** : `ColumnChart.vue` (`partial` = colonne hachurée, `note` = « au 24 nov. »,
+`partialLegend`) ; le hachurage est un seul dégradé, sans masque. Lecture éditoriale sur filet
+sable, embarcations en trois cases, mise en garde d'une phrase. Aucune valeur n'est écrite dans
+la page (contrôlé par `model.test.ts`). Le bloc et « Départs signalés, par période » occupent
+toute la largeur à partir de 1 280 px.
+
+**Nationalités (forme retenue le 16/12/2026)** : une phrase sous le graphique, pourcentage
+en tête — « 59,8 % des personnes interpellées en 2025 étaient de nationalité étrangère, soit
+3 983 personnes sur 6 662. » — sans barre, sans cadre, sans libellé pour le solde. Les trois
+nombres viennent de `model.operations.origin`. Le détail (solde calculé, limite de la source,
+interdiction d'extrapoler) est dans « Méthode ». La barre empilée et le paramètre `?nat`,
+essayés pour arbitrage, sont supprimés. L'observation sur novembre (filet sable) reste la
+lecture mise en avant du bloc.
+
+**Mode présentation** : le bloc tient dans l'écran sans défilement (règles
+`html.obs-presenting #fig-operations.is-presented` dans `index.vue`) : seul le graphique cède
+de la hauteur, jusqu'à 7 rem. Contrôlé à 1024 × 768, 1280 × 720, 1366 × 768 et 1920 × 1080.
+Comme pour toutes les figures, les boutons d'action (méthode,
+données, exports) sont masqués en présentation : c'est le comportement voulu de `Presenter.vue`.
+
+**À ne pas faire** : additionner ces chiffres avec les départs signalés (OIM), les sauvetages
+ou les arrivées ; afficher une variation 2025 → 2026 ; écrire « personnes distinctes » ; mettre
+0 pour 2024 ; reprendre un bilan d'une seule force (Marine, police, gendarmerie) dans la série,
+qui est celle des chiffres consolidés.
+
+**Recherche d'autres publications (16/12/2026)** :
+
+- Embarcations 2024 : aucun chiffre consolidé trouvé ; seulement des bilans par force (Marine :
+  48 pirogues ; gendarmerie : 17 pirogues saisies) et un chiffre de 718 pirogues « à pareil
+  moment » de 2024 (APS, 25 septembre 2025), sans rapport avec les autres ordres de grandeur :
+  non repris.
+- Avant 2024 : aucun chiffre consolidé (Marine seule en 2023 : 9 131 personnes, 82 pirogues).
+- Après le 24 novembre 2026 : aucune mise à jour du total consolidé.
+- Une reprise de presse écrit 6 672 pour 2025 : la dépêche APS, lue, dit bien 6 662.
+
+**Données documentées, non affichées** (pour une future section sur la réponse des pouvoirs
+publics ; rien de tout cela n'est dans `snapshot.json`) :
+
+| Donnée | Période | Mot de la source | Source |
+| --- | --- | --- | --- |
+| 407 personnes | 2024 | « mises à la disposition de la justice » (parmi les 5 192) | CIL24 |
+| 105 corps sans vie | non précisée | « retrouvés suite au chavirement de plusieurs pirogues » | CIL24 |
+| 309 convoyeurs présumés | 2025 | « déférés devant les juridictions compétentes » | CIL25 |
+| 309 convoyeurs | année 2025 | « déférés devant les autorités judiciaires » | MINT26 |
+| 470 convoyeurs | au 24 novembre 2026 | « déférés devant les autorités judiciaires » | MINT26 |
+| 1 350 personnes, 9 pirogues | 24 novembre – 2 décembre 2026 | « secouru[es] » par la Marine nationale | MINT26 |
+| 54 corps sans vie | depuis janvier 2026 | dénombrés par les sapeurs-pompiers | MINT26 |
+| 9 543 personnes, 107 embarcations | depuis janvier 2026 | parties des côtes sénégalaises et arrivées aux Canaries | MINT26 |
+
+À respecter le jour où elles seront affichées : « mises à la disposition de la justice »
+(personnes interceptées, 2024) et « convoyeurs déférés » (2025, 2026) sont **deux catégories
+judiciaires différentes**, jamais comparées ni mises en série ; les sauvetages ne s'ajoutent
+pas aux interceptions (la source ne dit pas s'ils y sont inclus) ; les 54 corps ne sont pas
+un bilan humain de la route (voir section 03, autre source, autre périmètre).
 
 ### Section 05 : carte interactive
 
@@ -599,6 +719,22 @@ Aucun statut individuel n'a été modifié par le passage à la nouvelle doctrin
 attente (28 lignes, hors dépôt) : 11 sans âge renseigné, 7 retraits à vérifier, 5 sans
 photographie rattachée, 3 homonymes, 2 « mineur, enfant mentionné ou nom absent ». Le script
 de construction hors dépôt applique encore l'ancienne règle d'âge : il n'a pas été modifié.
+
+**Validation éditoriale du lot actuel (communiquée le 16/12/2026).** Ayoba Faye a confirmé
+avoir obtenu l'autorisation de **toutes les familles concernées** et avoir **lui-même publié
+chaque portrait** sur sa page. Cette confirmation, transmise par la rédaction le 16 décembre
+2026, vaut validation éditoriale des 24 fiches publiées à cette date (diffusion et
+référencement, doctrine du commit `d21d359e`). Ce qu'elle est et ce qu'elle n'est pas :
+
+- c'est une **déclaration d'ensemble** du journaliste partenaire, consignée ici comme telle ;
+  **aucun justificatif individuel** n'existe dans le dépôt et **aucun ne doit y être créé ni
+  reconstitué** (pas d'accord daté par fiche, pas de nom de proche, pas de copie d'échange) ;
+- elle couvre le **lot publié au 16/12/2026**, pas les 28 lignes en attente ni un lot futur :
+  toute nouvelle fiche demande sa propre validation ;
+- elle **ne lève aucune précaution** : fiche de mineur sous `validation_mineur`, exceptions
+  `indexation = non` / `photo_indexation = non`, lien « Demander une correction ou un retrait »
+  sur chaque fiche et procédure « Retirer une fiche » restent en vigueur. Une famille qui
+  revient sur son accord est servie sans délai, quelle que soit cette validation.
 
 ### Fonctionnement
 
@@ -867,6 +1003,12 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 14/12/2026 | Chiffres clés : période de chaque indicateur sur sa propre ligne, en blanc ; sous 375 px, bouton « 2026 » seul et rappel « 2026 : données provisoires » près de la date | Distinguer les arrivées (janvier – novembre) du bilan humain (janvier – mai) ; 2023 passait seul à la ligne à 320 px |
 | 15/12/2026 | Bandeau des visages après les chiffres clés, à l'essai ; grille des portraits alignée par rangées communes | Retour du journaliste partenaire : visibilité des visages dès l'accueil ; les noms sur deux lignes décalaient les précisions des cartes voisines |
 | 16/12/2026 | Bandeau validé : prénoms et âges, fond sable clair, titre « Les visages du drame », lien « Découvrir leurs histoires », répartition ≈ 30 / 70 sur ordinateur ; variante sans prénoms, autres fonds et paramètres `?bandeau` / `?fond` supprimés | Arbitrage après essai ; le titre ne rattache plus les portraits aux chiffres de la période affichée |
+| 16/12/2026 | Section 04 : série annuelle des interceptions (source MINT26), CILB gardée pour 2025 et MINT26 en confirmation ; pas de taux d'évolution avec l'année en cours ; embarcations 2024 « Non disponible » ; bloc et « Départs signalés » en pleine largeur | Brief du 16/12/2026 ; le bloc à deux chiffres ne montrait pas l'évolution ; en demi-largeur le graphique laissait un vide dans la colonne voisine |
+| 16/12/2026 | Lot de 24 portraits : autorisations des familles confirmées en bloc par Ayoba Faye, consignées comme validation éditoriale ; aucun justificatif individuel créé | Arbitrage de la rédaction ; ne rien inventer |
+| 16/12/2026 | Dépêches APS ajoutées en confirmation (CIL24 nouvelle, CIL25 existante complétée) ; CILB gardée comme référence d'origine avec « Autre consultation » | Site du CILMI inaccessible au contrôle : constat daté, pas une disparition |
+| 16/12/2026 | Nationalités 2025 : une phrase visible (part d'étrangers), sans barre ni libellé pour le solde, jamais dit « Sénégalais » ; variantes `?nat` supprimées | Arbitrage de la rédaction ; la dépêche donne les étrangers (3 983) et rien sur les autres |
+| 16/12/2026 | CSV du bloc des interceptions : colonne `lecture` (retenue, confirmation, sous-ensemble) | Éviter tout double comptage à la réutilisation |
+| 16/12/2026 | `dateConsolidation` passée au 16/12/2026 | Nouvelles observations ajoutées ce jour |
 | 16/12/2026 | Carte de l'ouverture : masques simples sans `mask-composite`, cadre en longueurs explicites, repli `vh` ; mode de compatibilité `?compat=1` / `?compat=2` et image de secours ; contrôle visuel `migrations:carte-verifier` | Carte presque invisible en direct le 15/12 (Chrome < 120 : masque mal préfixé) ; carte absente sur Safari ordinateur |
 | 16/12/2026 | **Nouvelle doctrine des portraits** : annuaire, fiches publiées et photographies indexables et dans le sitemap ; `data-nosnippet` retiré ; l'âge seul n'écarte plus une fiche (`validation_mineur`) ; exceptions `indexation` / `photo_indexation` fiche par fiche | La rubrique est une base documentaire publique : être trouvée par un proche fait partie de sa fonction. Remplace la ligne suivante pour les portraits |
 | 16/12/2026 | Une fiche de portrait est toujours chargée comme un document à part entière ; GA4 reçoit un chemin et un titre génériques ; Clarity et le pixel Meta ne s'exécutent pas sur les fiches ; `Referrer-Policy: strict-origin` | La page vue automatique de GA4 ignore toute surcharge d'adresse en navigation interne (constaté) ; Clarity n'a pas de réglage par page |
@@ -1599,14 +1741,17 @@ ne sont pas repris ; PDF de l'OIM et du ministère espagnol de l'Intérieur (403
 - [ ] Rédaction : textes de méthode et dossiers validés.
 - [ ] Partenaire : premier lot importé et `attribution.active` à `true` depuis le 13/12/2026 ;
       accord écrit d'Ayoba Faye sur la mention et sur chaque fiche **à consigner hors dépôt**.
-- [ ] Familles : accord consigné hors dépôt pour chaque portrait — diffusion, photographie,
-      référencement (voir « État des autorisations au 16/12/2026 »). Fiche de mineur :
-      validation éditoriale propre (`validation_mineur`).
+- [x] Familles : autorisations confirmées en bloc par Ayoba Faye pour le lot publié
+      (communiqué le 16/12/2026, voir « État des autorisations »). Pas de justificatif
+      individuel dans le dépôt. Fiche de mineur : validation propre (`validation_mineur`).
 - [ ] Photos : droits et crédits de chaque image (voir « Photos attendues ») — en particulier
       les deux photos de presse des événements, et les portraits portant un filigrane tiers.
 - [ ] Carte : tracé Maroc / Sahara occidental validé ; localités « probables » confirmées avec
       l'OIM (Thialane, Bakous, Diamniadio du Saloum) ou laissées en pointillé.
 - [ ] Chiffres : date d'arrêté du CCADM confirmée, rapport du CILMI obtenu.
+- [ ] Interceptions : revérifier l'accès à `cilmi.gouv.sn` (inaccessible le 16/12/2026) et
+      obtenir le rapport complet. Classeur de référence actualisé par la rédaction le
+      16/12/2026 (CIL24, CIL25, MINT26, deux sous-ensembles).
 - [ ] Essais sur de vrais téléphones (iPhone, Android), navigateurs intégrés (WhatsApp,
       Facebook), lecteur d'écran, projecteur de la salle.
 - [x] `MIGRATIONS_INDEXABLE` à `true` le 16/12/2026 : tableau de bord, Ressources, chronologie

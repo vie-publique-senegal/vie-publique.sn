@@ -1,5 +1,5 @@
 {
- "dateConsolidation": "2026-12-12",
+ "dateConsolidation": "2026-12-16",
  "colonnesSources": [
   "id",
   "organisme",
@@ -30,6 +30,13 @@
    "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/21_informe_quincenal_acumulado_01-01_al_30-11-2026.pdf"
   ],
   [
+   "CIL24",
+   "CILMI, via APS",
+   "Dépêche : « 5192 personnes interceptées par les FDS en 2024 »",
+   "https://aps.sn/migration-irreguliere-5192-personnes-interceptees-par-les-fds-en-2024/",
+   null
+  ],
+  [
    "CIL25",
    "CILMI / CCADM, via APS",
    "Présentation des chiffres du CCADM",
@@ -42,6 +49,13 @@
    "Bilan des actions 2024–2025",
    "https://cilmi.gouv.sn/rapport-2024-2025-du-cilmi-bilan-des-actions-et-resultats-telechargez-le-pdf/",
    "https://cilmi.gouv.sn/"
+  ],
+  [
+   "MINT26",
+   "Ministère de l’Intérieur et de la Sécurité publique du Sénégal",
+   "Interview du ministre de l’Intérieur et de la Sécurité publique : « Nous devons des réponses aux familles »",
+   "https://www.interieur.gouv.sn/actualites/discours/interview-du-ministre-de-l-interieur-nous-devons-des-reponses-aux-familles",
+   null
   ],
   [
    "OIM-AM",
@@ -251,6 +265,114 @@
    "CILB",
    "🟡 Site officiel · PDF à obtenir",
    "CILMI · compteurs 2025"
+  ],
+  [
+   "Focus Sénégal",
+   "Personnes interpellées",
+   "Opérations recensées",
+   "2025",
+   6662,
+   "personnes",
+   "Sénégal",
+   "CIL25",
+   "🟠 Source secondaire · dépêche APS",
+   "APS · citation de Modou Diagne, 9 juin 2026"
+  ],
+  [
+   "Focus Sénégal",
+   "Étrangers parmi les personnes interpellées",
+   "Opérations recensées",
+   "2025",
+   3983,
+   "personnes",
+   "Sénégal",
+   "CIL25",
+   "🟠 Source secondaire · dépêche APS",
+   "APS · citation de Modou Diagne, 9 juin 2026"
+  ],
+  [
+   "Focus Sénégal",
+   "Embarcations arraisonnées",
+   "Opérations recensées",
+   "2025",
+   63,
+   "embarcations",
+   "Sénégal",
+   "CIL25",
+   "🟠 Source secondaire · dépêche APS",
+   "APS · citation de Modou Diagne, 9 juin 2026"
+  ],
+  [
+   "Focus Sénégal",
+   "Interceptions",
+   "Opérations recensées",
+   "2024 · année complète",
+   5192,
+   "interceptions",
+   "Sénégal",
+   "MINT26",
+   "🟢 Vérifié · publication officielle",
+   "Entretien du ministre, 7 décembre 2026"
+  ],
+  [
+   "Focus Sénégal",
+   "Personnes interceptées",
+   "Opérations recensées",
+   "2024",
+   5192,
+   "personnes",
+   "Sénégal",
+   "CIL24",
+   "🟠 Source secondaire · dépêche APS",
+   "APS · citation de Modou Diagne, 27 mai 2025"
+  ],
+  [
+   "Focus Sénégal",
+   "Interceptions",
+   "Opérations recensées",
+   "2025",
+   6662,
+   "interceptions",
+   "Sénégal",
+   "MINT26",
+   "🟢 Vérifié · publication officielle",
+   "Entretien du ministre, 7 décembre 2026"
+  ],
+  [
+   "Focus Sénégal",
+   "Personnes interceptées",
+   "Opérations recensées",
+   "1er janv.–24 nov. 2026",
+   16287,
+   "personnes",
+   "Sénégal",
+   "MINT26",
+   "🟢 Vérifié · publication officielle",
+   "Entretien du ministre, 7 décembre 2026"
+  ],
+  [
+   "Focus Sénégal",
+   "Personnes interceptées",
+   "Opérations recensées",
+   "1er nov.–24 nov. 2026",
+   9149,
+   "personnes",
+   "Sénégal",
+   "MINT26",
+   "🟢 Vérifié · publication officielle",
+   "Entretien du ministre, 7 décembre 2026"
+  ],
+  [
+   "Focus Sénégal",
+   "Embarcations arraisonnées",
+   "Opérations recensées",
+   "1er janv.–24 nov. 2026",
+   134,
+   "embarcations",
+   "Sénégal",
+   "MINT26",
+   "🟢 Vérifié · publication officielle",
+   "Entretien du ministre, 7 décembre 2026"
   ],
   [
    "Bilan humain",

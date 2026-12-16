@@ -434,6 +434,9 @@ const exportPng = async () => {
               <th scope="row" class="obs-t1 block font-medium sm:table-cell sm:py-2 sm:pr-3">
                 {{ row.segment }}
                 <span class="obs-t3 block font-normal">{{ row.indicateur }}</span>
+                <span v-if="row.lecture" class="obs-t3 block text-xs font-normal italic">
+                  {{ row.lecture }}
+                </span>
               </th>
               <td class="block sm:table-cell sm:py-2 sm:pr-3">{{ row.periode }}</td>
               <td

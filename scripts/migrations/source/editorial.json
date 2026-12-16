@@ -53,17 +53,33 @@
       "typePublication": "intermediaire",
       "provisoire": true
     },
+    "CIL24": {
+      "groupe": "CILMI",
+      "periode": "2024",
+      "langue": "français",
+      "categorie": "Dépêche d’agence",
+      "nature": "Interceptions des autorités sénégalaises",
+      "recupere": false,
+      "description": "Dépêche de l’Agence de presse sénégalaise qui rapporte le bilan donné par le secrétaire permanent du CILMI : personnes interceptées en 2024 par les forces de défense et de sécurité.",
+      "limites": "Source secondaire : propos rapportés lors d’une table ronde, sans tableau ni définition de l’interception. Aucun nombre d’embarcations.",
+      "publieLe": "27 mai 2025",
+      "tri": "2025-05",
+      "annees": [
+        2024
+      ],
+      "typePublication": "annuel"
+    },
     "CIL25": {
       "groupe": "CILMI",
       "periode": "2024–2025",
       "langue": "français",
       "categorie": "Statistiques officielles",
-      "nature": "Sénégalais arrivés aux Canaries",
+      "nature": "Sénégalais arrivés aux Canaries ; interpellations au Sénégal",
       "recupere": false,
-      "description": "Dépêche de l’Agence de presse sénégalaise qui rapporte les chiffres du CCADM sur les ressortissants sénégalais arrivés aux Canaries en 2024 et en 2025.",
-      "limites": "Source secondaire : le tableau d’origine du CCADM n’a pas été obtenu. Le chiffre porte sur la nationalité, quel que soit le pays d’embarquement.",
-      "publieLe": null,
-      "tri": "2025-12",
+      "description": "Dépêche de l’Agence de presse sénégalaise qui rapporte les chiffres du CCADM sur les ressortissants sénégalais arrivés aux Canaries en 2024 et en 2025, et le bilan 2025 des opérations au Sénégal : personnes interpellées, dont les étrangers, et embarcations arraisonnées.",
+      "limites": "Source secondaire : le tableau d’origine du CCADM n’a pas été obtenu. Le chiffre des arrivées porte sur la nationalité, quel que soit le pays d’embarquement. Pour les interpellations, la dépêche donne le nombre d’étrangers mais ne dit rien de la nationalité des autres personnes.",
+      "publieLe": "9 juin 2026",
+      "tri": "2026-06",
       "annees": [
         2024,
         2025
@@ -78,14 +94,35 @@
       "nature": "Actions de l’État sénégalais",
       "recupere": false,
       "description": "Bilan des actions du comité : personnes interpellées et embarcations arraisonnées au Sénégal.",
-      "limites": "Valeurs relevées sur les compteurs du site officiel ; le rapport complet n’a pas été obtenu.",
+      "limites": "Valeurs relevées sur les compteurs du site officiel ; le rapport complet n’a pas été obtenu. Le site du CILMI était inaccessible lors du contrôle du 16 décembre 2026 : les mêmes chiffres se lisent dans la dépêche de l’APS du 9 juin 2026.",
       "publieLe": null,
       "tri": "2025-12",
       "annees": [
         2024,
         2025
       ],
-      "typePublication": "annuel"
+      "typePublication": "annuel",
+      "alternatives": [
+        "CIL25"
+      ]
+    },
+    "MINT26": {
+      "groupe": "Ministère de l’Intérieur du Sénégal",
+      "periode": "2024 – 24 novembre 2026",
+      "langue": "français",
+      "categorie": "Déclaration officielle",
+      "nature": "Interceptions des autorités sénégalaises",
+      "recupere": false,
+      "description": "Entretien du ministre de l’Intérieur et de la Sécurité publique, paru dans L’Observateur et repris sur le site du ministère. Il donne les interceptions de 2024 et de 2025, puis les personnes interceptées et les embarcations arraisonnées du 1er janvier au 24 novembre 2026.",
+      "limites": "Chiffres cités dans un entretien, sans tableau ni définition : la publication ne dit pas si une personne interceptée plusieurs fois est comptée une ou plusieurs fois, ni la part des interceptions en mer et à terre. Elle n’écrit pas l’année des chiffres « du 1er janvier au 24 novembre » : 2026 est l’année de l’entretien. Aucun nombre d’embarcations pour 2024 ni pour 2025.",
+      "publieLe": "7 décembre 2026",
+      "tri": "2026-12",
+      "annees": [
+        2024,
+        2025,
+        2026
+      ],
+      "typePublication": "intermediaire"
     },
     "OIM-AM": {
       "groupe": "OIM",
@@ -373,10 +410,10 @@
       "nom": "Comité interministériel de lutte contre la migration irrégulière (Sénégal)",
       "sigle": "CILMI",
       "description": "Comité qui coordonne l’action de l’État sénégalais contre la migration irrégulière. Son centre de collecte et d’analyse des données sur la migration (CCADM) rassemble les données migratoires.",
-      "donnees": "Ressortissants sénégalais arrivés aux Canaries (chiffres du CCADM) ; personnes interpellées et embarcations arraisonnées au Sénégal.",
+      "donnees": "Ressortissants sénégalais arrivés aux Canaries (chiffres du CCADM) ; personnes interceptées ou interpellées, dont les étrangers, et embarcations arraisonnées au Sénégal.",
       "perimetre": "Sénégal, et ressortissants sénégalais arrivés aux Canaries.",
       "frequence": null,
-      "limites": "Les chiffres du CCADM ne sont connus que par une dépêche de l’APS ; leur date d’arrêté reste à confirmer. Les opérations sont relevées sur les compteurs du site officiel : le rapport complet n’a pas été obtenu.",
+      "limites": "Les chiffres du CCADM ne sont connus que par des dépêches de l’APS. Les opérations de 2025 sont relevées sur les compteurs du site officiel : le rapport complet n’a pas été obtenu.",
       "site": {
         "libelle": "cilmi.gouv.sn",
         "url": "https://cilmi.gouv.sn/"
@@ -388,7 +425,28 @@
         },
         {
           "ancre": "fig-operations",
-          "libelle": "Opérations recensées au Sénégal"
+          "libelle": "Les interceptions au Sénégal"
+        }
+      ]
+    },
+    {
+      "id": "interieur-senegal",
+      "groupe": "Ministère de l’Intérieur du Sénégal",
+      "nom": "Ministère de l’Intérieur et de la Sécurité publique (Sénégal)",
+      "sigle": null,
+      "description": "Ministère dont relèvent la police et la gendarmerie, engagées avec la Marine nationale contre la migration irrégulière. Les chiffres qu’il communique sont consolidés par le centre de données du CILMI.",
+      "donnees": "Interceptions recensées par les autorités sénégalaises, par année ; embarcations arraisonnées.",
+      "perimetre": "Sénégal.",
+      "frequence": null,
+      "limites": "Chiffres communiqués dans un entretien, sans tableau détaillé ni définition publiée. Ils ne se comparent pas terme à terme avec les arrivées enregistrées aux Canaries.",
+      "site": {
+        "libelle": "interieur.gouv.sn",
+        "url": "https://www.interieur.gouv.sn/"
+      },
+      "figures": [
+        {
+          "ancre": "fig-operations",
+          "libelle": "Les interceptions au Sénégal"
         }
       ]
     },
@@ -599,6 +657,11 @@
       "definition": "Chiffre de l’année en cours, que son éditeur peut encore réviser."
     },
     {
+      "terme": "Interception",
+      "developpe": null,
+      "definition": "Opération par laquelle les autorités sénégalaises empêchent un départ ou arrêtent une embarcation, en mer ou à terre. Les sources ne disent pas si une même personne interceptée plusieurs fois est comptée plusieurs fois. Les interceptions ne s’ajoutent ni aux départs signalés, ni aux arrivées."
+    },
+    {
       "terme": "Interpellation",
       "developpe": null,
       "definition": "Personne arrêtée par les autorités sénégalaises lors d’une opération contre la migration irrégulière. Ces opérations ne s’ajoutent pas aux départs signalés."
@@ -627,6 +690,11 @@
       "terme": "Victime documentée",
       "developpe": null,
       "definition": "Personne morte ou disparue recensée par Caminando Fronteras. Ses bilans réunissent décès et disparitions."
+    },
+    {
+      "terme": "Embarcation arraisonnée",
+      "developpe": null,
+      "definition": "Embarcation arrêtée et contrôlée par les autorités. Ce n’est ni une embarcation dont le départ a été signalé à l’OIM, ni une embarcation arrivée aux Canaries."
     }
   ]
 }

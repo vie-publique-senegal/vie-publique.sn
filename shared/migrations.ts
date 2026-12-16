@@ -14,6 +14,8 @@ import type {
   MigrationsLibrary,
   MigrationsModel,
   MigrationsObservation,
+  MigrationsOperationYear,
+  MigrationsOperations,
   MigrationsPlace,
   MigrationsPlaceTotal,
   MigrationsPlacesPeriod,
@@ -47,6 +49,9 @@ export const IND = {
   departureBoats: 'Embarcations parties (signalées)',
   embarkation: 'Pays d’embarquement comparés',
   arrested: 'Personnes interpellées',
+  interceptions: 'Interceptions',
+  intercepted: 'Personnes interceptées',
+  arrestedForeigners: 'Étrangers parmi les personnes interpellées',
   seizedBoats: 'Embarcations arraisonnées',
 } as const;
 
@@ -566,10 +571,152 @@ function buildSexAge(observations: MigrationsObservation[]): MigrationsSexAgePer
   }));
 }
 
+/**
+ * Indicateurs des personnes concernées par une opération des autorités. Chaque
+ * source garde son mot (« interpellées », « interceptions », « interceptées ») :
+ * la série les rapproche parce que le ministère de l'Intérieur les compare lui-même.
+ */
+const OPERATION_PERSONS: string[] = [IND.arrested, IND.interceptions, IND.intercepted];
+
+/**
+ * Série annuelle d'un jeu d'observations : une valeur par année. Une année entière
+ * l'emporte sur un cumul ; deux sources qui donnent la même valeur ne font qu'un
+ * point (la première consignée est la référence, l'autre la confirme).
+ */
+function operationSeries(rows: MigrationsObservation[]): {
+  years: MigrationsOperationYear[];
+  conflicts: string[];
+} {
+  const byYear = new Map<number, MigrationsOperationYear>();
+  const conflicts: string[] = [];
+  for (const obs of rows) {
+    if (obs.valeur === null) continue;
+    const period = parseStatPeriod(obs.periode);
+    const year = period.referenceYear;
+    if (year === null) continue;
+    const complete = period.calendarYear || (!period.start && period.publication === 'annuel');
+    // Un cumul part du 1er janvier ; toute autre plage est une sous-période (voir `focus`).
+    if (!complete && !period.start?.endsWith('-01-01')) continue;
+    const point: MigrationsOperationYear = {
+      year,
+      value: obs.valeur,
+      obs,
+      complete,
+      end: complete ? null : period.end,
+      confirmations: [],
+    };
+    const known = byYear.get(year);
+    if (!known) byYear.set(year, point);
+    else if (known.complete === complete && known.end === point.end) {
+      if (known.value === obs.valeur) known.confirmations.push(obs);
+      else
+        conflicts.push(
+          `${obs.indicateur} ${year} : ${known.obs.idSource} donne ${known.value}, ${obs.idSource} donne ${obs.valeur}`,
+        );
+    } else if (complete && !known.complete) byYear.set(year, point);
+    else if (!complete && !known.complete && point.end! > known.end!) byYear.set(year, point);
+  }
+  return { years: [...byYear.values()].sort((a, b) => a.year - b.year), conflicts };
+}
+
+/** Divergences entre sources sur les opérations : l'import les refuse, rien n'est arbitré en silence. */
+export function operationConflicts(observations: MigrationsObservation[]): string[] {
+  return [
+    ...operationSeries(observations.filter((o) => OPERATION_PERSONS.includes(o.indicateur)))
+      .conflicts,
+    ...operationSeries(observations.filter((o) => o.indicateur === IND.seizedBoats)).conflicts,
+  ];
+}
+
+function buildOperations(observations: MigrationsObservation[]): MigrationsOperations {
+  const personRows = observations.filter((o) => OPERATION_PERSONS.includes(o.indicateur));
+  const persons = operationSeries(personRows).years;
+  const seized = operationSeries(observations.filter((o) => o.indicateur === IND.seizedBoats));
+  const years = [...new Set([...persons, ...seized.years].map((p) => p.year))].sort();
+
+  // Sous-période d'un cumul : même source, même date d'arrêt, début après le 1er janvier.
+  let focus: MigrationsOperations['focus'] = null;
+  for (const obs of personRows) {
+    const period = parseStatPeriod(obs.periode);
+    const of = persons.find(
+      (p) => !p.complete && p.end === period.end && p.obs.idSource === obs.idSource,
+    );
+    if (obs.valeur === null || !of || !period.start || period.start.endsWith('-01-01')) continue;
+    if (obs.valeur <= of.value) {
+      focus = { value: obs.valeur, obs, of, sharePct: (obs.valeur / of.value) * 100 };
+    }
+  }
+
+  // Étrangers parmi les personnes d'une année : même année, même période, valeur contenue.
+  let origin: MigrationsOperations['origin'] = null;
+  for (const obs of observations.filter((o) => o.indicateur === IND.arrestedForeigners)) {
+    const total = persons.find(
+      (p) => [p.obs, ...p.confirmations].some((o) => o.periode === obs.periode) && p.complete,
+    );
+    if (obs.valeur === null || !total || obs.valeur > total.value) continue;
+    origin = {
+      year: total.year,
+      total,
+      foreigners: { value: obs.valeur, obs },
+      others: total.value - obs.valeur,
+      foreignPct: (obs.valeur / total.value) * 100,
+    };
+  }
+
+  return {
+    persons,
+    boats: years.map((year) => ({
+      year,
+      point: seized.years.find((p) => p.year === year) ?? null,
+    })),
+    focus,
+    origin,
+  };
+}
+
+/** Mentions de lecture des lignes des opérations (tableau et CSV). */
+export const OPERATION_READING = {
+  retained: 'Valeur retenue',
+  confirmation: 'Confirmation de la valeur retenue, autre source : ne pas additionner',
+  subset: 'Sous-ensemble d’une valeur retenue : ne pas additionner',
+} as const;
+
+/**
+ * Lignes du bloc des interceptions, chacune avec sa place : une valeur retenue par
+ * année, puis ses confirmations, puis les sous-ensembles (part d'un cumul, étrangers).
+ * Additionner la colonne des valeurs compterait les mêmes personnes plusieurs fois :
+ * la colonne « lecture » le dit ligne par ligne.
+ */
+export function operationRows(operations: MigrationsOperations): MigrationsDataRow[] {
+  const row = (obs: MigrationsObservation, lecture: string): MigrationsDataRow => ({
+    ...observationToRow(obs),
+    lecture,
+  });
+  const series = (points: MigrationsOperationYear[]) =>
+    points.flatMap((p) => [
+      row(p.obs, OPERATION_READING.retained),
+      ...p.confirmations.map((o) => row(o, OPERATION_READING.confirmation)),
+    ]);
+  const subset = (obs: MigrationsObservation, of: MigrationsOperationYear) =>
+    row(
+      obs,
+      `${OPERATION_READING.subset} (${of.value} ${of.obs.unite ?? ''}, ${of.obs.periode})`.replace(
+        ' ,',
+        ',',
+      ),
+    );
+  return [
+    ...series(operations.persons),
+    ...(operations.focus ? [subset(operations.focus.obs, operations.focus.of)] : []),
+    ...(operations.origin
+      ? [subset(operations.origin.foreigners.obs, operations.origin.total)]
+      : []),
+    ...series(operations.boats.flatMap((b) => (b.point ? [b.point] : []))),
+  ];
+}
+
 export function buildMigrationsModel(snapshot: MigrationsSnapshot): MigrationsModel {
   const { observations } = snapshot;
-  const arrested = observations.find((o) => o.indicateur === IND.arrested);
-  const seized = observations.find((o) => o.indicateur === IND.seizedBoats);
   const embarkation = observations.find((o) => o.indicateur === IND.embarkation);
 
   const usedIds = new Set<string>([
@@ -591,11 +738,7 @@ export function buildMigrationsModel(snapshot: MigrationsSnapshot): MigrationsMo
     headlines: buildHeadlines(arrivals, toll, snapshot.sources),
     placesCumul: buildPlacesCumul(departures),
     sexAge: buildSexAge(observations),
-    operations: {
-      year: arrested?.periode ?? seized?.periode ?? '',
-      arrested: toValue(arrested),
-      boats: toValue(seized),
-    },
+    operations: buildOperations(observations),
     embarkation: embarkation
       ? { countries: embarkation.segment.split(',').map((c) => c.trim()), obs: embarkation }
       : null,
@@ -691,9 +834,12 @@ export function toCsv(
   dateConsolidation: string,
 ): string {
   const byId = new Map(sources.map((s) => [s.id, s]));
+  // Colonne « lecture » : seulement pour une figure dont des lignes se recoupent.
+  const withReading = rows.some((row) => row.lecture);
   const lines = rows.map((row) => {
     const source = byId.get(row.idSource);
     return [
+      ...(withReading ? [row.lecture ?? ''] : []),
       row.indicateur,
       row.segment,
       row.periode,
@@ -710,7 +856,8 @@ export function toCsv(
       .map(csvCell)
       .join(';');
   });
-  return [CSV_COLUMNS.join(';'), ...lines].join('\r\n');
+  const header = [...(withReading ? ['lecture'] : []), ...CSV_COLUMNS];
+  return [header.join(';'), ...lines].join('\r\n');
 }
 
 /** Identifiant d'ancre à partir d'un terme : minuscules, sans accent, tirets. */
@@ -779,6 +926,9 @@ export function validateMigrationsSnapshot(snapshot: MigrationsSnapshot): string
   for (const [key, total] of distributions) {
     if (total !== 100) errors.push(`Répartition « ${key} » : total ${total} % au lieu de 100 %`);
   }
+
+  // Opérations des autorités : deux sources ne peuvent pas se contredire sur une année.
+  errors.push(...operationConflicts(snapshot.observations).map((c) => `Opérations — ${c}`));
 
   // La route atlantique est incluse dans le total des routes.
   for (const period of buildToll(snapshot.observations, snapshot.sources)) {
@@ -882,6 +1032,10 @@ export function validateMigrationsLibrary(
     if (!/^\d{4}-\d{2}$/.test(doc.tri)) errors.push(`${doc.id} : clé de tri absente (AAAA-MM)`);
     if (!doc.description) errors.push(`${doc.id} : description absente`);
     if (!doc.annees.length) errors.push(`${doc.id} : années couvertes absentes`);
+    for (const other of doc.alternatives ?? []) {
+      if (!documentIds.includes(other))
+        errors.push(`${doc.id} : consultation « ${other} » inconnue`);
+    }
     if (doc.couverture && !doc.recupere)
       errors.push(`${doc.id} : couverture sans document récupéré`);
   }

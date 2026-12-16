@@ -14,7 +14,9 @@ import {
   buildPlacesCumul,
   expandMonths,
   frontexRows,
+  OPERATION_READING,
   observationToRow,
+  operationRows,
   periodKey,
   periodToSentence,
   placeRows,
@@ -175,10 +177,168 @@ describe('départs et profils', () => {
     }
   });
 
-  it('lit la liste des pays d’embarquement et les opérations recensées', () => {
+  it('lit la liste des pays d’embarquement', () => {
     expect(model.embarkation!.countries).toEqual(['Maroc', 'Mauritanie', 'Sénégal', 'Gambie']);
-    expect(model.operations.arrested!.value).toBe(6662);
-    expect(model.operations.boats!.value).toBe(63);
+  });
+});
+
+describe('interceptions des autorités sénégalaises (section 04)', () => {
+  const { persons, boats, focus } = model.operations;
+
+  it('donne une valeur par année, l’année en cours marquée incomplète avec sa date d’arrêt', () => {
+    expect(persons.map((p) => [p.year, p.value, p.complete, p.end])).toEqual([
+      [2024, 5192, true, null],
+      [2025, 6662, true, null],
+      [2026, 16287, false, '2026-11-24'],
+    ]);
+  });
+
+  it('garde la source d’origine pour 2025 et range l’autre en confirmation, sans doublon', () => {
+    const y2025 = persons.find((p) => p.year === 2025)!;
+    expect(y2025.obs.idSource).toBe('CILB');
+    expect(y2025.confirmations.map((o) => o.idSource)).toEqual(['CIL25', 'MINT26']);
+    expect(persons.filter((p) => p.year === 2025)).toHaveLength(1);
+    // 2024 : le ministère en référence, la dépêche de l'APS en confirmation.
+    const y2024 = persons.find((p) => p.year === 2024)!;
+    expect(y2024.obs.idSource).toBe('MINT26');
+    expect(y2024.confirmations.map((o) => o.idSource)).toEqual(['CIL24']);
+  });
+
+  it('donne les étrangers de 2025 et calcule le solde, sans le dire sénégalais', () => {
+    const { origin } = model.operations;
+    expect(origin!.year).toBe(2025);
+    expect(origin!.total.value).toBe(6662);
+    expect(origin!.foreigners.value).toBe(3983);
+    expect(origin!.others).toBe(6662 - 3983);
+    expect(origin!.foreignPct).toBeCloseTo((3983 / 6662) * 100, 10);
+    // Le sous-ensemble n'entre ni dans la série annuelle, ni dans les confirmations.
+    expect(persons.some((p) => p.value === 3983)).toBe(false);
+    expect(persons.flatMap((p) => p.confirmations).some((o) => o.valeur === 3983)).toBe(false);
+    // Aucune ligne « Sénégalais interpellés » n'est fabriquée dans les données.
+    expect(snapshot.observations.some((o) => o.valeur === 6662 - 3983)).toBe(false);
+  });
+
+  it('garde la référence officielle du CILMI et propose la dépêche en autre consultation', () => {
+    const library = structuredClone(libraryJson) as MigrationsLibrary;
+    const cilb = library.documents.find((d) => d.id === 'CILB')!;
+    expect(cilb.url).toMatch(/^https:\/\/cilmi\.gouv\.sn\//);
+    expect(cilb.alternatives).toEqual(['CIL25']);
+    expect(cilb.limites).not.toMatch(/disparu|supprimé|n’existe plus/);
+    const bad = structuredClone(library);
+    bad.documents.find((d) => d.id === 'CILB')!.alternatives = ['INCONNU'];
+    expect(
+      validateMigrationsLibrary(
+        bad,
+        snapshot,
+        readFileSync(resolve(__dirname, '../../../app/pages/migrations/index.vue'), 'utf8'),
+      ).join(' '),
+    ).toMatch(/consultation « INCONNU » inconnue/);
+  });
+
+  it('ne rattache les étrangers qu’au total de la même année', () => {
+    const other = structuredClone(snapshot);
+    other.observations.find(
+      (o) => o.indicateur === 'Étrangers parmi les personnes interpellées',
+    )!.periode = '2023';
+    expect(buildMigrationsModel(other).operations.origin).toBeNull();
+  });
+
+  it('dit la place de chaque ligne : retenue, confirmation, sous-ensemble (aucun double compte)', () => {
+    const rows = operationRows(model.operations);
+    const of = (prefix: string, unit: string) =>
+      rows.filter(
+        (r) =>
+          r.lecture!.startsWith(prefix) &&
+          r.unite !== (unit === 'p' ? 'embarcations' : '—') &&
+          (unit === 'p' || r.unite === 'embarcations'),
+      );
+    expect(rows.every((r) => r.lecture)).toBe(true);
+    // Une seule valeur retenue par année et par mesure.
+    expect(of(OPERATION_READING.retained, 'p').map((r) => r.valeur)).toEqual([5192, 6662, 16287]);
+    expect(of(OPERATION_READING.retained, 'e').map((r) => r.valeur)).toEqual([63, 134]);
+    expect(of(OPERATION_READING.confirmation, 'p').map((r) => [r.idSource, r.valeur])).toEqual([
+      ['CIL24', 5192],
+      ['CIL25', 6662],
+      ['MINT26', 6662],
+    ]);
+    expect(of(OPERATION_READING.confirmation, 'e').map((r) => [r.idSource, r.valeur])).toEqual([
+      ['CIL25', 63],
+    ]);
+    expect(of(OPERATION_READING.subset, 'p').map((r) => r.valeur)).toEqual([9149, 3983]);
+    expect(rows).toHaveLength(11);
+
+    const csv = toCsv(rows, snapshot.sources, snapshot.dateConsolidation).split('\r\n');
+    expect(csv[0]).toMatch(/^lecture;indicateur;/);
+    expect(csv.filter((l) => l.startsWith('Valeur retenue;'))).toHaveLength(5);
+    // Les autres figures gardent leur CSV d'origine, sans colonne supplémentaire.
+    const plain = toCsv(
+      model.arrivals.years.map((y) => observationToRow(y.obs)),
+      snapshot.sources,
+      snapshot.dateConsolidation,
+    );
+    expect(plain).toMatch(/^indicateur;segment;/);
+  });
+
+  it('conserve le vocabulaire de chaque source dans les données', () => {
+    const words = (id: string) =>
+      [
+        ...new Set(
+          snapshot.observations
+            .filter((o) => o.idSource === id && o.unite !== 'embarcations')
+            .map((o) => o.indicateur),
+        ),
+      ].sort();
+    expect(words('CILB')).toEqual(['Personnes interpellées']);
+    expect(words('MINT26')).toEqual(['Interceptions', 'Personnes interceptées']);
+  });
+
+  it('calcule la part de novembre depuis les deux valeurs publiées', () => {
+    expect(focus!.value).toBe(9149);
+    expect(focus!.of.value).toBe(16287);
+    expect(focus!.sharePct).toBeCloseTo((9149 / 16287) * 100, 10);
+    expect(Math.round(focus!.sharePct)).toBe(56);
+    // La sous-période n'entre pas dans la série annuelle : elle est déjà dans le cumul.
+    expect(persons.some((p) => p.value === 9149)).toBe(false);
+  });
+
+  it('montre une embarcation non publiée comme absente, jamais comme zéro', () => {
+    expect(boats.map((b) => [b.year, b.point?.value ?? null])).toEqual([
+      [2024, null],
+      [2025, 63],
+      [2026, 134],
+    ]);
+    expect(
+      snapshot.observations.some(
+        (o) => o.indicateur === 'Embarcations arraisonnées' && o.valeur === 0,
+      ),
+    ).toBe(false);
+  });
+
+  it('ne rattache une sous-période qu’à un cumul de même source et de même date d’arrêt', () => {
+    const other = structuredClone(snapshot);
+    const november = other.observations.find((o) => o.periode === '1er nov.–24 nov. 2026')!;
+    november.periode = '1er nov.–20 nov. 2026';
+    expect(buildMigrationsModel(other).operations.focus).toBeNull();
+  });
+
+  it('refuse deux sources qui se contredisent sur une même année', () => {
+    const bad = structuredClone(snapshot);
+    bad.observations.find((o) => o.idSource === 'MINT26' && o.periode === '2025')!.valeur = 6700;
+    expect(validateMigrationsSnapshot(bad).join(' ')).toMatch(/Opérations — Interceptions 2025/);
+  });
+
+  it('n’additionne jamais interceptions, départs signalés et arrivées', () => {
+    const page = readFileSync(
+      resolve(__dirname, '../../../app/pages/migrations/index.vue'),
+      'utf8',
+    );
+    const block = page.slice(page.indexOf('id="fig-operations"'), page.indexOf('<!-- ══ 05'));
+    // Aucun taux d'évolution dans ce bloc (année entière face à une année en cours).
+    expect(block).not.toMatch(/signedPct|changePct/);
+    // Aucune valeur métier écrite en dur dans le bloc.
+    expect(block).not.toMatch(
+      /5[\s  ]?192|6[\s  ]?662|16[\s  ]?287|9[\s  ]?149|3[\s  ]?983|2[\s  ]?679|\b134\b|\b56 ?%|59,8|40,2/,
+    );
   });
 });
 
@@ -232,7 +392,7 @@ describe('export CSV', () => {
     expect(lines).toHaveLength(4);
     expect(lines[0]).toMatch(/^indicateur;segment;periode;valeur;unite/);
     expect(lines[1]).toContain(';39910;personnes;');
-    expect(lines[1]).toContain('2026-12-12');
+    expect(lines[1]).toContain('2026-12-16');
     expect(csv).not.toMatch(/drive\.google/);
   });
 
@@ -919,6 +1079,7 @@ describe('bibliothèque documentaire (/migrations/ressources)', () => {
     expect(library.organismes.map((o) => o.id)).toEqual([
       'interieur-espagne',
       'cilmi',
+      'interieur-senegal',
       'oim',
       'caminando-fronteras',
       'frontex',

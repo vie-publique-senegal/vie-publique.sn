@@ -73,6 +73,11 @@ export interface MigrationsLibraryDocument extends MigrationsSource {
   recupere: boolean;
   /** Première page du document (image locale), seulement s'il a été récupéré. */
   couverture: string | null;
+  /**
+   * Autres documents du catalogue où les mêmes chiffres se lisent (dépêche qui reprend
+   * un bilan officiel, par exemple). La référence d'origine reste le document lui-même.
+   */
+  alternatives: string[];
 }
 
 /** Un organisme producteur de données (catalogue des sources). */
@@ -394,6 +399,45 @@ export interface MigrationsSexAgePeriod {
   segments: MigrationsShareItem[];
 }
 
+/** Une année de la série des opérations des autorités sénégalaises. */
+export interface MigrationsOperationYear extends MigrationsValue {
+  year: number;
+  /** Année entière selon la source. Sinon la valeur est un cumul arrêté en cours d'année. */
+  complete: boolean;
+  /** Dernier jour couvert (AAAA-MM-JJ) d'un cumul ; `null` pour une année entière. */
+  end: string | null;
+  /** Autres sources qui donnent la même valeur pour la même année (jamais additionnées). */
+  confirmations: MigrationsObservation[];
+}
+
+/**
+ * Opérations des autorités sénégalaises (interceptions, embarcations arraisonnées).
+ * Une autre mesure que les départs signalés, les sauvetages ou les arrivées :
+ * rien ici ne s'additionne avec eux.
+ */
+export interface MigrationsOperations {
+  /** Interceptions par année, ordre chronologique ; une seule valeur par année. */
+  persons: MigrationsOperationYear[];
+  /** Embarcations arraisonnées, pour les mêmes années ; `point: null` = non publié. */
+  boats: { year: number; point: MigrationsOperationYear | null }[];
+  /**
+   * Sous-période publiée d'un cumul (mêmes source et date d'arrêt) : sa part du
+   * cumul est calculée, jamais saisie.
+   */
+  focus: (MigrationsValue & { of: MigrationsOperationYear; sharePct: number }) | null;
+  /**
+   * Étrangers parmi les personnes d'une année (sous-ensemble publié). `others` est le
+   * solde, calculé : la source ne dit pas la nationalité de ces autres personnes.
+   */
+  origin: {
+    year: number;
+    total: MigrationsOperationYear;
+    foreigners: MigrationsValue;
+    others: number;
+    foreignPct: number;
+  } | null;
+}
+
 export interface MigrationsModel {
   dateConsolidation: string;
   arrivals: MigrationsArrivals;
@@ -401,7 +445,7 @@ export interface MigrationsModel {
   toll: MigrationsTollPeriod[];
   departures: MigrationsDeparturePeriod[];
   sexAge: MigrationsSexAgePeriod[];
-  operations: { year: string; arrested: MigrationsValue | null; boats: MigrationsValue | null };
+  operations: MigrationsOperations;
   /** Pays d'embarquement cités (ligne qualitative de la carte). */
   embarkation: { countries: string[]; obs: MigrationsObservation } | null;
   frontex: {
@@ -435,6 +479,11 @@ export interface MigrationsDataRow {
   idSource: string;
   repere: string;
   statut: string;
+  /**
+   * Place de la ligne quand plusieurs se recoupent : valeur retenue, confirmation d'une
+   * autre source, sous-ensemble d'une autre ligne. Sert à ne rien compter deux fois.
+   */
+  lecture?: string;
 }
 
 /** Contenus Directus liés (section « Ressources »). */

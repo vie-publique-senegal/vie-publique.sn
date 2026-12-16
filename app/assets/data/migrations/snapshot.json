@@ -1,5 +1,5 @@
 {
-  "dateConsolidation": "2026-12-12",
+  "dateConsolidation": "2026-12-16",
   "sources": [
     {
       "id": "ES23-24",
@@ -38,6 +38,18 @@
       "urlDocument": null
     },
     {
+      "id": "CIL24",
+      "organisme": "CILMI, via APS",
+      "groupe": "CILMI",
+      "publication": "Dépêche : « 5192 personnes interceptées par les FDS en 2024 »",
+      "periode": "2024",
+      "typePublication": "annuel",
+      "anneeReference": null,
+      "provisoire": false,
+      "url": "https://aps.sn/migration-irreguliere-5192-personnes-interceptees-par-les-fds-en-2024/",
+      "urlDocument": null
+    },
+    {
       "id": "CIL25",
       "organisme": "CILMI / CCADM, via APS",
       "groupe": "CILMI",
@@ -60,6 +72,18 @@
       "provisoire": false,
       "url": "https://cilmi.gouv.sn/rapport-2024-2025-du-cilmi-bilan-des-actions-et-resultats-telechargez-le-pdf/",
       "urlDocument": "https://cilmi.gouv.sn/"
+    },
+    {
+      "id": "MINT26",
+      "organisme": "Ministère de l’Intérieur et de la Sécurité publique du Sénégal",
+      "groupe": "Ministère de l’Intérieur du Sénégal",
+      "publication": "Interview du ministre de l’Intérieur et de la Sécurité publique : « Nous devons des réponses aux familles »",
+      "periode": "2024 – 24 novembre 2026",
+      "typePublication": "intermediaire",
+      "anneeReference": null,
+      "provisoire": false,
+      "url": "https://www.interieur.gouv.sn/actualites/discours/interview-du-ministre-de-l-interieur-nous-devons-des-reponses-aux-familles",
+      "urlDocument": null
     },
     {
       "id": "OIM-AM",
@@ -325,6 +349,123 @@
       "audit": "officiel-incomplet",
       "auditLibelle": "Site officiel, rapport complet à obtenir",
       "repere": "CILMI · compteurs 2025"
+    },
+    {
+      "vue": "Focus Sénégal",
+      "indicateur": "Personnes interpellées",
+      "segment": "Opérations recensées",
+      "periode": "2025",
+      "valeur": 6662,
+      "unite": "personnes",
+      "perimetre": "Sénégal",
+      "idSource": "CIL25",
+      "audit": "secondaire",
+      "auditLibelle": "Source secondaire, à confirmer",
+      "repere": "APS · citation de Modou Diagne, 9 juin 2026"
+    },
+    {
+      "vue": "Focus Sénégal",
+      "indicateur": "Étrangers parmi les personnes interpellées",
+      "segment": "Opérations recensées",
+      "periode": "2025",
+      "valeur": 3983,
+      "unite": "personnes",
+      "perimetre": "Sénégal",
+      "idSource": "CIL25",
+      "audit": "secondaire",
+      "auditLibelle": "Source secondaire, à confirmer",
+      "repere": "APS · citation de Modou Diagne, 9 juin 2026"
+    },
+    {
+      "vue": "Focus Sénégal",
+      "indicateur": "Embarcations arraisonnées",
+      "segment": "Opérations recensées",
+      "periode": "2025",
+      "valeur": 63,
+      "unite": "embarcations",
+      "perimetre": "Sénégal",
+      "idSource": "CIL25",
+      "audit": "secondaire",
+      "auditLibelle": "Source secondaire, à confirmer",
+      "repere": "APS · citation de Modou Diagne, 9 juin 2026"
+    },
+    {
+      "vue": "Focus Sénégal",
+      "indicateur": "Interceptions",
+      "segment": "Opérations recensées",
+      "periode": "2024 · année complète",
+      "valeur": 5192,
+      "unite": "interceptions",
+      "perimetre": "Sénégal",
+      "idSource": "MINT26",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "Entretien du ministre, 7 décembre 2026"
+    },
+    {
+      "vue": "Focus Sénégal",
+      "indicateur": "Personnes interceptées",
+      "segment": "Opérations recensées",
+      "periode": "2024",
+      "valeur": 5192,
+      "unite": "personnes",
+      "perimetre": "Sénégal",
+      "idSource": "CIL24",
+      "audit": "secondaire",
+      "auditLibelle": "Source secondaire, à confirmer",
+      "repere": "APS · citation de Modou Diagne, 27 mai 2025"
+    },
+    {
+      "vue": "Focus Sénégal",
+      "indicateur": "Interceptions",
+      "segment": "Opérations recensées",
+      "periode": "2025",
+      "valeur": 6662,
+      "unite": "interceptions",
+      "perimetre": "Sénégal",
+      "idSource": "MINT26",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "Entretien du ministre, 7 décembre 2026"
+    },
+    {
+      "vue": "Focus Sénégal",
+      "indicateur": "Personnes interceptées",
+      "segment": "Opérations recensées",
+      "periode": "1er janv.–24 nov. 2026",
+      "valeur": 16287,
+      "unite": "personnes",
+      "perimetre": "Sénégal",
+      "idSource": "MINT26",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "Entretien du ministre, 7 décembre 2026"
+    },
+    {
+      "vue": "Focus Sénégal",
+      "indicateur": "Personnes interceptées",
+      "segment": "Opérations recensées",
+      "periode": "1er nov.–24 nov. 2026",
+      "valeur": 9149,
+      "unite": "personnes",
+      "perimetre": "Sénégal",
+      "idSource": "MINT26",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "Entretien du ministre, 7 décembre 2026"
+    },
+    {
+      "vue": "Focus Sénégal",
+      "indicateur": "Embarcations arraisonnées",
+      "segment": "Opérations recensées",
+      "periode": "1er janv.–24 nov. 2026",
+      "valeur": 134,
+      "unite": "embarcations",
+      "perimetre": "Sénégal",
+      "idSource": "MINT26",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "Entretien du ministre, 7 décembre 2026"
     },
     {
       "vue": "Bilan humain",

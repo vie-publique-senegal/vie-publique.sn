@@ -192,6 +192,7 @@ function buildLibrary(snapshot: MigrationsSnapshot): MigrationsLibrary {
       annees: [...years].sort((a, b) => a - b),
       indicateurs: indicatorsOf(source.id),
       recupere: extra.recupere === true,
+      alternatives: (extra.alternatives as string[] | undefined) ?? [],
       // Couverture réelle : seulement pour un document effectivement récupéré.
       couverture:
         extra.recupere === true && existsSync(COVERS + cover)

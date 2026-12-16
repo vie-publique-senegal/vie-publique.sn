@@ -3,6 +3,7 @@ import snapshotJson from '../../../app/assets/data/migrations/snapshot.json';
 import {
   annualReportLabel,
   coverageEnd,
+  cutoffLabel,
   formatStatPeriod,
   monthIndex,
   monthRangeLabel,
@@ -139,6 +140,22 @@ describe('périodes statistiques : affichage', () => {
     expect(yearEndCaveat([cf23, parseStatPeriod('2025 · année complète')])).toBeNull();
     // Un bilan intermédiaire n'est pas un bilan annuel écourté.
     expect(yearEndCaveat([parseStatPeriod('1er janv.–31 mai 2026')])).toBeNull();
+  });
+});
+
+describe('périodes statistiques : deux jours du même mois', () => {
+  const november = parseStatPeriod('1er nov.–24 nov. 2026');
+
+  it('lit les bornes et ne répète pas le mois', () => {
+    expect([november.start, november.end]).toEqual(['2026-11-01', '2026-11-24']);
+    expect(formatStatPeriod(november, 'detaille')).toBe('Du 1er au 24 novembre 2026');
+    expect(formatStatPeriod(november, 'intermediaire')).toBe('1er – 24 nov. 2026');
+  });
+
+  it('écrit la date d’arrêt d’un cumul, en entier et en bref', () => {
+    expect(cutoffLabel('2026-11-24')).toBe('24 novembre 2026');
+    expect(cutoffLabel('2026-11-24', true)).toBe('24 nov.');
+    expect(cutoffLabel('2026-03-01', true)).toBe('1er mars');
   });
 });
 

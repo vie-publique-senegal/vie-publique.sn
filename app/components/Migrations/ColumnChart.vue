@@ -10,6 +10,10 @@ interface ColumnItem {
   value: number;
   /** Précision donnée en infobulle et aux lecteurs d'écran (période exacte de collecte…). */
   hint?: string;
+  /** Période incomplète (année en cours) : colonne hachurée, jamais confondue avec une année entière. */
+  partial?: boolean;
+  /** Courte précision sous le libellé (« au 24 nov. »). */
+  note?: string;
 }
 
 const props = defineProps<{
@@ -18,6 +22,8 @@ const props = defineProps<{
   tall?: boolean;
   /** Couleur de la série : turquoise des données (défaut) ou bleu marine. */
   tone?: 'data' | 'navy';
+  /** Légende des colonnes hachurées, affichée sous le graphique (« Année en cours… »). */
+  partialLegend?: string;
 }>();
 
 const max = computed(() => Math.max(...props.items.map((i) => i.value), 1));
@@ -43,7 +49,10 @@ const heightOf = (value: number) => `${(value / max.value) * 84}%`;
         </span>
         <span
           class="obs-col block w-full"
-          :class="[tall ? 'max-w-[120px]' : 'max-w-[72px]', { 'is-navy': tone === 'navy' }]"
+          :class="[
+            tall ? 'max-w-[120px]' : 'max-w-[72px]',
+            { 'is-navy': tone === 'navy', 'is-partial': item.partial },
+          ]"
           :style="{ height: heightOf(item.value) }"
         />
         <span v-if="item.hint" class="sr-only">{{ item.label }} — {{ item.hint }}</span>
@@ -52,8 +61,16 @@ const heightOf = (value: number) => `${(value / max.value) * 84}%`;
     <ul class="mt-2 flex gap-3" aria-hidden="true">
       <li v-for="item in items" :key="item.label" class="obs-t2 min-w-0 flex-1 text-center text-sm">
         {{ item.label }}
+        <span v-if="item.note" class="obs-t3 block text-xs leading-tight">{{ item.note }}</span>
       </li>
     </ul>
+    <p
+      v-if="partialLegend && items.some((i) => i.partial)"
+      class="obs-t2 mt-4 flex items-center gap-2 text-[13px] leading-snug"
+    >
+      <span class="obs-col is-partial obs-col-key" aria-hidden="true" />
+      {{ partialLegend }}
+    </p>
   </div>
 </template>
 
@@ -70,5 +87,21 @@ const heightOf = (value: number) => `${(value / max.value) * 84}%`;
 
 .obs-col.is-navy {
   background: var(--obs-navy);
+}
+
+/* Année incomplète : même teinte, hachurée. Un seul dégradé, sans masque (voir la
+   règle de robustesse de l'affichage de la section). */
+.obs-col.is-partial {
+  background: var(--obs-data-1-soft)
+    repeating-linear-gradient(135deg, var(--obs-data-1) 0 2px, transparent 2px 7px);
+  box-shadow: inset 0 0 0 1.5px var(--obs-data-1);
+}
+
+.obs-col-key {
+  width: 18px;
+  height: 14px;
+  min-height: 0;
+  flex: none;
+  border-radius: 2px;
 }
 </style>

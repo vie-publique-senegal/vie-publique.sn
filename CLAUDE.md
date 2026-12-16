@@ -149,6 +149,18 @@ Règles qui ne se devinent pas dans le code :
   plein écran et en présentation. Zoom **borné** (`MAX_ZOOM` : ×6 littoral, ×3 route) — ne pas le
   relever : un repère est un centre de localité. Aucun repère déplacé pour éviter un
   chevauchement ; pas de `<title>` dans le SVG (infobulle native) : `aria-label` + `<desc>`.
+- **Interceptions (section 04, `#fig-operations`)** : série annuelle `model.operations`
+  (CILB + MINT26). Une valeur par année ; deux sources d'accord = une référence + une
+  confirmation, en désaccord = import refusé. Jamais additionnées aux départs signalés, aux
+  sauvetages ni aux arrivées ; jamais dites « personnes distinctes » ; **jamais de taux
+  d'évolution entre une année entière et l'année en cours** (colonne hachurée + « au 24 nov. ») ;
+  embarcations non publiées = « Non disponible », jamais 0 ; part de novembre calculée, jamais
+  saisie ; vocabulaire de chaque source intact dans les données. Pas de bilan d'une seule force.
+  Étrangers 2025 (3 983) = sous-ensemble publié, affiché en une phrase (part calculée) ; le
+  solde n'est **jamais dit « Sénégalais »** (la source ne le dit pas) et rien ne s'extrapole
+  aux départs, aux arrivées ni à 2026. Tableau et CSV : `operationRows()` (colonne
+  `lecture` : retenue / confirmation / sous-ensemble). Une source officielle momentanément
+  inaccessible garde sa référence : `alternatives` dans `editorial.json`, jamais « disparue ».
 - **Hommes / femmes / enfants** : jamais d'effectif par catégorie calculé depuis un pourcentage ;
   forme retenue = l'anneau (`ShareDonut.vue`) ; la grille de silhouettes et `?hfe` sont supprimées.
 - **Carte des départs** : s'ouvre sur le **cumul des bulletins**, sauf période demandée (bouton
