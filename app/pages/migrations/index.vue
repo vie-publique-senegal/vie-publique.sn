@@ -236,6 +236,35 @@ const partialPersonsSeries = arrivals.partial ? partialSeries(arrivals.partial.p
 const partialBoatsSeries = arrivals.partial ? partialSeries(arrivals.partial.boats) : null;
 const partialSpan = arrivals.partial ? monthSpanLabel(arrivals.partial.rangeLabel) : '';
 
+// Année en cours : le dernier cumul publié, s'il porte sur une année plus récente que la
+// dernière année complète. Colonne hachurée, jamais comparée en pourcentage à une année entière.
+const arrivalsOngoing = (() => {
+  const last = arrivals.partial?.persons.at(-1);
+  if (!last || (arrivals.latest && last.year <= arrivals.latest.year)) return null;
+  const end = parseStatPeriod(last.obs.periode).end;
+  return end ? { ...last, end } : null;
+})();
+const arrivalsCutoff = arrivalsOngoing ? cutoffLabel(arrivalsOngoing.end) : null;
+const arrivalsItems = [
+  ...arrivals.years.map((y) => ({ label: String(y.year), value: y.value, hint: 'Année entière' })),
+  ...(arrivalsOngoing
+    ? [
+        {
+          label: String(arrivalsOngoing.year),
+          value: arrivalsOngoing.value,
+          partial: true,
+          note: `au ${cutoffLabel(arrivalsOngoing.end, true)}`,
+          hint: `${detailedPeriod(arrivalsOngoing.obs.periode)}, année incomplète`,
+        },
+      ]
+    : []),
+];
+const arrivalsPeriod = arrivals.years.length
+  ? arrivalsCutoff
+    ? `${arrivals.years[0]!.year} – ${arrivalsCutoff}`
+    : `${arrivals.years[0]!.year}–${arrivals.latest!.year}`
+  : '';
+
 const yearBars = (values: { year: number; value: number }[]): BarRow[] =>
   values.map((v, i) => ({
     label: String(v.year),
@@ -803,14 +832,23 @@ useHead({
             id="fig-arrivees-annuelles"
             method="evolutions"
             :title="arrivalsTitle"
-            subtitle="Personnes arrivées par la mer, années complètes"
-            :periode="`${arrivals.years[0]!.year}–${arrivals.latest!.year}`"
+            :subtitle="
+              arrivalsOngoing
+                ? 'Personnes arrivées par la mer, années complètes et année en cours'
+                : 'Personnes arrivées par la mer, années complètes'
+            "
+            :periode="arrivalsPeriod"
             unite="personnes"
-            :rows="rowsOf(...arrivals.years)"
+            :rows="rowsOf(...arrivals.years, ...(arrivalsOngoing ? [arrivalsOngoing] : []))"
             csv-name="observatoire-migrations-arrivees-annuelles"
           >
             <MigrationsColumnChart
-              :items="arrivals.years.map((y) => ({ label: String(y.year), value: y.value }))"
+              :items="arrivalsItems"
+              :partial-legend="
+                arrivalsCutoff
+                  ? `Année en cours : chiffres arrêtés au ${arrivalsCutoff}.`
+                  : undefined
+              "
               tall
             />
             <template #method>
@@ -822,6 +860,11 @@ useHead({
                   {{ formatNumber(arrivals.previous.value) }}
                 </span>
                 = {{ signedPct(arrivals.changePct) }}, arrondi à l’unité.
+              </p>
+              <p v-if="arrivalsCutoff">
+                L’année en cours s’arrête au {{ arrivalsCutoff }} : elle n’est pas comparée en
+                pourcentage à une année entière. La comparaison à période égale figure juste en
+                dessous.
               </p>
             </template>
           </MigrationsFigure>
