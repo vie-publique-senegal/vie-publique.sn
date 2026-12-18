@@ -75,6 +75,7 @@ const mapRef = ref<{
   zoomOut: () => void;
   resetView: () => void;
   centerOn: (id: string, minScale?: number) => void;
+  focusOn: (ids: string[]) => void;
 } | null>(null);
 const zoomScale = ref(1);
 /** La carte est à son cadrage initial (resserré sur les repères présents). */
@@ -300,6 +301,13 @@ const departurePoints = computed<MapPoint[]>(() =>
       description: `${p.nom} : ${formatNumber(p.personnes)} personnes estimées, ${formatNumber(p.pirogues)} embarcation${p.pirogues > 1 ? 's' : ''}, ${scope.value.label.toLowerCase()}. ${GEO_STATUS[p.confiance]}`,
     })),
 );
+/**
+ * Delta du Saloum : plusieurs repères voisins s'y recouvrent à l'échelle du pays.
+ * Un bouton rapproche la vue sur eux (région de Fatick) ; les positions ne bougent pas.
+ */
+const saloumIds = computed(() =>
+  departurePoints.value.filter((p) => mapPlaces[p.id]?.region === 'Fatick').map((p) => p.id),
+);
 const placeShown = computed(() => scope.value.places.find((p) => p.lieu === shown.value) ?? null);
 /** Toutes les périodes où le lieu est cité (quelle que soit la graphie du bulletin). */
 const placeHistory = computed(
@@ -509,9 +517,7 @@ const figure = computed(() => {
             <option v-for="d in departures" :key="d.key" :value="d.key">
               {{ shortStatPeriod(d.periode) }}
             </option>
-            <option v-if="placesCumul.periodes.length > 1" :value="CUMUL">
-              Cumul des {{ placesCumul.periodes.length }} bulletins
-            </option>
+            <option v-if="placesCumul.periodes.length > 1" :value="CUMUL">Toute la période</option>
           </select>
         </label>
         <label class="obs-select">
@@ -544,7 +550,7 @@ const figure = computed(() => {
             :aria-pressed="cumul"
             @click="cumul = true"
           >
-            Cumul des {{ placesCumul.periodes.length }} bulletins
+            Toute la période
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Indicateur">
@@ -735,14 +741,28 @@ const figure = computed(() => {
                 {{ NATURE[key].label }}
               </span>
             </template>
-            <button
-              type="button"
-              class="obs-accent obs-touch ml-auto font-medium disabled:opacity-40"
-              :disabled="!selected && atHome"
-              @click="reset"
-            >
-              Réinitialiser
-            </button>
+            <span class="obs-export-hide ml-auto flex flex-wrap items-center gap-x-4">
+              <button
+                v-if="view === 'departs' && saloumIds.length > 1"
+                type="button"
+                class="obs-accent obs-touch font-medium"
+                @click="mapRef?.focusOn(saloumIds)"
+              >
+                Agrandir le delta du Saloum
+              </button>
+              <button
+                type="button"
+                class="obs-accent obs-touch font-medium disabled:opacity-40"
+                :disabled="!selected && atHome"
+                @click="reset"
+              >
+                Réinitialiser
+              </button>
+            </span>
+            <span v-if="view === 'departs'" class="obs-t3 basis-full text-xs">
+              Localisations indicatives : chaque repère marque le centre d’une localité, jamais un
+              point d’embarquement.
+            </span>
           </div>
           <p class="obs-explorer-hint obs-t3 mt-1 text-xs">
             Deux doigts pour zoomer et déplacer la carte.
@@ -891,6 +911,14 @@ const figure = computed(() => {
                   </dt>
                 </div>
               </dl>
+              <!-- Toujours visible : le repère est un centre de localité, pas le lieu d'embarquement -->
+              <p
+                v-if="placeShown.placement === 'place' && placeShown.confiance === 'elevee'"
+                class="obs-t2 mt-3 text-sm leading-snug"
+              >
+                Repère au centre de la localité. Le lieu réel d’embarquement n’est pas précisé par
+                le bulletin : il reste à confirmer.
+              </p>
               <!-- Toujours visible : une position qui reste à confirmer -->
               <p
                 v-if="placeShown.confiance !== 'elevee'"

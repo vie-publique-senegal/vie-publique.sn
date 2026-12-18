@@ -360,8 +360,9 @@ const exportPng = async () => {
 
       <!-- Signature : visible seulement dans l'image exportée -->
       <p class="obs-figure-signature obs-t3">
-        Unité : {{ unite }} · Source : {{ citations.map((c) => c.organisme).join(' ; ') }} ·
-        {{ MIGRATIONS_NAME }}, Vie Publique Sénégal — vie-publique.sn/migrations
+        Unité : {{ unite }} · Source :
+        {{ [...new Set(citations.map((c) => c.organisme))].join(' ; ') }} · {{ MIGRATIONS_NAME }},
+        Vie Publique Sénégal — vie-publique.sn/migrations
       </p>
 
       <!-- Détail dépliable : méthode -->
@@ -610,6 +611,12 @@ const exportPng = async () => {
 
 /* Image exportée : sans boutons, avec la signature. */
 .obs-figure.is-exporting .obs-figure-actions {
+  display: none;
+}
+
+/* Commandes interactives (zoom de carte, boutons d'action) : absentes de l'image. */
+.obs-figure.is-exporting :deep(.obs-map-controls),
+.obs-figure.is-exporting :deep(.obs-export-hide) {
   display: none;
 }
 

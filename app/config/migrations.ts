@@ -139,6 +139,12 @@ export const MIGRATIONS_LEGACY_FIGURES: Record<string, string> = {
 export const MIGRATIONS_DEPARTURES_SCOPE =
   'Départs signalés par les points focaux communautaires de l’OIM sur le littoral sénégalais. Ces observations ne couvrent pas nécessairement l’ensemble des départs.';
 
+/** Mention courte sous les chiffres clés des départs signalés (section 04). */
+export const MIGRATIONS_DEPARTURES_NOTE = [
+  'Départs signalés dans les zones suivies par l’OIM.',
+  'Couverture partielle du littoral sénégalais.',
+] as const;
+
 export const MIGRATIONS_METHODS = [
   { id: 'collecte', question: 'D’où viennent les données ?' },
   { id: 'arrivees-departs', question: 'Comment sont comptabilisés les arrivées et les départs ?' },

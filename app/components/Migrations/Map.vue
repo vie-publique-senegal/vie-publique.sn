@@ -281,6 +281,43 @@ const centerOn = (id: string, minScale = 2.4) => {
       .translate(-at.x, -at.y),
   );
 };
+/**
+ * Cadre un groupe de repères (amas du delta du Saloum) : la vue se rapproche autant
+ * que le cadre le permet, dans la limite de `MAX_ZOOM`. Aucun repère ne bouge.
+ */
+const focusOn = (ids: string[]) => {
+  const spots = ids
+    .map((id) => ({ at: baseOf(id), r: props.points.find((p) => p.id === id)?.r ?? 0 }))
+    .filter((s) => s.at);
+  if (spots.length < 2) return;
+  if (!d3) {
+    pending = () => focusOn(ids);
+    return;
+  }
+  followHome = false;
+  const xs = spots.map((s) => s.at!.x);
+  const ys = spots.map((s) => s.at!.y);
+  const reach = Math.max(...spots.map((s) => s.r));
+  const { width, height } = size.value;
+  const fit = (span: number, room: number) => (span > 0 ? room / span : MAX_ZOOM[props.view]);
+  const k = Math.max(
+    home.value.k,
+    Math.min(
+      MAX_ZOOM[props.view],
+      fit(Math.max(...xs) - Math.min(...xs), width - 2 * (reach + 150)),
+      fit(Math.max(...ys) - Math.min(...ys), height - 2 * (reach + 30)),
+    ),
+  );
+  moveTo(
+    d3.identity
+      .translate(width / 2, height / 2)
+      .scale(k)
+      .translate(
+        -(Math.min(...xs) + Math.max(...xs)) / 2,
+        -(Math.min(...ys) + Math.max(...ys)) / 2,
+      ),
+  );
+};
 /** Un repère atteint au clavier hors du cadre y est ramené. */
 const reveal = (id: string) => {
   const at = baseOf(id);
@@ -294,6 +331,7 @@ defineExpose({
   zoomOut: () => zoomBy(1 / 1.6),
   resetView,
   centerOn,
+  focusOn,
 });
 
 const onKey = (event: KeyboardEvent) => {
@@ -436,6 +474,9 @@ const PREFERRED: Record<string, Side> = {
   'mboro-sur-mer': 'left',
 };
 const LABEL_HEIGHT = 15;
+/** Écart des étiquettes reportées hors d'un amas, et son coût dans le choix. */
+const FAR = 26;
+const FAR_COST = 60;
 /** Largeur estimée d'un libellé (12,5 px, graisse 500), en unités de carte. */
 const labelWidth = (text: string) => text.length * 7 + 4;
 interface Box {
@@ -470,6 +511,8 @@ const labels = computed(() => {
     x: number;
     y: number;
     anchor: 'start' | 'middle' | 'end';
+    /** Trait de rappel quand l'étiquette est écartée de son repère (amas). */
+    leader?: { x1: number; y1: number; x2: number; y2: number };
   }[] = [];
   // Du nord au sud : ordre stable, indépendant de la taille des cercles.
   const queue = placed.value
@@ -488,6 +531,15 @@ const labels = computed(() => {
       'right-down': { x: p.x + diag, y: p.y + diag + 10, anchor: 'start' },
       'left-up': { x: p.x - diag, y: p.y - diag, anchor: 'end' },
       'left-down': { x: p.x - diag, y: p.y + diag + 10, anchor: 'end' },
+      // Positions écartées, reliées au repère par un trait : seulement dans un amas
+      // (delta du Saloum), quand aucune position proche n'est libre. Le repère, lui,
+      // ne bouge jamais.
+      'far-left': { x: p.x - gap - FAR, y: p.y + 4, anchor: 'end' },
+      'far-left-up': { x: p.x - diag - FAR, y: p.y - diag - 8, anchor: 'end' },
+      'far-left-down': { x: p.x - diag - FAR, y: p.y + diag + 18, anchor: 'end' },
+      'far-right': { x: p.x + gap + FAR, y: p.y + 4, anchor: 'start' },
+      'far-right-up': { x: p.x + diag + FAR, y: p.y - diag - 8, anchor: 'start' },
+      'far-right-down': { x: p.x + diag + FAR, y: p.y + diag + 18, anchor: 'start' },
     };
     const first = PREFERRED[p.place ?? p.id] ?? 'right';
     const order = [first, ...Object.keys(options).filter((key) => key !== first)];
@@ -496,7 +548,8 @@ const labels = computed(() => {
       const o = options[key]!;
       const x0 = o.anchor === 'start' ? o.x : o.anchor === 'end' ? o.x - w : o.x - w / 2;
       const box = { x0, y0: o.y - LABEL_HEIGHT + 3, x1: x0 + w, y1: o.y + 3 };
-      let cost = rank * 0.5;
+      // Une position écartée coûte plus qu'un léger chevauchement de cercle.
+      let cost = rank * 0.5 + (key.startsWith('far') ? FAR_COST : 0);
       for (const c of circles) if (c.id !== p.id) cost += overlap(box, c);
       for (const d of done) cost += overlap(box, d) * 3;
       // Hors du cadre : fortement pénalisé (un nom coupé ne se lit pas).
@@ -511,7 +564,18 @@ const labels = computed(() => {
     const chosen = best as { cost: number; key: string; box: Box } | null;
     if (!chosen) continue;
     done.push(chosen.box);
-    out.push({ id: p.id, text: p.label, ...options[chosen.key]! });
+    const o = options[chosen.key]!;
+    let leader;
+    if (chosen.key.startsWith('far')) {
+      // Du bord du cercle au bord de l'étiquette, à mi-hauteur du texte.
+      const tx = o.anchor === 'end' ? o.x + 2 : o.x - 2;
+      const ty = o.y - 4;
+      const dx = tx - p.x;
+      const dy = ty - p.y;
+      const d = Math.hypot(dx, dy) || 1;
+      leader = { x1: p.x + (dx / d) * (p.r + 1), y1: p.y + (dy / d) * (p.r + 1), x2: tx, y2: ty };
+    }
+    out.push({ id: p.id, text: p.label, ...o, leader });
   }
   return out;
 });
@@ -841,6 +905,15 @@ const hover = (id: string | null, event?: PointerEvent | FocusEvent) => {
         class="obs-map-ring"
       />
       <!-- Étiquettes au-dessus de tous les repères -->
+      <line
+        v-for="label in labels.filter((l) => l.leader)"
+        :key="`${label.id}-leader`"
+        :x1="label.leader!.x1"
+        :y1="label.leader!.y1"
+        :x2="label.leader!.x2"
+        :y2="label.leader!.y2"
+        class="obs-map-label-leader"
+      />
       <text
         v-for="label in labels"
         :key="`${label.id}-label`"
@@ -1091,7 +1164,8 @@ const hover = (id: string | null, event?: PointerEvent | FocusEvent) => {
 
 .obs-map-point {
   fill: var(--obs-map-mark);
-  fill-opacity: 0.78;
+  /* Assez transparent pour qu'un cercle recouvert reste visible dans un amas. */
+  fill-opacity: 0.7;
   /* Anneau de la couleur du fond : deux repères voisins restent distincts. */
   stroke: var(--obs-surface);
   stroke-width: 2;
@@ -1102,6 +1176,12 @@ const hover = (id: string | null, event?: PointerEvent | FocusEvent) => {
   fill: var(--obs-map-focus);
   fill-opacity: 1;
   stroke: var(--obs-ink);
+}
+
+.obs-map-label-leader {
+  stroke: var(--obs-ink-2);
+  stroke-width: 0.9;
+  pointer-events: none;
 }
 
 .obs-map-leader {

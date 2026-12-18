@@ -378,15 +378,24 @@ extrapolation d'une année en cours, rouge / vert / flèches, pictogrammes. L'an
   bulletin, elles ne tenaient plus sur une ligne et la dernière restait seule. Sous le lien vers
   la carte, une seule mention de source au format des figures : « Source : OIM · Juin–juillet
   2026 » (`departureSource`, lien vers la publication).
+- **Sous les chiffres clés** (personnes, embarcations) : « Départs signalés dans les zones
+  suivies par l’OIM. Couverture partielle du littoral sénégalais. »
+  (`MIGRATIONS_DEPARTURES_NOTE`, `app/config/migrations.ts`).
 - **Bulletin sans répartition** (juin – juillet 2026) : nationalités et hommes / femmes / enfants
   gardent la **dernière répartition publiée jusqu'à la période choisie**
   (`latestPublishedProfile`), avec **sa** période dans le titre, la source, le tableau, le CSV et
-  l'export, et une phrase au-dessus : « Le bulletin de juin – juillet 2026 ne publie pas de
-  répartition par nationalité. Dernière répartition publiée : avril – mai 2026. » Le total au
+  l'export, et une mention courte sous le titre (`profileFallbackNote`, sous-titre de la
+  figure, donc aussi en présentation et dans le PNG) : « Dernières données disponibles ·
+  Avril–mai 2026 ». L'explication complète (le bulletin choisi ne publie pas la répartition)
+  est dans le panneau **Méthode** de la figure. Aucune mention quand la répartition est celle
+  de la période choisie ; en lecture « Évolution », pas de mention. Le total au
   centre de l'anneau est celui de **la période de la répartition** (1 295), jamais 478. La part
   de Sénégalais du bloc d'ouverture, elle, reste propre à la période choisie (absente en juin –
   juillet). Un bulletin plus ancien sans nationalités (déc. 2025 – janv. 2026) ne prend jamais
-  celles d'un bulletin suivant : le message « ne publie pas » reste.
+  celles d'un bulletin suivant : le message « ne publie pas » reste. Les deux graphiques sont
+  **indépendants** : ce même bulletin publie bien hommes / femmes / enfants (84 / 14 / 2 %,
+  p. 1, sur les seules données désagrégées), affichés pour sa propre période (test de
+  non-régression dans `oim-jj.test.ts`).
 - **Pieds de figure alignés** : à partir de 1 280 px, deux figures d'une même ligne
   (`.obs-figrow`) ont leur pied (source, actions) à la même hauteur. Rien ne change en dessous.
 - **`fig-hommes-femmes-enfants`**, deux lectures (`profileMode`, paramètre `profil`) :
@@ -605,6 +614,21 @@ frontières) :
 - **Synchronisation** : un clic dans le classement (ou une liste) sélectionne le repère,
   **centre la carte dessus** (zoom ×2,4 au moins) et l'entoure d'un anneau. Changer de période
   ou d'indicateur garde le zoom ; changer de vue revient au cadrage initial.
+- **Libellé du cumul : « Toute la période »** (pastille et liste déroulante) ; le récapitulatif
+  garde les dates et le nombre de bulletins (« Décembre 2025 – juillet 2026 · cumul de 4
+  bulletins »).
+- **Delta du Saloum** : bouton « Agrandir le delta du Saloum » (`focusOn` dans `Map.vue`,
+  repères de la région de Fatick) qui rapproche la vue autant que le cadre le permet, dans la
+  limite de `MAX_ZOOM`. Dans un amas, une étiquette sans place libre peut être reportée un peu
+  plus loin avec un **trait de rappel** (positions `far-*` de `labels`). Aucun repère ne bouge ;
+  Bakous et Bossinkang restent superposés (localités voisines). Cercles à 70 % d'opacité.
+- **Caractère indicatif** : sous la légende, « Localisations indicatives : chaque repère marque
+  le centre d’une localité, jamais un point d’embarquement. » Dans la fiche d'un lieu confirmé
+  (Ziguinchor, Dakar…) : « Repère au centre de la localité. Le lieu réel d’embarquement n’est
+  pas précisé par le bulletin : il reste à confirmer. » Wandié reste dans le classement, sans
+  coordonnées.
+- **Export PNG** : les commandes de zoom et les boutons de la légende ne sont pas dans l'image
+  (`obs-export-hide`) ; la signature cite chaque organisme une fois.
 - **Période par défaut de la carte des départs : le cumul des bulletins** (`mapCumul` dans
   `index.vue`), à l'arrivée naturelle comme depuis le menu. Exceptions, toutes lues dans
   l'URL ou au clic : le bouton de la section 04 ouvre **la période choisie** (`showDepartures`) ;
@@ -1021,6 +1045,7 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | --- | --- | --- |
 | 18/12/2026 | Bulletin OIM juin – juillet 2026 : 4ᵉ période des départs ; compléments (événements, incidents, haute mer, recrutements, arrivées citées) conservés dans `complementsOIM` sans affichage | Aucune section existante ne les présente sans ambiguïté (sous-ensembles, seuils « plus de », agrégat 831 ≠ départs) |
 | 18/12/2026 | Une répartition non publiée garde la dernière répartition publiée, avec sa période et une phrase d'avertissement | Le bulletin de juin – juillet ne publie ni nationalité, ni sexe, ni âge ; ne pas afficher un vide ni attribuer avril – mai à juin – juillet |
+| 18/12/2026 | Ajustements après validation d'OIM-JJ : mention de couverture sous les chiffres clés ; profils réduits à « Dernières données disponibles · <période> » (explication dans Méthode) ; « Toute la période » au lieu de « Cumul des N bulletins » ; bouton « Agrandir le delta du Saloum » et étiquettes reportées avec trait de rappel ; barres secondaires plus contrastées en présentation seulement (`#6dbcb1`) | Avertissements répétitifs ; amas du Saloum illisible à l'échelle du pays sans déplacer de repère ; projection en salle |
 | 18/12/2026 | Wandié non placé (région de Fatick seulement) ; Ziguinchor placé au centre de la ville | Aucun référentiel ne donne le centre de Wandié ; Ziguinchor recoupé par OSM, Wikidata et GeoNames |
 | 12/12/2026 | Section sur le site existant, avec son propre layout (ni menu ni pied de page du site) | Pas de nouveau domaine ni d'iframe ; l'habillage du site a été déplacé dans les layouts pour le permettre |
 | 12/12/2026 | Une seule page longue, sans sous-pages (la page « méthodologie » de la maquette a été supprimée) | Brief V1 : tout se lit au défilement, méthode et sources en section `#sources` |

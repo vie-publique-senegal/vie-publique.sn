@@ -188,6 +188,12 @@ html.obs-presenting .is-presented .obs-figure-actions {
   display: none;
 }
 
+/* Projection en salle : les barres secondaires (périodes non choisies) gardent un
+   contraste suffisant face au voile lumineux d'un vidéoprojecteur. Écran : inchangé. */
+html.obs-presenting .is-presented .obs-bar.is-soft {
+  background: #6dbcb1;
+}
+
 /* Vidéoprojecteur 16:9 : le contenu grandit avec la surface disponible. */
 @media (min-width: 1280px) and (min-height: 650px) {
   html.obs-presenting .is-presented {

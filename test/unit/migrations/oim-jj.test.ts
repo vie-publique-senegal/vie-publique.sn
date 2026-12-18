@@ -243,6 +243,39 @@ describe('OIM-JJ : profils démographiques', () => {
   });
 });
 
+describe('Profils de décembre 2025 – janvier 2026 (OIM-DJ) : deux graphiques indépendants', () => {
+  const dj = () => model.departures.find((d) => d.key === 'dec-2025-janv-2026')!;
+  it('publie hommes / femmes / enfants (p. 1) : 84 / 14 / 2', () => {
+    const shares = Object.fromEntries(dj().sexAge.map((s) => [s.label, s.value]));
+    expect(shares).toEqual({ Hommes: 84, Femmes: 14, Enfants: 2 });
+    const rows = snapshot.observations.filter(
+      (o) => o.idSource === 'OIM-DJ' && o.indicateur === 'Sexe / âge selon catégories OIM',
+    );
+    expect(rows.map((o) => o.repere)).toEqual(['p. 1', 'p. 1', 'p. 1']);
+  });
+  it('ne publie aucune nationalité, sans que cela retire sa répartition par sexe / âge', () => {
+    expect(dj().nationalities).toEqual([]);
+    // Graphique « Hommes, femmes et enfants » : la période choisie elle-même.
+    expect(latestPublishedProfile(model.departures, dj().key, 'sexAge')?.key).toBe(dj().key);
+    // Graphique « Nationalités » : rien (jamais emprunté à un bulletin suivant).
+    expect(latestPublishedProfile(model.departures, dj().key, 'nationalities')).toBe(null);
+    // L'évolution des profils garde la période de décembre – janvier.
+    expect(model.sexAge.map((p) => p.periode)).toContain(dj().periode);
+  });
+  it('chaque bulletin garde ses propres répartitions, choisies séparément', () => {
+    const from = (key: string, pick: 'nationalities' | 'sexAge') =>
+      latestPublishedProfile(model.departures, key, pick)?.key ?? null;
+    expect(
+      model.departures.map((d) => [d.key, from(d.key, 'nationalities'), from(d.key, 'sexAge')]),
+    ).toEqual([
+      ['dec-2025-janv-2026', null, 'dec-2025-janv-2026'],
+      ['fevr-mars-2026', 'fevr-mars-2026', 'fevr-mars-2026'],
+      ['avril-mai-2026', 'avril-mai-2026', 'avril-mai-2026'],
+      ['juin-juillet-2026', 'avril-mai-2026', 'avril-mai-2026'],
+    ]);
+  });
+});
+
 describe('OIM-JJ : contrôles à l’import', () => {
   it('l’instantané publié passe la validation', () => {
     expect(validateMigrationsSnapshot(snapshot)).toEqual([]);

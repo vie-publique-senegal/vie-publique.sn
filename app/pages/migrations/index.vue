@@ -26,6 +26,7 @@ import {
 } from '#shared/migrations-periods';
 import {
   MIGRATIONS_DEPARTURES_SCOPE,
+  MIGRATIONS_DEPARTURES_NOTE,
   MIGRATIONS_LEGACY_ANCHORS,
   MIGRATIONS_HERO_FALLBACK,
   MIGRATIONS_LEGACY_FIGURES,
@@ -384,6 +385,16 @@ const nationalityFrom = computed(() =>
 const sexAgeFrom = computed(() =>
   departure.value ? latestPublishedProfile(departures, departure.value.key, 'sexAge') : null,
 );
+/**
+ * Mention sous le titre d'un graphique de profil quand le bulletin choisi ne publie
+ * pas la répartition : « Dernières données disponibles · Avril–mai 2026 ». Rien si
+ * la répartition est celle de la période choisie. L'explication complète est dans
+ * le panneau Méthode de la figure.
+ */
+const profileFallbackNote = (from: { key: string; periode: string } | null | undefined) =>
+  from && from.key !== departure.value?.key
+    ? `Dernières données disponibles · ${expandMonths(from.periode)}`
+    : undefined;
 const nationalityBars = computed<BarRow[]>(() =>
   (nationalityFrom.value?.nationalities ?? []).map((n) => ({
     label: n.label,
@@ -1240,6 +1251,9 @@ useHead({
                     <dt class="obs-keys-label"><MigrationsFlag code="SN" />de Sénégalais</dt>
                   </div>
                 </dl>
+                <p class="obs-shore-note obs-t3 mt-3 text-[13px] leading-snug">
+                  {{ MIGRATIONS_DEPARTURES_NOTE[0] }}<br />{{ MIGRATIONS_DEPARTURES_NOTE[1] }}
+                </p>
                 <p class="mt-6 text-[15px]">
                   <a href="#carte" class="obs-link" @click="showDepartures">
                     Voir ces départs sur la carte <span aria-hidden="true">→</span>
@@ -1278,18 +1292,22 @@ useHead({
                 id="fig-nationalites"
                 method="nationalite"
                 title="Nationalité des personnes observées"
+                :subtitle="profileFallbackNote(nationalityFrom)"
                 :periode="expandMonths(nationalityFrom!.periode)"
                 unite="% des personnes observées"
                 :rows="nationalityFrom!.nationalities.map((n) => observationToRow(n.obs))"
                 :csv-name="`observatoire-migrations-nationalites-${nationalityFrom!.key}`"
                 :share-query="{ periode: periodKeySelected }"
               >
-                <p v-if="nationalityFrom!.key !== departure.key" class="obs-t2 mb-5 text-sm">
-                  Le bulletin de {{ expandMonths(departure.periode).toLowerCase() }} ne publie pas
-                  de répartition par nationalité. Dernière répartition publiée :
-                  {{ expandMonths(nationalityFrom!.periode).toLowerCase() }}.
-                </p>
                 <MigrationsBarRows :items="nationalityBars" :max="100" suffix="%" track />
+                <template v-if="nationalityFrom!.key !== departure.key" #method>
+                  <p>
+                    Le bulletin de {{ expandMonths(departure.periode).toLowerCase() }} ne publie pas
+                    de répartition par nationalité. Le graphique montre la dernière répartition
+                    publiée, celle de {{ expandMonths(nationalityFrom!.periode).toLowerCase() }} :
+                    elle ne décrit pas les départs de la période choisie.
+                  </p>
+                </template>
               </MigrationsFigure>
               <p v-else class="obs-empty self-start">
                 Le bulletin de {{ expandMonths(departure.periode).toLowerCase() }} ne publie pas de
@@ -1302,6 +1320,9 @@ useHead({
                 id="fig-hommes-femmes-enfants"
                 method="donnees-manquantes"
                 title="Hommes, femmes et enfants"
+                :subtitle="
+                  profileMode === 'repartition' ? profileFallbackNote(sexAgeFrom) : undefined
+                "
                 :periode="
                   profileMode === 'repartition' || sexAge.length < 2
                     ? expandMonths(sexAgeFrom?.periode ?? departure.periode)
@@ -1342,16 +1363,6 @@ useHead({
                     Évolution
                   </button>
                 </div>
-                <p
-                  v-if="
-                    profileMode === 'repartition' && sexAgeFrom && sexAgeFrom.key !== departure.key
-                  "
-                  class="obs-t2 mb-5 text-sm"
-                >
-                  Le bulletin de {{ expandMonths(departure.periode).toLowerCase() }} ne publie pas
-                  cette répartition. Dernière répartition publiée :
-                  {{ expandMonths(sexAgeFrom.periode).toLowerCase() }}.
-                </p>
                 <MigrationsStackedBars
                   v-if="profileMode === 'evolution'"
                   :periods="sexAge.map((p) => ({ ...p, periode: shortStatPeriod(p.periode) }))"
@@ -1367,6 +1378,16 @@ useHead({
                   Le bulletin de {{ expandMonths(departure.periode).toLowerCase() }} ne publie pas
                   cette répartition.
                 </p>
+                <template v-if="sexAgeFrom && sexAgeFrom.key !== departure.key" #method>
+                  <p>
+                    Le bulletin de {{ expandMonths(departure.periode).toLowerCase() }} ne publie pas
+                    de répartition par sexe ni par âge. En lecture « Répartition », le graphique
+                    montre la dernière répartition publiée, celle de
+                    {{ expandMonths(sexAgeFrom.periode).toLowerCase() }}, avec son propre total :
+                    elle ne décrit pas les départs de la période choisie. Aucun effectif n’est
+                    calculé pour {{ expandMonths(departure.periode).toLowerCase() }}.
+                  </p>
+                </template>
               </MigrationsFigure>
 
               <!-- Évolution par période -->
