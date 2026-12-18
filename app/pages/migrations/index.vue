@@ -2,8 +2,10 @@
 import { formatNumber } from '#shared/format';
 import {
   changePct,
+  departureChange,
   expandMonths,
   frontexRows,
+  latestPublishedProfile,
   latestTollPeriod,
   monthSpanLabel,
   OPERATION_READING,
@@ -23,6 +25,7 @@ import {
   yearEndCaveat,
 } from '#shared/migrations-periods';
 import {
+  MIGRATIONS_DEPARTURES_SCOPE,
   MIGRATIONS_LEGACY_ANCHORS,
   MIGRATIONS_HERO_FALLBACK,
   MIGRATIONS_LEGACY_FIGURES,
@@ -67,6 +70,8 @@ const signedPct = (pct: number) => `${pct < 0 ? '−' : '+'}${Math.abs(Math.roun
 /** Une décimale, pour les évolutions citées comme chiffre clé. */
 const signedPct1 = (pct: number) =>
   `${pct < 0 ? '−' : '+'}${Math.abs(pct).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
+/** « De Saint-Louis à Ziguinchor » → « de Saint-Louis à Ziguinchor » (noms propres intacts). */
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const absPct = (pct: number) => `${Math.abs(Math.round(pct))} %`;
 const rowsOf = (...values: (MigrationsValue | null | undefined)[]): MigrationsDataRow[] =>
   values.filter((v): v is MigrationsValue => Boolean(v)).map((v) => observationToRow(v.obs));
@@ -368,8 +373,19 @@ const periodKeySelected = ref(
 const departure = computed(
   () => departures.find((d) => d.key === periodKeySelected.value) ?? lastDeparture,
 );
+/**
+ * Bulletin dont viennent les répartitions affichées : la période choisie ou, si son
+ * bulletin ne les publie pas, la plus récente qui les publie — toujours avec SA
+ * période (jamais attribuée au bulletin choisi). `null` : rien de publié jusque-là.
+ */
+const nationalityFrom = computed(() =>
+  departure.value ? latestPublishedProfile(departures, departure.value.key, 'nationalities') : null,
+);
+const sexAgeFrom = computed(() =>
+  departure.value ? latestPublishedProfile(departures, departure.value.key, 'sexAge') : null,
+);
 const nationalityBars = computed<BarRow[]>(() =>
-  (departure.value?.nationalities ?? []).map((n) => ({
+  (nationalityFrom.value?.nationalities ?? []).map((n) => ({
     label: n.label,
     value: n.value,
     tone: n.unknown ? 'unknown' : 'strong',
@@ -393,8 +409,13 @@ const profileMode = ref<'repartition' | 'evolution'>(
   queryValue('profil') === 'evolution' ? 'evolution' : 'repartition',
 );
 const sexAgeCurrent = computed(
-  () => sexAge.find((p) => p.periode === departure.value?.periode) ?? null,
+  () => sexAge.find((p) => p.periode === sexAgeFrom.value?.periode) ?? null,
 );
+/** Évolution du dernier bulletin par rapport au précédent (périodes consécutives seulement). */
+const departureTrend = departureChange(departures);
+/** Compléments publiés par le dernier bulletin (points focaux, couverture). */
+const lastBulletin =
+  snapshot.complementsOIM?.find((c) => c.periode === lastDeparture?.periode) ?? null;
 const sexAgeShown = computed(() =>
   profileMode.value === 'evolution' ? sexAge : sexAgeCurrent.value ? [sexAgeCurrent.value] : [],
 );
@@ -1257,12 +1278,17 @@ useHead({
                 id="fig-nationalites"
                 method="nationalite"
                 title="Nationalité des personnes observées"
-                :periode="expandMonths(departure.periode)"
+                :periode="expandMonths(nationalityFrom!.periode)"
                 unite="% des personnes observées"
-                :rows="departure.nationalities.map((n) => observationToRow(n.obs))"
-                :csv-name="`observatoire-migrations-nationalites-${departure.key}`"
+                :rows="nationalityFrom!.nationalities.map((n) => observationToRow(n.obs))"
+                :csv-name="`observatoire-migrations-nationalites-${nationalityFrom!.key}`"
                 :share-query="{ periode: periodKeySelected }"
               >
+                <p v-if="nationalityFrom!.key !== departure.key" class="obs-t2 mb-5 text-sm">
+                  Le bulletin de {{ expandMonths(departure.periode).toLowerCase() }} ne publie pas
+                  de répartition par nationalité. Dernière répartition publiée :
+                  {{ expandMonths(nationalityFrom!.periode).toLowerCase() }}.
+                </p>
                 <MigrationsBarRows :items="nationalityBars" :max="100" suffix="%" track />
               </MigrationsFigure>
               <p v-else class="obs-empty self-start">
@@ -1278,14 +1304,14 @@ useHead({
                 title="Hommes, femmes et enfants"
                 :periode="
                   profileMode === 'repartition' || sexAge.length < 2
-                    ? expandMonths(departure.periode)
+                    ? expandMonths(sexAgeFrom?.periode ?? departure.periode)
                     : `${expandMonths(sexAge[0]!.periode)} à ${expandMonths(sexAge.at(-1)!.periode).toLowerCase()}`
                 "
                 unite="% des personnes observées"
                 :rows="sexAgeShown.flatMap((p) => p.segments.map((s) => observationToRow(s.obs)))"
                 :csv-name="
                   profileMode === 'repartition'
-                    ? `observatoire-migrations-hommes-femmes-enfants-${departure.key}`
+                    ? `observatoire-migrations-hommes-femmes-enfants-${sexAgeFrom?.key ?? departure.key}`
                     : 'observatoire-migrations-hommes-femmes-enfants'
                 "
                 :share-query="{
@@ -1316,15 +1342,25 @@ useHead({
                     Évolution
                   </button>
                 </div>
+                <p
+                  v-if="
+                    profileMode === 'repartition' && sexAgeFrom && sexAgeFrom.key !== departure.key
+                  "
+                  class="obs-t2 mb-5 text-sm"
+                >
+                  Le bulletin de {{ expandMonths(departure.periode).toLowerCase() }} ne publie pas
+                  cette répartition. Dernière répartition publiée :
+                  {{ expandMonths(sexAgeFrom.periode).toLowerCase() }}.
+                </p>
                 <MigrationsStackedBars
                   v-if="profileMode === 'evolution'"
                   :periods="sexAge.map((p) => ({ ...p, periode: shortStatPeriod(p.periode) }))"
-                  :current="shortStatPeriod(departure.periode)"
+                  :current="shortStatPeriod(sexAgeFrom?.periode ?? departure.periode)"
                 />
                 <MigrationsShareDonut
                   v-else-if="sexAgeCurrent"
                   :segments="sexAgeCurrent.segments"
-                  :total="departure.persons"
+                  :total="sexAgeFrom?.persons ?? null"
                   total-label="personnes estimées"
                 />
                 <p v-else class="obs-empty">
@@ -1339,6 +1375,7 @@ useHead({
                 class="xl:col-span-2"
                 method="arrivees-departs"
                 title="Départs signalés, par période"
+                :subtitle="MIGRATIONS_DEPARTURES_SCOPE"
                 :periode="`${expandMonths(departures[0]!.periode)} à ${expandMonths(departures.at(-1)!.periode).toLowerCase()}`"
                 unite="personnes ; embarcations"
                 :rows="departures.flatMap((d) => d.rows)"
@@ -1359,6 +1396,37 @@ useHead({
                   <p>
                     Embarcations dont le départ a été signalé aux points focaux de l’OIM (outil
                     <MigrationsSigle s="DAMT" />). Les départs empêchés ne sont pas comptés.
+                  </p>
+                  <p v-if="lastBulletin?.pointsFocaux">
+                    En {{ expandMonths(lastBulletin.periode).toLowerCase() }},
+                    {{ lastBulletin.pointsFocaux }} points focaux communautaires couvraient le
+                    littoral<template v-if="lastBulletin.couvertureLibelle">
+                      ({{ lowerFirst(lastBulletin.couvertureLibelle) }})</template
+                    >. Les informations sont indicatives : elles peuvent ne pas couvrir toutes les
+                    zones de départ, ni donner la date exacte de chaque départ.
+                  </p>
+                  <p
+                    v-if="
+                      departureTrend &&
+                      departureTrend.personsPct !== null &&
+                      departureTrend.boatsPct !== null
+                    "
+                  >
+                    Par rapport à la période
+                    {{ expandMonths(departureTrend.previous.periode).toLowerCase() }}, les départs
+                    signalés en {{ expandMonths(departureTrend.current.periode).toLowerCase() }}
+                    dans les zones couvertes par l’OIM passent de
+                    <span class="obs-num">{{
+                      formatNumber(departureTrend.previous.persons!)
+                    }}</span>
+                    à
+                    <span class="obs-num">{{ formatNumber(departureTrend.current.persons!) }}</span>
+                    personnes ({{ signedPct1(departureTrend.personsPct) }}) et de
+                    {{ departureTrend.previous.boats }} à
+                    {{ departureTrend.current.boats }} embarcations ({{
+                      signedPct1(departureTrend.boatsPct)
+                    }}). Cette variation ne mesure pas l’évolution de l’ensemble des départs du
+                    Sénégal.
                   </p>
                   <p v-if="departures.some((d) => d.totalsFromMap)">
                     Pour
@@ -2373,7 +2441,11 @@ html.obs-presenting #fig-operations.is-presented .obs-figure-foot {
   gap: 0.75rem;
 }
 
-/* Périodes du bloc d'ouverture : sur une ligne dès que la colonne le permet. */
+/*
+ * Périodes du bloc d'ouverture. Depuis le quatrième bulletin (juin – juillet 2026),
+ * elles ne tiennent plus sur une ligne dans la colonne : à partir de 1 024 px, deux
+ * par ligne, en colonnes alignées (jamais une période isolée sous les autres).
+ */
 .theme-migrations .obs-shore-periods {
   display: flex;
   flex-wrap: wrap;
@@ -2383,11 +2455,14 @@ html.obs-presenting #fig-operations.is-presented .obs-figure-foot {
 
 @media (min-width: 1024px) {
   .theme-migrations .obs-shore-periods {
-    gap: 0.3rem;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+    gap: 0.35rem;
   }
 
   .theme-migrations .obs-shore-periods .obs-chip.is-small {
-    padding-inline: 0.5rem;
+    padding-inline: 0.45rem;
     white-space: nowrap;
   }
 }

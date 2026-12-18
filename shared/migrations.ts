@@ -105,6 +105,8 @@ const MONTHS: Record<string, string> = {
   'oct.': 'octobre',
   'nov.': 'novembre',
   'déc.': 'décembre',
+  // « juil. » : forme abrégée produite par `shortStatPeriod`.
+  'juil.': 'juillet',
 };
 
 /** Dernière année citée dans un libellé de période, ou `null`. */
@@ -492,6 +494,56 @@ export function buildHeadlines(
     });
   }
   return out;
+}
+
+/**
+ * Évolution d'un bulletin à l'autre : seulement entre deux périodes CONSÉCUTIVES
+ * (la seconde commence le lendemain de la fin de la première) du même dispositif.
+ * Pourcentages non arrondis. Ce sont des départs SIGNALÉS dans les zones couvertes :
+ * jamais une évolution de l'ensemble des départs.
+ */
+export function departureChange(
+  departures: MigrationsDeparturePeriod[],
+  key?: string,
+): {
+  current: MigrationsDeparturePeriod;
+  previous: MigrationsDeparturePeriod;
+  personsPct: number | null;
+  boatsPct: number | null;
+} | null {
+  const i = key ? departures.findIndex((d) => d.key === key) : departures.length - 1;
+  const current = departures[i];
+  const previous = departures[i - 1];
+  if (!current || !previous) return null;
+  const end = parseStatPeriod(previous.periode).end;
+  const start = parseStatPeriod(current.periode).start;
+  if (!end || !start) return null;
+  const next = new Date(`${end}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  if (next.toISOString().slice(0, 10) !== start) return null;
+  const pct = (a: number | null, b: number | null) =>
+    a === null || b === null ? null : changePct(a, b);
+  return {
+    current,
+    previous,
+    personsPct: pct(current.persons, previous.persons),
+    boatsPct: pct(current.boats, previous.boats),
+  };
+}
+
+/**
+ * Dernière période, jusqu'à celle choisie incluse, qui publie la ventilation voulue.
+ * Un bulletin qui ne la publie pas garde l'affichage de la plus récente — avec SA
+ * période ; ses pourcentages ne sont jamais attribués au bulletin suivant.
+ */
+export function latestPublishedProfile(
+  departures: MigrationsDeparturePeriod[],
+  key: string,
+  pick: 'nationalities' | 'sexAge',
+): MigrationsDeparturePeriod | null {
+  const i = departures.findIndex((d) => d.key === key);
+  for (let j = i; j >= 0; j--) if (departures[j]![pick].length) return departures[j]!;
+  return null;
 }
 
 /** Lignes de tableau des lieux d'une carte OIM (personnes puis embarcations, par lieu). */
@@ -969,6 +1021,8 @@ export function validateMigrationsSnapshot(snapshot: MigrationsSnapshot): string
     }
   }
 
+  errors.push(...validateOimComplements(snapshot, ids));
+
   // Cartes OIM : les lieux VENTILENT le total du bulletin, ils doivent le retrouver.
   for (const period of snapshot.cartesOIM.periodes) {
     if (!ids.has(period.idSource)) errors.push(`Carte ${period.periode} : source inconnue`);
@@ -1003,6 +1057,106 @@ export function validateMigrationsSnapshot(snapshot: MigrationsSnapshot): string
     }
   }
 
+  return errors;
+}
+
+/**
+ * Compléments des bulletins OIM : chaque chiffre doit retrouver ceux du même
+ * bulletin (catégories ⇄ total, interceptions ⊂ incidents, départs + passages en
+ * haute mer = agrégat publié). Un écart refuse l'import : rien n'est arbitré en
+ * silence. Un bulletin qui ne publie pas une ventilation (`profils`) ne peut pas en
+ * avoir dans les observations — et inversement.
+ */
+export function validateOimComplements(
+  snapshot: MigrationsSnapshot,
+  ids: Set<string> = new Set(snapshot.sources.map((s) => s.id)),
+): string[] {
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  const published = (indicateur: string, periode: string) =>
+    snapshot.observations.find((o) => o.indicateur === indicateur && o.periode === periode)
+      ?.valeur ?? null;
+  for (const b of snapshot.complementsOIM ?? []) {
+    const where = `Complément OIM ${b.idSource} (${b.periode})`;
+    if (!ids.has(b.idSource)) errors.push(`${where} : source inconnue`);
+    if (seen.has(b.idSource)) errors.push(`${where} : bulletin en double`);
+    seen.add(b.idSource);
+    const persons = snapshot.observations.find(
+      (o) => o.indicateur === IND.departurePersons && o.periode === b.periode,
+    );
+    if (!persons || persons.idSource !== b.idSource) {
+      errors.push(`${where} : aucun total de départs du même bulletin pour cette période`);
+    }
+    const boats = published(IND.departureBoats, b.periode);
+
+    const categories = b.evenements.categories;
+    const count = (cle: string) => categories.find((c) => c.cle === cle)?.nombre ?? null;
+    if (new Set(categories.map((c) => c.cle)).size !== categories.length) {
+      errors.push(`${where} : catégorie d’événements en double`);
+    }
+    if (sum(categories.map((c) => c.nombre)) !== b.evenements.total) {
+      errors.push(`${where} : la somme des catégories ne retrouve pas ${b.evenements.total}`);
+    }
+    if (boats !== null && count('depart') !== null && count('depart') !== boats) {
+      errors.push(`${where} : ${count('depart')} départs recensés ≠ ${boats} embarcations`);
+    }
+    if (b.incidents) {
+      const i = b.incidents;
+      if (count('incident') !== null && i.evenements !== count('incident')) {
+        errors.push(`${where} : nombre d’incidents incohérent`);
+      }
+      if (i.interceptions > i.evenements) {
+        errors.push(`${where} : plus d’interceptions que d’incidents`);
+      }
+      if (i.personnesInterceptees + i.personnesTraverseeEchouee > i.personnes) {
+        errors.push(`${where} : les sous-ensembles des incidents dépassent ${i.personnes}`);
+      }
+    }
+    if (b.passagesHauteMer && count('passageHauteMer') !== null) {
+      if (b.passagesHauteMer.embarcations !== count('passageHauteMer')) {
+        errors.push(`${where} : passages en haute mer incohérents`);
+      }
+    }
+    if (b.recrutement && count('recrutement') !== null) {
+      if (b.recrutement.evenements !== count('recrutement')) {
+        errors.push(`${where} : nombre de recrutements incohérent`);
+      }
+    }
+    for (const bound of [b.recrutement?.personnes, b.preparatifsDepart?.personnes]) {
+      if (bound && !['>', '='].includes(bound.operateur)) {
+        errors.push(`${where} : qualificatif « ${bound.operateur} » inconnu`);
+      }
+    }
+    // L'agrégat publié = départs signalés + pirogues aperçues en haute mer, rien d'autre.
+    if (b.departsEtPassages && persons?.valeur != null && b.passagesHauteMer) {
+      if (persons.valeur + b.passagesHauteMer.personnes !== b.departsEtPassages.personnes) {
+        errors.push(
+          `${where} : départs + passages en haute mer ≠ ${b.departsEtPassages.personnes}`,
+        );
+      }
+    }
+    if (b.arriveesCanaries) {
+      const [from, to] = b.arriveesCanaries.valeurs;
+      const pct = b.arriveesCanaries.variationPublieePct;
+      if (from && to && pct !== null) {
+        const computed = changePct(to.valeur, from.valeur);
+        if (computed === null || Math.abs(computed - pct) >= 1) {
+          errors.push(`${where} : variation publiée ${pct} % ≠ variation calculée`);
+        }
+      }
+    }
+    // Ventilations : absentes du bulletin ⇒ absentes des données (jamais un zéro, jamais une reprise).
+    const hasShares = (indicateur: string) =>
+      snapshot.observations.some((o) => o.indicateur === indicateur && o.periode === b.periode);
+    if (b.profils.nationalite !== hasShares(IND.nationality)) {
+      errors.push(
+        `${where} : nationalités ${b.profils.nationalite ? 'annoncées mais absentes' : 'non publiées mais présentes'}`,
+      );
+    }
+    if ((b.profils.sexe || b.profils.age) !== hasShares(IND.sexAge)) {
+      errors.push(`${where} : sexe / âge incohérents avec le bulletin`);
+    }
+  }
   return errors;
 }
 

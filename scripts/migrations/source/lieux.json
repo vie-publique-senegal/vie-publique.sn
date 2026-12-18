@@ -126,6 +126,36 @@
         "GeoNames 2247319 (variantes « Niafarang », « Niafourang »)"
       ],
       "note": "Village côtier de Casamance. La graphie du bulletin, « Niafourang », est attestée comme variante par GeoNames et Wikidata."
+    },
+    "Ziguinchor": {
+      "nom": "Ziguinchor",
+      "placement": "place",
+      "confiance": "elevee",
+      "region": "Ziguinchor",
+      "departement": "Ziguinchor",
+      "commune": "Ziguinchor",
+      "lat": 12.5635,
+      "lon": -16.2725,
+      "osm": "node 2281987760",
+      "references": [
+        "OpenStreetMap, nœud 2281987760 (« Ziguinchor », place=city)",
+        "Wikidata Q202776 (« Ziguinchor »)",
+        "GeoNames 2243940"
+      ],
+      "note": "Le bulletin de juin – juillet 2026 place son repère sur la ville, sans préciser de site : le repère est posé au centre de la ville, comme pour Dakar. Il ne désigne ni la région ni un point d’embarquement."
+    },
+    "Wandié": {
+      "nom": "Wandié",
+      "placement": "suspendu",
+      "confiance": "faible",
+      "region": "Fatick",
+      "departement": null,
+      "commune": null,
+      "lat": null,
+      "lon": null,
+      "osm": null,
+      "references": [],
+      "note": "Graphie du bulletin de juin – juillet 2026 (libellé de très petite taille sur la carte 1, à confirmer auprès de l’OIM). Le repère du bulletin est dans le delta du Saloum, région de Fatick, où Wandié (Mar Wandié) est un village de l’île de Mar Lodj ; aucun référentiel consulté (OpenStreetMap, Wikidata, GeoNames, 18/12/2026) ne donne le centre de cette localité. Non placé : la donnée reste dans le classement et dans le total."
     }
   },
   "reperes": {

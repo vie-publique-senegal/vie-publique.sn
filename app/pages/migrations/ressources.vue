@@ -146,6 +146,8 @@ const latestToll = toll.filter((t) => !t.partial && t.atlantic).at(-1) ?? null;
 /** « Les bilans 2024 et 2025 sont arrêtés au 15 décembre. » — tiré des périodes des données. */
 const tollCaveat = yearEndCaveat(toll.filter((t) => !t.partial).map((t) => t.period));
 const lastDeparture = departures.at(-1) ?? null;
+/** Dernier bulletin qui publie les nationalités (le plus récent peut ne pas les donner). */
+const lastNationalities = [...departures].reverse().find((d) => d.nationalities.length) ?? null;
 /** Années ENTIÈRES de la série Frontex : les seules dont on cite le total. */
 const frontexFull = model.frontex.years.filter((y) => y.complete).slice(-2);
 /** Mois de la série Frontex tenus pour « à confirmer » (décision datée, dans l'instantané). */
@@ -403,6 +405,10 @@ useHead({
                     <div v-if="doc.limites">
                       <dt>Limites</dt>
                       <dd>{{ doc.limites }}</dd>
+                    </div>
+                    <div v-if="doc.citation">
+                      <dt>Citation demandée</dt>
+                      <dd>« {{ doc.citation }} »</dd>
                     </div>
                     <div v-if="doc.alternatives?.length">
                       <dt>Autre consultation</dt>
@@ -693,12 +699,12 @@ useHead({
                   La nationalité dit de quel pays une personne est ressortissante ; le pays de
                   départ, d’où l’embarcation a pris la mer. Les deux ne se recouvrent pas.
                 </p>
-                <p v-if="lastDeparture?.nationalities.length">
+                <p v-if="lastNationalities">
                   Une embarcation partie du Sénégal ne transporte pas que des Sénégalais. En
-                  {{ expandMonths(lastDeparture.periode).toLowerCase() }}, la répartition observée
-                  au départ était :
+                  {{ expandMonths(lastNationalities.periode).toLowerCase() }}, la répartition
+                  observée au départ était :
                   {{
-                    lastDeparture.nationalities
+                    lastNationalities.nationalities
                       .map((n) => `${n.label.toLowerCase()} ${n.value} %`)
                       .join(', ')
                   }}.

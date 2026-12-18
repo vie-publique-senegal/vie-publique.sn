@@ -124,6 +124,23 @@
       ],
       "typePublication": "intermediaire"
     },
+    "OIM-JJ": {
+      "groupe": "OIM",
+      "periode": "Juin–juillet 2026",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": true,
+      "description": "Bulletin du suivi des zones de départ : départs signalés par les points focaux, embarcations aperçues en haute mer, événements recensés (incidents, interceptions, recrutements) et carte des lieux de départ.",
+      "limites": "Observations des onze points focaux communautaires, de Saint-Louis à Ziguinchor : données indicatives, qui peuvent ne pas couvrir toutes les zones de départ. Le bulletin ne donne ni nationalité, ni sexe, ni âge des personnes, et pas toujours la date exacte des départs.",
+      "publieLe": "7 décembre 2026",
+      "tri": "2026-12",
+      "annees": [
+        2026
+      ],
+      "typePublication": "bulletin",
+      "citation": "Organisation internationale pour les migrations (OIM), Décembre 2026. DTM Outil de surveillance des zones de départ. OIM, Sénégal."
+    },
     "OIM-AM": {
       "groupe": "OIM",
       "periode": "Avril–mai 2026",
@@ -458,7 +475,7 @@
       "description": "Organisme des Nations unies. Au Sénégal, son dispositif de suivi des déplacements (DTM) publie le suivi des zones de départ (DAMT).",
       "donnees": "Départs signalés par des points focaux sur le littoral : personnes, embarcations, nationalités, hommes, femmes et enfants, lieux de départ.",
       "perimetre": "Littoral sénégalais, dans les localités couvertes par les points focaux.",
-      "frequence": "Un bulletin tous les deux mois pour les trois périodes exploitées (décembre 2025 à mai 2026).",
+      "frequence": "Un bulletin tous les deux mois pour les quatre périodes exploitées (décembre 2025 à juillet 2026).",
       "limites": "Observation partielle : elle ne donne pas le total des départs. Les départs empêchés ne sont pas comptés. Certaines ventilations ne sont pas publiées pour toutes les périodes.",
       "site": {
         "libelle": "dtm.iom.int",

@@ -1,5 +1,5 @@
 {
-  "dateConsolidation": "2026-12-16",
+  "dateConsolidation": "2026-12-18",
   "sources": [
     {
       "id": "ES23-24",
@@ -83,6 +83,18 @@
       "anneeReference": null,
       "provisoire": false,
       "url": "https://www.interieur.gouv.sn/actualites/discours/interview-du-ministre-de-l-interieur-nous-devons-des-reponses-aux-familles",
+      "urlDocument": null
+    },
+    {
+      "id": "OIM-JJ",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ, juin–juillet 2026",
+      "periode": "Juin–juillet 2026",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/DTM%20Senegal_DAMT%20Jun-Jul%202026%20%28FR%29.pdf#page=1",
       "urlDocument": null
     },
     {
@@ -781,6 +793,32 @@
     },
     {
       "vue": "Carte",
+      "indicateur": "Personnes à bord de départs signalés",
+      "segment": "Pays d’embarquement : Sénégal",
+      "periode": "Juin–juillet 2026",
+      "valeur": 478,
+      "unite": "personnes",
+      "perimetre": "Littoral sénégalais suivi",
+      "idSource": "OIM-JJ",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "p. 1, détails des évènements ; p. 2, graphique 2"
+    },
+    {
+      "vue": "Carte",
+      "indicateur": "Embarcations parties (signalées)",
+      "segment": "Pays d’embarquement : Sénégal",
+      "periode": "Juin–juillet 2026",
+      "valeur": 5,
+      "unite": "embarcations",
+      "perimetre": "Littoral sénégalais suivi",
+      "idSource": "OIM-JJ",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "p. 1, détails des évènements ; p. 2, graphique 2"
+    },
+    {
+      "vue": "Carte",
       "indicateur": "Pays d’embarquement comparés",
       "segment": "Maroc, Mauritanie, Sénégal, Gambie",
       "periode": "Avril–mai 2026",
@@ -1295,9 +1333,147 @@
             "note": "Village côtier de Casamance. La graphie du bulletin, « Niafourang », est attestée comme variante par GeoNames et Wikidata."
           }
         ]
+      },
+      {
+        "idSource": "OIM-JJ",
+        "periode": "Juin–juillet 2026",
+        "lieux": [
+          {
+            "lieu": "Dakar",
+            "nom": "Dakar",
+            "pirogues": 2,
+            "personnes": 173,
+            "placement": "place",
+            "confiance": "elevee",
+            "region": "Dakar",
+            "departement": "Dakar",
+            "commune": null,
+            "references": [
+              "OpenStreetMap, relation 12982139"
+            ],
+            "note": "Le bulletin désigne la ville, sans préciser de site : le repère est posé au centre de l’agglomération."
+          },
+          {
+            "lieu": "Wandié",
+            "nom": "Wandié",
+            "pirogues": 1,
+            "personnes": 150,
+            "placement": "suspendu",
+            "confiance": "faible",
+            "region": "Fatick",
+            "departement": null,
+            "commune": null,
+            "references": [],
+            "note": "Graphie du bulletin de juin – juillet 2026 (libellé de très petite taille sur la carte 1, à confirmer auprès de l’OIM). Le repère du bulletin est dans le delta du Saloum, région de Fatick, où Wandié (Mar Wandié) est un village de l’île de Mar Lodj ; aucun référentiel consulté (OpenStreetMap, Wikidata, GeoNames, 18/12/2026) ne donne le centre de cette localité. Non placé : la donnée reste dans le classement et dans le total."
+          },
+          {
+            "lieu": "Ziguinchor",
+            "nom": "Ziguinchor",
+            "pirogues": 2,
+            "personnes": 155,
+            "placement": "place",
+            "confiance": "elevee",
+            "region": "Ziguinchor",
+            "departement": "Ziguinchor",
+            "commune": "Ziguinchor",
+            "references": [
+              "OpenStreetMap, nœud 2281987760 (« Ziguinchor », place=city)",
+              "Wikidata Q202776 (« Ziguinchor »)",
+              "GeoNames 2243940"
+            ],
+            "note": "Le bulletin de juin – juillet 2026 place son repère sur la ville, sans préciser de site : le repère est posé au centre de la ville, comme pour Dakar. Il ne désigne ni la région ni un point d’embarquement."
+          }
+        ]
       }
     ]
   },
+  "complementsOIM": [
+    {
+      "idSource": "OIM-JJ",
+      "periode": "Juin–juillet 2026",
+      "repere": "p. 1, graphique 1 et détails des évènements ; p. 2, méthodologie et limitations",
+      "pointsFocaux": 11,
+      "couverture": "partielle",
+      "couvertureLibelle": "De Saint-Louis à Ziguinchor",
+      "evenements": {
+        "total": 27,
+        "categories": [
+          {
+            "cle": "incident",
+            "libelle": "Incident",
+            "nombre": 13
+          },
+          {
+            "cle": "recrutement",
+            "libelle": "Recrutement de migrants",
+            "nombre": 6
+          },
+          {
+            "cle": "depart",
+            "libelle": "Départ depuis la zone",
+            "nombre": 5
+          },
+          {
+            "cle": "passageHauteMer",
+            "libelle": "Passage d’une pirogue en haute mer",
+            "nombre": 2
+          },
+          {
+            "cle": "construction",
+            "libelle": "Construction d’une embarcation",
+            "nombre": 1
+          }
+        ]
+      },
+      "incidents": {
+        "evenements": 13,
+        "personnes": 1583,
+        "interceptions": 8,
+        "personnesInterceptees": 967,
+        "personnesTraverseeEchouee": 616
+      },
+      "passagesHauteMer": {
+        "embarcations": 2,
+        "personnes": 353
+      },
+      "recrutement": {
+        "evenements": 6,
+        "personnes": {
+          "operateur": ">",
+          "valeur": 1220
+        }
+      },
+      "preparatifsDepart": {
+        "personnes": {
+          "operateur": ">",
+          "valeur": 2187
+        }
+      },
+      "departsEtPassages": {
+        "personnes": 831
+      },
+      "arriveesCanaries": {
+        "source": "Ministère espagnol de l’Intérieur, cité par le bulletin",
+        "perimetre": "Arrivées par voie maritime aux îles Canaries, toutes nationalités",
+        "valeurs": [
+          {
+            "periode": "Juin–juillet 2025",
+            "valeur": 592
+          },
+          {
+            "periode": "Juin–juillet 2026",
+            "valeur": 1491
+          }
+        ],
+        "variationPublieePct": 152
+      },
+      "profils": {
+        "nationalite": false,
+        "sexe": false,
+        "age": false
+      }
+    }
+  ],
   "sigles": [
     {
       "sigle": "APS",

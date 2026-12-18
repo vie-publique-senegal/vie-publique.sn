@@ -132,6 +132,13 @@ export const MIGRATIONS_LEGACY_FIGURES: Record<string, string> = {
  * Questions de la méthodologie. Chaque identifiant est une ancre STABLE de la page
  * Ressources (`#methode-<id>`), vers laquelle un graphique peut renvoyer.
  */
+/**
+ * Portée des départs signalés, rappelée sous le graphique des départs : ce sont des
+ * signalements des points focaux de l'OIM, pas le total des départs du Sénégal.
+ */
+export const MIGRATIONS_DEPARTURES_SCOPE =
+  'Départs signalés par les points focaux communautaires de l’OIM sur le littoral sénégalais. Ces observations ne couvrent pas nécessairement l’ensemble des départs.';
+
 export const MIGRATIONS_METHODS = [
   { id: 'collecte', question: 'D’où viennent les données ?' },
   { id: 'arrivees-departs', question: 'Comment sont comptabilisés les arrivées et les départs ?' },

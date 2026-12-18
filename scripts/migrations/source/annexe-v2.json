@@ -1,5 +1,5 @@
 {
- "dateConsolidation": "2026-12-16",
+ "dateConsolidation": "2026-12-18",
  "colonnesSources": [
   "id",
   "organisme",
@@ -56,6 +56,13 @@
    "Interview du ministre de l’Intérieur et de la Sécurité publique : « Nous devons des réponses aux familles »",
    "https://www.interieur.gouv.sn/actualites/discours/interview-du-ministre-de-l-interieur-nous-devons-des-reponses-aux-familles",
    null
+  ],
+  [
+   "OIM-JJ",
+   "OIM Sénégal / DTM-DAMT",
+   "Suivi des lieux de départ, juin–juillet 2026",
+   "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/DTM%20Senegal_DAMT%20Jun-Jul%202026%20%28FR%29.pdf#page=1",
+   "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/DTM%20Senegal_DAMT%20Jun-Jul%202026%20%28FR%29.pdf"
   ],
   [
    "OIM-AM",
@@ -664,6 +671,30 @@
   ],
   [
    "Carte",
+   "Personnes à bord de départs signalés",
+   "Pays d’embarquement : Sénégal",
+   "Juin–juillet 2026",
+   478,
+   "personnes",
+   "Littoral sénégalais suivi",
+   "OIM-JJ",
+   "🟢 PDF vérifié",
+   "p. 1, détails des évènements ; p. 2, graphique 2"
+  ],
+  [
+   "Carte",
+   "Embarcations parties (signalées)",
+   "Pays d’embarquement : Sénégal",
+   "Juin–juillet 2026",
+   5,
+   "embarcations",
+   "Littoral sénégalais suivi",
+   "OIM-JJ",
+   "🟢 PDF vérifié",
+   "p. 1, détails des évènements ; p. 2, graphique 2"
+  ],
+  [
+   "Carte",
    "Pays d’embarquement comparés",
    "Maroc, Mauritanie, Sénégal, Gambie",
    "Avril–mai 2026",
@@ -1061,8 +1092,119 @@
       365
      ]
     ]
+   ],
+   [
+    "OIM-JJ",
+    "Juin–juillet 2026",
+    [
+     [
+      "Dakar",
+      2,
+      173
+     ],
+     [
+      "Wandié",
+      1,
+      150
+     ],
+     [
+      "Ziguinchor",
+      2,
+      155
+     ]
+    ]
    ]
   ],
   "controle": "Graphies et positions à confirmer localement, en particulier le libellé Thiallane. Ne pas géocoder une correspondance incertaine."
+ },
+ "complementsOIM": {
+  "_lisezMoi": "Compléments PUBLIÉS par un bulletin OIM (DAMT), hors départs : catégories d'événements, incidents, passages en haute mer, recrutements, préparatifs, arrivées citées. Ils sont conservés pour contrôle et évolution ultérieure : AUCUN n'alimente une série ni ne s'additionne aux départs, aux chiffres des autorités sénégalaises ou aux séries espagnoles. Une catégorie peut en contenir une autre (interceptions ⊂ incidents) : voir chaque champ. `operateur` « > » = « plus de » dans la source, à conserver tel quel.",
+  "bulletins": [
+   {
+    "idSource": "OIM-JJ",
+    "periode": "Juin–juillet 2026",
+    "repere": "p. 1, graphique 1 et détails des évènements ; p. 2, méthodologie et limitations",
+    "pointsFocaux": 11,
+    "couverture": "partielle",
+    "couvertureLibelle": "De Saint-Louis à Ziguinchor",
+    "evenements": {
+     "total": 27,
+     "categories": [
+      [
+       "incident",
+       "Incident",
+       13
+      ],
+      [
+       "recrutement",
+       "Recrutement de migrants",
+       6
+      ],
+      [
+       "depart",
+       "Départ depuis la zone",
+       5
+      ],
+      [
+       "passageHauteMer",
+       "Passage d’une pirogue en haute mer",
+       2
+      ],
+      [
+       "construction",
+       "Construction d’une embarcation",
+       1
+      ]
+     ]
+    },
+    "incidents": {
+     "evenements": 13,
+     "personnes": 1583,
+     "interceptions": 8,
+     "personnesInterceptees": 967,
+     "personnesTraverseeEchouee": 616
+    },
+    "passagesHauteMer": {
+     "embarcations": 2,
+     "personnes": 353
+    },
+    "recrutement": {
+     "evenements": 6,
+     "personnes": {
+      "operateur": ">",
+      "valeur": 1220
+     }
+    },
+    "preparatifsDepart": {
+     "personnes": {
+      "operateur": ">",
+      "valeur": 2187
+     }
+    },
+    "departsEtPassages": {
+     "personnes": 831
+    },
+    "arriveesCanaries": {
+     "source": "Ministère espagnol de l’Intérieur, cité par le bulletin",
+     "perimetre": "Arrivées par voie maritime aux îles Canaries, toutes nationalités",
+     "valeurs": [
+      [
+       "Juin–juillet 2025",
+       592
+      ],
+      [
+       "Juin–juillet 2026",
+       1491
+      ]
+     ],
+     "variationPublieePct": 152
+    },
+    "profils": {
+     "nationalite": false,
+     "sexe": false,
+     "age": false
+    }
+   }
+  ]
  }
 }

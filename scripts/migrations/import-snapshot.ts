@@ -29,6 +29,8 @@ import type {
   MigrationsLibrary,
   MigrationsLibraryDocument,
   MigrationsObservation,
+  MigrationsOimComplement,
+  MigrationsOimEventCategory,
   MigrationsSnapshot,
   MigrationsSource,
 } from '../../types/migrations.ts';
@@ -130,6 +132,53 @@ function build(): MigrationsSnapshot {
     ),
   };
 
+  // Compléments des bulletins OIM : repris tels quels (seuils « plus de » compris),
+  // pour contrôle. Ils n'alimentent aucune série.
+  type Row = [MigrationsOimEventCategory['cle'], string, number];
+  type RawComplement = Omit<MigrationsOimComplement, 'evenements' | 'arriveesCanaries'> & {
+    evenements: { total: number; categories: Row[] };
+    arriveesCanaries?:
+      | (Omit<NonNullable<MigrationsOimComplement['arriveesCanaries']>, 'valeurs'> & {
+          valeurs: [string, number][];
+        })
+      | null;
+  };
+  const complementsOIM: MigrationsOimComplement[] = (
+    (raw.complementsOIM?.bulletins ?? []) as RawComplement[]
+  ).map((b) => ({
+    idSource: b.idSource,
+    periode: b.periode,
+    repere: b.repere,
+    pointsFocaux: b.pointsFocaux ?? null,
+    couverture: b.couverture,
+    couvertureLibelle: b.couvertureLibelle ?? null,
+    evenements: {
+      total: b.evenements.total,
+      categories: b.evenements.categories.map(([cle, libelle, nombre]) => ({
+        cle,
+        libelle,
+        nombre,
+      })),
+    },
+    incidents: b.incidents ?? null,
+    passagesHauteMer: b.passagesHauteMer ?? null,
+    recrutement: b.recrutement ?? null,
+    preparatifsDepart: b.preparatifsDepart ?? null,
+    departsEtPassages: b.departsEtPassages ?? null,
+    arriveesCanaries: b.arriveesCanaries
+      ? {
+          source: b.arriveesCanaries.source,
+          perimetre: b.arriveesCanaries.perimetre,
+          valeurs: b.arriveesCanaries.valeurs.map(([periode, valeur]) => ({
+            periode,
+            valeur,
+          })),
+          variationPublieePct: b.arriveesCanaries.variationPublieePct ?? null,
+        }
+      : null,
+    profils: b.profils,
+  }));
+
   const fx = raw.complementFrontex;
   return {
     dateConsolidation: raw.dateConsolidation,
@@ -149,6 +198,7 @@ function build(): MigrationsSnapshot {
       statuts: editorial.frontexStatutsMensuels ?? [],
     },
     cartesOIM,
+    complementsOIM,
     sigles: editorial.sigles,
   };
 }
@@ -193,6 +243,7 @@ function buildLibrary(snapshot: MigrationsSnapshot): MigrationsLibrary {
       indicateurs: indicatorsOf(source.id),
       recupere: extra.recupere === true,
       alternatives: (extra.alternatives as string[] | undefined) ?? [],
+      citation: (extra.citation as string | undefined) ?? null,
       // Couverture réelle : seulement pour un document effectivement récupéré.
       couverture:
         extra.recupere === true && existsSync(COVERS + cover)

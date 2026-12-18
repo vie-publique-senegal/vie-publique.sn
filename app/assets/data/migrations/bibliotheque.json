@@ -1,5 +1,5 @@
 {
-  "dateConsolidation": "2026-12-16",
+  "dateConsolidation": "2026-12-18",
   "documents": [
     {
       "id": "ES23-24",
@@ -28,6 +28,7 @@
       ],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -56,6 +57,7 @@
       ],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -86,6 +88,7 @@
       ],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -114,6 +117,7 @@
       ],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -146,6 +150,7 @@
       ],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -178,6 +183,7 @@
       "alternatives": [
         "CIL25"
       ],
+      "citation": null,
       "couverture": null
     },
     {
@@ -210,7 +216,39 @@
       ],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
+    },
+    {
+      "id": "OIM-JJ",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ, juin–juillet 2026",
+      "periode": "Juin–juillet 2026",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/DTM%20Senegal_DAMT%20Jun-Jul%202026%20%28FR%29.pdf#page=1",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des zones de départ : départs signalés par les points focaux, embarcations aperçues en haute mer, événements recensés (incidents, interceptions, recrutements) et carte des lieux de départ.",
+      "limites": "Observations des onze points focaux communautaires, de Saint-Louis à Ziguinchor : données indicatives, qui peuvent ne pas couvrir toutes les zones de départ. Le bulletin ne donne ni nationalité, ni sexe, ni âge des personnes, et pas toujours la date exacte des départs.",
+      "publieLe": "7 décembre 2026",
+      "tri": "2026-12",
+      "annees": [
+        2026
+      ],
+      "indicateurs": [
+        "Personnes à bord de départs signalés",
+        "Embarcations parties (signalées)",
+        "Lieux de départ (carte du bulletin)"
+      ],
+      "recupere": true,
+      "alternatives": [],
+      "citation": "Organisation internationale pour les migrations (OIM), Décembre 2026. DTM Outil de surveillance des zones de départ. OIM, Sénégal.",
+      "couverture": "/migrations-media/couvertures/oim-jj.jpg"
     },
     {
       "id": "OIM-AM",
@@ -243,6 +281,7 @@
       ],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -275,6 +314,7 @@
       ],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -305,6 +345,7 @@
       ],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -333,6 +374,7 @@
       ],
       "recupere": true,
       "alternatives": [],
+      "citation": null,
       "couverture": "/migrations-media/couvertures/cf23.jpg"
     },
     {
@@ -361,6 +403,7 @@
       ],
       "recupere": true,
       "alternatives": [],
+      "citation": null,
       "couverture": "/migrations-media/couvertures/cf24.jpg"
     },
     {
@@ -389,6 +432,7 @@
       ],
       "recupere": true,
       "alternatives": [],
+      "citation": null,
       "couverture": "/migrations-media/couvertures/cf25.jpg"
     },
     {
@@ -417,6 +461,7 @@
       ],
       "recupere": true,
       "alternatives": [],
+      "citation": null,
       "couverture": "/migrations-media/couvertures/cf26.jpg"
     },
     {
@@ -462,6 +507,7 @@
       ],
       "recupere": true,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -488,6 +534,7 @@
       "indicateurs": [],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     },
     {
@@ -514,6 +561,7 @@
       "indicateurs": [],
       "recupere": false,
       "alternatives": [],
+      "citation": null,
       "couverture": null
     }
   ],
@@ -626,7 +674,7 @@
       "description": "Organisme des Nations unies. Au Sénégal, son dispositif de suivi des déplacements (DTM) publie le suivi des zones de départ (DAMT).",
       "donnees": "Départs signalés par des points focaux sur le littoral : personnes, embarcations, nationalités, hommes, femmes et enfants, lieux de départ.",
       "perimetre": "Littoral sénégalais, dans les localités couvertes par les points focaux.",
-      "frequence": "Un bulletin tous les deux mois pour les trois périodes exploitées (décembre 2025 à mai 2026).",
+      "frequence": "Un bulletin tous les deux mois pour les quatre périodes exploitées (décembre 2025 à juillet 2026).",
       "limites": "Observation partielle : elle ne donne pas le total des départs. Les départs empêchés ne sont pas comptés. Certaines ventilations ne sont pas publiées pour toutes les périodes.",
       "site": {
         "libelle": "dtm.iom.int",
@@ -651,14 +699,15 @@
         }
       ],
       "indicateurs": [
-        "Sexe / âge selon catégories OIM",
-        "Nationalité des personnes observées",
         "Personnes à bord de départs signalés",
         "Embarcations parties (signalées)",
-        "Pays d’embarquement comparés",
-        "Lieux de départ (carte du bulletin)"
+        "Lieux de départ (carte du bulletin)",
+        "Sexe / âge selon catégories OIM",
+        "Nationalité des personnes observées",
+        "Pays d’embarquement comparés"
       ],
       "documents": [
+        "OIM-JJ",
         "OIM-AM",
         "OIM-FM",
         "OIM-DJ"

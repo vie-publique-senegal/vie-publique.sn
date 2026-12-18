@@ -162,11 +162,12 @@ describe('départs et profils', () => {
     expect(am!.nationalities.at(-1)!.unknown).toBe(true);
   });
 
-  it('lit les départs signalés des trois périodes, dans l’ordre chronologique', () => {
+  it('lit les départs signalés des quatre périodes, dans l’ordre chronologique', () => {
     expect(model.departures.map((d) => [d.key, d.persons, d.boats, d.totalsFromMap])).toEqual([
       ['dec-2025-janv-2026', 712, 5, true],
       ['fevr-mars-2026', 336, 2, false],
       ['avril-mai-2026', 1295, 8, false],
+      ['juin-juillet-2026', 478, 5, false],
     ]);
   });
 
@@ -392,7 +393,8 @@ describe('export CSV', () => {
     expect(lines).toHaveLength(4);
     expect(lines[0]).toMatch(/^indicateur;segment;periode;valeur;unite/);
     expect(lines[1]).toContain(';39910;personnes;');
-    expect(lines[1]).toContain('2026-12-16');
+    expect(lines[1]).toContain(snapshot.dateConsolidation);
+    expect(snapshot.dateConsolidation).toBe('2026-12-18');
     expect(csv).not.toMatch(/drive\.google/);
   });
 
@@ -415,11 +417,12 @@ describe('cartes OIM : lieux de départ', () => {
     personnes: p.lieux.reduce((a, l) => a + l.personnes, 0),
   }));
 
-  it('retrouve les trois sommes géographiques', () => {
+  it('retrouve les quatre sommes géographiques', () => {
     expect(sums).toEqual([
       { periode: 'Déc. 2025–janv. 2026', pirogues: 5, personnes: 712 },
       { periode: 'Févr.–mars 2026', pirogues: 2, personnes: 336 },
       { periode: 'Avril–mai 2026', pirogues: 8, personnes: 1295 },
+      { periode: 'Juin–juillet 2026', pirogues: 5, personnes: 478 },
     ]);
   });
 
@@ -464,9 +467,9 @@ describe('cartes OIM : lieux de départ', () => {
 
   it('cumule les bulletins sans changer les totaux, un lieu par nom normalisé', () => {
     const cumul = buildPlacesCumul(model.departures);
-    expect(cumul.periodes).toHaveLength(3);
-    expect(cumul.persons).toBe(712 + 336 + 1295);
-    expect(cumul.boats).toBe(5 + 2 + 8);
+    expect(cumul.periodes).toHaveLength(4);
+    expect(cumul.persons).toBe(712 + 336 + 1295 + 478);
+    expect(cumul.boats).toBe(5 + 2 + 8 + 5);
     expect(cumul.places.reduce((a, p) => a + p.personnes, 0)).toBe(cumul.persons);
     expect(cumul.places.reduce((a, p) => a + p.pirogues, 0)).toBe(cumul.boats);
     expect(new Set(cumul.places.map((p) => p.nom)).size).toBe(cumul.places.length);
@@ -1063,7 +1066,7 @@ describe('bibliothèque documentaire (/migrations/ressources)', () => {
 
   it('ne propose une couverture que pour un document effectivement récupéré', () => {
     const covered = library.documents.filter((d) => d.couverture);
-    expect(covered.map((d) => d.id)).toEqual(['CF23', 'CF24', 'CF25', 'CF26']);
+    expect(covered.map((d) => d.id)).toEqual(['OIM-JJ', 'CF23', 'CF24', 'CF25', 'CF26']);
     expect(covered.every((d) => d.recupere)).toBe(true);
   });
 

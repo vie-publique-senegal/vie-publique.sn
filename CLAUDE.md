@@ -161,6 +161,12 @@ Règles qui ne se devinent pas dans le code :
   aux départs, aux arrivées ni à 2026. Tableau et CSV : `operationRows()` (colonne
   `lecture` : retenue / confirmation / sous-ensemble). Une source officielle momentanément
   inaccessible garde sa référence : `alternatives` dans `editorial.json`, jamais « disparue ».
+- **Bulletins OIM (DAMT)** : départs signalés = une période par bulletin (4 au 18/12/2026,
+  `OIM-DJ` → `OIM-JJ`) ; tout le reste d'un bulletin (événements, incidents, passages en haute
+  mer, recrutements « plus de », arrivées citées) va dans `complementsOIM`, contrôlé par
+  `validateOimComplements`, **jamais** additionné ni affiché comme un nombre de départs (831 =
+  départs + haute mer ≠ départs ; 616 « traversée échouée » ≠ décès). Bulletin sans
+  répartition = dernière répartition publiée **avec sa période** (`latestPublishedProfile`).
 - **Hommes / femmes / enfants** : jamais d'effectif par catégorie calculé depuis un pourcentage ;
   forme retenue = l'anneau (`ShareDonut.vue`) ; la grille de silhouettes et `?hfe` sont supprimées.
 - **Carte des départs** : s'ouvre sur le **cumul des bulletins**, sauf période demandée (bouton

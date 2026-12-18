@@ -154,7 +154,7 @@ tableau de données n'est construit qu'à la première ouverture de « Données 
 | Import, validation, carte, événements, portraits | `scripts/migrations/` (`source/annexe-v2.json`, `source/lieux.json`, `source/editorial.json`, `source/evenements.csv`, `source/modele-evenements.csv`, `source/modele-portraits.csv`) |
 | Mode de compatibilité, image de secours de la carte, contrôle visuel | `app/config/migrations.ts` (`useMigrationsCompat`), `public/migrations-media/carte/`, `scripts/migrations/generate-hero-fallback.mjs`, `scripts/migrations/check-hero-map.mjs` |
 | Référencement : règle robots, sitemap, données structurées ; mesure d'audience ; contrôle du HTML servi ; variantes d'images | `shared/migrations-seo.ts`, `app/composables/useMigrationsRobots.ts`, `useMigrationsAnalytics.ts`, `scripts/migrations/check-seo.mjs`, `generate-event-thumbs.mjs`, `test/unit/migrations/seo.test.ts` |
-| Tests + fiches fictives de démonstration | `test/unit/migrations/model.test.ts`, `test/fixtures/migrations/demo.ts` |
+| Tests + fiches fictives de démonstration | `test/unit/migrations/model.test.ts`, `oim-jj.test.ts` (bulletin juin – juillet 2026 : séries, lieux, compléments, profils), `test/fixtures/migrations/demo.ts` |
 
 ## Mettre à jour les données
 
@@ -177,13 +177,19 @@ Le site ne contacte **jamais** Google Sheets. Tout vit dans des fichiers version
    « États d'une valeur »).
 3. Toponyme nouveau sur une carte OIM → une entrée dans `source/lieux.json`. L'import **refuse**
    un toponyme sans décision de placement. Voir « Lieux de départ ».
+   Ce qu'un bulletin OIM publie **en plus des départs** (événements, incidents, passages en haute
+   mer, recrutements, arrivées citées, points focaux) → `complementsOIM.bulletins` de
+   `annexe-v2.json`, recopié tel quel dans `snapshot.complementsOIM`. Voir « Bulletin OIM
+   juin – juillet 2026 ». Une citation imposée par l'éditeur → `citation` de la source dans
+   `editorial.json` (affichée dans « Détails » de la bibliothèque).
 4. L'import valide puis écrit `snapshot.json` **et `bibliotheque.json`** (les indicateurs de
    chaque document sont déduits des observations qui le citent). Il **échoue** si : un document
    « récupéré » n'a pas d'adresse de fichier, un organisme ou une figure du catalogue est
    inconnu, deux entrées du glossaire ont la même ancre ; une répartition en % ne
    totalise pas 100 ; une source est inconnue ; la route atlantique dépasse le total ; un lien
    Drive/Docs ou une adresse e-mail est présent ; une unité n'a pas de valeur ; une année
-   Frontex passée n'a pas 12 mois ou la dernière dépasse `dernierMois` ; **la somme des lieux
+   Frontex passée n'a pas 12 mois ou la dernière dépasse `dernierMois` ; un complément OIM ne
+   retrouve pas les chiffres de son bulletin (`validateOimComplements`) ; **la somme des lieux
    d'une carte OIM ne retrouve pas le total publié du bulletin**.
 5. `npm run migrations:check` puis `npx vitest run test/unit/migrations`.
 
@@ -234,7 +240,8 @@ Les titres de graphiques, les pourcentages (−62 %, +73 %), l'écart CILMI / Fr
   (case blanche « 0 » vs case hachurée « — ») ; l'année en cours est révisable.
 - Nationalités au départ : échelle 0–100 %, « Non renseignée » en gris et en dernier ; une
   nationalité absente n'est pas un zéro ; aucun effectif recalculé depuis un pourcentage ; pas
-  de répartition pour déc. 2025–janv. 2026 (non publiée).
+  de répartition pour déc. 2025–janv. 2026 (non publiée), ni pour juin – juillet 2026 (ni
+  nationalité, ni sexe, ni âge : voir « Bulletin OIM juin – juillet 2026 »).
 - **Lieux de départ** : un lieu ne porte que ce que la carte de son bulletin publie. Aucune part
   nationale (nationalités, sexe, âge) n'est appliquée à une localité. Les lieux **détaillent**
   le total de la période, ils ne s'y ajoutent pas.
@@ -366,10 +373,20 @@ extrapolation d'une année en cours, rouge / vert / flèches, pictogrammes. L'an
 - **Bloc d'ouverture** : trois indicateurs de la période choisie, sur une ligne dès 480 px
   (trois colonnes égales en dessous) — personnes (pictogramme groupe), embarcations
   (pictogramme pirogue), part de Sénégalais (drapeau). Le troisième n'apparaît que si le
-  bulletin publie les nationalités. Les périodes tiennent sur **une ligne** à partir de
-  1 280 px (`.obs-shore-periods`). Sous le lien vers la carte, une seule mention de source au
-  format des figures : « Source : OIM · Avril–mai 2026 » (`departureSource`, lien vers la
-  publication).
+  bulletin publie les nationalités. Les périodes : retour à la ligne libre sous 1 024 px, puis
+  **deux par ligne, en colonnes alignées** (`.obs-shore-periods`, grille) — depuis le quatrième
+  bulletin, elles ne tenaient plus sur une ligne et la dernière restait seule. Sous le lien vers
+  la carte, une seule mention de source au format des figures : « Source : OIM · Juin–juillet
+  2026 » (`departureSource`, lien vers la publication).
+- **Bulletin sans répartition** (juin – juillet 2026) : nationalités et hommes / femmes / enfants
+  gardent la **dernière répartition publiée jusqu'à la période choisie**
+  (`latestPublishedProfile`), avec **sa** période dans le titre, la source, le tableau, le CSV et
+  l'export, et une phrase au-dessus : « Le bulletin de juin – juillet 2026 ne publie pas de
+  répartition par nationalité. Dernière répartition publiée : avril – mai 2026. » Le total au
+  centre de l'anneau est celui de **la période de la répartition** (1 295), jamais 478. La part
+  de Sénégalais du bloc d'ouverture, elle, reste propre à la période choisie (absente en juin –
+  juillet). Un bulletin plus ancien sans nationalités (déc. 2025 – janv. 2026) ne prend jamais
+  celles d'un bulletin suivant : le message « ne publie pas » reste.
 - **Pieds de figure alignés** : à partir de 1 280 px, deux figures d'une même ligne
   (`.obs-figrow`) ont leur pied (source, actions) à la même hauteur. Rien ne change en dessous.
 - **`fig-hommes-femmes-enfants`**, deux lectures (`profileMode`, paramètre `profil`) :
@@ -501,6 +518,55 @@ judiciaires différentes**, jamais comparées ni mises en série ; les sauvetage
 pas aux interceptions (la source ne dit pas s'ils y sont inclus) ; les 54 corps ne sont pas
 un bilan humain de la route (voir section 03, autre source, autre périmètre).
 
+### Bulletin OIM juin – juillet 2026 (`OIM-JJ`, intégré le 18/12/2026)
+
+« Sénégal — Outil de suivi des lieux de départ — Mouvements vers les îles Canaries (juin –
+juillet 2026) », OIM / DTM-DAMT, publié le 7 décembre 2026, 2 pages, en français. Lien public
+de référence : le PDF officiel (`#page=1`). Document lu en entier, couverture dans
+`public/migrations-media/couvertures/oim-jj.jpg`. Citation demandée par l'éditeur, reprise
+dans la bibliothèque : « Organisation internationale pour les migrations (OIM), Décembre 2026.
+DTM Outil de surveillance des zones de départ. OIM, Sénégal. »
+
+**Ce qui alimente l'interface** — et rien d'autre :
+
+| Donnée | Valeur | Repère | Où |
+| --- | --- | --- | --- |
+| Départs signalés | 478 personnes, 5 embarcations | p. 1 détails ; p. 2 graphique 2 | 4ᵉ période de la série, bloc d'ouverture de la section 04, `fig-departs-signales`, carte, CSV, PNG |
+| Lieux | Dakar 2 / 173, Wandié 1 / 150, Ziguinchor 2 / 155 | p. 1, carte 1 | carte des départs, classement, cumul (ventilation : jamais ajoutés au total) |
+| Points focaux | 11, de Saint-Louis à Ziguinchor, couverture partielle | p. 1 et 2 | « Méthode » de `fig-departs-signales` |
+| Évolution | −63,1 % de personnes, −37,5 % d'embarcations par rapport à avril – mai | calcul (`departureChange`) | « Méthode » de `fig-departs-signales`, avec la mention « ne mesure pas l'évolution de l'ensemble des départs du Sénégal » |
+
+`departureChange` ne compare que deux bulletins **consécutifs** (la seconde période commence le
+lendemain de la fin de la première). Le graphique garde sa phrase de portée en sous-titre
+(`MIGRATIONS_DEPARTURES_SCOPE`, `app/config/migrations.ts`) : « Départs signalés par les
+points focaux communautaires de l'OIM sur le littoral sénégalais. Ces observations ne couvrent
+pas nécessairement l'ensemble des départs. »
+
+**Conservé dans le modèle, non affiché** (`snapshot.complementsOIM`, type
+`MigrationsOimComplement`) — aucune section existante ne les présente sans ambiguïté :
+
+| Donnée | Valeur | Lecture obligatoire |
+| --- | --- | --- |
+| Événements recensés | 27 = 13 incidents + 6 recrutements + 5 départs + 2 passages en haute mer + 1 construction | catégories du graphique 1 ; la somme est contrôlée |
+| Incidents | 1 583 personnes ; dont 8 interceptions, 967 personnes ; 616 à bord de pirogues qui ont échoué la traversée | 967 + 616 = 1 583 ; interceptions **incluses** dans les incidents ; 616 ≠ décès, ≠ disparitions ; incident ≠ naufrage |
+| Passages en haute mer | 2 pirogues, 353 personnes | **distincts** des 478 départs |
+| Départs et passages | 831 personnes | agrégat publié (478 + 353), **jamais** un nombre de départs |
+| Recrutements | 6 événements, **plus de** 1 220 personnes | seuil conservé (`operateur: '>'`) |
+| Préparatifs de départ | **plus de** 2 187 personnes | seuil conservé ; le bulletin les rattache aux recrutements et aux interceptions |
+| Arrivées aux Canaries citées | 592 (juin – juillet 2025) → 1 491 (juin – juillet 2026), +152 % | chiffres du ministère espagnol **repris par l'OIM**, toutes nationalités : contexte et contrôle ; ni réparties entre juin et juillet, ni ajoutées aux séries espagnoles, ni attribuées au Sénégal |
+| Profils | nationalité, sexe, âge : **non publiés** | `profils: false` ; aucune observation, aucun zéro, aucune reprise d'avril – mai |
+
+L'import refuse un complément qui ne retrouve pas son bulletin (`validateOimComplements` :
+somme des catégories, sous-ensembles des incidents, départs + haute mer = agrégat, variation
+publiée ≈ calculée, qualificatif inconnu, bulletin en double, profil présent alors que le
+bulletin n'en publie pas ou l'inverse). Aucun de ces chiffres ne s'ajoute aux interceptions
+des autorités sénégalaises (5 192 / 6 662 / 16 287), qui restent une autre mesure.
+
+Remarques sur le document : la définition « Construction d'une embarcation » du bulletin
+reprend par erreur celle du départ (p. 2) ; le libellé de Wandié sur la carte 1 est presque
+illisible. Le pays d'embarquement (« Maroc, Mauritanie, Sénégal, Gambie ») reste lu dans le
+bulletin d'avril – mai : celui de juin – juillet cite les mêmes pays dans son introduction.
+
 ### Section 05 : carte interactive
 
 **Audit avant la passe du 13/12/2026** : SVG statique rendu serveur ; sélection au clic, au
@@ -619,11 +685,13 @@ statistique : jamais une plage, un point d'embarquement, un itinéraire ou un su
 | Bakouss → **Bakous** | Hameau de Toubacouta, dép. de Foundiougne (OSM 3329032272 seulement), à ~4 km de Bossinkang — moyenne |
 | Niafourang → **Niafarang** | Kataba 1, dép. de Bignona, Ziguinchor (OSM 2386189382, Wikidata Q3339418 dont « Niafourang » est un alias, GeoNames 2247319) — élevée |
 | Repères d'événements | Saint-Louis, Bargny, Yenne, Fass Boye : élevée ; Lompoul, Mboro-sur-Mer : moyenne |
+| Ziguinchor (18/12/2026) | Ville (OSM nœud 2281987760, Wikidata Q202776, GeoNames 2243940) — élevée. Le repère du bulletin est sur la ville ; centre de la ville, comme Dakar, jamais la région |
+| Wandié (18/12/2026) | **Non placé** (confiance faible), région de Fatick seulement. Le repère du bulletin est dans le delta du Saloum, où Mar Wandié est un village de l'île de Mar Lodj ; aucun référentiel ne donne le centre de la localité (OSM ne connaît qu'une école). Libellé très petit sur la carte, lu « Wandié » par la rédaction : graphie à confirmer auprès de l'OIM |
 
 **Couverture géographique** (`placesCoverage`) : « X personnes représentées sur la carte sur Y
 recensées » ; le total inclut toujours les lieux non placés. **Cumul** (`buildPlacesCumul`) :
-somme des bulletins aux périodes disjointes et de même méthode (3 bulletins, 2 343 personnes,
-15 embarcations) — ni total annuel, ni total des départs.
+somme des bulletins aux périodes disjointes et de même méthode (4 bulletins, 2 821 personnes,
+20 embarcations, 10 localités au 18/12/2026) — ni total annuel, ni total des départs.
 
 Relations préparées : la fiche d'une localité liste les événements dont `lieu.cle` ou
 `lieu.nom` correspond, et les portraits dont `departLieu` correspond (aucun rapprochement par
@@ -951,6 +1019,9 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 
 | Date | Décision | Raison |
 | --- | --- | --- |
+| 18/12/2026 | Bulletin OIM juin – juillet 2026 : 4ᵉ période des départs ; compléments (événements, incidents, haute mer, recrutements, arrivées citées) conservés dans `complementsOIM` sans affichage | Aucune section existante ne les présente sans ambiguïté (sous-ensembles, seuils « plus de », agrégat 831 ≠ départs) |
+| 18/12/2026 | Une répartition non publiée garde la dernière répartition publiée, avec sa période et une phrase d'avertissement | Le bulletin de juin – juillet ne publie ni nationalité, ni sexe, ni âge ; ne pas afficher un vide ni attribuer avril – mai à juin – juillet |
+| 18/12/2026 | Wandié non placé (région de Fatick seulement) ; Ziguinchor placé au centre de la ville | Aucun référentiel ne donne le centre de Wandié ; Ziguinchor recoupé par OSM, Wikidata et GeoNames |
 | 12/12/2026 | Section sur le site existant, avec son propre layout (ni menu ni pied de page du site) | Pas de nouveau domaine ni d'iframe ; l'habillage du site a été déplacé dans les layouts pour le permettre |
 | 12/12/2026 | Une seule page longue, sans sous-pages (la page « méthodologie » de la maquette a été supprimée) | Brief V1 : tout se lit au défilement, méthode et sources en section `#sources` |
 | 12/12/2026 | Blanc intégral, forcé en clair, vert `#174C3B` seule couleur d'interface ; polices système | Brief V1 ; remplace le premier thème bleu encre / titres serif de la maquette |
@@ -1778,6 +1849,10 @@ ne sont pas repris ; PDF de l'OIM et du ministère espagnol de l'Intérieur (403
 - [ ] Carte : tracé Maroc / Sahara occidental validé ; localités « probables » confirmées avec
       l'OIM (Thialane, Bakous, Diamniadio du Saloum) ou laissées en pointillé.
 - [ ] Chiffres : date d'arrêté du CCADM confirmée, rapport du CILMI obtenu.
+- [ ] Bulletin OIM juin – juillet 2026 : graphie « Wandié » (libellé presque illisible sur la
+      carte 1) et localité confirmées avec l'OIM avant tout placement ; Ziguinchor = ville
+      (et non région) à confirmer ; décision de la rédaction sur l'affichage éventuel des
+      compléments (incidents, haute mer, recrutements).
 - [ ] Interceptions : revérifier l'accès à `cilmi.gouv.sn` (inaccessible le 16/12/2026) et
       obtenir le rapport complet. Classeur de référence actualisé par la rédaction le
       16/12/2026 (CIL24, CIL25, MINT26, deux sous-ensembles).

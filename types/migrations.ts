@@ -78,6 +78,8 @@ export interface MigrationsLibraryDocument extends MigrationsSource {
    * un bilan officiel, par exemple). La référence d'origine reste le document lui-même.
    */
   alternatives: string[];
+  /** Citation demandée par l'éditeur, telle quelle, si elle est publiée. */
+  citation: string | null;
 }
 
 /** Un organisme producteur de données (catalogue des sources). */
@@ -273,6 +275,72 @@ export interface MigrationsPlacesMaps {
   periodes: MigrationsPlacesPeriod[];
 }
 
+/**
+ * Valeur publiée avec son qualificatif : `>` = « plus de » dans la source. Le seuil
+ * n'est jamais arrondi ni transformé en valeur exacte.
+ */
+export interface MigrationsBoundedValue {
+  operateur: '>' | '=';
+  valeur: number;
+}
+
+/** Une catégorie d'événements d'un bulletin OIM (clé stable, libellé de la source, nombre). */
+export interface MigrationsOimEventCategory {
+  cle: 'incident' | 'recrutement' | 'depart' | 'passageHauteMer' | 'construction';
+  libelle: string;
+  nombre: number;
+}
+
+/**
+ * Ce qu'un bulletin OIM (DAMT) publie EN PLUS des départs : catégories d'événements,
+ * incidents, passages en haute mer, recrutements, arrivées citées. Conservé pour
+ * contrôle et évolution ultérieure ; rien ne s'additionne aux départs signalés, aux
+ * chiffres des autorités sénégalaises ni aux séries espagnoles.
+ */
+export interface MigrationsOimComplement {
+  idSource: string;
+  /** Même libellé que la période des départs du bulletin. */
+  periode: string;
+  repere: string;
+  /** Points focaux communautaires actifs sur la période. */
+  pointsFocaux: number | null;
+  couverture: 'partielle';
+  /** Étendue du littoral couvert, mot de la source (« De Saint-Louis à Ziguinchor »). */
+  couvertureLibelle: string | null;
+  evenements: { total: number; categories: MigrationsOimEventCategory[] };
+  /**
+   * Incidents : `interceptions` et `personnesInterceptees` en sont un SOUS-ENSEMBLE ;
+   * `personnesTraverseeEchouee` = personnes à bord de pirogues qui ont échoué la
+   * traversée — ni décédées, ni disparues.
+   */
+  incidents: {
+    evenements: number;
+    personnes: number;
+    interceptions: number;
+    personnesInterceptees: number;
+    personnesTraverseeEchouee: number;
+  } | null;
+  /** Pirogues aperçues en haute mer : distinctes des départs signalés. */
+  passagesHauteMer: { embarcations: number; personnes: number } | null;
+  recrutement: { evenements: number; personnes: MigrationsBoundedValue } | null;
+  /** « Impliqués dans des préparatifs de départ » (recrutements et interceptions). */
+  preparatifsDepart: { personnes: MigrationsBoundedValue } | null;
+  /**
+   * Agrégat publié : départs signalés + pirogues aperçues en haute mer. Ce n'est
+   * PAS un nombre de départs.
+   */
+  departsEtPassages: { personnes: number } | null;
+  /** Arrivées aux Canaries citées par le bulletin : contexte, jamais une série. */
+  arriveesCanaries: {
+    source: string;
+    perimetre: string;
+    valeurs: { periode: string; valeur: number }[];
+    variationPublieePct: number | null;
+  } | null;
+  /** Ventilations publiées par le bulletin (`false` = non publiée, jamais zéro). */
+  profils: { nationalite: boolean; sexe: boolean; age: boolean };
+}
+
 export interface MigrationsSigle {
   sigle: string;
   definition: string;
@@ -286,6 +354,8 @@ export interface MigrationsSnapshot {
   frontex: MigrationsFrontexComplement;
   /** Ventilation géographique des départs signalés (elle détaille les totaux, sans s'y ajouter). */
   cartesOIM: MigrationsPlacesMaps;
+  /** Compléments des bulletins OIM (événements, incidents…) : contrôle, aucune série. */
+  complementsOIM: MigrationsOimComplement[];
   sigles: MigrationsSigle[];
 }
 
