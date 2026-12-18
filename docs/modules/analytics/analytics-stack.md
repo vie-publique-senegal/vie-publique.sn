@@ -56,7 +56,7 @@ CLARITY_PROJECT_ID=vom4k1024j
 
 - Script injecté en inline dans `<head>` via `nuxt.config.ts` (`app.head.script`).
 - Chargé uniquement si `CLARITY_PROJECT_ID` est défini.
-- **CSP** : `script-src` et `connect-src` ouverts vers `clarity.ms`.
+- **CSP** : `script-src` ouvert vers `www.clarity.ms` **et `scripts.clarity.ms`** (le tag charge le script versionné depuis ce second hôte — sans lui, Clarity est bloqué ; incident du 18/12/2026), `connect-src` vers `*.clarity.ms`.
 
 ### Ce que Clarity capture
 

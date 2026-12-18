@@ -50,6 +50,10 @@ const securityConfig =
               'https://*.analytics.google.com',
               'https://stats.g.doubleclick.net',
               'https://www.google.com',
+              // Google Signals (ga-audiences) passe par le domaine Google du pays du visiteur ;
+              // pas de joker possible sur le TLD : on ouvre google.sn (audience majoritaire),
+              // les autres pays restent bloqués sans effet sur la mesure GA4.
+              'https://www.google.sn',
               'https://fonts.googleapis.com',
               'https://*.googleapis.com',
               'https://*.firebaseio.com',
@@ -87,8 +91,9 @@ const securityConfig =
               'https://connect.facebook.net',
               'https://instant.page',
               'https://www.gstatic.com',
-              // Microsoft Clarity
+              // Microsoft Clarity : le tag (www) charge le script versionné depuis scripts.clarity.ms
               'https://www.clarity.ms',
+              'https://scripts.clarity.ms',
               // Cloudflare Web Analytics (beacon injecté par le proxy Cloudflare)
               'https://static.cloudflareinsights.com',
             ],
