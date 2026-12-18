@@ -144,7 +144,7 @@ tableau de données n'est construit qu'à la première ouverture de « Données 
 | Instantané des données chiffrées (seul fichier de chiffres lu par le site) | `app/assets/data/migrations/snapshot.json` |
 | Bibliothèque documentaire, organismes, glossaire | `app/assets/data/migrations/bibliotheque.json` |
 | Fond de carte projeté (2 vues) | `app/assets/data/migrations/map.json` |
-| Événements validés (7) / portraits publiés (**24 fiches** au 13/12/2026) : fiches complètes et index des cartes / photos par emplacement (**vide**) | `app/assets/data/migrations/evenements.json`, `portraits.json`, `portraits-index.json`, `photos.json` |
+| Événements validés (7) / portraits publiés (**42 fiches** au 18/12/2026 : 24 du 13/12 + 18 du second lot) : fiches complètes et index des cartes / photos par emplacement (**vide**) | `app/assets/data/migrations/evenements.json`, `portraits.json`, `portraits-index.json`, `photos.json` |
 | Images servies : couvertures de rapports, portraits, photos | `public/migrations-media/` (⚠️ **jamais** `public/migrations/` : ce dossier masque la page en développement — 301 vers `/migrations/`) |
 | Logique pure (modèle, validation, CSV) | `shared/migrations.ts` |
 | Adaptateurs éditoriaux en liste blanche (événements, portraits, lecture CSV) | `shared/migrations-editorial.ts` |
@@ -707,6 +707,32 @@ aucun dossier de travail publié automatiquement ; pas de formulaire de signalem
    Une copie peut subsister ailleurs (archives du Web, captures, reprises) : le dire à la
    famille, et lui indiquer le formulaire de Google pour les résultats la concernant.
 
+### Second lot (18/12/2026) : 42 fiches publiées, 10 en attente
+
+Décision de la rédaction, transmise le 18 décembre 2026 : la confirmation d'Ayoba Faye
+(autorisations des familles, publications faites par lui) vaut pour **toutes les fiches en
+attente sauf les 7 « retrait à vérifier »**, que la rédaction examine à part ; « si l'âge
+n'est pas disponible, ne pas le mettre : publier ce que nous avons ». Comme pour le premier
+lot, c'est une **déclaration d'ensemble** : aucun justificatif individuel n'existe dans le
+dépôt et aucun ne doit y être créé.
+
+18 fiches ajoutées (statut `signale`, sans récit), les 24 premières **inchangées** :
+
+- **sans âge dans le fichier (15)** : champ laissé vide — aucun âge affiché, aucun âge
+  déduit ; `mineur = non` signifie ici « aucune minorité relevée dans le fichier ni dans la
+  publication d'origine », pas une majorité vérifiée ;
+- **sans photographie rattachée explicitement (6)** : fiche publiée **sans photographie**
+  (la publication d'origine montre plusieurs personnes : aucune image n'est attribuée) ;
+- **un adulte dont la publication mentionne un enfant** : seule la fiche de l'adulte, sans
+  photographie ni date de départ reprise du repère, rien sur l'enfant.
+
+Restent en attente (10, hors dépôt, `lot-portraits-en-attente-2026-12-18.csv`) : 7 retraits
+à vérifier ; 1 fiche de mineur **sans nom relevé** (non publiable) ; 2 fiches **homonymes que
+rien de public ne distingue** (même nom, même mois, même publication, ni âge ni photo) —
+elles donneraient deux pages identiques : à distinguer par le journaliste, ou à fusionner
+s'il s'agit d'un doublon. Construction : `construire-lot-2.ts` (hors dépôt), qui ne modifie
+aucun fichier du premier lot ; vignettes `-360` produites en même temps que les photos.
+
 ### État des autorisations au 16/12/2026
 
 Les 24 fiches publiées portent `validation = publie`, `accord_diffusion = oui`,
@@ -988,6 +1014,7 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 13/12/2026 | Frontex 2026 affiché comme total provisoire, sans évolution | Le zéro d'octobre 2026 figure dans le jeu de données (voir ligne précédente) ; une année partielle ne se compare pas à une année entière |
 | 13/12/2026 | Fiche d'événement en `Article` (JSON-LD), jamais `Event` | Un naufrage n'est pas un « événement » au sens de schema.org |
 | 13/12/2026 | Photos du littoral : uniquement des fichiers sous licence libre, crédit + licence affichés ; « Photo d'illustration » sur les fiches d'événement | Aucune photo d'un autre fait présentée comme documentaire |
+| 18/12/2026 | Second lot de portraits : 18 fiches ajoutées (42 publiées), âge laissé vide quand le fichier ne le donne pas, fiches sans photographie quand aucune image n'est rattachée explicitement ; 10 fiches en attente (7 retraits, 1 sans nom, 2 homonymes indistinguables) | Décision de la rédaction : confirmation d'Ayoba Faye étendue à tout sauf les retraits ; « publier ce que nous avons », ne rien inventer |
 | 18/12/2026 | Arrivées aux Canaries (`#fig-arrivees-annuelles`) : l'année en cours apparaît en **colonne hachurée** après les années complètes (« au 30 nov. », légende « Année en cours : chiffres arrêtés au… »), comme pour les interceptions. Valeur = dernier cumul publié (`arrivals.partial`), seulement s'il porte sur une année postérieure à la dernière année complète ; ligne ajoutée au tableau et au CSV. Le titre reste l'évolution entre les deux dernières années **complètes** ; aucun taux entre l'année en cours et une année entière (la comparaison à période égale reste dans le bloc du dessous). | Cohérence de lecture entre les sections 02 et 04 |
 | 16/12/2026 | Photos d'ambiance des sections (`bilan-humain`, `profils`, `visages`, `chronologie`) : légende et crédit **repliés** derrière un bouton « Crédit photo » posé sur l'image (`fold` de `Photo.vue`, élément `<details>` natif : fonctionne sans JavaScript, texte présent dans le HTML servi). Auteur, licence et lien Wikimedia restent à un clic. **Jamais** pour un portrait ni pour la photo d'un événement (légende, crédit et « Photo d’illustration » toujours visibles). | Les légendes longues alourdissaient les blocs ; mesure provisoire, le temps que la rédaction choisisse ses propres photographies. Retirer `fold` suffit à revenir à la légende visible |
 | 13/12/2026 | Photos de portraits récupérées dans un dossier **hors dépôt**, avec inventaire ; aucune dans `public/` | Non validées, autorisations à obtenir |

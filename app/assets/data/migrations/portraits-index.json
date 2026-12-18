@@ -3,7 +3,7 @@
   "attribution": {
     "active": true
   },
-  "dateActualisation": "2026-12-13",
+  "dateActualisation": "2026-12-18",
   "portraits": [
     {
       "id": "DIS-001",
@@ -436,6 +436,312 @@
       },
       "evenementId": null,
       "miseAJour": "2026-12-13"
+    },
+    {
+      "id": "DIS-002",
+      "slug": "aliou-sy",
+      "nomPublic": "Aliou Sy",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "28 octobre 2023",
+      "signalement": "novembre 2024",
+      "annee": 2023,
+      "localite": null,
+      "departLieu": "Bargny",
+      "photo": {
+        "src": "/migrations-media/portraits/aliou-sy.jpg",
+        "credit": "La Maison des Reporters"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-006",
+      "slug": "aliou-dieng",
+      "nomPublic": "Aliou Dieng",
+      "statut": "signale",
+      "age": "35 ans",
+      "dernieresNouvelles": "",
+      "signalement": "novembre 2023",
+      "annee": 2023,
+      "localite": null,
+      "departLieu": "Kayar",
+      "photo": null,
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-015",
+      "slug": "abdourahmane-sane",
+      "nomPublic": "Abdourahmane Sané",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "novembre 2023",
+      "annee": 2023,
+      "localite": null,
+      "departLieu": null,
+      "photo": {
+        "src": "/migrations-media/portraits/abdourahmane-sane.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-016",
+      "slug": "ousseynou-ndiaye",
+      "nomPublic": "Ousseynou Ndiaye",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "novembre 2023",
+      "annee": 2023,
+      "localite": null,
+      "departLieu": null,
+      "photo": null,
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-019",
+      "slug": "yahya-sillah",
+      "nomPublic": "Yahya Sillah",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "novembre 2023",
+      "annee": 2023,
+      "localite": null,
+      "departLieu": null,
+      "photo": {
+        "src": "/migrations-media/portraits/yahya-sillah.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-020",
+      "slug": "khadim-diop",
+      "nomPublic": "Khadim Diop",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "décembre 2023",
+      "annee": 2023,
+      "localite": null,
+      "departLieu": "Nouakchott",
+      "photo": {
+        "src": "/migrations-media/portraits/khadim-diop.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-022",
+      "slug": "modou-mbacke",
+      "nomPublic": "Modou Mbacké",
+      "statut": "signale",
+      "age": "21 ans",
+      "dernieresNouvelles": "",
+      "signalement": "décembre 2023",
+      "annee": 2023,
+      "localite": null,
+      "departLieu": null,
+      "photo": null,
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-023",
+      "slug": "cheikh-ibra-diouf",
+      "nomPublic": "Cheikh Ibra Diouf",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "décembre 2023",
+      "annee": 2023,
+      "localite": null,
+      "departLieu": null,
+      "photo": {
+        "src": "/migrations-media/portraits/cheikh-ibra-diouf.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-025",
+      "slug": "amadou-fily-diallo",
+      "nomPublic": "Amadou Fily Diallo",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "décembre 2023",
+      "annee": 2023,
+      "localite": null,
+      "departLieu": null,
+      "photo": {
+        "src": "/migrations-media/portraits/amadou-fily-diallo.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-032",
+      "slug": "mansour-gueye",
+      "nomPublic": "Mansour Gueye",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "avril 2024",
+      "annee": 2024,
+      "localite": null,
+      "departLieu": null,
+      "photo": {
+        "src": "/migrations-media/portraits/mansour-gueye.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-036",
+      "slug": "mor-diop-dis-036",
+      "nomPublic": "Mor Diop",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "août 2024",
+      "annee": 2024,
+      "localite": null,
+      "departLieu": "Kayar selon les proches",
+      "photo": {
+        "src": "/migrations-media/portraits/mor-diop-dis-036.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-037",
+      "slug": "hassane-balde",
+      "nomPublic": "Hassane Baldé",
+      "statut": "signale",
+      "age": "18 ans",
+      "dernieresNouvelles": "",
+      "signalement": "septembre 2024",
+      "annee": 2024,
+      "localite": null,
+      "departLieu": "Mauritanie",
+      "photo": null,
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-039",
+      "slug": "hawa-diame",
+      "nomPublic": "Hawa Diamé",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "septembre 2024",
+      "annee": 2024,
+      "localite": null,
+      "departLieu": "Mauritanie",
+      "photo": null,
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-040",
+      "slug": "omar-diame",
+      "nomPublic": "Omar Diamé",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "septembre 2024",
+      "annee": 2024,
+      "localite": null,
+      "departLieu": "Mauritanie",
+      "photo": null,
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-044",
+      "slug": "mbaye-diop",
+      "nomPublic": "Mbaye Diop",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "novembre 2024",
+      "annee": 2024,
+      "localite": null,
+      "departLieu": "Yarakh",
+      "photo": {
+        "src": "/migrations-media/portraits/mbaye-diop.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-045",
+      "slug": "mor-fall",
+      "nomPublic": "Mor Fall",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "14 décembre 2024",
+      "signalement": "janvier 2025",
+      "annee": 2024,
+      "localite": null,
+      "departLieu": "Mauritanie",
+      "photo": {
+        "src": "/migrations-media/portraits/mor-fall.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-046",
+      "slug": "mayoro-diop",
+      "nomPublic": "Mayoro Diop",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "février 2025",
+      "annee": 2025,
+      "localite": null,
+      "departLieu": "Mauritanie",
+      "photo": {
+        "src": "/migrations-media/portraits/mayoro-diop.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
+    },
+    {
+      "id": "DIS-052",
+      "slug": "moussa-faye",
+      "nomPublic": "Moussa Faye",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "janvier 2026",
+      "annee": 2026,
+      "localite": null,
+      "departLieu": null,
+      "photo": {
+        "src": "/migrations-media/portraits/moussa-faye.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "evenementId": null,
+      "miseAJour": "2026-12-18"
     }
   ]
 }
