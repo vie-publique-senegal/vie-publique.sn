@@ -57,6 +57,15 @@ export function defaultHistorySpan(years: number[]): HistorySpanId {
   return historySpanOptions(years).some((s) => s.id === '10') ? '10' : 'tout';
 }
 
+/**
+ * Fenêtre affichée à l'ouverture **sur téléphone** : la plus courte proposée (5 ans quand la
+ * série les dépasse). Appliquée après le montage seulement : le serveur ne connaît pas la
+ * largeur de l'écran et rend toujours `defaultHistorySpan`.
+ */
+export function compactHistorySpan(years: number[]): HistorySpanId {
+  return historySpanOptions(years)[0]?.id ?? defaultHistorySpan(years);
+}
+
 /** Années conservées par une fenêtre, comptées depuis la dernière année de la série. */
 export function inHistorySpan(year: number, lastYear: number, span: HistorySpanId): boolean {
   const def = HISTORY_SPANS.find((s) => s.id === span);

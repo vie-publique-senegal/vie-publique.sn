@@ -92,7 +92,7 @@ const edgeClass = (index: number) => {
     <div class="obs-chart-plot relative" :class="axisPad">
       <MigrationsColumnAxis v-if="dense" :max="max" :fill="84" :class="axisClass" />
       <ul
-        class="obs-baseline flex h-52 items-end border-b sm:h-60"
+        class="obs-baseline relative flex h-52 items-end border-b sm:h-60"
         :class="[
           { 'lg:h-80': tall },
           layout.density === 'normal'
@@ -120,7 +120,7 @@ const edgeClass = (index: number) => {
           @focus="dense && (active = index)"
         >
           <span
-            class="obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold"
+            class="obs-col-value obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold"
             :class="[valueClass(layout.values[index]!), edgeClass(index)]"
             :aria-hidden="layout.values[index] !== 'all' || undefined"
           >
@@ -212,6 +212,14 @@ const edgeClass = (index: number) => {
 </template>
 
 <style scoped>
+/* Valeur écrite : un fond de la couleur de la page, pour qu'un trait de l'axe gradué ne la
+   barre jamais (la rangée passe au-dessus de l'axe). */
+.obs-col-value {
+  padding-inline: 2px;
+  background: var(--obs-surface);
+  line-height: 1.15;
+}
+
 .obs-baseline {
   border-color: var(--obs-ink-3);
 }

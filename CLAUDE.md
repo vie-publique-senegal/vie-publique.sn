@@ -128,7 +128,8 @@ Règles qui ne se devinent pas dans le code :
   Fronteras 2018–2026, OIM / MMP 2014–2026. **Une édition par année, jamais deux** (CF = édition
   annuelle d'origine ; OIM = `OIM-MMP-HIST24` jusqu'à 2020, `OIM-WA` ensuite) ; les arrivées
   2019–2022 de « Données complémentaires » ne se réimportent pas. Sélecteur « 5 · 10 ans · tout »
-  (`HistorySpan.vue`, `shared/migrations-columns.ts`), ouverture sur 10 ans ; tableau, CSV et
+  (`HistorySpan.vue`, `shared/migrations-columns.ts`), ouverture sur 10 ans (5 ans sur téléphone, choisi
+  après le montage : le HTML servi reste le même pour tous) ; tableau, CSV et
   période du pied suivent la fenêtre. Arrivées en **courbe** au-delà de 12 points
   (`LineChart.vue`), années annotées par `notablePeaks` (règle mécanique, jamais une liste
   écrite dans la page), 2026 en pointillé. Précision d'une édition = `noteSerie` dans

@@ -3,8 +3,9 @@ import type { MigrationsPhoto } from '~~/types/migrations';
 
 /**
  * Une section de la page longue : ancre, numéro, titre focalisable (le sommaire
- * mobile y porte le focus), chapeau d'une phrase et bouton « Partager » qui copie
- * l'URL de la section avec ses filtres locaux.
+ * mobile y porte le focus), chapeau d'une phrase. Le bouton « Partager » de la section
+ * (URL de la section avec ses filtres locaux) n'est rendu qu'avec `share` : sur le tableau
+ * de bord, chaque figure a déjà le sien, plus précis.
  *
  * Avec une `photo`, l'en-tête devient un bandeau : numéro et titre sont posés sur
  * l'image, sous un voile bleu nuit. Le bandeau marque la coupure entre deux sections
@@ -18,13 +19,20 @@ interface Props {
   title: string;
   /** Une phrase, sous le titre. */
   lead?: string;
+  /** Affiche le bouton « Partager » de la section (page Ressources). */
+  share?: boolean;
   /** Filtres locaux à conserver dans le lien partagé. */
   shareQuery?: Record<string, string>;
   /** Photographie d'ambiance de la section (`photos.json`) ; absente = en-tête simple. */
   photo?: MigrationsPhoto | null;
 }
 
-withDefaults(defineProps<Props>(), { lead: undefined, shareQuery: () => ({}), photo: null });
+withDefaults(defineProps<Props>(), {
+  lead: undefined,
+  share: false,
+  shareQuery: () => ({}),
+  photo: null,
+});
 </script>
 
 <template>
@@ -48,7 +56,7 @@ withDefaults(defineProps<Props>(), { lead: undefined, shareQuery: () => ({}), ph
             <p class="obs-t3 text-xs font-semibold uppercase tracking-[0.14em]">
               <span class="obs-num">{{ numero }}</span> · {{ kicker }}
             </p>
-            <MigrationsShareButton :hash="id" :query="shareQuery" class="text-xs" />
+            <MigrationsShareButton v-if="share" :hash="id" :query="shareQuery" class="text-xs" />
           </div>
           <h2
             :id="`${id}-titre`"

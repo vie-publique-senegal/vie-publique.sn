@@ -17,6 +17,7 @@ import {
   tollMmpRows,
 } from '#shared/migrations';
 import {
+  compactHistorySpan,
   defaultHistorySpan,
   filterHistorySpan,
   historySpanOptions,
@@ -314,39 +315,33 @@ const arrivalsEditions = computed(
   () => new Set(arrivalsShown.value.map((v) => v.obs.idSource)).size,
 );
 /**
- * Phrase de lecture du graphique. Quand l'année en cours est publiée, elle dit le mouvement
- * le plus récent — établi **à période égale** (janvier – novembre des deux années), jamais
- * entre une année entière et une année en cours — puis rappelle la dernière variation annuelle.
+ * Titre du graphique, court (20/12/2026) : les deux variations en chiffres. Celle de l'année
+ * en cours est établie **à période égale** (janvier – novembre des deux années), jamais entre
+ * une année entière et une année en cours : le sous-titre dit cette base de comparaison.
  */
 const arrivalsTitle = (() => {
   const { latest, previous, changePct: annual, partial } = arrivals;
-  const annualText =
-    latest && previous && annual !== null
-      ? `${annual < 0 ? 'une baisse' : 'une hausse'} de ${absPct(annual)} en ${latest.year}`
-      : null;
   if (arrivalsOngoing && partial && partial.changePct !== null) {
-    const up = partial.changePct > 0;
-    const sameWay = annual !== null && annual > 0 === up;
-    const verb = sameWay
-      ? up
-        ? 'continuent d’augmenter'
-        : 'continuent de baisser'
-      : up
-        ? 'repartent à la hausse'
-        : 'reculent';
-    return `Les arrivées aux Canaries ${verb} en ${arrivalsOngoing.year}${annualText ? `, après ${annualText}` : ''}`;
+    const before =
+      latest && previous && annual !== null ? `, après ${signedPct(annual)} en ${latest.year}` : '';
+    return `Arrivées aux Canaries : ${signedPct(partial.changePct)} en ${arrivalsOngoing.year}${before}`;
   }
   return latest && previous && annual !== null
     ? `En ${latest.year}, les arrivées aux Canaries ont ${annual < 0 ? 'diminué' : 'augmenté'} de ${absPct(annual)} par rapport à ${previous.year}`
     : 'Arrivées par la mer aux îles Canaries';
 })();
-/** Sous la phrase : le chiffre qui la fonde, avec sa période et sa base de comparaison. */
-const arrivalsSubtitle =
+/** Le titre en colonnes porte déjà la variation de l'année en cours ; pas la vue « historique ». */
+const arrivalsTitleHasChange = computed(
+  () => !arrivalsAsLine.value && !!arrivals.partial && arrivals.partial.changePct !== null,
+);
+/** Sous le titre : le chiffre qui le fonde, sa période et sa base de comparaison. */
+const arrivalsSubtitle = computed(() =>
   arrivalsOngoing && partialPersonsSeries && partialPersonsSeries.pct !== null
-    ? `${cap(partialSpan)} ${arrivalsOngoing.year} : ${formatNumber(arrivalsOngoing.value)} personnes arrivées par la mer, toutes nationalités, ${signedPct(partialPersonsSeries.pct)} par rapport à la même période de ${partialPersonsSeries.prev.year}`
+    ? `${cap(partialSpan)} ${arrivalsOngoing.year} : ${formatNumber(arrivalsOngoing.value)} personnes, toutes nationalités, ${arrivalsTitleHasChange.value ? 'comparé à' : `${signedPct(partialPersonsSeries.pct)} par rapport à`} la même période de ${partialPersonsSeries.prev.year}`
     : arrivalsOngoing
       ? 'Personnes arrivées par la mer, toutes nationalités, années complètes et année en cours'
-      : 'Personnes arrivées par la mer, toutes nationalités, années complètes';
+      : 'Personnes arrivées par la mer, toutes nationalités, années complètes',
+);
 const arrivalsPeriod = computed(() => {
   const first = arrivalsShown.value[0];
   if (!first || !arrivals.latest) return '';
@@ -719,6 +714,17 @@ useMigrationsSectionSpy(
     }
   },
 );
+
+// Téléphone : les trois séries longues s'ouvrent sur leur fenêtre la plus courte (5 ans).
+// Après le montage, jamais au rendu serveur : il ne connaît pas la largeur de l'écran, et le
+// HTML servi (mis en cache) doit rester le même pour tous. Sans effet en mode présentation.
+onMounted(() => {
+  if (queryValue('presentation') === '1' || !window.matchMedia('(max-width: 639px)').matches)
+    return;
+  arrivalsSpan.value = compactHistorySpan(arrivalsValues.map((v) => v.year));
+  tollSpan.value = compactHistorySpan(tollStacked.map((t) => t.year));
+  tollMmpSpan.value = compactHistorySpan(tollMmpYears);
+});
 
 onMounted(() => {
   // Anciens liens partagés vers la courbe ou la matrice : même figure, bonne vue.
@@ -1567,7 +1573,6 @@ useHead({
           numero="04"
           kicker="Départs signalés"
           title="Qui part du Sénégal ?"
-          :share-query="{ periode: periodKeySelected }"
         >
           <template v-if="departure">
             <div class="obs-shore" :class="{ 'has-photo': photos['profils'] }">
@@ -1939,13 +1944,6 @@ useHead({
           numero="05"
           kicker="Carte"
           title="La carte des départs et des événements"
-          :share-query="{
-            vue: mapView,
-            periode: mapView === 'departs' && !mapCumul ? periodKeySelected : '',
-            cumul: mapView === 'departs' && mapCumul ? '1' : '',
-            indicateur: mapView === 'departs' && mapIndicator === 'pirogues' ? 'pirogues' : '',
-            lieu: mapSelected,
-          }"
         >
           <div class="obs-dark obs-explorer">
             <MigrationsExplorer

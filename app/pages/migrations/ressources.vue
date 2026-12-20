@@ -308,6 +308,7 @@ useHead({
         <!-- ══ 01 · Bibliothèque documentaire ══ -->
         <MigrationsSection
           id="documents"
+          share
           numero="01"
           kicker="Bibliothèque"
           title="Bibliothèque documentaire"
@@ -482,6 +483,7 @@ useHead({
         <!-- ══ 02 · Catalogue des sources ══ -->
         <MigrationsSection
           id="sources"
+          share
           numero="02"
           kicker="Sources"
           title="Les organismes qui produisent les données"
@@ -544,6 +546,7 @@ useHead({
         <!-- ══ 03 · Méthodologie ══ -->
         <MigrationsSection
           id="methodologie"
+          share
           numero="03"
           kicker="Méthodologie"
           title="Comment lire ces chiffres"
@@ -1007,6 +1010,7 @@ useHead({
         <!-- ══ 04 · Glossaire et sigles ══ -->
         <MigrationsSection
           id="glossaire"
+          share
           numero="04"
           kicker="Glossaire"
           title="Glossaire et sigles"

@@ -8,6 +8,7 @@ import {
 } from '../../../shared/migrations';
 import {
   columnLayout,
+  compactHistorySpan,
   defaultHistorySpan,
   densityOf,
   filterHistorySpan,
@@ -152,6 +153,14 @@ describe('Séries longues — courbe de l’historique complet des arrivées', (
     expect(usesLine(filterHistorySpan(series, (v) => v.year, '10').length)).toBe(false);
     expect(usesLine(filterHistorySpan(series, (v) => v.year, '5').length)).toBe(false);
     expect(defaultHistorySpan(series.map((v) => v.year))).toBe('10');
+  });
+
+  it('ouvre sur la fenêtre la plus courte sur téléphone, 10 ans ailleurs', () => {
+    const years = series.map((v) => v.year);
+    expect(compactHistorySpan(years)).toBe('5');
+    expect(defaultHistorySpan(years)).toBe('10');
+    // Série trop courte pour un sélecteur : une seule lecture, partout.
+    expect(compactHistorySpan([2024, 2025, 2026])).toBe(defaultHistorySpan([2024, 2025, 2026]));
   });
 
   it('donne à chaque fenêtre un libellé court pour le téléphone', () => {

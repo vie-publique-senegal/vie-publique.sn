@@ -115,7 +115,7 @@ const tooltip = (item: StackedItem) =>
     <div class="obs-chart-plot relative" :class="axisPad">
       <MigrationsColumnAxis v-if="dense" :max="max" :fill="86" :class="axisClass" />
       <ul
-        class="obs-sc-plot flex h-56 items-end border-b sm:h-64 lg:h-80"
+        class="obs-sc-plot relative flex h-56 items-end border-b sm:h-64 lg:h-80"
         :class="[gapClass, { 'has-active': active !== null }]"
         @pointerleave="onLeave"
       >
@@ -131,7 +131,7 @@ const tooltip = (item: StackedItem) =>
           @focus="dense && (active = index)"
         >
           <span
-            class="obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold"
+            class="obs-col-value obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold"
             :class="[
               dense ? '' : 'sm:text-base',
               valueClass(layout.values[index]!),
@@ -252,6 +252,14 @@ const tooltip = (item: StackedItem) =>
 </template>
 
 <style scoped>
+/* Valeur écrite : un fond de la couleur de la page, pour qu'un trait de l'axe gradué ne la
+   barre jamais (la rangée passe au-dessus de l'axe). */
+.obs-col-value {
+  padding-inline: 2px;
+  background: var(--obs-surface);
+  line-height: 1.15;
+}
+
 .obs-sc-plot {
   border-color: var(--obs-ink-3);
 }
