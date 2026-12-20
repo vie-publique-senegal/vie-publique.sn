@@ -14,12 +14,13 @@
 
 | Tâche | Qui | Détail |
 | --- | --- | --- |
-| Faire entrer les visiteurs dans l'Observatoire | D + R | Au 16/12/2026, aucune page indexable du site n'y mène, hors le pied de page : carte sur l'accueil (`app/pages/index.vue`), liens depuis les articles. Premier frein au référencement. |
+| Faire entrer les visiteurs dans l'Observatoire | D + R | Seules entrées : le pied de page (invisible sous 768 px) et, jusqu'au 21/12/2026, le lien secondaire de la bannière de campagne de l'accueil. À créer : carte sur l'accueil (`app/pages/index.vue`), entrée dans `/menu` (téléphone), liens depuis les articles. Premier frein au référencement. |
 | Contrôler le HTML de production après déploiement | D | `npm run migrations:seo-verifier`, `curl -A facebookexternalhit`, un seul `<h1>`, adresse canonique. |
-| Image de partage | D | Elle date du 13/12/2026 : à refaire si l'ouverture a changé. |
+| Image de partage | D | À refaire : elle date du 13/12/2026 et l'ouverture a changé depuis (version unique le 14/12, ordre des chiffres clés le 20/12). |
 | Essais sur de vrais appareils | D + R | iPhone, Android, navigateurs intégrés (WhatsApp, Facebook), lecteur d'écran, projecteur ; mode présentation sous Safari (vérifié sur deux vues seulement le 20/12/2026). |
 | Droits et crédits des photographies | R | Chaque image, en particulier les deux photos de presse des événements et les portraits portant un filigrane tiers. |
-| Accord écrit du journaliste partenaire | R | Sur la mention et sur chaque fiche, **consigné hors dépôt**. |
+| Accord écrit du journaliste partenaire | R | La mention est déjà affichée (active depuis le 13/12/2026) ; seul l'écrit manque, sur la mention et sur chaque fiche, **consigné hors dépôt**. |
+| Bandeau des visages : sélection et prénoms | R + P | Les quatre portraits et leurs prénoms d'affichage (`visages-accueil.json`) attendent la validation du journaliste partenaire. |
 | Textes de méthode et dossiers | R | Validation par la rédaction. |
 
 ## 2. Données à confirmer ou à compléter
@@ -27,7 +28,7 @@
 | Tâche | Qui | Détail |
 | --- | --- | --- |
 | Lien du rapport OIM T3 2026 (`OIM-MMP-Q3`) | R | Contenu confirmé (522, p. 15). Le serveur de l'OIM répond 403 aux clients automatisés : ouvrir le lien à la main ; s'il casse, prendre l'adresse de la page du rapport sur `dtm.iom.int/reports/…`. |
-| 13 références historiques non archivées | R + D | `recupere: false`, lien seul, sans couverture. Les télécharger et passer `recupere` à `true`, ou décider de les laisser ainsi. |
+| 13 références historiques non archivées | R + D | `recupere: false`, lien seul, sans couverture ; leurs adresses ne sont pas contrôlées par script. Les télécharger et passer `recupere` à `true`, ou décider de les laisser ainsi. |
 | Frontex, octobre 2026 | R | Décision « à confirmer » à réexaminer avec le prochain fichier (`frontexStatutsMensuels`). |
 | CCADM et CILMI | R | Date d'arrêté du CCADM à confirmer ; rapport complet du CILMI à obtenir ; `cilmi.gouv.sn` inaccessible le 16/12/2026, à revérifier. |
 | Bulletin OIM juin – juillet 2026 | R | Graphie et localité de « Wandié », Ziguinchor ville ou région, affichage éventuel des compléments (incidents, haute mer, recrutements). |
@@ -37,7 +38,7 @@
 
 | Tâche | Qui | Détail |
 | --- | --- | --- |
-| Enrichir les 43 fiches publiées | R + P + D | À partir du texte des publications du journaliste, fournies par la rédaction (idéalement en un seul export). Méthode et règles : « Les visages du drame » dans le document du module. À décider avant d'aller plus loin : citer le texte comme récit, nommer un proche, mentionner un élément retrouvé. |
+| Enrichir les 43 fiches publiées | R + P + D | À partir du texte des publications du journaliste, fournies par la rédaction (idéalement en un seul export). Méthode, règles et trois points à décider : « Enrichir les fiches à partir des publications du journaliste » dans le document du module. |
 | 9 fiches en attente (hors dépôt) | R | 7 « retrait à vérifier » : publier ou écarter fiche par fiche ; 1 homonyme sans photographie ; 1 fiche de mineur sans nom, non publiable en l'état. |
 | Photographies et âges manquants | P | 2 fiches publiées sans image. |
 
@@ -46,13 +47,29 @@
 | Tâche | Qui | Détail |
 | --- | --- | --- |
 | Photo propre à la section 02 « Arrivées » | R | L'emplacement `arrivees` de `photos.json` reprend **provisoirement** la vue aérienne de Kayar (plage de départ, déjà utilisée sur la chronologie). À remplacer par une image d'arrivée aux Canaries (port, embarcation, sans visage reconnaissable), avec crédit et licence vérifiée. Recherche sur Wikimedia Commons le 20/12/2026 : rien d'exploitable. |
+| Photos d'événements à régulariser, logos à fournir | R | Deux photos d'événements viennent d'articles de presse (auteur et licence à établir, ou photo à remplacer) ; logos de l'OIM, du CILMI, du HCR, de Caminando Fronteras et du ministère espagnol de l'Intérieur à obtenir avec leur licence. Détail : « Photos » dans le document du module. |
 | Photographies plus humaines | R + P | La rédaction veut moins de graphiques à la suite et plus d'images de personnes. Aucune n'est disponible avec des droits vérifiés : à fournir (reportage, partenaire), accord des personnes photographiées compris. |
 | Bandeau photo sur d'autres sections | R puis D | `Section.vue` sait poser le titre sur une image (`photo`). Sections encore sans bandeau : 04, 05, 06, 07 — à décider selon les photos disponibles. |
 
-## 5. Sujets à ouvrir : rien n'existe encore
+## 5. Mesure, technique, décisions en attente
 
-Au 20/12/2026, ni les données, ni les pages, ni la documentation ne traitent ces trois sujets.
-Chacun commence par un **recueil de sources par la rédaction** ; aucun développement avant.
+| Tâche | Qui | Détail |
+| --- | --- | --- |
+| Constater la mesure d'audience en production | D | Réception des événements `migrations_*` dans GA4, dimensions personnalisées à déclarer, projet Clarity réel à contrôler. Détail : « Mesure d'audience » et « Identités et outils tiers ». |
+| Réglages Cloudflare | D | À vérifier à la main (liste dans « Après un déploiement »). |
+| Chronologie : temps d'affichage | D | LCP de `/migrations/evenements` à remesurer en production. |
+| Bouton « Plein écran » du mode présentation | R puis D | Absent en production (politique de sécurité du site). Décider d'une règle limitée à `/migrations/**`. |
+| Fenêtre de notifications masquée dans la section | R | Décision prise par défaut le temps de la conférence : à confirmer ou à lever. |
+| Bandeau de consentement | R | Décision pour tout le site, hors module ; elle conditionne les outils tiers de la section. |
+| Scripts de contrôle hors dépôt | D | Le parcours automatisé de bout en bout (hors dépôt) est à réaligner sur la page actuelle. |
+
+## 6. Sujets à ouvrir
+
+Aucune page ne traite ces trois sujets et aucune série n'est constituée. Chacun commence par
+un **recueil de sources par la rédaction** ; aucun développement avant. Point d'appui : des
+données sur la réponse des pouvoirs publics sont déjà **documentées mais non affichées**
+(« Section 04 : les interceptions au Sénégal » du document du module, et `complementsOIM`
+dans l'instantané) — à relire avant d'ouvrir « Accords et politiques publiques ».
 
 ### Suites de la Conférence de Dakar (21/12/2026)
 
@@ -92,7 +109,7 @@ Objet : les personnes ramenées ou revenues au Sénégal.
 - Avant tout affichage : périmètre (nationalité ou pays de départ), période, pays de
   provenance, et si la source compte des personnes ou des opérations.
 
-## 6. Plus tard
+## 7. Plus tard
 
 Chantiers documentés mais non décidés — formulaire de signalement, recherche de personnes,
 circuit de validation, automatisation, collections Directus, cartographie historique, wolof,

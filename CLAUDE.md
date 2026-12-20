@@ -74,7 +74,8 @@ L'en-tête, le pied de page et la navigation mobile vivent dans les **layouts** 
 
 > **Doc de référence, à lire en entier avant toute modification de la section :**
 > `docs/modules/migrations/observatoire-migrations.md` (état, fichiers, mise à jour des données,
-> règles de lecture, décisions prises). Reste à faire et sujets à ouvrir :
+> règles de lecture, décisions prises ; elle s'ouvre sur « Par où commencer » : qui dit quoi,
+> ordre de lecture, commandes). Reste à faire et sujets à ouvrir, **seule liste de tâches** :
 > `docs/modules/migrations/todo-feuille-de-route.md`. **Les tenir à jour dans le même commit**
 > que tout changement de règle, de structure ou de périmètre.
 
@@ -98,7 +99,8 @@ Règles qui ne se devinent pas dans le code :
   sur la fiche, avec légende et crédit ; pas sur les vignettes de la chronologie).
 - **Chaque route ne charge que ses données** : `bibliotheque.json` = Ressources seulement ;
   `portraits.json` (récits) = fiche seulement, par `import()` dans `useAsyncData` ; le tableau
-  de bord ne reçoit que 8 cartes de `portraits-index.json` (et les quatre vignettes du bandeau). Liens entre pages via
+  de bord ne reçoit qu'un sous-ensemble de `portraits-index.json` (4 cartes de la section 07, 4 du
+  bandeau, cartes rattachées à un événement ou à un lieu de départ). Liens entre pages via
   `MigrationsNavLink` (`prefetch-on="interaction"`), sinon Nuxt précharge l'autre page.
 - **Données = instantané local** `app/assets/data/migrations/snapshot.json`, produit par
   `npm run migrations:import`. Jamais d'appel à Google Sheets, jamais de chiffre écrit en dur

@@ -1,8 +1,8 @@
 # Observatoire des migrations — schéma Directus proposé (événements, portraits)
 
 > **Proposition, rien n'est créé** (consigne du brief V2.1 : aucune collection sans
-> validation). La V2.1 lit deux fichiers locaux
-> (`app/assets/data/migrations/evenements.json` — 7 événements —, `portraits.json` — vide),
+> validation). La section lit des fichiers locaux
+> (`app/assets/data/migrations/evenements.json`, `portraits.json`, `portraits-index.json`),
 > alimentés par des fichiers CSV (`scripts/migrations/source/modele-evenements.csv`,
 > `modele-portraits.csv` : ce sont les modèles de colonnes à jour) à travers des adaptateurs
 > typés (`shared/migrations-editorial.ts`). Ce document décrit les collections qui pourraient
@@ -50,17 +50,18 @@ qualifié et au moins une source publique obligatoires).
 | `id`, `status`, `date_updated` | standard | `published` seulement après validation éditoriale |
 | `public_name` | string | Nom d'affichage autorisé |
 | `slug` | string, unique | Adresse de la fiche `/migrations/visages/<slug>` |
-| `person_status` | enum `missing` / `deceased` / `found` | Situation actuelle **vérifiée** ; une disparition n'est pas un décès |
+| `person_status` | enum `reported` / `missing` / `deceased` / `found` | `missing`, `deceased`, `found` = situation **vérifiée** ; `reported` = signalement daté repris tel quel (statut `signale` actuel). Une disparition n'est pas un décès |
+| `reported_month` | string, nullable | Mois du signalement (« octobre 2024 »), obligatoire avec `reported` |
 | `age_label`, `departure_date`, `departure_place` | string, nullable | Tels que validés ; lieu de départ ≠ localité d'origine |
 | `timeline` | Repeater (json) : `date`, `text` | Fil des informations disponibles |
 | `links` | Repeater (json) : `type` (`video` / `report` / `publication` / `article`), `media`, `title`, `url` | Jamais une adresse de réseau social reprise comme preuve de la situation actuelle |
-| `last_verified` | date | Date de dernière vérification |
+| `last_verified` | date | Date de dernière vérification (publique) |
 | `last_news` | string | Date ou année validée (« mars 2025 ») |
 | `locality` | string, nullable | Localité générale, si validée |
 | `story` | text | Récit validé |
 | `photo`, `photo_credit` | file / string | Pas de photo sans crédit |
 | `source_title`, `source_url` | string | Source publique validée |
-| `person_status` (complément) | ajouter `reported` | Signalement daté repris tel quel (statut `signale` actuel), avec `reported_month` (string) |
+| `event` | M2O → `migration_event`, nullable | Lien vers l'événement |
 | `suspended` | boolean | Retrait immédiat sans suppression |
 
 **Champs administratifs — privés, jamais renvoyés par l'API publique** (doctrine du
@@ -77,12 +78,10 @@ groupe de champs réservé au rôle éditorial, exclu du rôle du jeton du site 
 | `photo_indexing_authorized` | boolean, défaut `true` | `false` → photographie servie avec `X-Robots-Tag: noindex` |
 | `is_minor` | boolean | Personne mineure au moment des faits |
 | `minor_validation` | boolean | Validation éditoriale propre aux mineurs (intérêt de l'enfant, représentants légaux, risques) — requise si `is_minor` |
-| `last_verified` | date | Date de dernière vérification (déjà listée : seule cette date est publique) |
 | `authorization_note` | text | Qui a donné l'accord, quand, pour quoi — ou renvoi vers la pièce hors CMS |
 | `withdrawal_requested_at` | datetime, nullable | Demande de retrait reçue (traçabilité du délai de traitement) |
 
 `person_status` (situation de la personne) reste un champ **public**, distinct de ces statuts.
-| `event` | M2O → `migration_event`, nullable | Lien vers l'événement |
 
 L'API du site filtrerait `status = published`, `editorial_validation = validated`,
 `publication_authorized = true`, `suspended = false`, et — pour une personne mineure —
@@ -110,9 +109,10 @@ Trois informations éditoriales à porter, sur la collection `migration_portrait
 
 Règles à conserver telles quelles lors du branchement :
 
-- La requête ne retient que `featured = true` **et** les filtres de publication ci-dessous
-  (`status = published`, `consent_confirmed = true`, `is_minor = false`, `suspended = false`),
-  triée par `featured_sort`, limitée à quatre. Un portrait dépublié ou suspendu sort du
+- La requête ne retient que `featured = true` **et** les filtres de publication décrits plus
+  haut (`status = published`, `editorial_validation = validated`,
+  `publication_authorized = true`, `suspended = false`, `minor_validation = true` pour une
+  personne mineure), triée par `featured_sort`, limitée à quatre. Un portrait dépublié ou suspendu sort du
   bandeau sans autre intervention.
 - Il faut **exactement quatre** portraits avec photographie : s'il en manque, compléter avec
   d'autres portraits publiés (comportement actuel de `pickFeaturedPortraits`) ; à moins de

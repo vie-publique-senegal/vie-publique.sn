@@ -67,6 +67,7 @@
 - [`modules/etat/todo-supprimer-systeme-a.md`](./modules/etat/todo-supprimer-systeme-a.md) — retrait de l'ancien système « état »
 - [`modules/budget/budget-todo.md`](./modules/budget/budget-todo.md) — checklist module budget (+ § Défauts connus non corrigés : graphiques d'évolution vides, champs @nuxt/ui restants)
 - [`guidelines/todo-app-css-dev.md`](./guidelines/todo-app-css-dev.md) — `app.css` non injecté en dev (mode sombre invérifiable en local)
+- [`modules/migrations/todo-feuille-de-route.md`](./modules/migrations/todo-feuille-de-route.md) — Observatoire des migrations : tâches ouvertes, données à confirmer, sujets à ouvrir (accords, rapatriements, suites de la conférence)
 - [`modules/a-propos/refonte-section-association.md`](./modules/a-propos/refonte-section-association.md) — refonte section association
 - [`modules/dashboard/`](./modules/dashboard/) — dashboards RAC et projets publics
 - [`audits/audit-recherche-2026-07.md`](./audits/audit-recherche-2026-07.md) — checklist recherche Typesense

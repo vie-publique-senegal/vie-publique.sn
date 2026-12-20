@@ -9,30 +9,60 @@
 > donnée d'une autre route ne doit entrer dans les figures actuelles (voir « Séparation des
 > données par route »). Les URL `/migrations/**` ne changent pas.
 
-> **État : V2.3 commitée, non déployée** (conférence du 21 décembre 2026). La **V2.3**
-> allège les textes du tableau de bord, supprime les séparateurs épais, donne une identité
-> visuelle à chaque section (photographies du littoral), crée la **chronologie**
-> (`/migrations/evenements`) et les **fiches d'événement**, et recompose la page Ressources.
-> V2.2 (commitée) : La direction artistique de la
-> V2 (bleu océan + blanc) est validée et conservée. La V2.1 (commitée) a apporté l'ouverture à
-> sélecteur de période, l'explorateur de territoires, les premiers **événements réels**, la
-> chronologie, les **fiches de portrait**, le mode présentation. La **V2.2** restructure la
-> section : le tableau de bord est raccourci et recentré sur les données ; la documentation
-> (bibliothèque, catalogue des sources, méthodologie, glossaire) passe sur
-> `/migrations/ressources` ; l'annuaire complet des portraits sur `/migrations/visages`.
-> Données consolidées le 12/12/2026. **Référencement ouvert le 16/12/2026** pour le tableau de
-> bord, Ressources, la chronologie et les fiches d'événement. **Doctrine du 16/12/2026** :
-> « Les visages du drame » est une base documentaire publique — annuaire, fiches publiées et
-> photographies sont indexables, l'âge seul n'écarte plus une fiche (voir « Les visages du
-> drame » et « Référencement, données structurées et mesure d'audience »). Lien permanent
-> dans le pied de page du site ; toujours aucune entrée depuis l'accueil.
-> Briefs d'origine (non versionnés) : V1, V2, V2.1, V2.2, V2.3 — chaque brief remplace les règles
-> visuelles et de structure du précédent, **jamais** ses règles de lecture des données.
->
-> Docs liés : [**feuille de route** (ce qui reste à faire)](./todo-feuille-de-route.md) ·
-> [pistes pour le futur site dédié et chantiers P2](./site-dedie-pistes.md) ·
-> [schéma Directus proposé (événements, portraits)](./schema-directus-propose.md) ·
-> [La Traversée, projet de récit interactif (non développé)](./la-traversee.md).
+> **État au 20/12/2026.** Section en ligne et référencée depuis le 16/12/2026. Les évolutions
+> des 18, 19 et 20/12/2026 (second lot de portraits, arrivées mois par mois, séries longues,
+> bilan humain posé sur sa photo, bandeau photo de section) sont **commitées et poussées sur
+> `develop`** ; le déploiement est manuel et **ce document ne dit pas ce qui est en ligne** :
+> le vérifier avec `npm run migrations:seo-verifier` ou sur le site. Les briefs d'origine (V1
+> à V2.3, non versionnés) se sont remplacés pour l'interface, **jamais** pour les règles de
+> lecture des données ; leur histoire est dans le journal des décisions et dans git.
+
+## Par où commencer
+
+**Une information = un seul document.** Les autres y renvoient.
+
+| Je cherche… | Document |
+| --- | --- |
+| Les règles à ne pas casser, en bref (chargées à chaque session) | `CLAUDE.md`, section « Observatoire des migrations irrégulières » |
+| Le détail d'une règle, d'une section, d'un fichier, d'une décision | ce document |
+| **Ce qui reste à faire, à confirmer, à décider ; les sujets à ouvrir** | [`todo-feuille-de-route.md`](./todo-feuille-de-route.md) — seule liste de tâches ouvertes |
+| Les chantiers plus lointains, non décidés | [`site-dedie-pistes.md`](./site-dedie-pistes.md) |
+| Le futur modèle Directus (rien n'est créé) | [`schema-directus-propose.md`](./schema-directus-propose.md) |
+| Le projet de récit interactif (non développé) | [`la-traversee.md`](./la-traversee.md) |
+| La page de la Conférence de Dakar | hors section : `docs/modules/evenements/evenements.md` |
+
+**Ordre de lecture selon la tâche** — toujours « Règles de lecture » ; puis : *chiffres* →
+« Mettre à jour les données » et la sous-section de la figure concernée ; *interface* →
+« Layout, navigation, thème » et « Robustesse de l'affichage » ; *portraits* → « Les visages
+du drame » en entier ; *référencement, mesure d'audience* → « Référencement, données
+structurées et mesure d'audience ». Le journal des décisions, en fin de document, dit
+pourquoi une règle existe.
+
+**Tenir la documentation à jour, dans le même commit que le code :** une règle nouvelle →
+sa section ici (+ une ligne dans `CLAUDE.md` si elle ne se devine pas dans le code) ; une
+décision → une ligne au journal ; une tâche ouverte → la feuille de route, **nulle part
+ailleurs** ; une tâche finie → supprimée de la feuille de route. Pas de nombre qui vieillit
+(fiches, tests, entrées) hors des passages datés.
+
+**Commandes** (toutes existent dans `package.json`) :
+
+| Quand | Commande |
+| --- | --- |
+| Après toute modification des sources de données | `npm run migrations:import` puis `npm run migrations:check` |
+| Avant un commit sur la section | `npx vitest run test/unit/migrations`, `npx eslint` et `npx prettier --write` **sur les fichiers touchés** (jamais `npm run format`), `npx nuxi typecheck` (zéro erreur attendu) |
+| Événements / portraits | `npm run migrations:evenements` ; `npm run migrations:portraits -- <lot.csv>` (lot hors dépôt) |
+| Photo ajoutée dans `public/migrations-media/` | `npm run migrations:vignettes` |
+| Carte de l'ouverture retouchée | `npm run migrations:carte-secours`, puis `npm run migrations:carte-verifier` |
+| Après un déploiement | `npm run migrations:seo-verifier` (voir « Après un déploiement ») |
+| Captures de contrôle (ordinateur + téléphone, non versionnées) | `node tmp/captures-migrations/capturer.cjs [préfixe]`, serveur local sur le port 3000 ; à refaire après toute évolution visible |
+
+**Hors dépôt** (dossier privé `../observatoire-migrations-prive/`, jamais copié ici) : le
+fichier de relecture des signalements, les lots de portraits (`lot-portraits-valides.csv`,
+`lot-portraits-en-attente-2026-12-18.csv`), les scripts qui les construisent
+(`construire-lot-valide.ts`, `construire-lot-2.ts`), les compléments saisis par la rédaction
+(`complements-redaction.csv`), les originaux des photographies et leur inventaire. Le classeur
+de référence des chiffres (Google Sheets) n'est jamais lu par le site : son export passe par
+`scripts/migrations/source/annexe-v2.json`.
 
 ## Pages
 
@@ -60,16 +90,14 @@ Six routes, **toutes** dans le layout `migrations` (même en-tête, même pied d
   chronologie, ni sur la carte.
 
 **Depuis le 13/12/2026, les sept événements sont en `publie`** (décision de la rédaction) :
-chronologie et fiches sont dans le build public. Quatre portent une photo du lieu, signalée
+chronologie et fiches sont dans le build public. Tous portent une photo du lieu, signalée
 « Photo d’illustration » sur la fiche (pas sur les vignettes de la chronologie). Un nouvel
 événement entre en `brouillon`, puis passe en `publie` (`npm run migrations:evenements`).
 La fiche (`evenements/[slug].vue`) ne rend jamais une rubrique vide : récit, évolution du
 bilan, photos, vidéos (YouTube chargé au clic seulement), portraits liés (lien **établi** par
 `evenement_id` dans le lot de portraits, jamais déduit), articles du site (ils gardent leur
 adresse), événements liés (`evenements_lies`, puis même localité). Données structurées :
-`Article` en JSON-LD brut (`key: 'ld-evenement'`) — **jamais `Event`**. Une photo qui montre le
-lieu et non le fait porte `photo_illustration = oui` : la mention « Photo d'illustration » est
-alors toujours affichée sur la fiche, avec la légende et le crédit.
+`Article` en JSON-LD brut (`key: 'ld-evenement'`) — **jamais `Event`**.
 
 **Tableau de bord** (`MIGRATIONS_SECTIONS`) :
 
@@ -91,7 +119,7 @@ alors toujours affichée sur la fiche, avec la légende et le crédit.
 | `#documents` | 01 Bibliothèque documentaire | Deux filtres seulement : organisme (tuiles) et année ; toujours du plus récent au plus ancien. Une ligne `#doc-<ID>` par document : vignette, titre, organisme, période, description (2 lignes), bloc « Détails » à la demande. Libellé du bouton selon le comportement réel (« Consulter le PDF », « Télécharger le fichier Excel », sinon « Consulter la publication »). Bouton de fichier **seulement** si `recupere` et `urlDocument` |
 | `#sources` | 02 Catalogue des sources | Une carte `#source-<id>` par organisme : logo **seulement s'il est librement réutilisable** (`photos.json` → `logos`), nom complet (sigle), présentation, données, périmètre, limites, « Voir les N documents » (filtre la bibliothèque), site officiel. Aucun organisme n'est présenté comme partenaire |
 | `#methodologie` | 03 Méthodologie | Onze questions dépliables `#methode-<id>` (`MIGRATIONS_METHODS`) |
-| `#glossaire` | 04 Glossaire et sigles | 26 entrées `#glossaire-<id>`, ordre alphabétique, recherche |
+| `#glossaire` | 04 Glossaire et sigles | Entrées `#glossaire-<id>` (sigles et notions), ordre alphabétique, recherche |
 
 Les identifiants d'ancre sont des **URL publiques** (`app/config/migrations.ts`) : ne pas les
 renommer. Chaque figure a son ancre (`#fig-…`), utilisée par « Partager », le catalogue et le
@@ -102,10 +130,10 @@ est impossible.
 
 **Paramètres d'URL** (lus au setup, jamais écrits au clic ; produits par « Partager ») —
 tableau de bord : `periode`, `vue` (`route` \| `departs` \| `evenements`), `indicateur`
-(`pirogues`), `lieu`, `historique=1`, `chiffres`,
-`cumul=1`, `presentation=1` (ouvre le mode présentation : c'est ce que fait l'entrée de
+(`pirogues`), `lieu`, `historique=1`, `chiffres`, `profil` (`evolution`),
+`cumul=1`, `compat` (`1` \| `2`, voir « Robustesse de l'affichage »), `presentation=1` (ouvre le mode présentation : c'est ce que fait l'entrée de
 l'en-tête depuis une autre page). `serie` (`courbe` \| `chaleur` \| `tableau`). Ressources : `organisme`, `annee`. Chronologie : `annee`, `localite`.
-Annuaire : `q`, `annee`, `localite`, `situation`. L'ancien `fiche=<id>` (V2) redirige en 301
+Annuaire : `nom` (jamais `q` : voir « Identités et outils tiers »), `annee`, `localite`, `situation`. L'ancien `fiche=<id>` (V2) redirige en 301
 vers l'annuaire.
 `demo=1` : **serveur de développement uniquement**, voir « Aperçu local ».
 
@@ -121,7 +149,7 @@ sous-ensemble renvoyé.
 | `snapshot.json` | Observations, sources **allégées** (organisme, période, liens), Frontex, cartes OIM | tableau de bord, Ressources (phrases de méthode calculées) |
 | `bibliotheque.json` | Documents détaillés, organismes, glossaire | **Ressources seulement** |
 | `evenements.json`, `map.json`, `photos.json` | Événements validés, fond de carte, photos | tableau de bord ; fiche (événement lié, import dynamique) |
-| `portraits-index.json` | Cartes de portrait (nom, situation, localité, photo — **sans récit**) | annuaire (import statique) ; tableau de bord (import dynamique, 8 cartes au plus dans le payload) |
+| `portraits-index.json` | Cartes de portrait (nom, situation, localité, photo — **sans récit**) | annuaire (import statique) ; tableau de bord (import dynamique ; le payload ne reçoit qu'un sous-ensemble : les 4 cartes de la section 07 (`PORTRAITS_ON_DASHBOARD`), les 4 du bandeau, et les cartes rattachées à un événement ou à un lieu de départ, pour la carte) |
 | `portraits.json` | Fiches complètes | **fiche seulement** (import dynamique, une seule fiche dans le payload) |
 | `visages-accueil.json` | Sélection éditoriale du bandeau des visages : quatre `slug`, prénom d'affichage, cadrage (**tenu à la main**) | tableau de bord (import dynamique, avec les cartes) |
 
@@ -146,7 +174,7 @@ tableau de données n'est construit qu'à la première ouverture de « Données 
 | Instantané des données chiffrées (seul fichier de chiffres lu par le site) | `app/assets/data/migrations/snapshot.json` |
 | Bibliothèque documentaire, organismes, glossaire | `app/assets/data/migrations/bibliotheque.json` |
 | Fond de carte projeté (2 vues) | `app/assets/data/migrations/map.json` |
-| Événements validés (7) / portraits publiés (**43 fiches** au 19/12/2026 : 24 du 13/12 + 19 du second lot) : fiches complètes et index des cartes / photos par emplacement (**vide**) | `app/assets/data/migrations/evenements.json`, `portraits.json`, `portraits-index.json`, `photos.json` |
+| Événements validés (7) / portraits publiés (**43 fiches** au 19/12/2026 : 24 du 13/12 + 19 du second lot) : fiches complètes et index des cartes / photos par emplacement | `app/assets/data/migrations/evenements.json`, `portraits.json`, `portraits-index.json`, `photos.json` |
 | Images servies : couvertures de rapports, portraits, photos | `public/migrations-media/` (⚠️ **jamais** `public/migrations/` : ce dossier masque la page en développement — 301 vers `/migrations/`) |
 | Logique pure (modèle, validation, CSV) | `shared/migrations.ts` |
 | Adaptateurs éditoriaux en liste blanche (événements, portraits, lecture CSV) | `shared/migrations-editorial.ts` |
@@ -156,7 +184,13 @@ tableau de données n'est construit qu'à la première ouverture de « Données 
 | Import, validation, carte, événements, portraits | `scripts/migrations/` (`source/annexe-v2.json`, `source/lieux.json`, `source/editorial.json`, `source/evenements.csv`, `source/modele-evenements.csv`, `source/modele-portraits.csv`) |
 | Mode de compatibilité, image de secours de la carte, contrôle visuel | `app/config/migrations.ts` (`useMigrationsCompat`), `public/migrations-media/carte/`, `scripts/migrations/generate-hero-fallback.mjs`, `scripts/migrations/check-hero-map.mjs` |
 | Référencement : règle robots, sitemap, données structurées ; mesure d'audience ; contrôle du HTML servi ; variantes d'images | `shared/migrations-seo.ts`, `app/composables/useMigrationsRobots.ts`, `useMigrationsAnalytics.ts`, `scripts/migrations/check-seo.mjs`, `generate-event-thumbs.mjs`, `test/unit/migrations/seo.test.ts` |
-| Tests + fiches fictives de démonstration | `test/unit/migrations/model.test.ts`, `oim-jj.test.ts` (bulletin juin – juillet 2026 : séries, lieux, compléments, profils), `test/fixtures/migrations/demo.ts` |
+| Chronologie et fiche d'événement | `app/pages/migrations/evenements/index.vue`, `evenements/[slug].vue`, `app/composables/useMigrationsEvents.ts`, `useMigrationsEventSheet.ts` |
+| Colonnes, fenêtres de période, densité, sommets annotés ; pays et drapeaux | `shared/migrations-columns.ts`, `shared/migrations-countries.ts` |
+| Identités et outils tiers (GA4, Clarity, pixel Meta) | `shared/migrations-privacy.ts`, `app/plugins/migrations-analytics-identity.client.ts`, `migrations-portrait-boundary.client.ts` |
+| Prévisualisation privée (développement local seulement) | `modules/migrations-private-preview/`, `scripts/migrations/preview-private.ts` |
+| Sélection du bandeau des visages ; événements en brouillon (développement seulement) | `app/assets/data/migrations/visages-accueil.json`, `evenements-brouillons.json` |
+| Scripts d'import | `scripts/migrations/import-snapshot.ts`, `import-evenements.ts`, `import-portraits.ts`, `prepare-portraits.ts`, `build-map.mjs` |
+| Tests (un fichier par sujet) + fiches fictives de démonstration | `test/unit/migrations/*.test.ts` (`model`, `series-longues`, `bilan-humain`, `arrivees-mensuelles`, `oim-jj`, `periods`, `map-views`, `featured`, `countries`, `seo`, `social-links`, `robustesse-affichage`), `test/fixtures/migrations/demo.ts` |
 
 ## Mettre à jour les données
 
@@ -220,7 +254,7 @@ affichée sur l'annuaire.
 qu'aucune photo n'est validée) ; fichiers dans `public/migrations-media/photos/`.
 
 **Sigles et glossaire** — `source/editorial.json` → `sigles` (bulles du tableau de bord) et
-`glossaire` (page Ressources : 15 sigles + 11 notions), définitions publiques reprises de
+`glossaire` (page Ressources : sigles et notions), définitions publiques reprises de
 l'onglet « Sigles » du classeur, sans les codes internes du catalogue.
 
 Les titres de graphiques, les pourcentages (−62 %, +73 %), l'écart CILMI / Frontex et la part
@@ -374,7 +408,8 @@ horizontales par mois en dessous ; une seule structure HTML).
    le graphique (`noteSerie`, années de même périmètre réunies, une seule phrase avec la note
    « arrêtés au 15 décembre »), version détaillée dans « Méthode » (`noteMethode`). Valeurs
    **confirmées sur les éditions d'origine** le 20/12/2026 : 2022 = 1 784 sur la route des
-   Canaries ; 2020 = 1 851 (1 784 disparitions + 67 décès confirmés).
+   Canaries ; 2020 = 1 851 (1 784 disparitions + 67 décès confirmés). Le 1 784 commun aux deux
+   années est une coïncidence vérifiée, pas une erreur de saisie.
 3. **`fig-bilan-humain-oim`** (20/12/2026) — série **indépendante** de l'OIM (Missing Migrants
    Project) pour la seule route atlantique : années entières **2014–2020** (`OIM-MMP-HIST24`,
    p. 2, édition du 28 octobre 2024, dernier relevé au 31 mai 2024) et 2021–2025 (`OIM-WA`,
@@ -832,6 +867,101 @@ composant) ; un bloc sombre = classe `obs-dark` ; pas de rouge ni de vert porteu
 avant de créer une variante de composant, réutiliser `Figure`, `ColumnChart`,
 `StackedColumns`, `LineChart`, `BarRows`, `StackedBars`, `HistorySpan`, `.obs-synth`, `.obs-sequence`.
 
+## Ouverture (version unique depuis le 14/12/2026)
+
+L'ouverture essayée sous `?hero=b` (« variante B ») est devenue la seule : l'ancienne, les
+paramètres `?hero` et `?tablette` et la disposition tablette en deux colonnes sont supprimés.
+Captures comparatives conservées hors dépôt (`tmp/captures-migrations/hero-variantes/`).
+
+- **Titre** : « Le drame migratoire » en blanc cassé, « sur la route des Canaries » en italique
+  sable, même serif système (aucune police chargée), un seul `<h1>`. Deux lignes à partir de
+  1 024 px et sur téléphone dès 390 px ; l'italique passe sur deux lignes en dessous.
+- **Composition** : téléphone et tablette — texte, boutons, carte pleine largeur (moins haute
+  et calée à droite dès 640 px), puis les trois indicateurs regroupés ; **deux colonnes à
+  partir de 1 024 px**, texte ≈ 40 % / carte ≈ 60 %. Carte recadrée sur la côte (`HERO_FRAME`,
+  simple `viewBox` : même projection, mêmes positions) ; sur écran large elle se rapproche du
+  texte. Le bandeau prend la hauteur de l'écran moins celle des indicateurs.
+- **Boutons** : principal en sable (`--obs-sand`) sur texte marine — le turquoise reste aux
+  filtres et sélecteurs ; secondaire transparent à contour. Téléphone : deux boutons pleine
+  largeur. « Explorer les données » mène à `#chiffres-cles` (les trois indicateurs, calés sous
+  l'en-tête collant).
+- **Chiffres clés** : la période couverte par chaque chiffre est sur sa propre ligne, juste
+  sous l'intitulé, en blanc (`obs-hero-when`) ; les autres précisions restent en gris
+  (`obs-hero-meta`). Les sources ne couvrent pas toujours les mêmes mois : ne pas fondre la
+  période dans une autre ligne. Sous 375 px, le bouton de l'année provisoire n'affiche que
+  l'année (la mention reste lue par les lecteurs d'écran) et « 2026 : données provisoires »
+  s'affiche à côté de la date de mise à jour — l'information ne disparaît jamais.
+- **En-tête (layout, toutes les pages)** : navigation complète à partir de **1 100 px**
+  (classes `min-[1100px]:`), menu à trois barres en dessous ; forme courte « Observatoire »
+  jusqu'à 1 280 px. Sur le tableau de bord seulement : pas de filet sous l'en-tête en haut de
+  page (`is-top`, il revient au défilement) et pas de nom de section tant que l'ouverture est
+  à l'écran.
+- **Habillage d'ambiance** (`atmosphere` dans `Map.vue`, utilisé par l'ouverture seule) :
+  paliers lumineux le long des côtes, relief granuleux (filtre SVG statique), halo des courbes,
+  courbe du Sénégal en sable ; libellé « Sénégal » en marine à liseré clair (contraste 10,7).
+  Décor seulement : aucune donnée. Les courbes restent **schématiques** — pas de points
+  intermédiaires qui suggéreraient un itinéraire, mention « Tracé schématique » toujours
+  affichée (en bas à droite de la carte sous 1 024 px, dans l'océan au-delà) ; le bouton reste
+  dans la page pendant qu'un pays est nommé (`is-covered`), sinon la tabulation le saute.
+  Aucune animation ajoutée, aucune dépendance, aucune image.
+- **Piège CSS** : le bandeau porte aussi `obs-dark` (layout), qui redéfinit `background` et les
+  variables `--obs-map-*` avec la même spécificité ; le fond et les teintes de la carte de
+  l'ouverture sont donc déclarés sous `.obs-hero .obs-hero-band`.
+
+## Bandeau « Les visages du drame », après les chiffres clés (validé le 16/12/2026)
+
+Retour du journaliste partenaire : donner de la visibilité aux visages dès l'accueil.
+`FacesBand.vue`, entre l'ouverture et la section 02, sur **fond sable clair** (transition
+entre l'ouverture marine et le contenu blanc) : titre « Les visages du drame », quatre
+photographies avec **prénom et âge**, qui mènent chacune à sa fiche, lien « Découvrir leurs
+histoires » vers l'annuaire. Ni paragraphe, ni carte, ni ombre, ni défilement automatique. La
+section 07 et la page des portraits sont inchangées. Le bandeau n'est pas une section (pas
+d'entrée au sommaire, pas d'ancre publique) ni une figure : le mode présentation l'ignore.
+
+Forme unique : la variante sans prénoms, les fonds blanc et marine et les paramètres
+`?bandeau` / `?fond` essayés le 15/12 sont supprimés (captures comparatives hors dépôt,
+`tmp/captures-migrations/bandeau-visages/`).
+
+- **Aucun rattachement aux statistiques** : le bandeau ne dépend pas de l'année choisie dans
+  les chiffres clés et n'écrit ni période, ni chiffre, ni situation. Il ne dit ni « disparu »
+  ni « décédé » (une disparition n'est pas un décès ; le signalement daté est sur la fiche et
+  dans l'annuaire). Ne pas y ajouter de texte qui relierait ces personnes au bilan affiché
+  juste au-dessus.
+- **Sélection éditoriale** : `app/assets/data/migrations/visages-accueil.json`, tenu à la
+  main (quatre `slug`, dans l'ordre). `pickFeaturedPortraits` (`shared/migrations-editorial.ts`)
+  ne retient que des portraits **publiés avec photographie** ; un portrait retiré de la
+  publication est remplacé par un autre portrait publié ; à moins de quatre, le bandeau
+  n'apparaît pas. En démonstration et en prévisualisation privée : les quatre premières cartes.
+  ⚠️ Sélection et prénoms actuels **en attente de validation par le journaliste partenaire**.
+  Intégration Directus à venir (sélection, ordre, prénom d'affichage) : décrite dans
+  [schema-directus-propose.md](./schema-directus-propose.md), **rien n'est développé**.
+- **Prénom d'affichage** : champ `prenom` de la sélection, **saisi à la main** (prénoms
+  composés entiers). Il n'est **jamais** déduit du nom par découpage : sans lui, le nom public
+  complet est affiché. Le nom complet reste le nom accessible du lien (« Nom, âge : voir la
+  fiche ») et le texte alternatif de l'image.
+- **Âge** : affiché seulement sous sa forme courte (« 35 ans », `compactAge`) ; « la
+  trentaine » n'est pas affichée sous une vignette.
+- **Alignement** : même cadre 4 / 5 pour tous (dimensions réservées), visage gardé en haut
+  par défaut (`cadrage` = `object-position`, réglable par portrait) ; photographie, prénom et
+  âge occupent des rangées communes (`subgrid`) : un prénom sur deux lignes ne décale rien.
+  Même mécanisme dans `PortraitGrid.vue` (annuaire et section 07) : les précisions partent de
+  la même hauteur sur toute une ligne de cartes, noms complets conservés.
+- **Ordinateur (≥ 1 024 px)** : titre et lien à gauche, portraits à droite, répartition
+  **≈ 30 / 70** ; les quatre photographies sont réparties sur toute la largeur de leur colonne,
+  leur largeur est bornée (10 rem) pour que le bandeau reste compact (305 px de haut à
+  1 440 px — ne pas dépasser ≈ 307 px).
+- **Téléphone** : rangée à défilement horizontal natif (aucune bibliothèque), deux portraits
+  et le début du troisième, aimantation souple ; au clavier, le portrait qui reçoit le focus
+  est ramené en entier dans la rangée. Quatre portraits sur une ligne à partir de 640 px.
+- **Vignettes** : chaque photographie de `public/migrations-media/portraits/` a une variante
+  `<slug>-360.jpg` (≈ 21 ko, 508 ko pour les 24), utilisée par le bandeau (`srcset`). **À
+  produire pour toute nouvelle photographie** (largeur 360 px, JPEG qualité ≈ 74) — un test
+  (`test/unit/migrations/featured.test.ts`) échoue s'il en manque une.
+- **Photographies en chargement différé** (`loading="lazy"`, bandeau, annuaire, section 07) :
+  une capture pleine page prise sans attendre montre des emplacements vides — ce n'est pas un
+  défaut de la page (contrôlé le 16/12/2026 : 24 / 24 photographies chargées à 1 440, 768,
+  390 et 320 px). `tmp/captures-migrations/capturer.cjs` attend désormais les images.
+
 ## Lieux : référentiel géographique
 
 `scripts/migrations/source/lieux.json` porte, pour chaque toponyme, la graphie du bulletin (clé),
@@ -947,6 +1077,14 @@ aucun dossier de travail publié automatiquement ; pas de formulaire de signalem
    Une copie peut subsister ailleurs (archives du Web, captures, reprises) : le dire à la
    famille, et lui indiquer le formulaire de Google pour les résultats la concernant.
 
+### État des lots (au 19/12/2026)
+
+**43 fiches publiées** (24 du 13/12, 18 du 18/12, 1 du 19/12), toutes en statut `signale`,
+sans récit ; 41 ont une photographie. **9 fiches en attente**, hors dépôt : 7 « retrait à
+vérifier », 1 homonyme sans photographie, 1 fiche de mineur sans nom relevé. La mention du
+journaliste partenaire est **active** depuis le 13/12/2026 ; ce qui reste à obtenir est son
+accord écrit, à consigner hors dépôt (feuille de route). Le détail de chaque lot suit.
+
 ### Second lot (18/12/2026) : 42 fiches publiées, 10 en attente
 
 Décision de la rédaction, transmise le 18 décembre 2026 : la confirmation d'Ayoba Faye
@@ -987,22 +1125,19 @@ photographie est remise par la rédaction ou par le journaliste, jamais obtenue 
 contournement.
 Six fiches reçoivent aussi localité, date et lieu de départ, tirés du texte des publications
 transmis par la rédaction (`complements-redaction.csv`, hors dépôt, origine de chaque valeur
-consignée ; voir le chantier d'enrichissement dans « Reste à faire »).
+consignée ; voir « Enrichir les fiches » ci-dessous).
 
-### État des autorisations au 16/12/2026
+### Autorisations : ce que le dépôt établit et n'établit pas
 
-Les 24 fiches publiées portent `validation = publie`, `accord_diffusion = oui`,
+Les 24 fiches du premier lot portent `validation = publie`, `accord_diffusion = oui`,
 `mineur = non`, statut `signale`, sans récit ; leurs photographies sont créditées
 « publication d'Ayoba Faye sur X ». Ces valeurs ont été posées en bloc, sur décision de la
 rédaction, par le script de construction du lot (hors dépôt). **Le dépôt ne permet pas
 d'établir**, fiche par fiche : l'accord de la famille, l'accord portant sur la photographie,
 ni un accord portant sur le référencement — ces trois points sont à consigner hors dépôt.
-Aucun statut individuel n'a été modifié par le passage à la nouvelle doctrine. Restent en
-attente (28 lignes, hors dépôt) : 11 sans âge renseigné, 7 retraits à vérifier, 5 sans
-photographie rattachée, 3 homonymes, 2 « mineur, enfant mentionné ou nom absent ». Le script
-de construction hors dépôt applique encore l'ancienne règle d'âge : il n'a pas été modifié.
+Aucun statut individuel n'a été modifié par le passage à la nouvelle doctrine..
 
-**Validation éditoriale du lot actuel (communiquée le 16/12/2026).** Ayoba Faye a confirmé
+**Validation éditoriale du premier lot (communiquée le 16/12/2026).** Ayoba Faye a confirmé
 avoir obtenu l'autorisation de **toutes les familles concernées** et avoir **lui-même publié
 chaque portrait** sur sa page. Cette confirmation, transmise par la rédaction le 16 décembre
 2026, vaut validation éditoriale des 24 fiches publiées à cette date (diffusion et
@@ -1011,12 +1146,32 @@ référencement, doctrine du commit `d21d359e`). Ce qu'elle est et ce qu'elle n'
 - c'est une **déclaration d'ensemble** du journaliste partenaire, consignée ici comme telle ;
   **aucun justificatif individuel** n'existe dans le dépôt et **aucun ne doit y être créé ni
   reconstitué** (pas d'accord daté par fiche, pas de nom de proche, pas de copie d'échange) ;
-- elle couvre le **lot publié au 16/12/2026**, pas les 28 lignes en attente ni un lot futur :
-  toute nouvelle fiche demande sa propre validation ;
+- elle couvre le **lot publié au 16/12/2026** ; le second lot a reçu la sienne le 18/12/2026
+  (ci-dessus) ; toute nouvelle fiche demande sa propre validation ;
 - elle **ne lève aucune précaution** : fiche de mineur sous `validation_mineur`, exceptions
   `indexation = non` / `photo_indexation = non`, lien « Demander une correction ou un retrait »
   sur chaque fiche et procédure « Retirer une fiche » restent en vigueur. Une famille qui
   revient sur son accord est servie sans délai, quelle que soit cette validation.
+
+### Enrichir les fiches à partir des publications du journaliste
+
+Chantier ouvert le 19/12/2026 à la demande de la rédaction (suivi : feuille de route). Les
+publications du journaliste contiennent plus que le fichier de relecture : localité d'origine,
+date et lieu de départ, âge, circonstances, proches partis ensemble, éléments retrouvés.
+
+- **Méthode**, déjà appliquée à six fiches : la rédaction transmet le texte ; chaque valeur est
+  saisie hors dépôt dans `complements-redaction.csv` (une ligne par fiche, **avec l'origine de
+  la valeur**), lu par `construire-lot-2.ts`, puis `npm run migrations:portraits`.
+- **Seulement ce que le texte dit.** Une date sans année prend l'année de la publication
+  (décision de la rédaction), et c'est consigné dans la colonne `origine`.
+- **Champs affichés aujourd'hui** : âge, localité, date et lieu de départ.
+- **À décider avant d'aller plus loin** : citer le texte du journaliste comme récit (jamais un
+  récit rédigé par nous) ; nommer un proche ou un compagnon de voyage (tiers : accord
+  propre) ; mentionner un élément retrouvé (une pièce d'identité, par exemple) sans en tirer
+  de conclusion sur la situation de la personne.
+- **Jamais rien sur un enfant** mentionné dans une publication.
+- Les textes ne peuvent plus être lus automatiquement sur X : ils sont fournis par la
+  rédaction ou le journaliste, idéalement en un seul export.
 
 ### Fonctionnement
 
@@ -1049,8 +1204,8 @@ référencement, doctrine du commit `d21d359e`). Ce qu'elle est et ce qu'elle n'
   photographie rattachée explicitement, statut `signale`, sans récit, mention du partenaire
   activée. Lot et script de construction **hors dépôt**
   (`../observatoire-migrations-prive/lot-portraits-valides.csv`, `construire-lot-valide.ts`).
-  Restent hors du lot (`lot-portraits-en-attente.csv`) : voir « État des autorisations ».
-- **Tableau de bord** : huit portraits au plus, sans filtre. **Annuaire** `/migrations/visages` :
+  Suite : « État des lots ».
+- **Tableau de bord** : quatre portraits au plus (`PORTRAITS_ON_DASHBOARD`), sans filtre. **Annuaire** `/migrations/visages` :
   introduction, encadré « Une rubrique, pas un bilan » (la galerie n'est **jamais** présentée
   comme une liste des personnes disparues), recherche par nom, filtres année / localité /
   situation, affichage progressif (24 par 24), date de dernière actualisation, lien de
@@ -1063,8 +1218,9 @@ référencement, doctrine du commit `d21d359e`). Ce qu'elle est et ce qu'elle n'
   (en tête de fiche et en bas, vers la page `/contact` existante). Titre et description
   uniques par `portraitSeo()` ; aperçu de partage = la photographie de la fiche.
 - **Mention du journaliste partenaire et de l'initiative #PortésDisparus** : le texte est prêt
-  (annuaire et fiches) mais n'est rendu que si `attribution.active` vaut `true`
-  (`npm run migrations:portraits -- <lot.csv> --attribution oui`). À activer **après son accord**.
+  (annuaire et fiches) n'est rendu que si `attribution.active` vaut `true`
+  (`npm run migrations:portraits -- <lot.csv> --attribution oui`). **Active** depuis le premier
+  lot ; `--attribution non` la retire.
 
 ## Aperçu local des contenus à venir
 
@@ -1111,7 +1267,7 @@ portraits sur le tableau de bord, la galerie sur `/migrations/visages`, les fich
   n'a de variante sombre à coder.
 - Titre principal en serif **du système** (aucune police chargée) ; sans-serif ailleurs ;
   chiffres tabulaires (`obs-num`).
-- En-tête compact collant, identique sur les quatre routes : identité, Tableau de bord,
+- En-tête compact collant, identique sur toutes les pages de la section : identité, Tableau de bord,
   **Explorer** (menu déroulant vers `#arrivees`, `#bilan-humain`, `#profils`, `#carte` ; bouton
   `aria-expanded`, Échap referme et rend le focus), Actualités, Les visages du drame,
   Ressources, « Mode présentation », lien Vie-Publique.sn. L'entrée allumée suit la page **et**
@@ -1143,15 +1299,18 @@ portraits sur le tableau de bord, la galerie sur `/migrations/visages`, les fich
   signature (unité, source, Observatoire).
 - **Mode présentation** (`Presenter.vue`) : la figure de la page est mise au premier plan par
   CSS (pas de copie) ; Précédent / Suivant, flèches, Échap. La page continue reste intacte.
-- **Mode présentation** : bouton « Plein écran » (API Fullscreen, absent sur iPhone), figure
+- **Mode présentation** : bouton « Plein écran » (API Fullscreen, absent sur iPhone — et
+  **absent en production** : l'en-tête `Permissions-Policy: fullscreen=()` du site l'interdit,
+  décision de sécurité globale dans `nuxt.config.ts` ; le plein écran du navigateur, F11 ou
+  ⌃⌘F, fonctionne ; pour activer le bouton, une règle `routeRules` limitée à `/migrations/**`,
+  sur le modèle de `/chat/**`), figure
   agrandie ×1,2 au-delà de 1 280 px, notifications de mise à jour et outils de développement
   masqués (règles limitées à `html.theme-migrations`).
 - **Carte en plein écran** : classe `obs-fullscreen` sur `<html>`, sortie par Échap ; gestes
   libres sur la carte, mise en page sans défilement sur un écran 16:9.
 - **Symbole** (`Logo.vue`) : dessin original (cercle, deux lignes de houle, arc qui s'élève).
 - **Photos** (`Photo.vue`) : image adaptative, chargée à la demande, légende, crédit, source,
-  texte alternatif. **Aucune photo n'est affichée à ce jour** : pas de photo du littoral dans
-  le projet. Voir « Photos attendues ».
+  texte alternatif. Emplacements, règles et droits : « Photos » ci-dessous.
 - Les styles partagés entre pages (`obs-chip`, `obs-tag`, `obs-input`, `obs-filters`,
   `obs-cta`, `obs-empty`, `obs-touch`…) vivent dans le layout, pas dans les pages.
 - **Indexation** : décidée par `migrationsRobots()` (`shared/migrations-seo.ts`), appliquée par
@@ -1165,15 +1324,28 @@ portraits sur le tableau de bord, la galerie sur `/migrations/visages`, les fich
 Aucune image générée ; aucune photo de victime ou de famille sans validation éditoriale ;
 aucune photo d'un autre fait présentée comme documentaire.
 
-**En place (V2.3)** — photographies du littoral sous licence libre (Wikimedia Commons), crédit,
-licence et lien vers la page d'origine affichés sous chaque image :
+**Trois façons de montrer une photo d'ambiance** (emplacements de `photos.json`) :
+
+- **bandeau de section** : `Section.vue` reçoit `photo` ; numéro et titre sont posés sur
+  l'image (section 02 aujourd'hui) ;
+- **bloc à chiffre** : le chiffre du bilan humain est posé sur la photo (section 03) ;
+- **photo dans un bloc** : à côté du contenu (section 04, `profils`).
+
+Sur une image, le texte se lit sous un **voile bleu nuit en dégradé simple** — jamais de
+masque (règle de robustesse). Légende et crédit sont alors repliés derrière le bouton
+« Crédit photo » (`fold` de `Photo.vue`, `<details>` natif, texte présent dans le HTML),
+placé en haut à droite. **Jamais `fold` sur un portrait ni sur la photo d'un événement** :
+légende, crédit et « Photo d’illustration » y restent toujours visibles.
+
+**En place** — photographies du littoral sous licence libre (Wikimedia Commons), avec crédit,
+licence et lien vers la page d'origine :
 
 | Emplacement | Fichier (`public/migrations-media/…`) | Sujet | Auteur, licence |
 | --- | --- | --- | --- |
 | `photos.json` → `bilan-humain` | `photos/lompoul-pirogues-ocean.jpg` | Pirogues face à l'Atlantique, Lompoul, 2019 | Kateryna Serdiuk, CC BY-SA 4.0 |
 | `photos.json` → `arrivees` (provisoire, bandeau de la section 02) | `photos/kayar-vue-aerienne.jpg` | La plage et le quai de pêche de Kayar, 2024 — même image que `chronologie`, à remplacer par une photo d'arrivée aux Canaries | Ibrahima khalilpro diop, CC BY-SA 4.0 |
 | `photos.json` → `profils` | `photos/kayar-pirogues-mouillage.jpg` | Pirogues au mouillage devant Kayar, 2022 | Sahm.diop, CC BY-SA 4.0 |
-| `photos.json` → `visages` (tant qu'aucun portrait n'est publié) | `photos/saint-louis-guet-ndar.jpg` | Guet Ndar, Saint-Louis, 2022 | Ibfal, CC BY-SA 4.0 |
+| `photos.json` → `visages` (repli : **non affichée** tant que des portraits sont publiés) | `photos/saint-louis-guet-ndar.jpg` | Guet Ndar, Saint-Louis, 2022 | Ibfal, CC BY-SA 4.0 |
 | `photos.json` → `chronologie` (`/migrations/evenements`) | `photos/kayar-vue-aerienne.jpg` | Plage et quai de pêche de Kayar, 2024 | Ibrahima khalilpro diop, CC BY-SA 4.0 |
 | Événement EVT-007 (illustration) | `evenements/saint-louis-langue-de-barbarie.jpg` | Embouchure du fleuve, Langue de Barbarie | 6artphotographie, CC BY-SA 4.0 |
 | Événement EVT-004 (illustration) | `evenements/lompoul-plage.jpg` | Plage de Lompoul, 2022 | Desiper, CC BY-SA 4.0 |
@@ -1183,8 +1355,9 @@ licence et lien vers la page d'origine affichés sous chaque image :
 | Événement EVT-005 (illustration) | `evenements/toubab-dialaw-plage.jpg` | Toubab Dialaw, village **voisin** de Yenne (dit dans la légende) | Christian Pirkl, CC BY-SA 4.0 |
 | `photos.json` → `logos.frontex` | `logos/frontex.png` | Logo textuel de Frontex | Domaine public, marque déposée |
 
-Chaque photo de `photos/` a une variante `-900.jpg` pour les téléphones (`srcset` posé par
-`Photo.vue`). Les sept photos d'événement portent `photo_illustration = oui`.
+Variantes servies par `srcset` (`Photo.vue`) : `-800`, `-900` et `-1600` pour `photos/`
+(`-900` est historique, `npm run migrations:vignettes` produit `-480`, `-800`, `-1600`) ;
+`-360` pour chaque portrait, produite hors dépôt avec le lot et contrôlée par un test. Les sept photos d'événement portent `photo_illustration = oui`.
 
 **À régulariser** : les photos de Fass Boye (EVT-001, EVT-003) et de l'événement de Bargny
 (EVT-006) viennent d'articles de presse (Ouest-France, BBC) — auteur, licence et lien de
@@ -1195,184 +1368,12 @@ chaque organisme : le catalogue affiche leur nom) ; couvertures des articles (Di
 4:5), fournis et autorisés par les familles.
 
 **Portraits** : les photographies repérées dans les publications d'origine sont rangées dans un
-dossier **privé, hors dépôt**, avec inventaire et page de relecture locale. Aucune n'est
-validée ni autorisée : aucune ne va dans `public/` ni dans le build.
+dossier **privé, hors dépôt**, avec inventaire et page de relecture locale. Seules celles
+des fiches publiées sont copiées dans `public/migrations-media/portraits/`, avec leur
+vignette `-360`.
 
 Image de partage : `MIGRATIONS_SHARE_IMAGE` (`public/migrations-media/partage/`), 1 200 × 630.
 JPEG ou WebP, crédit et texte alternatif obligatoires.
-
-## Journal des décisions
-
-> À compléter à chaque décision prise en cours de route (date, décision, raison). C'est ce qui
-> permet à une nouvelle session de reprendre sans rouvrir les débats tranchés.
-
-| Date | Décision | Raison |
-| --- | --- | --- |
-| 18/12/2026 | Bulletin OIM juin – juillet 2026 : 4ᵉ période des départs ; compléments (événements, incidents, haute mer, recrutements, arrivées citées) conservés dans `complementsOIM` sans affichage | Aucune section existante ne les présente sans ambiguïté (sous-ensembles, seuils « plus de », agrégat 831 ≠ départs) |
-| 18/12/2026 | Une répartition non publiée garde la dernière répartition publiée, avec sa période et une phrase d'avertissement | Le bulletin de juin – juillet ne publie ni nationalité, ni sexe, ni âge ; ne pas afficher un vide ni attribuer avril – mai à juin – juillet |
-| 18/12/2026 | Ajustements après validation d'OIM-JJ : mention de couverture sous les chiffres clés ; profils réduits à « Dernières données disponibles · <période> » (explication dans Méthode) ; « Toute la période » au lieu de « Cumul des N bulletins » ; bouton « Agrandir le delta du Saloum » et étiquettes reportées avec trait de rappel ; barres secondaires plus contrastées en présentation seulement (`#6dbcb1`) | Avertissements répétitifs ; amas du Saloum illisible à l'échelle du pays sans déplacer de repère ; projection en salle |
-| 18/12/2026 | Wandié non placé (région de Fatick seulement) ; Ziguinchor placé au centre de la ville | Aucun référentiel ne donne le centre de Wandié ; Ziguinchor recoupé par OSM, Wikidata et GeoNames |
-| 12/12/2026 | Section sur le site existant, avec son propre layout (ni menu ni pied de page du site) | Pas de nouveau domaine ni d'iframe ; l'habillage du site a été déplacé dans les layouts pour le permettre |
-| 12/12/2026 | Une seule page longue, sans sous-pages (la page « méthodologie » de la maquette a été supprimée) | Brief V1 : tout se lit au défilement, méthode et sources en section `#sources` |
-| 12/12/2026 | Blanc intégral, forcé en clair, vert `#174C3B` seule couleur d'interface ; polices système | Brief V1 ; remplace le premier thème bleu encre / titres serif de la maquette |
-| 12/12/2026 | Chiffres lus dans l'annexe du brief, pas dans le classeur en direct | Le classeur n'est lisible que par extraits via Drive et contient des liens et contacts internes |
-| 12/12/2026 | Graphiques en HTML/CSS et carte en SVG pré-projeté, sans bibliothèque | Rendu serveur complet, page légère, aucune capture du défilement |
-| 12/12/2026 | Contenus Directus « liés » = sujet dans le **titre** (pas de recherche plein texte) | Éviter les communiqués qui citent le mot en passant |
-| 12/12/2026 | HCR cité dans l'encadré mais absent du répertoire des sources | Aucun de ses chiffres n'est repris (il reprend Frontex) |
-| 12/12/2026 | Fenêtre de consentement aux notifications masquée sur `/migrations` | La page se lit en présentation ; décision prise par défaut, à confirmer |
-| 12/12/2026 | Pas de logo, de photo ni de partenaire affichés | Aucun élément validé dans le dépôt ; signature typographique en attendant |
-| 12/12/2026 | Lien de test depuis `/dashboard` (page interne en noindex), aucune entrée sur l'accueil | Phase de test |
-| 12/12/2026 | **V2** : identité bleu océan + blanc, variables `--obs-*` et classe `obs-dark` | Brief V2 ; remplace le « blanc intégral, vert `#174C3B` » de la V1 |
-| 12/12/2026 | Sommaire latéral déplacé du layout vers la page ; en-tête collant | L'ouverture doit être pleine largeur, sans menu latéral |
-| 12/12/2026 | Section active par écoute du défilement (plus d'`IntersectionObserver`) | La V1 allumait « Profils » sur un lien `#arrivees` |
-| 12/12/2026 | Une seule période pour `#profils` et la carte des départs | Une seule vérité locale ; le lien partagé reste simple |
-| 12/12/2026 | Courbe Frontex : 3 dernières années ; matrice : 4, historique 2009 → sur demande | Octobre 2023 (9 075) écraserait la courbe ; il reste lisible dans la matrice |
-| 12/12/2026 | Total déc. 2025–janv. 2026 (712 personnes, 5 embarcations) = somme des lieux de la carte | Le bulletin n'a pas de total dans le classeur ; mention explicite dans « Méthode » |
-| 12/12/2026 | Trois toponymes suspendus plutôt que placés par approximation | Brief V2 : pas de coordonnées inventées |
-| 12/12/2026 | Portraits et événements en fichiers locaux vides + adaptateurs en liste blanche ; aucune collection créée | Brief V2 : ne pas modifier Directus en production ; schéma proposé à part |
-| 12/12/2026 | Aperçu des composants par `?demo=1`, en développement seulement | Montrer galerie et chronologie sans aucune donnée réelle ni fiche publique fictive |
-| 12/12/2026 | Fass Boye et Bargny : aucune mention sur la page | Pistes à retrouver dans des contenus validés ; aucun récit créé depuis un nom |
-| 12/12/2026 | « Autres routes » en bleu-vert clair hachuré, pas en gris | Le gris est réservé à la donnée inconnue |
-| 12/12/2026 | Dépendance ajoutée : `html-to-image` | Export PNG demandé ; chargée seulement au clic |
-| 13/12/2026 | **V2.1** : Thialane, Bakous et Niafarang **placés** avec un niveau de confiance (remplace « trois toponymes suspendus ») | Recherche OSM / Wikidata / GeoNames ; l'incertitude est montrée (pointillé, libellé) au lieu d'un retrait de la carte |
-| 13/12/2026 | Sept événements publiés localement alors que le classeur les marque « Brouillon » | Brief V2.1 : intégrer les premiers contenus documentés après vérification des sources (11 adresses sur 15 lues). **À confirmer par la rédaction avant mise en ligne** |
-| 13/12/2026 | Bargny : chiffres de la mairie (395 / 171 / 224) en « provisoire », décès « inconnu » ; « Nouadhibou » et « 43 » (Lompoul) non repris | Non confirmés par les autres autorités, ou introuvables dans les sources lues |
-| 13/12/2026 | Fass Boye (déc. 2025) : lieu de **résidence**, pas de départ | L'APS situe le départ sur les côtes gambiennes |
-| 13/12/2026 | Fiche de portrait = vraie page (`/migrations/visages/<slug>`), plus de fenêtre modale | Adresse partageable, retour arrière fiable sur téléphone et dans les navigateurs intégrés |
-| 13/12/2026 | Les 52 fiches de travail ne sont ni importées ni copiées ; lot pré-rempli généré **hors dépôt** | Toutes « Non publiable » ; validation et accord des familles requis |
-| 13/12/2026 | Mention d'Ayoba Faye codée mais inactive (`attribution.active: false`) | À activer après validation du partenaire |
-| 13/12/2026 | Articles liés : étiquette `migrations` du champ `tags` de `news`, lue en deux temps | Aucune collection créée ; `tags` est un champ JSON que Directus ne filtre pas (`_contains` refusé) |
-| 13/12/2026 | Rapports : « Consulter » seulement si le document a été récupéré (`recupere`) ; couvertures réelles pour Caminando Fronteras 2023–2026 | Les PDF de l'OIM et du ministère espagnol répondent 403 hors navigateur : seule la page d'origine est proposée |
-| 13/12/2026 | Les documents ne sont pas réhébergés ; pas de bouton « Télécharger » distinct | Le bouton ouvre le fichier de l'éditeur ; un second bouton identique serait trompeur |
-| 13/12/2026 | Pas de taux de létalité ni de sélecteur de thème, bien que le cahier des charges les évoque | Contraires aux règles de lecture (aucun taux) et à l'identité validée (V2) |
-| 13/12/2026 | Images servies depuis `public/migrations-media/` | Un dossier `public/migrations/` masque la route `/migrations` |
-| 13/12/2026 | Sigles : bouton + bulle (survol, clic, clavier) au lieu de `<abbr title>` | Lisible au toucher |
-| 13/12/2026 | **V2.2** : trois pages générales + fiches (remplace « une seule page longue, sans sous-pages ») | Page principale trop longue, surtout sur téléphone ; le tableau de bord reste centré sur les données |
-| 13/12/2026 | `/migrations/actualites` non créée ; « Actualités » mène à `#actualites` | Brief V2.2 : route prévue pour une itération ultérieure |
-| 13/12/2026 | **V2.3** : textes explicatifs réduits, précisions déplacées vers la méthodologie ; filets fins à la place des séparateurs épais | Brief V2.3 : comprendre sur le tableau de bord, vérifier sur Ressources |
-| 13/12/2026 | Les sept événements repassent en `brouillon` ; brouillons visibles en développement seulement | Brief V2.3 : respecter le statut éditorial ; rien n'est publié sans validation |
-| 13/12/2026 | Les sept événements passent en `publie` ; mention « Photo d’illustration » ajoutée aux aperçus de la chronologie | Validation de la rédaction ; une photo du lieu ne doit jamais passer pour une photo du fait |
-| 13/12/2026 | Périodes statistiques centralisées (`shared/migrations-periods.ts`) : bilan annuel affiché par son année de référence, type de publication déclaré par source | Alléger l'affichage sans perdre la période exacte ni présenter un bilan arrêté au 15 décembre comme une année civile |
-| 13/12/2026 | Nouveau nom « Observatoire des migrations irrégulières », H1 « Le drame migratoire sur la route des Canaries », nouvelle accroche, titre et description SEO du tableau de bord ; image de partage refaite | Positionnement éditorial retenu ; le nom n'enferme pas la plateforme dans la seule route atlantique |
-| 13/12/2026 | Second bouton de l'ouverture : « Découvrir les visages du drame » → `/migrations/visages` (à la place de « Voir les départs au Sénégal ») | Les portraits sont publiés : une entrée statistique et une entrée humaine |
-| 13/12/2026 | Mention « Photo d’illustration » retirée des vignettes de la chronologie ; conservée sur chaque fiche d'événement, avec légende et crédit | Arbitrage de la rédaction : répétée sous chaque vignette, elle alourdissait la liste |
-| 13/12/2026 | Carte : ordre des vues Départs → Événements → Route, « Départs au Sénégal » par défaut ; section 05 renommée « La carte des départs et des événements » ; figure de la route renommée « La route atlantique vers les Canaries » | La carte des départs est l'entrée la plus riche ; les identifiants d'URL (`vue=…`, `#carte`) ne changent pas |
-| 13/12/2026 | Carte interactive par `d3-zoom` chargé à la demande, plutôt qu'un moteur cartographique (MapLibre, Leaflet) | Garde le rendu SVG maison et le rendu serveur ; aucune dépendance nouvelle ; le défilement de la page n'est jamais capturé |
-| 13/12/2026 | Zoom limité à ×6 (littoral) et ×3 (route) ; aucun repère déplacé pour éviter un chevauchement | Les positions sont des centres de localité à usage statistique : pas de précision artificielle |
-| 13/12/2026 | Panneaux de la carte : synthèse en trois valeurs, couverture dans « Précision des localisations », réserves dans « Méthode » | Alléger la lecture, surtout sur téléphone, sans retirer l'accès aux précisions |
-| 13/12/2026 | Hommes / femmes / enfants : « Répartition » (période choisie) par défaut, « Évolution » en second ; anneau et grille de silhouettes livrés tous deux pour arbitrage | Même lecture que le graphique des nationalités ; choix de forme laissé à la rédaction |
-| 13/12/2026 | Répartition hommes / femmes / enfants : **anneau retenu**, grille de silhouettes supprimée du code (`ShareGrid.vue`, `hfe`) ; captures de la grille conservées dans les livrables | Arbitrage de la rédaction |
-| 13/12/2026 | Carte des départs : cumul des bulletins par défaut, cadrage initial resserré (≤ ×1,6), zoom automatique sur les zones denses, bornes de zoom inchangées | Montrer d'emblée toutes les localités connues ; rendre lisibles les repères voisins du Saloum sans déplacer aucun point |
-| 13/12/2026 | `d3-zoom` et `d3-selection` déclarés explicitement (mêmes versions que celles apportées par `d3`) | Ne plus dépendre d'une dépendance transitive |
-| 13/12/2026 | « de Sénégalais » remplace « de ressortissants sénégalais » ; trois indicateurs sur une ligne | Demande de la rédaction |
-| 13/12/2026 | Arbitrages de finition : synthèse Frontex en variante B (la A et `?synthese=b` sont supprimés), graphique Frontex plus haut sur téléphone avec graduations entières, « Observatoire » toujours visible dans l'en-tête, six réseaux sociaux au pied de page, conventions graphiques formalisées | Retour de validation de la direction artistique |
-| 13/12/2026 | Finition visuelle : pictogrammes d'indicateurs, drapeaux des nationalités, synthèse Frontex sur fond marine (variante A), menu mobile à trois barres, pied de page allégé avec réseaux sociaux | Repères de lecture et hiérarchie, sans toucher aux données ni à l'architecture |
-| 13/12/2026 | Pas de bascule Personnes / Embarcations sur le graphique annuel | Les embarcations ne sont publiées que pour janvier–novembre 2025 et 2026 : elles ont leur propre graphique à date égale |
-| 13/12/2026 | Zéro d'octobre 2026 (Frontex) recontrôlé dans le classeur du 2 décembre 2026 : la cellule vaut bien 0, mais **toutes** les nationalités des routes ouest-africaine et de Méditerranée occidentale sont à 0 ce mois-là (2 064 et 2 404 en septembre), les autres routes étant renseignées | Très probablement un mois non encore transmis par l'Espagne, pas un zéro observé |
-| 13/12/2026 | **Octobre 2026 (Frontex) = « à confirmer »** : série arrêtée à septembre 2026 (« Janvier – septembre 2026 · Provisoire », total 1 961 inchangé), aucun point en octobre ; communiqué Frontex du 13/11/2026 ajouté au catalogue (`FRONTEX-CP`) | Le communiqué fait état d'environ 5 100 détections sur la route ouest-africaine en octobre (toutes nationalités, données préliminaires) : il contredit les zéros du fichier. **Aucun chiffre sénégalais n'en est déduit.** À réexaminer au prochain rafraîchissement du fichier |
-| 13/12/2026 | Titres `<title>` raccourcis et signés « \| Vie Publique » (`MIGRATIONS_TITLE_TEMPLATE`) ; le nom complet de l'Observatoire reste dans l'interface | Titres trop longs avec le nom complet en suffixe |
-| 13/12/2026 | Chaque figure est nommée par son titre (`aria-labelledby`, sous-titre en `aria-describedby`) ; le titre reste un paragraphe de `figcaption`, pas un titre de plan | Un contrôle navigateur cherchait un `h3`/`h4` : le titre n'en est pas un, et la figure n'avait pour nom que la légende entière |
-| 13/12/2026 | Frontex 2026 affiché comme total provisoire, sans évolution | Le zéro d'octobre 2026 figure dans le jeu de données (voir ligne précédente) ; une année partielle ne se compare pas à une année entière |
-| 13/12/2026 | Fiche d'événement en `Article` (JSON-LD), jamais `Event` | Un naufrage n'est pas un « événement » au sens de schema.org |
-| 13/12/2026 | Photos du littoral : uniquement des fichiers sous licence libre, crédit + licence affichés ; « Photo d'illustration » sur les fiches d'événement | Aucune photo d'un autre fait présentée comme documentaire |
-| 19/12/2026 | Bilan humain (`#fig-bilan-humain`) : le bilan provisoire de l'année en cours apparaît en **colonne hachurée** après les bilans annuels (« au 31 mai », légende « Bilan provisoire : chiffres arrêtés au… »), ligne ajoutée au tableau et au CSV. Remplace la règle « le graphique ne reçoit que les bilans annuels ». Aucun taux entre le bilan provisoire et un bilan annuel ; la part de la route des Canaries reste calculée sur le dernier bilan annuel | Demande de la rédaction : même lecture que les arrivées (02) et les interceptions (04) |
-| 19/12/2026 | Arrivées : la phrase de lecture du graphique dit le mouvement le plus récent quand l'année en cours est publiée (« repartent à la hausse en 2026, après une baisse de 62 % en 2025 »), le sous-titre donne le chiffre qui la fonde (cumul, variation **à période égale**). Tout est calculé (`arrivalsTitle`, `arrivalsSubtitle`) ; sans année en cours, l'ancienne phrase revient | Une phrase arrêtée à 2025 contredisait la colonne 2026 affichée juste en dessous |
-| 20/12/2026 | Ligne d'annonce au-dessus de l'ouverture du tableau de bord (`Migrations/ConferenceStrip.vue`) : la campagne en cours de l'accueil (`app/config/campaign.config.ts`, ici la Conférence de Dakar du 21/12/2026), en une phrase et un lien d'inscription. Tableau de bord seulement (jamais sur une fiche de portrait), masquée en mode présentation, éteinte seule à l'échéance (`endsAt`). Aucun événement de mesure ajouté : l'attribution passe par les `utm_*` du lien. | Demande de la rédaction à la veille de la conférence : les visiteurs de l'Observatoire doivent pouvoir s'inscrire |
-| 20/12/2026 | La ligne d'annonce (`ConferenceStrip.vue`) mène désormais à la page de l'événement `/evenements/conference-dakar-2026` (module Événements, inscription Eventbrite intégrée), dans le même onglet et sans `utm_*` (lien interne). Simple `<a>` : rien n'est préchargé depuis le tableau de bord. | Une seule destination pour s'inscrire, avec programme et panels |
-| 18/12/2026 | Second lot de portraits : 18 fiches ajoutées (42 publiées), âge laissé vide quand le fichier ne le donne pas, fiches sans photographie quand aucune image n'est rattachée explicitement ; 10 fiches en attente (7 retraits, 1 sans nom, 2 homonymes indistinguables) | Décision de la rédaction : confirmation d'Ayoba Faye étendue à tout sauf les retraits ; « publier ce que nous avons », ne rien inventer |
-| 18/12/2026 | Arrivées aux Canaries (`#fig-arrivees-annuelles`) : l'année en cours apparaît en **colonne hachurée** après les années complètes (« au 30 nov. », légende « Année en cours : chiffres arrêtés au… »), comme pour les interceptions. Valeur = dernier cumul publié (`arrivals.partial`), seulement s'il porte sur une année postérieure à la dernière année complète ; ligne ajoutée au tableau et au CSV. Le titre reste l'évolution entre les deux dernières années **complètes** ; aucun taux entre l'année en cours et une année entière (la comparaison à période égale reste dans le bloc du dessous). | Cohérence de lecture entre les sections 02 et 04 |
-| 16/12/2026 | Photos d'ambiance des sections (`bilan-humain`, `profils`, `visages`, `chronologie`) : légende et crédit **repliés** derrière un bouton « Crédit photo » posé sur l'image (`fold` de `Photo.vue`, élément `<details>` natif : fonctionne sans JavaScript, texte présent dans le HTML servi). Auteur, licence et lien Wikimedia restent à un clic. **Jamais** pour un portrait ni pour la photo d'un événement (légende, crédit et « Photo d’illustration » toujours visibles). | Les légendes longues alourdissaient les blocs ; mesure provisoire, le temps que la rédaction choisisse ses propres photographies. Retirer `fold` suffit à revenir à la légende visible |
-| 13/12/2026 | Photos de portraits récupérées dans un dossier **hors dépôt**, avec inventaire ; aucune dans `public/` | Non validées, autorisations à obtenir |
-| 13/12/2026 | Statut `signale` (« Signalé sans nouvelles en <mois> ») et récit facultatif ; premier lot de 24 portraits publié avec photos | Validation déclarée par la rédaction ; la situation actuelle n'étant pas vérifiée, seul le signalement daté est affirmé ; aucun récit inventé |
-| 13/12/2026 | Section 03 en trois niveaux : dernier bilan documenté en ouverture, colonnes annuelles de la route des Canaries, part de cette route par bilan ; figure « Bilan provisoire 2026 » supprimée | Une question par graphique ; les données 2026 restent dans la répartition, le tableau et le CSV, jamais dans la série annuelle |
-| 13/12/2026 | Anciennes ancres redirigées côté client | Un fragment d'URL n'est pas transmis au serveur : pas de 301 possible |
-| 13/12/2026 | Données découpées en `bibliotheque.json` et `portraits-index.json` ; liens entre pages préchargés à l'interaction seulement | Ne pas embarquer la bibliothèque ni les récits dans le tableau de bord |
-| 13/12/2026 | Un seul bouton de fichier par document (« Consulter ou télécharger le PDF »), et seulement s'il a été récupéré | Les fichiers restent chez l'éditeur ; deux boutons vers la même adresse seraient trompeurs |
-| 13/12/2026 | Date de publication et fréquence affichées seulement si attestées (`null` sinon) ; méthodologie sans procédure ni rythme d'actualisation promis | Brief V2.2 : ne rien inventer |
-| 13/12/2026 | Bloc « Récits de terrain » (vide) non repris sur Ressources | Aucun contenu validé ; pas d'emplacement vide |
-| 13/12/2026 | `?fiche=<id>` redirige vers l'annuaire, plus vers la fiche | Le tableau de bord ne charge plus les fiches complètes |
-| 13/12/2026 | Tableau de données et lien CSV des figures produits à la demande | Ils représentaient ≈ 180 Ko du HTML du tableau de bord |
-| 14/12/2026 | Ouverture : la variante B devient la version unique ; ancienne ouverture, paramètres `?hero` et `?tablette` et disposition tablette en deux colonnes supprimés | Validée après essai en ligne ; tablette en composition verticale réduite, deux colonnes à partir de 1 024 px |
-| 14/12/2026 | Navigation complète de l'en-tête à partir de 1 100 px (menu à trois barres en dessous), sur toutes les pages de la section | À 1 024 px, avec une barre de défilement classique, « Tableau de bord » touchait « Observatoire » (4 px) |
-| 14/12/2026 | Chiffres clés : période de chaque indicateur sur sa propre ligne, en blanc ; sous 375 px, bouton « 2026 » seul et rappel « 2026 : données provisoires » près de la date | Distinguer les arrivées (janvier – novembre) du bilan humain (janvier – mai) ; 2023 passait seul à la ligne à 320 px |
-| 15/12/2026 | Bandeau des visages après les chiffres clés, à l'essai ; grille des portraits alignée par rangées communes | Retour du journaliste partenaire : visibilité des visages dès l'accueil ; les noms sur deux lignes décalaient les précisions des cartes voisines |
-| 16/12/2026 | Bandeau validé : prénoms et âges, fond sable clair, titre « Les visages du drame », lien « Découvrir leurs histoires », répartition ≈ 30 / 70 sur ordinateur ; variante sans prénoms, autres fonds et paramètres `?bandeau` / `?fond` supprimés | Arbitrage après essai ; le titre ne rattache plus les portraits aux chiffres de la période affichée |
-| 16/12/2026 | Section 04 : série annuelle des interceptions (source MINT26), CILB gardée pour 2025 et MINT26 en confirmation ; pas de taux d'évolution avec l'année en cours ; embarcations 2024 « Non disponible » ; bloc et « Départs signalés » en pleine largeur | Brief du 16/12/2026 ; le bloc à deux chiffres ne montrait pas l'évolution ; en demi-largeur le graphique laissait un vide dans la colonne voisine |
-| 16/12/2026 | Lot de 24 portraits : autorisations des familles confirmées en bloc par Ayoba Faye, consignées comme validation éditoriale ; aucun justificatif individuel créé | Arbitrage de la rédaction ; ne rien inventer |
-| 16/12/2026 | Dépêches APS ajoutées en confirmation (CIL24 nouvelle, CIL25 existante complétée) ; CILB gardée comme référence d'origine avec « Autre consultation » | Site du CILMI inaccessible au contrôle : constat daté, pas une disparition |
-| 16/12/2026 | Nationalités 2025 : une phrase visible (part d'étrangers), sans barre ni libellé pour le solde, jamais dit « Sénégalais » ; variantes `?nat` supprimées | Arbitrage de la rédaction ; la dépêche donne les étrangers (3 983) et rien sur les autres |
-| 16/12/2026 | CSV du bloc des interceptions : colonne `lecture` (retenue, confirmation, sous-ensemble) | Éviter tout double comptage à la réutilisation |
-| 16/12/2026 | `dateConsolidation` passée au 16/12/2026 | Nouvelles observations ajoutées ce jour |
-| 16/12/2026 | Carte de l'ouverture : masques simples sans `mask-composite`, cadre en longueurs explicites, repli `vh` ; mode de compatibilité `?compat=1` / `?compat=2` et image de secours ; contrôle visuel `migrations:carte-verifier` | Carte presque invisible en direct le 15/12 (Chrome < 120 : masque mal préfixé) ; carte absente sur Safari ordinateur |
-| 16/12/2026 | **Nouvelle doctrine des portraits** : annuaire, fiches publiées et photographies indexables et dans le sitemap ; `data-nosnippet` retiré ; l'âge seul n'écarte plus une fiche (`validation_mineur`) ; exceptions `indexation` / `photo_indexation` fiche par fiche | La rubrique est une base documentaire publique : être trouvée par un proche fait partie de sa fonction. Remplace la ligne suivante pour les portraits |
-| 16/12/2026 | Une fiche de portrait est toujours chargée comme un document à part entière ; GA4 reçoit un chemin et un titre génériques ; Clarity et le pixel Meta ne s'exécutent pas sur les fiches ; `Referrer-Policy: strict-origin` | La page vue automatique de GA4 ignore toute surcharge d'adresse en navigation interne (constaté) ; Clarity n'a pas de réglage par page |
-| 16/12/2026 | `Person` + fil d'Ariane sur les fiches ; pas de `ProfilePage` | Google réserve `ProfilePage` aux profils de créateurs affiliés au site |
-| 16/12/2026 | Lien « Observatoire des migrations » dans le pied de page du site (libellé court demandé), sans préchargement ; la rangée de liens passe à la ligne entre deux liens | Aucune page indexable ne menait à la section. ⚠️ Ce pied de page n'est pas affiché sous 768 px : sur téléphone, le lien existe dans le HTML mais n'est pas visible (entrée à prévoir dans `/menu`) |
-| 16/12/2026 | Référencement ouvert : tableau de bord, Ressources, chronologie et fiches d'événement indexables sur l'hôte public de production ; annuaire et fiches de portrait en `noindex`, hors sitemap ; photos de portrait en `X-Robots-Tag: noindex`, noms hors extraits (`data-nosnippet`) | Lancement public du 21/12/2026 ; personnes privées protégées en attendant l'arbitrage éditorial |
-| 16/12/2026 | Données structurées : Vie Publique `publisher`, jamais `creator` ; ni licence ni fichier à télécharger déclarés | Ne pas s'attribuer les données de tiers, ne rien inventer |
-| 16/12/2026 | Performance : vignettes et variantes d'images produites par script ; hydratation différée, mutualisation des tracés SVG et report supplémentaire de `gtag.js` étudiés et écartés (mesures dans la doc) | Gain réel sur la chronologie (2,2 Mo → 0,6 Mo) ; gains marginaux ou risque sur la carte pour le reste |
-| 20/12/2026 | Arrivées **mois par mois** 2025–2026 (`#fig-arrivees-mensuelles`) : histogramme comparatif, cumuls officiels de fin de mois en donnée brute, valeurs mensuelles et parts calculées, décembre 2026 « n. d. » ; contrôles d'import contre les bilans déjà publiés (17 788 et 29 081). Graphiques annuels et chiffres clés inchangés. | Montrer le retournement de l'automne 2026 sans mêler cette série à Frontex ni au HCR |
-| 20/12/2026 | Bilan humain : graphique principal en **colonnes empilées** (route atlantique + autres routes, total au-dessus) ; série **OIM / MMP** ajoutée à part (`#fig-bilan-humain-oim`, 2021 – 30 sept. 2026, sources `OIM-WA` et `OIM-MMP-Q3`), 168 au 30 juin conservé dans l'historique. Remplace la série unique « route atlantique » décidée le 19/12/2026. | Montrer le bilan global de 2025 (3 090, dont 1 906) et une seconde source sans jamais additionner les deux |
-| 20/12/2026 | Présentation du bilan humain **validée** par la rédaction ; graphique des parts par route (`fig-bilan-humain-routes`) **retiré** ; sélecteur de période (5 ans · 10 ans · tout) et colonnes lisibles sur séries longues, **sans** intégrer les valeurs anciennes | Le graphique des parts redisait les colonnes empilées ; séries historiques (1994, 2018, 2014 →) en consolidation dans le classeur |
-| 20/12/2026 | **Séries historiques intégrées** : arrivées 1994–2025 (+ 2026 provisoire), Caminando Fronteras 2018–2026, OIM / MMP 2014–2026 ; 13 références au catalogue. Historique complet des arrivées en **courbe**, années marquantes désignées par une règle mécanique ; ouverture sur 10 ans ; chiffres clés limités à l'année en cours + trois années complètes | Classeur de référence consolidé et vérifié par la rédaction. 33 colonnes ne se lisent pas ; une règle évite de choisir les années « marquantes » à la main ; 33 boutons d'année n'ont pas leur place dans l'ouverture |
-| 20/12/2026 | Séries historiques **validées** ; valeurs CF 2020, CF 2022, OIM 2017 et OIM 2026 confirmées sur les sources primaires. Ajustements : titre « depuis 1994 », sélecteur court sur téléphone, axe gradué quand les valeurs sont masquées, colonnes strictement proportionnelles, notes visibles allégées (détail dans « Méthode »), présentation sans défilement en 16:9 | Retours de la rédaction après essai en local |
-| 20/12/2026 | Ligne d'annonce de la conférence retirée du tableau de bord (`ConferenceStrip.vue` supprimé) ; la bannière de l'accueil (`campaign.config.ts`) n'est pas touchée. Cartes « mois par mois » : libellés raccourcis (« Octobre et novembre 2026 », « Novembre 2026 seul »), base du pourcentage dite une fois sous les cartes, chiffres calés en bas de carte | Demande de la rédaction ; un libellé long faisait varier la hauteur des cartes et décalait les pourcentages |
-| 20/12/2026 | Feuille de route unique (`todo-feuille-de-route.md`) à la place de la liste « Avant publication » ; trois sujets à ouvrir y sont cadrés (suites de la conférence, accords et politiques publiques, rapatriements et retours) | Tâches closes et ouvertes mêlées, pas de priorités, sujets absents de toute documentation |
-| 20/12/2026 | **Bilan humain mis en avant, images en coupure de section.** (1) Chiffres clés : « Décès et disparitions » passe en premier, **sans fond propre** (carte sable essayée puis retirée : elle cassait l'unité de la ligne) — même chiffre, même source, même période. (2) Section 03 : le chiffre est posé **sur** la photographie, sous un voile bleu nuit (plus de photo à côté ou dessous) ; crédit en haut à droite. (3) `Section.vue` accepte une `photo` : l'en-tête devient un bandeau, numéro et titre sur l'image ; appliqué à la section 02 (emplacement `arrivees` de `photos.json`). Voiles en dégradé simple, jamais de masque. Pas de rouge : écarté (lisibilité sur bleu nuit, ton sensationnel) | Rédaction : l'indicateur arrivait trop bas ; la page devenait une suite de graphiques sans coupure visuelle entre les sections 02 et 03 ; garder des images plutôt que les retirer |
-
-## Bandeau « Les visages du drame », après les chiffres clés (validé le 16/12/2026)
-
-Retour du journaliste partenaire : donner de la visibilité aux visages dès l'accueil.
-`FacesBand.vue`, entre l'ouverture et la section 02, sur **fond sable clair** (transition
-entre l'ouverture marine et le contenu blanc) : titre « Les visages du drame », quatre
-photographies avec **prénom et âge**, qui mènent chacune à sa fiche, lien « Découvrir leurs
-histoires » vers l'annuaire. Ni paragraphe, ni carte, ni ombre, ni défilement automatique. La
-section 07 et la page des portraits sont inchangées. Le bandeau n'est pas une section (pas
-d'entrée au sommaire, pas d'ancre publique) ni une figure : le mode présentation l'ignore.
-
-Forme unique : la variante sans prénoms, les fonds blanc et marine et les paramètres
-`?bandeau` / `?fond` essayés le 15/12 sont supprimés (captures comparatives hors dépôt,
-`tmp/captures-migrations/bandeau-visages/`).
-
-- **Aucun rattachement aux statistiques** : le bandeau ne dépend pas de l'année choisie dans
-  les chiffres clés et n'écrit ni période, ni chiffre, ni situation. Il ne dit ni « disparu »
-  ni « décédé » (une disparition n'est pas un décès ; le signalement daté est sur la fiche et
-  dans l'annuaire). Ne pas y ajouter de texte qui relierait ces personnes au bilan affiché
-  juste au-dessus.
-- **Sélection éditoriale** : `app/assets/data/migrations/visages-accueil.json`, tenu à la
-  main (quatre `slug`, dans l'ordre). `pickFeaturedPortraits` (`shared/migrations-editorial.ts`)
-  ne retient que des portraits **publiés avec photographie** ; un portrait retiré de la
-  publication est remplacé par un autre portrait publié ; à moins de quatre, le bandeau
-  n'apparaît pas. En démonstration et en prévisualisation privée : les quatre premières cartes.
-  ⚠️ Sélection et prénoms actuels **en attente de validation par le journaliste partenaire**.
-  Intégration Directus à venir (sélection, ordre, prénom d'affichage) : décrite dans
-  [schema-directus-propose.md](./schema-directus-propose.md), **rien n'est développé**.
-- **Prénom d'affichage** : champ `prenom` de la sélection, **saisi à la main** (prénoms
-  composés entiers). Il n'est **jamais** déduit du nom par découpage : sans lui, le nom public
-  complet est affiché. Le nom complet reste le nom accessible du lien (« Nom, âge : voir la
-  fiche ») et le texte alternatif de l'image.
-- **Âge** : affiché seulement sous sa forme courte (« 35 ans », `compactAge`) ; « la
-  trentaine » n'est pas affichée sous une vignette.
-- **Alignement** : même cadre 4 / 5 pour tous (dimensions réservées), visage gardé en haut
-  par défaut (`cadrage` = `object-position`, réglable par portrait) ; photographie, prénom et
-  âge occupent des rangées communes (`subgrid`) : un prénom sur deux lignes ne décale rien.
-  Même mécanisme dans `PortraitGrid.vue` (annuaire et section 07) : les précisions partent de
-  la même hauteur sur toute une ligne de cartes, noms complets conservés.
-- **Ordinateur (≥ 1 024 px)** : titre et lien à gauche, portraits à droite, répartition
-  **≈ 30 / 70** ; les quatre photographies sont réparties sur toute la largeur de leur colonne,
-  leur largeur est bornée (10 rem) pour que le bandeau reste compact (305 px de haut à
-  1 440 px — ne pas dépasser ≈ 307 px).
-- **Téléphone** : rangée à défilement horizontal natif (aucune bibliothèque), deux portraits
-  et le début du troisième, aimantation souple ; au clavier, le portrait qui reçoit le focus
-  est ramené en entier dans la rangée. Quatre portraits sur une ligne à partir de 640 px.
-- **Vignettes** : chaque photographie de `public/migrations-media/portraits/` a une variante
-  `<slug>-360.jpg` (≈ 21 ko, 508 ko pour les 24), utilisée par le bandeau (`srcset`). **À
-  produire pour toute nouvelle photographie** (largeur 360 px, JPEG qualité ≈ 74) — un test
-  (`test/unit/migrations/featured.test.ts`) échoue s'il en manque une.
-- **Photographies en chargement différé** (`loading="lazy"`, bandeau, annuaire, section 07) :
-  une capture pleine page prise sans attendre montre des emplacements vides — ce n'est pas un
-  défaut de la page (contrôlé le 16/12/2026 : 24 / 24 photographies chargées à 1 440, 768,
-  390 et 320 px). `tmp/captures-migrations/capturer.cjs` attend désormais les images.
 
 ## Robustesse de l'affichage et mode de compatibilité (16/12/2026)
 
@@ -1473,9 +1474,7 @@ ralenti ×4).** « 4G lente » (1,6 Mbit/s, 150 ms) : premier affichage 1,9 s, c
 10,3 s. L'élément le plus grand est du texte (pas d'image à attendre). Postes : scripts
 479 ko dont 199 ko de tiers (mesure d'audience), HTML 69 ko compressé (369 ko brut : 132 ko de
 SVG en ligne dont les deux cartes, 69 ko de styles en ligne), styles 48 ko, images 75 ko.
-Pistes, sans refonte : différer les scripts tiers après le premier affichage ; ne pas
-dessiner deux fois les contours des pays (ouverture et section 05) ; hydratation différée
-des sections sous la ligne de flottaison ; réduire les styles du site injectés en ligne.
+Pistes examinées et décisions : « Performance (mesures de laboratoire du 16/12/2026) ».
 
 **Limites.** Pas de Chrome < 120 ni d'ancien Safari réels testés ; WebKit non testé sur le
 build de production local (ce serveur impose HTTPS, que WebKit applique à `localhost`) ;
@@ -1814,10 +1813,26 @@ instantanée. CLS 0 sur les deux pages. Aucune donnée terrain.
   `BASE_URL=http://localhost:3111 HOST=www.vie-publique.sn npm run migrations:seo-verifier` ;
   environnement qui doit rester fermé : `EXPECT=ferme`.
 
+- **Types** : `npx nuxi typecheck` passe sans erreur sur tout le site (20/12/2026) ; aucune
+  erreur ne doit apparaître dans `app/components/Migrations/`, `app/pages/migrations/` ni
+  `shared/migrations-*`.
+- **Poids** : sur un build de production servi en local, relever les `/_nuxt/*.js` cités dans
+  le HTML de `/migrations` (JavaScript initial). **Seuils d'alerte** : plus de 300 ko
+  compressés, ou `d3-zoom` (ou toute bibliothèque de carte) dans un fichier cité par le HTML.
+- **Limites connues, hors périmètre de la section** : le service worker du site peut servir
+  une ancienne version des pages après un déploiement (les fichiers remplacés répondent 404
+  jusqu'au rechargement) et affiche « Connexion indisponible » à la place de toute page 404 ;
+  les contrôles automatisés tournent service worker bloqué. Les gestes tactiles sont émulés :
+  les essais sur de vrais appareils sont dans la feuille de route.
+- **Sources que nous n'avons pas pu lire** (leurs chiffres ne sont pas repris) : jappandal.org
+  (page vide sans JavaScript), iiag.online (403), articles d'APA, du Monde, d'AP et du Figaro
+  (accès refusé). Les PDF de l'OIM et du ministère espagnol de l'Intérieur répondent 403 aux
+  clients automatisés : ils se lisent à la main.
+
 ### Après un déploiement
 
 1. `npm run migrations:seo-verifier` : tout doit passer (robots, canoniques, sitemap, JSON-LD,
-   les 24 fiches de portrait et leurs photographies, accès des robots).
+   les fiches de portrait publiées et leurs photographies, accès des robots).
 2. Purger dans Cloudflare `/migrations-media/portraits/*` et `/migrations/visages*` si une
    version antérieure a été mise en cache avec `X-Robots-Tag: noindex`, puis relancer.
 3. `npm run migrations:carte-verifier` sur la production, en rendu normal, `QUERY='?compat=1'`
@@ -1852,196 +1867,123 @@ Headers » ; Brotli actif ; pas de minification ou de Rocket Loader qui réécri
 
 Une page techniquement indexable n'est pas une page indexée : seul l'outil du moteur le dit.
 
+## Journal des décisions
 
-## Ouverture (version unique depuis le 14/12/2026)
+> À compléter à chaque décision prise en cours de route (date, décision, raison). C'est ce qui
+> permet à une nouvelle session de reprendre sans rouvrir les débats tranchés. **Ordre
+> chronologique** : quand deux lignes se contredisent, la plus récente prévaut. Une règle
+> encore en vigueur est aussi écrite dans sa section : le journal dit seulement pourquoi.
 
-L'ouverture essayée sous `?hero=b` (« variante B ») est devenue la seule : l'ancienne, les
-paramètres `?hero` et `?tablette` et la disposition tablette en deux colonnes sont supprimés.
-Captures comparatives conservées hors dépôt (`tmp/captures-migrations/hero-variantes/`).
-
-- **Titre** : « Le drame migratoire » en blanc cassé, « sur la route des Canaries » en italique
-  sable, même serif système (aucune police chargée), un seul `<h1>`. Deux lignes à partir de
-  1 024 px et sur téléphone dès 390 px ; l'italique passe sur deux lignes en dessous.
-- **Composition** : téléphone et tablette — texte, boutons, carte pleine largeur (moins haute
-  et calée à droite dès 640 px), puis les trois indicateurs regroupés ; **deux colonnes à
-  partir de 1 024 px**, texte ≈ 40 % / carte ≈ 60 %. Carte recadrée sur la côte (`HERO_FRAME`,
-  simple `viewBox` : même projection, mêmes positions) ; sur écran large elle se rapproche du
-  texte. Le bandeau prend la hauteur de l'écran moins celle des indicateurs.
-- **Boutons** : principal en sable (`--obs-sand`) sur texte marine — le turquoise reste aux
-  filtres et sélecteurs ; secondaire transparent à contour. Téléphone : deux boutons pleine
-  largeur. « Explorer les données » mène à `#chiffres-cles` (les trois indicateurs, calés sous
-  l'en-tête collant).
-- **Chiffres clés** : la période couverte par chaque chiffre est sur sa propre ligne, juste
-  sous l'intitulé, en blanc (`obs-hero-when`) ; les autres précisions restent en gris
-  (`obs-hero-meta`). Les sources ne couvrent pas toujours les mêmes mois : ne pas fondre la
-  période dans une autre ligne. Sous 375 px, le bouton de l'année provisoire n'affiche que
-  l'année (la mention reste lue par les lecteurs d'écran) et « 2026 : données provisoires »
-  s'affiche à côté de la date de mise à jour — l'information ne disparaît jamais.
-- **En-tête (layout, toutes les pages)** : navigation complète à partir de **1 100 px**
-  (classes `min-[1100px]:`), menu à trois barres en dessous ; forme courte « Observatoire »
-  jusqu'à 1 280 px. Sur le tableau de bord seulement : pas de filet sous l'en-tête en haut de
-  page (`is-top`, il revient au défilement) et pas de nom de section tant que l'ouverture est
-  à l'écran.
-- **Habillage d'ambiance** (`atmosphere` dans `Map.vue`, utilisé par l'ouverture seule) :
-  paliers lumineux le long des côtes, relief granuleux (filtre SVG statique), halo des courbes,
-  courbe du Sénégal en sable ; libellé « Sénégal » en marine à liseré clair (contraste 10,7).
-  Décor seulement : aucune donnée. Les courbes restent **schématiques** — pas de points
-  intermédiaires qui suggéreraient un itinéraire, mention « Tracé schématique » toujours
-  affichée (en bas à droite de la carte sous 1 024 px, dans l'océan au-delà) ; le bouton reste
-  dans la page pendant qu'un pays est nommé (`is-covered`), sinon la tabulation le saute.
-  Aucune animation ajoutée, aucune dépendance, aucune image.
-- **Piège CSS** : le bandeau porte aussi `obs-dark` (layout), qui redéfinit `background` et les
-  variables `--obs-map-*` avec la même spécificité ; le fond et les teintes de la carte de
-  l'ouverture sont donc déclarés sous `.obs-hero .obs-hero-band`.
-
-## Référence de performance (13/12/2026)
-
-Mesures prises sur le **build de production** (`nuxt build`, PWA désactivée, preset
-`node-server`) de la page `/migrations`, à comparer aux prochaines évolutions. « Avant » = le
-dépôt juste avant la carte interactive (`4572236a`).
-
-| Mesure | Avant | Référence actuelle |
+| Date | Décision | Raison |
 | --- | --- | --- |
-| HTML rendu par le serveur | 353,0 ko | 353,6 ko |
-| JavaScript initial (fichiers référencés par le HTML) | 20 fichiers, 774 ko (268 ko gzip) | 20 fichiers, 790 ko (273 ko gzip) |
-| JavaScript chargé ensuite à la demande | 27 fichiers, 198 ko (71 ko gzip) | 32 fichiers, 246 ko (88 ko gzip) |
-| dont `d3-zoom` | — | 1 fichier, 9,6 ko (3,5 ko gzip), jamais dans le JS initial |
-| Erreurs ou avertissements d'hydratation | aucun | aucun |
-| `nuxi typecheck` (site entier) | 116 erreurs, aucune dans la section | 116 erreurs, identiques |
-
-**Comment refaire la mesure** : construire le site, le servir (`node .output/server/index.mjs`),
-relever les `/_nuxt/*.js` cités dans le HTML de `/migrations` (JS initial) puis, dans un
-navigateur, ceux demandés après le chargement (à la demande) ; tailles lues dans
-`.output/public/_nuxt/`, gzip par défaut. Les tailles sont celles des fichiers, sans cache.
-**Seuils d'alerte** retenus : JS initial au-delà de 300 ko gzip, ou `d3-zoom` (ou toute autre
-bibliothèque de carte) retrouvé dans un fichier référencé par le HTML.
-
-Les 116 erreurs TypeScript sont antérieures à la section et hors de son périmètre
-(`useEtatOrganisation.ts`, pages élections, `nuxt.config.ts`, `quiz-text.ts`,
-`firebase-admin.ts`…) : elles relèvent d'un chantier séparé. Le repère utile ici est qu'**aucune
-ne doit apparaître dans `app/components/Migrations/`, `app/pages/migrations/` ni
-`shared/migrations-*`**.
-
-## Contrôles exécutés (13/12/2026) et limites
-
-**Arbitrages des sections 04 et 05 (13/12/2026, nuit)** — tests unitaires de la section : 112
-réussis ; ESLint et Prettier sur les fichiers touchés. **Typecheck et build exécutés dans une
-copie isolée de l'arbre de travail** (hors dépôt, `node_modules` partagés), sans arrêter le
-serveur de développement du poste, et comparés à une copie de référence prise avant la carte
-interactive (`4572236a`) : `nuxi typecheck` rend **116 erreurs dans les deux cas, listes
-identiques, aucune dans la section** (erreurs anciennes du site : `useEtatOrganisation.ts`,
-`quiz-text.ts`, `firebase-admin.ts`…) ; `nuxt build` réussi. Sur le **build de production**
-servi à part : rendu serveur de la carte avec son cadrage initial, aucune erreur ni
-avertissement d'hydratation dans la console, `noindex` et un seul `<h1>` ; `d3-zoom` dans un
-fichier chargé à la demande (9,6 ko, 3,5 ko compressé), absent du JavaScript initial ;
-JavaScript initial de `/migrations` : 790 ko (273 ko compressés) contre 774 ko (268 ko) avant
-la carte interactive ; à la demande : 246 ko (88 ko) contre 198 ko (71 ko). Script de bout en
-bout (hors dépôt) : **142/142 sur le build de production** comme sur le serveur de
-développement — période par défaut (cumul), bouton de la section 04, liens partagés
-(`periode`, `cumul=0|1`, `lieu`), choix conservé, cadrage initial et retour, zoom automatique
-(zone dense, classement, repère isolé inchangé), surface des cercles proportionnelle, pastilles
-**ou** listes déroulantes de 320 à 1 920 px (dix largeurs), titre masqué et synthèse sur une
-ligne au téléphone, exports CSV et PNG, plein écran et mode présentation sans défilement.
-Recherche de contenu privé dans `.output` (dossier privé, prévisualisation privée, Drive,
-Sheets) : rien. **Non exécutés** : gestes sur un téléphone physique ; projection réelle.
-
-**Passe « sections 04 et 05 » (13/12/2026, soir)** — tests unitaires de la section : 112
-réussis ; ESLint et Prettier sur les fichiers touchés ; contrôles dans Chrome piloté par
-Playwright (script hors dépôt), sur le serveur de développement : 114/114 — ordre et vue par
-défaut, zoom (boutons, Ctrl + molette, clavier, borne ×6), déplacement, molette seule = page,
-infobulles (souris, clavier, aucune au toucher), sélection et synchronisation avec le
-classement, centrage, absence de collision des libellés (chaque période, cumul, événements, à
-la vue d'ensemble et zoomé), filtres conservés, liens directs, lien de la section 04, exports
-CSV et PNG, tableau accessible, anneau et grille, plein écran et mode présentation sans
-défilement à 1 366 × 768 et 1 920 × 1 080, tablette (820 px), téléphone (390 et 320 px) :
-barre collante, listes déroulantes, bascule Carte / Classement, fiche inférieure, un doigt =
-page, deux doigts = carte (gestes simulés par le protocole du navigateur). **Non exécutés sur
-cette passe** : `nuxi typecheck` complet et `npm run build` (un serveur de développement
-tournait sur le poste) ; gestes sur un téléphone physique ; projection réelle.
-
-**Après publication des portraits, des événements et de la règle des périodes (13/12/2026)** —
-tests unitaires : 268 réussis (dont `periods.test.ts`) ; `nuxi typecheck` : aucune erreur dans
-la section ; `npm run build` : réussi ; contrôles de bout en bout sur le build : 109/112, les
-trois écarts étant les anciens contrôles qui exigeaient une chronologie publique vide (script
-hors dépôt, à réaligner).
-
-**V2.3, 13/12/2026** — tests unitaires : 252 réussis ; `nuxi typecheck` : aucune
-erreur dans la section ; `npm run build` : réussi ; contrôles de bout en bout (Playwright +
-Chrome, script hors dépôt) : 127/127 sur le serveur de développement, 112/112 sur le build de
-production (routes, un seul `<h1>`, `noindex`, chiffres clés, vues Frontex, anciennes ancres,
-menu d'actions sur téléphone, filtres de la bibliothèque, chronologie → fiche → retour, mode
-présentation, absence de débordement à 320 / 375 / 430 / 768 px, aucun brouillon ni contenu
-fictif dans le build). Mesures sur téléphone, build de production, V2.2 → V2.3 : tableau de
-bord 16 031 → 12 299 px de haut, 2 094 → 1 766 nœuds, HTML 334 → 307 Ko ; Ressources 21 858 →
-14 932 px, 1 335 → 1 118 nœuds. Non contrôlé : rendu réel sur un téléphone physique, lecteurs
-d'écran, projection en salle.
-
-**Hors périmètre, à traiter à part** : le service worker du site (PWA) peut servir une ancienne
-version des pages après un déploiement, et les fichiers de build remplacés répondent alors 404
-jusqu'au rechargement — comportement du site entier, pas de la section ; les contrôles
-ci-dessus tournent service worker bloqué. Le plein écran du mode présentation dépend de la
-politique de sécurité globale (`Permissions-Policy`), volontairement inchangée.
-
-Exécutés sur la V2.2, avant son commit :
-
-- `npm run migrations:import`, `migrations:check`, `migrations:portraits -- --vider` ;
-- tests unitaires : 251 réussis, dont 76 pour la section (ajouts V2.2 : validation de la
-  bibliothèque, carte de portrait sans récit, séparation des données par route, ancres des
-  sections et des questions de méthode) ;
-- ESLint + Prettier sur les fichiers touchés, `nuxi typecheck` (0 erreur), `npm run build` ;
-- recherche dans le build (`.output`) et dans le HTML servi : aucune fiche fictive, aucun
-  marqueur de donnée de travail, aucun lien Drive ; `?demo=1` sans effet ;
-- HTML du build servi en local, pour les trois pages : un seul `<h1>`, titre, description,
-  canonical, Open Graph, Twitter Card, `noindex, nofollow` ; section absente du sitemap ;
-  `/migrations/actualites` en 404 ;
-- parcours automatisé dans Chrome : **118 contrôles sur le build** (sept sections, bloc de
-  fin, pied de figure et exports, menu Explorer au clavier, ancres entre pages sans
-  rechargement, retour arrière et position restaurée, cinq anciennes ancres, mode présentation
-  depuis Ressources, filtres / recherche / tri / partage de la bibliothèque, boutons de fichier
-  limités aux documents récupérés, catalogue, dix questions et leurs ancres, glossaire, menus
-  du téléphone, cibles tactiles, bibliothèque absente des requêtes du tableau de bord) et
-  **17 en démonstration** (huit portraits au tableau de bord, annuaire, filtres, fiche, une
-  seule fiche dans le payload) ; aucun débordement horizontal à 360, 390, 768, 1 024 et
-  1 440 px.
-
-**Mesures avant / après** (build de production servi en local, Chrome, `/migrations`) :
-
-| Mesure | V2.1 | V2.2 |
-| --- | --- | --- |
-| HTML (gzip) | 542,9 Ko (73,5) | 334,0 Ko (57,9) |
-| Payload Nuxt | 3,2 Ko | 1,0 Ko |
-| Nœuds DOM (téléphone) | 3 430 | 2 094 |
-| Hauteur de page, téléphone 390 px | 22 131 px (26,2 écrans) | 16 031 px (19 écrans) |
-| Hauteur de page, ordinateur 1 440 px | 14 066 px | 10 166 px |
-| JavaScript initial, téléphone (gzip) | 856 Ko (293) | 849 Ko (293) |
-| LCP / CLS (téléphone, machine locale) | 160 ms / 0 | 140 ms / 0 |
-
-Le JavaScript initial ne baisse pas : il est dominé par le socle commun du site (Nuxt, Nuxt UI,
-PWA, Sentry), pas par la section. Le LCP local ne dit rien d'un réseau mobile réel.
-`/migrations/ressources` : HTML 115 Ko, 1 335 nœuds, 21 858 px sur téléphone (la page de
-référence est longue par nature ; navigation d'ancres et blocs dépliables).
-`/migrations/visages` (vide) : HTML 33,5 Ko, 193 nœuds.
-
-**Limites.** Non testés : vrai iPhone / Android, navigateur intégré d'une appli (WhatsApp,
-Facebook), lecteur d'écran réel, projecteur ; les gestes tactiles sont **émulés**. Le bouton
-« Plein écran » du mode présentation n'apparaît pas en production : l'en-tête
-`Permissions-Policy: fullscreen=()` du site l'interdit (décision de sécurité globale,
-`nuxt.config.ts`). Le plein écran du navigateur (F11, ⌃⌘F) fonctionne ; pour activer le bouton,
-ajouter une règle `routeRules` limitée à `/migrations/**`, sur le modèle de `/chat/**`.
-Avec le service worker du site actif, **toute** page 404 du site affiche « Connexion
-indisponible » au lieu de la page 404 (constat général, non corrigé ici : hors périmètre).
-
-**Sources non lues** : jappandal.org (page rendue en JavaScript, vide à la lecture),
-iiag.online (403), articles d'APA, du Monde, d'AP et du Figaro (accès refusé) — leurs chiffres
-ne sont pas repris ; PDF de l'OIM et du ministère espagnol de l'Intérieur (403).
-
-## Reste à faire
-
-La liste « Avant publication » a été remplacée le 20/12/2026 par la **feuille de route** de la
-section : [`todo-feuille-de-route.md`](./todo-feuille-de-route.md) (tâches ouvertes, données à
-confirmer, sujets à ouvrir). Ce qui est fait se lit dans le journal des décisions ci-dessus.
-
-Valeurs historiques **confirmées sur les sources primaires le 20/12/2026, à ne pas modifier** :
-Caminando Fronteras 2022 = 1 784 sur la route des Canaries ; Caminando Fronteras 2020 = 1 851
-(1 784 disparitions + 67 décès confirmés — le 1 784 commun aux deux années est une coïncidence
-vérifiée) ; OIM 2017 = 1 ; OIM 2026 = 522 de janvier à septembre (rapport T3, p. 15).
+| 12/12/2026 | Section sur le site existant, avec son propre layout (ni menu ni pied de page du site) | Pas de nouveau domaine ni d'iframe ; l'habillage du site a été déplacé dans les layouts pour le permettre |
+| 12/12/2026 | Une seule page longue, sans sous-pages (la page « méthodologie » de la maquette a été supprimée) | Brief V1 : tout se lit au défilement, méthode et sources en section `#sources` |
+| 12/12/2026 | Blanc intégral, forcé en clair, vert `#174C3B` seule couleur d'interface ; polices système | Brief V1 ; remplace le premier thème bleu encre / titres serif de la maquette |
+| 12/12/2026 | Chiffres lus dans l'annexe du brief, pas dans le classeur en direct | Le classeur n'est lisible que par extraits via Drive et contient des liens et contacts internes |
+| 12/12/2026 | Graphiques en HTML/CSS et carte en SVG pré-projeté, sans bibliothèque | Rendu serveur complet, page légère, aucune capture du défilement |
+| 12/12/2026 | Contenus Directus « liés » = sujet dans le **titre** (pas de recherche plein texte) | Éviter les communiqués qui citent le mot en passant |
+| 12/12/2026 | HCR cité dans l'encadré mais absent du répertoire des sources | Aucun de ses chiffres n'est repris (il reprend Frontex) |
+| 12/12/2026 | Fenêtre de consentement aux notifications masquée sur `/migrations` | La page se lit en présentation ; décision prise par défaut, à confirmer |
+| 12/12/2026 | Pas de logo, de photo ni de partenaire affichés | Aucun élément validé dans le dépôt ; signature typographique en attendant |
+| 12/12/2026 | Lien de test depuis `/dashboard` (page interne en noindex), aucune entrée sur l'accueil | Phase de test |
+| 12/12/2026 | **V2** : identité bleu océan + blanc, variables `--obs-*` et classe `obs-dark` | Brief V2 ; remplace le « blanc intégral, vert `#174C3B` » de la V1 |
+| 12/12/2026 | Sommaire latéral déplacé du layout vers la page ; en-tête collant | L'ouverture doit être pleine largeur, sans menu latéral |
+| 12/12/2026 | Section active par écoute du défilement (plus d'`IntersectionObserver`) | La V1 allumait « Profils » sur un lien `#arrivees` |
+| 12/12/2026 | Une seule période pour `#profils` et la carte des départs | Une seule vérité locale ; le lien partagé reste simple |
+| 12/12/2026 | Courbe Frontex : 3 dernières années ; matrice : 4, historique 2009 → sur demande | Octobre 2023 (9 075) écraserait la courbe ; il reste lisible dans la matrice |
+| 12/12/2026 | Total déc. 2025–janv. 2026 (712 personnes, 5 embarcations) = somme des lieux de la carte | Le bulletin n'a pas de total dans le classeur ; mention explicite dans « Méthode » |
+| 12/12/2026 | Trois toponymes suspendus plutôt que placés par approximation | Brief V2 : pas de coordonnées inventées |
+| 12/12/2026 | Portraits et événements en fichiers locaux vides + adaptateurs en liste blanche ; aucune collection créée | Brief V2 : ne pas modifier Directus en production ; schéma proposé à part |
+| 12/12/2026 | Aperçu des composants par `?demo=1`, en développement seulement | Montrer galerie et chronologie sans aucune donnée réelle ni fiche publique fictive |
+| 12/12/2026 | Fass Boye et Bargny : aucune mention sur la page | Pistes à retrouver dans des contenus validés ; aucun récit créé depuis un nom |
+| 12/12/2026 | « Autres routes » en bleu-vert clair hachuré, pas en gris | Le gris est réservé à la donnée inconnue |
+| 12/12/2026 | Dépendance ajoutée : `html-to-image` | Export PNG demandé ; chargée seulement au clic |
+| 13/12/2026 | **V2.1** : Thialane, Bakous et Niafarang **placés** avec un niveau de confiance (remplace « trois toponymes suspendus ») | Recherche OSM / Wikidata / GeoNames ; l'incertitude est montrée (pointillé, libellé) au lieu d'un retrait de la carte |
+| 13/12/2026 | Sept événements publiés localement alors que le classeur les marque « Brouillon » | Brief V2.1 : intégrer les premiers contenus documentés après vérification des sources (11 adresses sur 15 lues). **À confirmer par la rédaction avant mise en ligne** |
+| 13/12/2026 | Bargny : chiffres de la mairie (395 / 171 / 224) en « provisoire », décès « inconnu » ; « Nouadhibou » et « 43 » (Lompoul) non repris | Non confirmés par les autres autorités, ou introuvables dans les sources lues |
+| 13/12/2026 | Fass Boye (déc. 2025) : lieu de **résidence**, pas de départ | L'APS situe le départ sur les côtes gambiennes |
+| 13/12/2026 | Fiche de portrait = vraie page (`/migrations/visages/<slug>`), plus de fenêtre modale | Adresse partageable, retour arrière fiable sur téléphone et dans les navigateurs intégrés |
+| 13/12/2026 | Les 52 fiches de travail ne sont ni importées ni copiées ; lot pré-rempli généré **hors dépôt** | Toutes « Non publiable » ; validation et accord des familles requis |
+| 13/12/2026 | Mention d'Ayoba Faye codée mais inactive (`attribution.active: false`) | À activer après validation du partenaire |
+| 13/12/2026 | Articles liés : étiquette `migrations` du champ `tags` de `news`, lue en deux temps | Aucune collection créée ; `tags` est un champ JSON que Directus ne filtre pas (`_contains` refusé) |
+| 13/12/2026 | Rapports : « Consulter » seulement si le document a été récupéré (`recupere`) ; couvertures réelles pour Caminando Fronteras 2023–2026 | Les PDF de l'OIM et du ministère espagnol répondent 403 hors navigateur : seule la page d'origine est proposée |
+| 13/12/2026 | Les documents ne sont pas réhébergés ; pas de bouton « Télécharger » distinct | Le bouton ouvre le fichier de l'éditeur ; un second bouton identique serait trompeur |
+| 13/12/2026 | Pas de taux de létalité ni de sélecteur de thème, bien que le cahier des charges les évoque | Contraires aux règles de lecture (aucun taux) et à l'identité validée (V2) |
+| 13/12/2026 | Images servies depuis `public/migrations-media/` | Un dossier `public/migrations/` masque la route `/migrations` |
+| 13/12/2026 | Sigles : bouton + bulle (survol, clic, clavier) au lieu de `<abbr title>` | Lisible au toucher |
+| 13/12/2026 | **V2.2** : trois pages générales + fiches (remplace « une seule page longue, sans sous-pages ») | Page principale trop longue, surtout sur téléphone ; le tableau de bord reste centré sur les données |
+| 13/12/2026 | `/migrations/actualites` non créée ; « Actualités » mène à `#actualites` | Brief V2.2 : route prévue pour une itération ultérieure |
+| 13/12/2026 | **V2.3** : textes explicatifs réduits, précisions déplacées vers la méthodologie ; filets fins à la place des séparateurs épais | Brief V2.3 : comprendre sur le tableau de bord, vérifier sur Ressources |
+| 13/12/2026 | Les sept événements repassent en `brouillon` ; brouillons visibles en développement seulement | Brief V2.3 : respecter le statut éditorial ; rien n'est publié sans validation |
+| 13/12/2026 | Les sept événements passent en `publie` ; mention « Photo d’illustration » ajoutée aux aperçus de la chronologie | Validation de la rédaction ; une photo du lieu ne doit jamais passer pour une photo du fait |
+| 13/12/2026 | Périodes statistiques centralisées (`shared/migrations-periods.ts`) : bilan annuel affiché par son année de référence, type de publication déclaré par source | Alléger l'affichage sans perdre la période exacte ni présenter un bilan arrêté au 15 décembre comme une année civile |
+| 13/12/2026 | Nouveau nom « Observatoire des migrations irrégulières », H1 « Le drame migratoire sur la route des Canaries », nouvelle accroche, titre et description SEO du tableau de bord ; image de partage refaite | Positionnement éditorial retenu ; le nom n'enferme pas la plateforme dans la seule route atlantique |
+| 13/12/2026 | Second bouton de l'ouverture : « Découvrir les visages du drame » → `/migrations/visages` (à la place de « Voir les départs au Sénégal ») | Les portraits sont publiés : une entrée statistique et une entrée humaine |
+| 13/12/2026 | Mention « Photo d’illustration » retirée des vignettes de la chronologie ; conservée sur chaque fiche d'événement, avec légende et crédit | Arbitrage de la rédaction : répétée sous chaque vignette, elle alourdissait la liste |
+| 13/12/2026 | Carte : ordre des vues Départs → Événements → Route, « Départs au Sénégal » par défaut ; section 05 renommée « La carte des départs et des événements » ; figure de la route renommée « La route atlantique vers les Canaries » | La carte des départs est l'entrée la plus riche ; les identifiants d'URL (`vue=…`, `#carte`) ne changent pas |
+| 13/12/2026 | Carte interactive par `d3-zoom` chargé à la demande, plutôt qu'un moteur cartographique (MapLibre, Leaflet) | Garde le rendu SVG maison et le rendu serveur ; aucune dépendance nouvelle ; le défilement de la page n'est jamais capturé |
+| 13/12/2026 | Zoom limité à ×6 (littoral) et ×3 (route) ; aucun repère déplacé pour éviter un chevauchement | Les positions sont des centres de localité à usage statistique : pas de précision artificielle |
+| 13/12/2026 | Panneaux de la carte : synthèse en trois valeurs, couverture dans « Précision des localisations », réserves dans « Méthode » | Alléger la lecture, surtout sur téléphone, sans retirer l'accès aux précisions |
+| 13/12/2026 | Hommes / femmes / enfants : « Répartition » (période choisie) par défaut, « Évolution » en second ; anneau et grille de silhouettes livrés tous deux pour arbitrage | Même lecture que le graphique des nationalités ; choix de forme laissé à la rédaction |
+| 13/12/2026 | Répartition hommes / femmes / enfants : **anneau retenu**, grille de silhouettes supprimée du code (`ShareGrid.vue`, `hfe`) ; captures de la grille conservées dans les livrables | Arbitrage de la rédaction |
+| 13/12/2026 | Carte des départs : cumul des bulletins par défaut, cadrage initial resserré (≤ ×1,6), zoom automatique sur les zones denses, bornes de zoom inchangées | Montrer d'emblée toutes les localités connues ; rendre lisibles les repères voisins du Saloum sans déplacer aucun point |
+| 13/12/2026 | `d3-zoom` et `d3-selection` déclarés explicitement (mêmes versions que celles apportées par `d3`) | Ne plus dépendre d'une dépendance transitive |
+| 13/12/2026 | « de Sénégalais » remplace « de ressortissants sénégalais » ; trois indicateurs sur une ligne | Demande de la rédaction |
+| 13/12/2026 | Arbitrages de finition : synthèse Frontex en variante B (la A et `?synthese=b` sont supprimés), graphique Frontex plus haut sur téléphone avec graduations entières, « Observatoire » toujours visible dans l'en-tête, six réseaux sociaux au pied de page, conventions graphiques formalisées | Retour de validation de la direction artistique |
+| 13/12/2026 | Finition visuelle : pictogrammes d'indicateurs, drapeaux des nationalités, synthèse Frontex sur fond marine (variante A), menu mobile à trois barres, pied de page allégé avec réseaux sociaux | Repères de lecture et hiérarchie, sans toucher aux données ni à l'architecture |
+| 13/12/2026 | Pas de bascule Personnes / Embarcations sur le graphique annuel | Les embarcations ne sont publiées que pour janvier–novembre 2025 et 2026 : elles ont leur propre graphique à date égale |
+| 13/12/2026 | Zéro d'octobre 2026 (Frontex) recontrôlé dans le classeur du 2 décembre 2026 : la cellule vaut bien 0, mais **toutes** les nationalités des routes ouest-africaine et de Méditerranée occidentale sont à 0 ce mois-là (2 064 et 2 404 en septembre), les autres routes étant renseignées | Très probablement un mois non encore transmis par l'Espagne, pas un zéro observé |
+| 13/12/2026 | **Octobre 2026 (Frontex) = « à confirmer »** : série arrêtée à septembre 2026 (« Janvier – septembre 2026 · Provisoire », total 1 961 inchangé), aucun point en octobre ; communiqué Frontex du 13/11/2026 ajouté au catalogue (`FRONTEX-CP`) | Le communiqué fait état d'environ 5 100 détections sur la route ouest-africaine en octobre (toutes nationalités, données préliminaires) : il contredit les zéros du fichier. **Aucun chiffre sénégalais n'en est déduit.** À réexaminer au prochain rafraîchissement du fichier |
+| 13/12/2026 | Titres `<title>` raccourcis et signés « \| Vie Publique » (`MIGRATIONS_TITLE_TEMPLATE`) ; le nom complet de l'Observatoire reste dans l'interface | Titres trop longs avec le nom complet en suffixe |
+| 13/12/2026 | Chaque figure est nommée par son titre (`aria-labelledby`, sous-titre en `aria-describedby`) ; le titre reste un paragraphe de `figcaption`, pas un titre de plan | Un contrôle navigateur cherchait un `h3`/`h4` : le titre n'en est pas un, et la figure n'avait pour nom que la légende entière |
+| 13/12/2026 | Frontex 2026 affiché comme total provisoire, sans évolution | Le zéro d'octobre 2026 figure dans le jeu de données (voir ligne précédente) ; une année partielle ne se compare pas à une année entière |
+| 13/12/2026 | Fiche d'événement en `Article` (JSON-LD), jamais `Event` | Un naufrage n'est pas un « événement » au sens de schema.org |
+| 13/12/2026 | Photos du littoral : uniquement des fichiers sous licence libre, crédit + licence affichés ; « Photo d'illustration » sur les fiches d'événement | Aucune photo d'un autre fait présentée comme documentaire |
+| 13/12/2026 | Photos de portraits récupérées dans un dossier **hors dépôt**, avec inventaire ; aucune dans `public/` | Non validées, autorisations à obtenir |
+| 13/12/2026 | Statut `signale` (« Signalé sans nouvelles en <mois> ») et récit facultatif ; premier lot de 24 portraits publié avec photos | Validation déclarée par la rédaction ; la situation actuelle n'étant pas vérifiée, seul le signalement daté est affirmé ; aucun récit inventé |
+| 13/12/2026 | Section 03 en trois niveaux : dernier bilan documenté en ouverture, colonnes annuelles de la route des Canaries, part de cette route par bilan ; figure « Bilan provisoire 2026 » supprimée | Une question par graphique ; les données 2026 restent dans la répartition, le tableau et le CSV, jamais dans la série annuelle |
+| 13/12/2026 | Anciennes ancres redirigées côté client | Un fragment d'URL n'est pas transmis au serveur : pas de 301 possible |
+| 13/12/2026 | Données découpées en `bibliotheque.json` et `portraits-index.json` ; liens entre pages préchargés à l'interaction seulement | Ne pas embarquer la bibliothèque ni les récits dans le tableau de bord |
+| 13/12/2026 | Un seul bouton de fichier par document (« Consulter ou télécharger le PDF »), et seulement s'il a été récupéré | Les fichiers restent chez l'éditeur ; deux boutons vers la même adresse seraient trompeurs |
+| 13/12/2026 | Date de publication et fréquence affichées seulement si attestées (`null` sinon) ; méthodologie sans procédure ni rythme d'actualisation promis | Brief V2.2 : ne rien inventer |
+| 13/12/2026 | Bloc « Récits de terrain » (vide) non repris sur Ressources | Aucun contenu validé ; pas d'emplacement vide |
+| 13/12/2026 | `?fiche=<id>` redirige vers l'annuaire, plus vers la fiche | Le tableau de bord ne charge plus les fiches complètes |
+| 13/12/2026 | Tableau de données et lien CSV des figures produits à la demande | Ils représentaient ≈ 180 Ko du HTML du tableau de bord |
+| 14/12/2026 | Ouverture : la variante B devient la version unique ; ancienne ouverture, paramètres `?hero` et `?tablette` et disposition tablette en deux colonnes supprimés | Validée après essai en ligne ; tablette en composition verticale réduite, deux colonnes à partir de 1 024 px |
+| 14/12/2026 | Navigation complète de l'en-tête à partir de 1 100 px (menu à trois barres en dessous), sur toutes les pages de la section | À 1 024 px, avec une barre de défilement classique, « Tableau de bord » touchait « Observatoire » (4 px) |
+| 14/12/2026 | Chiffres clés : période de chaque indicateur sur sa propre ligne, en blanc ; sous 375 px, bouton « 2026 » seul et rappel « 2026 : données provisoires » près de la date | Distinguer les arrivées (janvier – novembre) du bilan humain (janvier – mai) ; 2023 passait seul à la ligne à 320 px |
+| 15/12/2026 | Bandeau des visages après les chiffres clés, à l'essai ; grille des portraits alignée par rangées communes | Retour du journaliste partenaire : visibilité des visages dès l'accueil ; les noms sur deux lignes décalaient les précisions des cartes voisines |
+| 16/12/2026 | Photos d'ambiance des sections (`bilan-humain`, `profils`, `visages`, `chronologie`) : légende et crédit **repliés** derrière un bouton « Crédit photo » posé sur l'image (`fold` de `Photo.vue`, élément `<details>` natif : fonctionne sans JavaScript, texte présent dans le HTML servi). Auteur, licence et lien Wikimedia restent à un clic. **Jamais** pour un portrait ni pour la photo d'un événement (légende, crédit et « Photo d’illustration » toujours visibles). | Les légendes longues alourdissaient les blocs ; mesure provisoire, le temps que la rédaction choisisse ses propres photographies. Retirer `fold` suffit à revenir à la légende visible |
+| 16/12/2026 | Bandeau validé : prénoms et âges, fond sable clair, titre « Les visages du drame », lien « Découvrir leurs histoires », répartition ≈ 30 / 70 sur ordinateur ; variante sans prénoms, autres fonds et paramètres `?bandeau` / `?fond` supprimés | Arbitrage après essai ; le titre ne rattache plus les portraits aux chiffres de la période affichée |
+| 16/12/2026 | Section 04 : série annuelle des interceptions (source MINT26), CILB gardée pour 2025 et MINT26 en confirmation ; pas de taux d'évolution avec l'année en cours ; embarcations 2024 « Non disponible » ; bloc et « Départs signalés » en pleine largeur | Brief du 16/12/2026 ; le bloc à deux chiffres ne montrait pas l'évolution ; en demi-largeur le graphique laissait un vide dans la colonne voisine |
+| 16/12/2026 | Lot de 24 portraits : autorisations des familles confirmées en bloc par Ayoba Faye, consignées comme validation éditoriale ; aucun justificatif individuel créé | Arbitrage de la rédaction ; ne rien inventer |
+| 16/12/2026 | Dépêches APS ajoutées en confirmation (CIL24 nouvelle, CIL25 existante complétée) ; CILB gardée comme référence d'origine avec « Autre consultation » | Site du CILMI inaccessible au contrôle : constat daté, pas une disparition |
+| 16/12/2026 | Nationalités 2025 : une phrase visible (part d'étrangers), sans barre ni libellé pour le solde, jamais dit « Sénégalais » ; variantes `?nat` supprimées | Arbitrage de la rédaction ; la dépêche donne les étrangers (3 983) et rien sur les autres |
+| 16/12/2026 | CSV du bloc des interceptions : colonne `lecture` (retenue, confirmation, sous-ensemble) | Éviter tout double comptage à la réutilisation |
+| 16/12/2026 | `dateConsolidation` passée au 16/12/2026 | Nouvelles observations ajoutées ce jour |
+| 16/12/2026 | Carte de l'ouverture : masques simples sans `mask-composite`, cadre en longueurs explicites, repli `vh` ; mode de compatibilité `?compat=1` / `?compat=2` et image de secours ; contrôle visuel `migrations:carte-verifier` | Carte presque invisible en direct le 15/12 (Chrome < 120 : masque mal préfixé) ; carte absente sur Safari ordinateur |
+| 16/12/2026 | **Nouvelle doctrine des portraits** : annuaire, fiches publiées et photographies indexables et dans le sitemap ; `data-nosnippet` retiré ; l'âge seul n'écarte plus une fiche (`validation_mineur`) ; exceptions `indexation` / `photo_indexation` fiche par fiche | La rubrique est une base documentaire publique : être trouvée par un proche fait partie de sa fonction. Remplace, pour les portraits, la ligne « Référencement ouvert » du même jour |
+| 16/12/2026 | Une fiche de portrait est toujours chargée comme un document à part entière ; GA4 reçoit un chemin et un titre génériques ; Clarity et le pixel Meta ne s'exécutent pas sur les fiches ; `Referrer-Policy: strict-origin` | La page vue automatique de GA4 ignore toute surcharge d'adresse en navigation interne (constaté) ; Clarity n'a pas de réglage par page |
+| 16/12/2026 | `Person` + fil d'Ariane sur les fiches ; pas de `ProfilePage` | Google réserve `ProfilePage` aux profils de créateurs affiliés au site |
+| 16/12/2026 | Lien « Observatoire des migrations » dans le pied de page du site (libellé court demandé), sans préchargement ; la rangée de liens passe à la ligne entre deux liens | Aucune page indexable ne menait à la section. ⚠️ Ce pied de page n'est pas affiché sous 768 px : sur téléphone, le lien existe dans le HTML mais n'est pas visible (entrée à prévoir dans `/menu`) |
+| 16/12/2026 | Référencement ouvert : tableau de bord, Ressources, chronologie et fiches d'événement indexables sur l'hôte public de production ; annuaire et fiches de portrait en `noindex`, hors sitemap ; photos de portrait en `X-Robots-Tag: noindex`, noms hors extraits (`data-nosnippet`) | Lancement public du 21/12/2026 ; personnes privées protégées en attendant l'arbitrage éditorial |
+| 16/12/2026 | Données structurées : Vie Publique `publisher`, jamais `creator` ; ni licence ni fichier à télécharger déclarés | Ne pas s'attribuer les données de tiers, ne rien inventer |
+| 16/12/2026 | Performance : vignettes et variantes d'images produites par script ; hydratation différée, mutualisation des tracés SVG et report supplémentaire de `gtag.js` étudiés et écartés (mesures dans la doc) | Gain réel sur la chronologie (2,2 Mo → 0,6 Mo) ; gains marginaux ou risque sur la carte pour le reste |
+| 18/12/2026 | Bulletin OIM juin – juillet 2026 : 4ᵉ période des départs ; compléments (événements, incidents, haute mer, recrutements, arrivées citées) conservés dans `complementsOIM` sans affichage | Aucune section existante ne les présente sans ambiguïté (sous-ensembles, seuils « plus de », agrégat 831 ≠ départs) |
+| 18/12/2026 | Une répartition non publiée garde la dernière répartition publiée, avec sa période et une phrase d'avertissement | Le bulletin de juin – juillet ne publie ni nationalité, ni sexe, ni âge ; ne pas afficher un vide ni attribuer avril – mai à juin – juillet |
+| 18/12/2026 | Ajustements après validation d'OIM-JJ : mention de couverture sous les chiffres clés ; profils réduits à « Dernières données disponibles · <période> » (explication dans Méthode) ; « Toute la période » au lieu de « Cumul des N bulletins » ; bouton « Agrandir le delta du Saloum » et étiquettes reportées avec trait de rappel ; barres secondaires plus contrastées en présentation seulement (`#6dbcb1`) | Avertissements répétitifs ; amas du Saloum illisible à l'échelle du pays sans déplacer de repère ; projection en salle |
+| 18/12/2026 | Wandié non placé (région de Fatick seulement) ; Ziguinchor placé au centre de la ville | Aucun référentiel ne donne le centre de Wandié ; Ziguinchor recoupé par OSM, Wikidata et GeoNames |
+| 18/12/2026 | Second lot de portraits : 18 fiches ajoutées (42 publiées), âge laissé vide quand le fichier ne le donne pas, fiches sans photographie quand aucune image n'est rattachée explicitement ; 10 fiches en attente (7 retraits, 1 sans nom, 2 homonymes indistinguables) | Décision de la rédaction : confirmation d'Ayoba Faye étendue à tout sauf les retraits ; « publier ce que nous avons », ne rien inventer |
+| 18/12/2026 | Arrivées aux Canaries (`#fig-arrivees-annuelles`) : l'année en cours apparaît en **colonne hachurée** après les années complètes (« au 30 nov. », légende « Année en cours : chiffres arrêtés au… »), comme pour les interceptions. Valeur = dernier cumul publié (`arrivals.partial`), seulement s'il porte sur une année postérieure à la dernière année complète ; ligne ajoutée au tableau et au CSV. Le titre reste l'évolution entre les deux dernières années **complètes** ; aucun taux entre l'année en cours et une année entière (la comparaison à période égale reste dans le bloc du dessous). | Cohérence de lecture entre les sections 02 et 04 |
+| 19/12/2026 | Bilan humain (`#fig-bilan-humain`) : le bilan provisoire de l'année en cours apparaît en **colonne hachurée** après les bilans annuels (« au 31 mai », légende « Bilan provisoire : chiffres arrêtés au… »), ligne ajoutée au tableau et au CSV. Remplace la règle « le graphique ne reçoit que les bilans annuels ». Aucun taux entre le bilan provisoire et un bilan annuel ; la part de la route des Canaries reste calculée sur le dernier bilan annuel | Demande de la rédaction : même lecture que les arrivées (02) et les interceptions (04) |
+| 19/12/2026 | Arrivées : la phrase de lecture du graphique dit le mouvement le plus récent quand l'année en cours est publiée (« repartent à la hausse en 2026, après une baisse de 62 % en 2025 »), le sous-titre donne le chiffre qui la fonde (cumul, variation **à période égale**). Tout est calculé (`arrivalsTitle`, `arrivalsSubtitle`) ; sans année en cours, l'ancienne phrase revient | Une phrase arrêtée à 2025 contredisait la colonne 2026 affichée juste en dessous |
+| 20/12/2026 | Ligne d'annonce au-dessus de l'ouverture du tableau de bord (`Migrations/ConferenceStrip.vue`) : la campagne en cours de l'accueil (`app/config/campaign.config.ts`, ici la Conférence de Dakar du 21/12/2026), en une phrase et un lien d'inscription. Tableau de bord seulement (jamais sur une fiche de portrait), masquée en mode présentation, éteinte seule à l'échéance (`endsAt`). Aucun événement de mesure ajouté : l'attribution passe par les `utm_*` du lien. | Demande de la rédaction à la veille de la conférence : les visiteurs de l'Observatoire doivent pouvoir s'inscrire |
+| 20/12/2026 | La ligne d'annonce (`ConferenceStrip.vue`) mène désormais à la page de l'événement `/evenements/conference-dakar-2026` (module Événements, inscription Eventbrite intégrée), dans le même onglet et sans `utm_*` (lien interne). Simple `<a>` : rien n'est préchargé depuis le tableau de bord. | Une seule destination pour s'inscrire, avec programme et panels |
+| 20/12/2026 | Arrivées **mois par mois** 2025–2026 (`#fig-arrivees-mensuelles`) : histogramme comparatif, cumuls officiels de fin de mois en donnée brute, valeurs mensuelles et parts calculées, décembre 2026 « n. d. » ; contrôles d'import contre les bilans déjà publiés (17 788 et 29 081). Graphiques annuels et chiffres clés inchangés. | Montrer le retournement de l'automne 2026 sans mêler cette série à Frontex ni au HCR |
+| 20/12/2026 | Bilan humain : graphique principal en **colonnes empilées** (route atlantique + autres routes, total au-dessus) ; série **OIM / MMP** ajoutée à part (`#fig-bilan-humain-oim`, 2021 – 30 sept. 2026, sources `OIM-WA` et `OIM-MMP-Q3`), 168 au 30 juin conservé dans l'historique. Remplace la série unique « route atlantique » décidée le 19/12/2026. | Montrer le bilan global de 2025 (3 090, dont 1 906) et une seconde source sans jamais additionner les deux |
+| 20/12/2026 | Présentation du bilan humain **validée** par la rédaction ; graphique des parts par route (`fig-bilan-humain-routes`) **retiré** ; sélecteur de période (5 ans · 10 ans · tout) et colonnes lisibles sur séries longues, **sans** intégrer les valeurs anciennes | Le graphique des parts redisait les colonnes empilées ; séries historiques (1994, 2018, 2014 →) en consolidation dans le classeur |
+| 20/12/2026 | **Séries historiques intégrées** : arrivées 1994–2025 (+ 2026 provisoire), Caminando Fronteras 2018–2026, OIM / MMP 2014–2026 ; 13 références au catalogue. Historique complet des arrivées en **courbe**, années marquantes désignées par une règle mécanique ; ouverture sur 10 ans ; chiffres clés limités à l'année en cours + trois années complètes | Classeur de référence consolidé et vérifié par la rédaction. 33 colonnes ne se lisent pas ; une règle évite de choisir les années « marquantes » à la main ; 33 boutons d'année n'ont pas leur place dans l'ouverture |
+| 20/12/2026 | Séries historiques **validées** ; valeurs CF 2020, CF 2022, OIM 2017 et OIM 2026 confirmées sur les sources primaires. Ajustements : titre « depuis 1994 », sélecteur court sur téléphone, axe gradué quand les valeurs sont masquées, colonnes strictement proportionnelles, notes visibles allégées (détail dans « Méthode »), présentation sans défilement en 16:9 | Retours de la rédaction après essai en local |
+| 20/12/2026 | Ligne d'annonce de la conférence retirée du tableau de bord (`ConferenceStrip.vue` supprimé) ; la bannière de l'accueil (`campaign.config.ts`) n'est pas touchée. Cartes « mois par mois » : libellés raccourcis (« Octobre et novembre 2026 », « Novembre 2026 seul »), base du pourcentage dite une fois sous les cartes, chiffres calés en bas de carte | Demande de la rédaction ; un libellé long faisait varier la hauteur des cartes et décalait les pourcentages |
+| 20/12/2026 | Feuille de route unique (`todo-feuille-de-route.md`) à la place de la liste « Avant publication » ; trois sujets à ouvrir y sont cadrés (suites de la conférence, accords et politiques publiques, rapatriements et retours) | Tâches closes et ouvertes mêlées, pas de priorités, sujets absents de toute documentation |
+| 20/12/2026 | **Bilan humain mis en avant, images en coupure de section.** (1) Chiffres clés : « Décès et disparitions » passe en premier, **sans fond propre** (carte sable essayée puis retirée : elle cassait l'unité de la ligne) — même chiffre, même source, même période. (2) Section 03 : le chiffre est posé **sur** la photographie, sous un voile bleu nuit (plus de photo à côté ou dessous) ; crédit en haut à droite. (3) `Section.vue` accepte une `photo` : l'en-tête devient un bandeau, numéro et titre sur l'image ; appliqué à la section 02 (emplacement `arrivees` de `photos.json`). Voiles en dégradé simple, jamais de masque. Pas de rouge : écarté (lisibilité sur bleu nuit, ton sensationnel) | Rédaction : l'indicateur arrivait trop bas ; la page devenait une suite de graphiques sans coupure visuelle entre les sections 02 et 03 ; garder des images plutôt que les retirer |

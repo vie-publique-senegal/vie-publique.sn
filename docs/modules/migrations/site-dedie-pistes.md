@@ -1,13 +1,15 @@
 # Observatoire des migrations — pistes pour un futur site dédié
 
-> Note de cadrage, **rien de ce qui suit n'est développé**. Elle sépare ce que la V2 / V2.1 livre
-> (décrit dans [`observatoire-migrations.md`](./observatoire-migrations.md)) des pistes à
-> instruire ensuite. À mettre à jour quand une piste devient une décision.
+> Note de cadrage, **rien de ce qui suit n'est développé**. Ce qui existe est décrit dans
+> [`observatoire-migrations.md`](./observatoire-migrations.md) ; ce qui est à faire à court
+> terme, dans la [feuille de route](./todo-feuille-de-route.md). Ici : les pistes plus
+> lointaines. Quand une piste devient une décision, elle quitte ce document pour la feuille
+> de route.
 
-## Ce que la V2 livre (acquis à conserver)
+## Acquis sur lesquels s'appuyer
 
-- Une page unique `/migrations`, ancres publiques stables : `vue-ensemble`, `arrivees`,
-  `bilan-humain`, `profils`, `carte`, `actualites`, `visages`, `ressources`, `sources`.
+- Une section à plusieurs pages (tableau de bord, Ressources, chronologie et fiches
+  d'événement, annuaire et fiches de portrait), aux ancres publiques stables.
 - Un layout et un thème isolés du reste du site (variables `--obs-*`).
 - Des données en instantané local, validées à l'import ; des adaptateurs en liste blanche pour
   les événements et les portraits.
@@ -15,10 +17,10 @@
 
 ## Pistes (à instruire, non décidées)
 
-**Découpage en routes.** Engagé en V2.2 : `/migrations` (tableau de bord),
-`/migrations/ressources`, `/migrations/visages` (+ fiches) ; les anciennes ancres sont
-redirigées. Reste à instruire : `/migrations/actualites` (prévue, composants prêts),
-`/migrations/politiques`, `/migrations/conference`.
+**Nouvelles pages.** À instruire : `/migrations/actualites` (composants prêts) et
+`/migrations/politiques` (cadrage : « Accords et politiques publiques » dans la feuille de
+route). La conférence a sa page dans la rubrique Événements du site : pas de
+`/migrations/conference`.
 
 **Domaine autonome.** Possible plus tard ; à arbitrer avec le SEO (autorité du domaine
 `vie-publique.sn`, hôte canonique `www`) et l'hébergement. Le layout isolé rend la bascule
@@ -39,10 +41,10 @@ quelles) :
 les mesure** (ANSD : recensement, enquêtes). Jamais d'extrapolation à partir des lieux de
 départ, des nationalités ou des portraits.
 
-**Autres chantiers évoqués.** Politiques publiques (textes, accords, dispositifs), page de
-conférence, espace de recherche des disparus avec un canal de contact dédié et modéré.
+**Autre chantier évoqué.** Espace de recherche des disparus avec un canal de contact dédié
+et modéré.
 
-## Chantiers P2 du brief V2.1 (documentés, non développés)
+## Chantiers documentés, non développés
 
 | Chantier | Ce qu'il suppose | Point d'appui existant |
 | --- | --- | --- |
@@ -54,7 +56,7 @@ conférence, espace de recherche des disparus avec un canal de contact dédié e
 | Cartographie historique | Bulletins OIM antérieurs à décembre 2025, mêmes règles de confiance | `lieux.json`, `buildPlacesCumul` |
 | Langues (wolof) | Textes d'interface externalisés ; données inchangées | — |
 | Site indépendant | Voir « Domaine autonome » | Layout isolé |
-| Thèmes alternatifs | Écartés pour la conférence : l'identité V2 est validée | Variables `--obs-*` |
+| Thèmes alternatifs | Écartés : l'identité bleu océan + blanc est validée | Variables `--obs-*` |
 
 ## Ce qu'il faudrait trancher avant de commencer
 
