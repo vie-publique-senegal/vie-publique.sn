@@ -17,6 +17,7 @@
 | [`carte/`](./carte/) | [`map-system.md`](./carte/map-system.md) | `/carte` |
 | [`collectivites-territoriales/`](./collectivites-territoriales/) | [`collectivites-territoriales.md`](./collectivites-territoriales/collectivites-territoriales.md) | `/collectivites-territoriales`, `/collectivites-territoriales/regions`, `/collectivites-territoriales/departements`, `/collectivites-territoriales/carte` |
 | [`chat/`](./chat/) | [`banc-essai-chat.md`](./chat/banc-essai-chat.md) · [`voix.md`](./chat/voix.md) (dictée & lecture) | `/chat/**` (interne, noindex) |
+| [`evenements/`](./evenements/) | [`evenements.md`](./evenements/evenements.md) (contenu, billetterie Eventbrite, mesure d'audience) | `/evenements`, `/evenements/<slug>` |
 | [`migrations/`](./migrations/) | [`observatoire-migrations.md`](./migrations/observatoire-migrations.md) (page unique, données, règles, journal des décisions) · [`la-traversee.md`](./migrations/la-traversee.md) (projet de récit interactif, non développé) · [`site-dedie-pistes.md`](./migrations/site-dedie-pistes.md) · [`schema-directus-propose.md`](./migrations/schema-directus-propose.md) | `/migrations` (référencée depuis le 16/12/2026 ; portraits en noindex) |
 | [`dons/`](./dons/) | [`donation-system.md`](./dons/donation-system.md) | `/don` |
 | [`dashboard/`](./dashboard/) | [`dashboard-projets.md`](./dashboard/dashboard-projets.md) | `/observatoire/*` (chantier) |

@@ -9,6 +9,7 @@ import migrationsEvents from '~~/app/assets/data/migrations/evenements.json';
 import migrationsPortraits from '~~/app/assets/data/migrations/portraits-index.json';
 import type { MigrationsPortraitCard } from '~~/types/migrations';
 import migrationsSnapshot from '~~/app/assets/data/migrations/snapshot.json';
+import { SITE_EVENTS } from '#shared/events';
 
 export default defineSitemapEventHandler(async () => {
   const urls: any[] = [];
@@ -36,6 +37,17 @@ export default defineSitemapEventHandler(async () => {
     }
   } catch (error) {
     reportServerError(error, 'sitemap/migrations');
+  }
+
+  // Module Événements : une page par événement (données locales, `shared/events.ts`).
+  for (const siteEvent of SITE_EVENTS) {
+    urls.push({
+      loc: `/evenements/${siteEvent.slug}`,
+      lastmod: siteEvent.publishedAt,
+      changefreq: 'daily',
+      priority: 0.8,
+      images: [{ loc: siteEvent.shareImage.src }],
+    });
   }
 
   // 0. Collectivités territoriales — référentiel géo réel (558 collectivités).

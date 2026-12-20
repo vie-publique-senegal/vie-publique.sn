@@ -353,6 +353,11 @@ export const buildLlmsSections = (siteUrl: string, stats: LlmsStats): string => 
 - [Chronologie des événements](${siteUrl}/migrations/evenements) : naufrages, secours en mer et pirogues sans nouvelles au départ du Sénégal, chacun avec ses sources
 - [Les visages du drame](${siteUrl}/migrations/visages) : base documentaire sur des personnes parties vers les Canaries et dont les proches sont sans nouvelles — une fiche par personne, publiée avec l'accord de la famille, avec la date du signalement et les sources ; un signalement n'est jamais présenté comme un décès
 
+## Événements
+
+- [Événements](${siteUrl}/evenements) : conférences et rencontres organisées par Vie Publique Sénégal (date, lieu, programme, inscription)
+- [Conférence de Dakar sur le drame migratoire](${siteUrl}/evenements/conference-dakar-2026) : « Construire des territoires de l'espoir », lundi 21 décembre 2026, UCAD 2 (Dakar) — trois panels et signature du Pacte de Dakar ; inscription gratuite
+
 ## Élections
 
 - [Élections au Sénégal](${siteUrl}/elections-senegal) : données électorales, législation et guides

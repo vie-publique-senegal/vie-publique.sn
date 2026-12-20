@@ -8,6 +8,7 @@ l'historique git (`git log --grep="^feat"`, Conventional Commits).
 
 ### Décembre 2026
 
+- **Événements** (`/evenements`) — une rubrique pour les événements organisés par Vie Publique, inaugurée avec la **Conférence de Dakar sur le drame migratoire** (`/evenements/conference-dakar-2026`, 21 décembre 2026, UCAD 2) : présentation, programme heure par heure, visuels des trois panels, inscription gratuite directement sur la page (billetterie Eventbrite), ajout à l'agenda et partage.
 - **Observatoire des migrations irrégulières** (`/migrations`) — un tableau de bord consacré à la migration irrégulière au Sénégal et à la route atlantique vers les îles Canaries : arrivées aux Canaries, décès et disparitions documentés, départs signalés du littoral sénégalais, carte interactive, chronologie des naufrages et des secours en mer, portraits de personnes signalées sans nouvelles, publiés avec l’accord des familles. Chaque chiffre est donné avec sa période et sa source (ministère espagnol de l'Intérieur, CILMI, OIM, Caminando Fronteras, Frontex), sans jamais additionner des sources entre elles ; une page « Sources et méthodologie » réunit les rapports, la méthode de lecture et un glossaire. Les pages de données et la rubrique « Les visages du drame » sont référencées par les moteurs de recherche : chaque fiche publiée peut être retrouvée par une recherche sur le nom de la personne, avec un lien pour demander une correction ou un retrait.
 
 ### Novembre 2026

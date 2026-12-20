@@ -76,6 +76,8 @@ const securityConfig =
               'https://*.ingest.de.sentry.io',
               // Cloudflare Web Analytics (beacon injecté par le proxy Cloudflare)
               'https://cloudflareinsights.com',
+              // Billetterie Eventbrite intégrée (module Événements)
+              'https://www.eventbrite.com',
               // API RAG appelée en direct par le navigateur (banc d'essai chat)
               ...(ragApiOrigin ? [ragApiOrigin] : []),
             ],
@@ -96,6 +98,8 @@ const securityConfig =
               'https://scripts.clarity.ms',
               // Cloudflare Web Analytics (beacon injecté par le proxy Cloudflare)
               'https://static.cloudflareinsights.com',
+              // Billetterie Eventbrite intégrée (module Événements, EventbriteCheckout.vue)
+              'https://www.eventbrite.com',
             ],
             'script-src-attr': ["'unsafe-inline'", "'unsafe-hashes'"],
             'style-src': [
@@ -137,6 +141,10 @@ const securityConfig =
               'https://syndication.twitter.com',
               'https://cms.vie-publique.sn',
               'https://docs.google.com',
+              // Billetterie Eventbrite intégrée (module Événements) : le formulaire est un
+              // cadre servi par eventbrite.com (domaines nationaux compris)
+              'https://www.eventbrite.com',
+              'https://*.eventbrite.com',
             ],
             'base-uri': ["'self'"],
             'form-action': ["'self'"],
