@@ -74,7 +74,8 @@ L'en-tête, le pied de page et la navigation mobile vivent dans les **layouts** 
 
 > **Doc de référence, à lire en entier avant toute modification de la section :**
 > `docs/modules/migrations/observatoire-migrations.md` (état, fichiers, mise à jour des données,
-> règles de lecture, décisions prises, reste à faire). **La tenir à jour dans le même commit**
+> règles de lecture, décisions prises). Reste à faire et sujets à ouvrir :
+> `docs/modules/migrations/todo-feuille-de-route.md`. **Les tenir à jour dans le même commit**
 > que tout changement de règle, de structure ou de périmètre.
 
 Règles qui ne se devinent pas dans le code :

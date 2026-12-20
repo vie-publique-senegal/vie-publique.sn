@@ -828,9 +828,6 @@ useHead({
       </p>
     </DevOnly>
 
-    <!-- Annonce en cours (conférence) : une ligne, éteinte seule à son échéance -->
-    <MigrationsConferenceStrip />
-
     <!-- ══ 01 · Ouverture : bandeau bleu océan, pleine largeur ══ -->
     <section id="vue-ensemble" class="obs-hero" aria-labelledby="vue-ensemble-titre">
       <div class="obs-dark obs-hero-band">
@@ -970,6 +967,25 @@ useHead({
           </div>
 
           <ul class="obs-hero-stats" aria-live="polite">
+            <!-- Bilan humain en premier (20/12/2026), même présentation que les deux autres. -->
+            <li>
+              <a href="#bilan-humain" class="obs-hero-stat">
+                <span class="obs-hero-num obs-num">
+                  {{ headline.toll ? formatNumber(headline.toll.value) : '—' }}
+                </span>
+                <span class="min-w-0">
+                  <span class="obs-hero-label">Décès et disparitions documentés</span>
+                  <template v-if="headline.toll">
+                    <span class="obs-hero-when">{{ headline.toll.periodeCourte }}</span>
+                    <span class="obs-hero-meta">Route atlantique</span>
+                    <span class="obs-hero-meta">{{ headline.toll.source }}</span>
+                  </template>
+                  <span v-else class="obs-hero-meta"
+                    >Aucun bilan publié pour {{ headline.year }}</span
+                  >
+                </span>
+              </a>
+            </li>
             <li v-if="headline.arrivals">
               <a href="#arrivees" class="obs-hero-stat">
                 <span class="obs-hero-num obs-num">{{
@@ -990,24 +1006,6 @@ useHead({
               </a>
             </li>
             <li>
-              <a href="#bilan-humain" class="obs-hero-stat">
-                <span class="obs-hero-num obs-num">
-                  {{ headline.toll ? formatNumber(headline.toll.value) : '—' }}
-                </span>
-                <span class="min-w-0">
-                  <span class="obs-hero-label">Décès et disparitions documentés</span>
-                  <template v-if="headline.toll">
-                    <span class="obs-hero-when">{{ headline.toll.periodeCourte }}</span>
-                    <span class="obs-hero-meta">Route atlantique</span>
-                    <span class="obs-hero-meta">{{ headline.toll.source }}</span>
-                  </template>
-                  <span v-else class="obs-hero-meta"
-                    >Aucun bilan publié pour {{ headline.year }}</span
-                  >
-                </span>
-              </a>
-            </li>
-            <li>
               <a href="#arrivees" class="obs-hero-stat">
                 <span class="obs-hero-num obs-num">
                   {{ headline.change ? signedPct(headline.change.pct) : '—' }}
@@ -1017,7 +1015,7 @@ useHead({
                   <span :class="headline.change ? 'obs-hero-when' : 'obs-hero-meta'">
                     {{ headline.change ? headlineBasis : headline.changeMissing }}
                   </span>
-                  <!-- Même périmètre et même source que le premier chiffre : dits, pas sous-entendus -->
+                  <!-- Même périmètre et même source que le chiffre des arrivées : dits, pas sous-entendus -->
                   <template v-if="headline.change && headline.arrivals">
                     <span class="obs-hero-meta">Arrivées aux Canaries, toutes nationalités</span>
                     <span class="obs-hero-meta">{{ headline.arrivals.source }}</span>
@@ -1046,6 +1044,7 @@ useHead({
           numero="02"
           kicker="Arrivées"
           title="Les arrivées aux Canaries"
+          :photo="photos['arrivees']"
           lead="Les autorités espagnoles recensent les personnes arrivées par voie maritime aux Canaries, toutes nationalités confondues."
         >
           <!-- Première ligne : les années complètes, sur toute la largeur -->
@@ -1173,20 +1172,21 @@ useHead({
 
             <dl v-if="monthlyFocus" class="obs-synth obs-dark mt-6">
               <div class="obs-synth-cell">
-                <dt>
-                  {{ cap(monthNames(monthlyFocus.topTwo.months)) }} {{ monthlyFocus.year }} : part
-                  des arrivées {{ monthlySpan }}
-                </dt>
+                <dt>{{ cap(monthNames(monthlyFocus.topTwo.months)) }} {{ monthlyFocus.year }}</dt>
                 <dd class="obs-num">{{ share1(monthlyFocus.topTwo.pct) }}</dd>
               </div>
               <div class="obs-synth-cell">
                 <dt>
-                  {{ cap(monthNames(monthlyFocus.peak.months)) }} {{ monthlyFocus.year }}, à lui
-                  seul
+                  {{ cap(monthNames(monthlyFocus.peak.months)) }} {{ monthlyFocus.year }} seul
                 </dt>
                 <dd class="obs-num">{{ share1(monthlyFocus.peak.pct) }}</dd>
               </div>
             </dl>
+            <!-- La base du pourcentage est dite une fois, sous les cartes : écrite dans chaque
+                 carte, elle en faisait varier la hauteur et décalait les chiffres. -->
+            <p v-if="monthlyFocus" class="obs-t3 mt-2 text-[13px]">
+              Part des arrivées {{ monthlySpan }}.
+            </p>
 
             <MigrationsFigure
               id="fig-arrivees-mensuelles"
@@ -1391,7 +1391,7 @@ useHead({
           </div>
         </MigrationsSection>
 
-        <!-- ══ 03 · Bilan humain : un chiffre, une image, puis le détail ══ -->
+        <!-- ══ 03 · Bilan humain : un chiffre posé sur une image, puis le détail ══ -->
         <MigrationsSection
           id="bilan-humain"
           numero="03"
@@ -1425,7 +1425,7 @@ useHead({
               v-if="photos['bilan-humain']"
               :photo="photos['bilan-humain']"
               ratio="4/3"
-              sizes="(min-width: 1024px) 34rem, 100vw"
+              sizes="(min-width: 1280px) 76rem, 100vw"
               class="obs-sequence-photo"
               fold
             />
@@ -2619,7 +2619,9 @@ useHead({
 }
 
 .theme-migrations .obs-synth-cell {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
   padding: 1.15rem 1.15rem 1.25rem;
   border-radius: 6px;
   background: var(--obs-navy);
@@ -2631,8 +2633,11 @@ useHead({
   line-height: 1.35;
 }
 
+/* Le chiffre se cale en bas de la carte : aligné d'une carte à l'autre, même si un
+   libellé passe sur deux lignes. */
 .theme-migrations .obs-synth dd {
-  margin-top: 0.45rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
   color: var(--obs-ink);
   font-size: clamp(1.75rem, 8.4vw, 2.6rem);
   font-weight: 600;
@@ -3012,19 +3017,53 @@ html.obs-presenting #fig-operations.is-presented .obs-figure-foot {
   padding: 2.25rem 1.25rem;
 }
 
-/* Bilan humain : chiffre et texte sur bleu océan, photographie à côté. */
+/* Bilan humain : chiffre et texte posés sur la photographie, sous un voile bleu nuit
+   (dégradé simple, jamais de masque). Téléphone : l'image se voit en haut, le texte en bas.
+   Ordinateur : le texte à gauche, l'image se découvre vers la droite. */
 .theme-migrations .obs-sequence {
+  position: relative;
   display: grid;
   overflow: hidden;
 }
 
+.theme-migrations .obs-sequence .obs-sequence-photo.obs-photo,
 .theme-migrations .obs-sequence-photo .obs-photo-frame {
-  aspect-ratio: 16 / 9 !important;
+  position: absolute;
+  inset: 0;
 }
 
-.theme-migrations .obs-sequence-photo figcaption {
-  margin: 0;
-  padding: 0.5rem 1.25rem 0.75rem;
+.theme-migrations .obs-sequence-photo .obs-photo-frame {
+  aspect-ratio: auto !important;
+}
+
+/* Téléphone : l'image n'occupe que le haut du bloc, cadrée sur son sujet. */
+@media (max-width: 1023px) {
+  .theme-migrations .obs-sequence.has-photo .obs-sequence-photo.obs-photo {
+    bottom: auto;
+    height: 15rem;
+  }
+
+  .theme-migrations .obs-sequence.has-photo .obs-photo-frame img {
+    object-position: 50% 100%;
+  }
+}
+
+.theme-migrations .obs-sequence.has-photo .obs-sequence-text {
+  position: relative;
+  z-index: 1;
+  padding-top: 11.5rem;
+  background: linear-gradient(
+    to top,
+    rgb(7 29 43 / 1) 0%,
+    rgb(7 29 43 / 1) 56%,
+    rgb(7 29 43 / 0.82) 66%,
+    rgb(7 29 43 / 0) 100%
+  );
+  pointer-events: none;
+}
+
+.theme-migrations .obs-sequence.has-photo .obs-sequence-text a {
+  pointer-events: auto;
 }
 
 /* Période et statut du bilan, au-dessus du grand chiffre. */
@@ -3059,32 +3098,21 @@ html.obs-presenting #fig-operations.is-presented .obs-figure-foot {
 
 @media (min-width: 1024px) {
   .theme-migrations .obs-sequence.has-photo {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    align-items: stretch;
+    min-height: 27rem;
   }
 
-  .theme-migrations .obs-sequence-text {
-    align-self: center;
-  }
-
-  .theme-migrations .obs-sequence-photo {
-    position: relative;
-    min-height: 26rem;
-  }
-
-  .theme-migrations .obs-sequence-photo .obs-photo-frame {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto !important;
-  }
-
-  /* Le crédit se lit sur l'image, en bas. */
-  .theme-migrations .obs-sequence-photo figcaption {
-    position: absolute;
-    inset: auto 0 0;
-    padding: 2rem 1rem 0.6rem;
-    background: linear-gradient(transparent, rgb(7 29 43 / 0.82));
-    color: #c9d8de;
+  .theme-migrations .obs-sequence.has-photo .obs-sequence-text {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem 42% 3rem 3rem;
+    background: linear-gradient(
+      to right,
+      rgb(7 29 43 / 0.96) 0%,
+      rgb(7 29 43 / 0.88) 42%,
+      rgb(7 29 43 / 0) 78%
+    );
   }
 }
 

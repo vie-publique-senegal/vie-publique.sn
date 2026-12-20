@@ -29,7 +29,8 @@
 > Briefs d'origine (non versionnés) : V1, V2, V2.1, V2.2, V2.3 — chaque brief remplace les règles
 > visuelles et de structure du précédent, **jamais** ses règles de lecture des données.
 >
-> Docs liés : [pistes pour le futur site dédié et chantiers P2](./site-dedie-pistes.md) ·
+> Docs liés : [**feuille de route** (ce qui reste à faire)](./todo-feuille-de-route.md) ·
+> [pistes pour le futur site dédié et chantiers P2](./site-dedie-pistes.md) ·
 > [schéma Directus proposé (événements, portraits)](./schema-directus-propose.md) ·
 > [La Traversée, projet de récit interactif (non développé)](./la-traversee.md).
 
@@ -1170,6 +1171,7 @@ licence et lien vers la page d'origine affichés sous chaque image :
 | Emplacement | Fichier (`public/migrations-media/…`) | Sujet | Auteur, licence |
 | --- | --- | --- | --- |
 | `photos.json` → `bilan-humain` | `photos/lompoul-pirogues-ocean.jpg` | Pirogues face à l'Atlantique, Lompoul, 2019 | Kateryna Serdiuk, CC BY-SA 4.0 |
+| `photos.json` → `arrivees` (provisoire, bandeau de la section 02) | `photos/kayar-vue-aerienne.jpg` | La plage et le quai de pêche de Kayar, 2024 — même image que `chronologie`, à remplacer par une photo d'arrivée aux Canaries | Ibrahima khalilpro diop, CC BY-SA 4.0 |
 | `photos.json` → `profils` | `photos/kayar-pirogues-mouillage.jpg` | Pirogues au mouillage devant Kayar, 2022 | Sahm.diop, CC BY-SA 4.0 |
 | `photos.json` → `visages` (tant qu'aucun portrait n'est publié) | `photos/saint-louis-guet-ndar.jpg` | Guet Ndar, Saint-Louis, 2022 | Ibfal, CC BY-SA 4.0 |
 | `photos.json` → `chronologie` (`/migrations/evenements`) | `photos/kayar-vue-aerienne.jpg` | Plage et quai de pêche de Kayar, 2024 | Ibrahima khalilpro diop, CC BY-SA 4.0 |
@@ -1314,6 +1316,9 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 20/12/2026 | Présentation du bilan humain **validée** par la rédaction ; graphique des parts par route (`fig-bilan-humain-routes`) **retiré** ; sélecteur de période (5 ans · 10 ans · tout) et colonnes lisibles sur séries longues, **sans** intégrer les valeurs anciennes | Le graphique des parts redisait les colonnes empilées ; séries historiques (1994, 2018, 2014 →) en consolidation dans le classeur |
 | 20/12/2026 | **Séries historiques intégrées** : arrivées 1994–2025 (+ 2026 provisoire), Caminando Fronteras 2018–2026, OIM / MMP 2014–2026 ; 13 références au catalogue. Historique complet des arrivées en **courbe**, années marquantes désignées par une règle mécanique ; ouverture sur 10 ans ; chiffres clés limités à l'année en cours + trois années complètes | Classeur de référence consolidé et vérifié par la rédaction. 33 colonnes ne se lisent pas ; une règle évite de choisir les années « marquantes » à la main ; 33 boutons d'année n'ont pas leur place dans l'ouverture |
 | 20/12/2026 | Séries historiques **validées** ; valeurs CF 2020, CF 2022, OIM 2017 et OIM 2026 confirmées sur les sources primaires. Ajustements : titre « depuis 1994 », sélecteur court sur téléphone, axe gradué quand les valeurs sont masquées, colonnes strictement proportionnelles, notes visibles allégées (détail dans « Méthode »), présentation sans défilement en 16:9 | Retours de la rédaction après essai en local |
+| 20/12/2026 | Ligne d'annonce de la conférence retirée du tableau de bord (`ConferenceStrip.vue` supprimé) ; la bannière de l'accueil (`campaign.config.ts`) n'est pas touchée. Cartes « mois par mois » : libellés raccourcis (« Octobre et novembre 2026 », « Novembre 2026 seul »), base du pourcentage dite une fois sous les cartes, chiffres calés en bas de carte | Demande de la rédaction ; un libellé long faisait varier la hauteur des cartes et décalait les pourcentages |
+| 20/12/2026 | Feuille de route unique (`todo-feuille-de-route.md`) à la place de la liste « Avant publication » ; trois sujets à ouvrir y sont cadrés (suites de la conférence, accords et politiques publiques, rapatriements et retours) | Tâches closes et ouvertes mêlées, pas de priorités, sujets absents de toute documentation |
+| 20/12/2026 | **Bilan humain mis en avant, images en coupure de section.** (1) Chiffres clés : « Décès et disparitions » passe en premier, **sans fond propre** (carte sable essayée puis retirée : elle cassait l'unité de la ligne) — même chiffre, même source, même période. (2) Section 03 : le chiffre est posé **sur** la photographie, sous un voile bleu nuit (plus de photo à côté ou dessous) ; crédit en haut à droite. (3) `Section.vue` accepte une `photo` : l'en-tête devient un bandeau, numéro et titre sur l'image ; appliqué à la section 02 (emplacement `arrivees` de `photos.json`). Voiles en dégradé simple, jamais de masque. Pas de rouge : écarté (lisibilité sur bleu nuit, ton sensationnel) | Rédaction : l'indicateur arrivait trop bas ; la page devenait une suite de graphiques sans coupure visuelle entre les sections 02 et 03 ; garder des images plutôt que les retirer |
 
 ## Bandeau « Les visages du drame », après les chiffres clés (validé le 16/12/2026)
 
@@ -2030,80 +2035,13 @@ indisponible » au lieu de la page 404 (constat général, non corrigé ici : ho
 iiag.online (403), articles d'APA, du Monde, d'AP et du Figaro (accès refusé) — leurs chiffres
 ne sont pas repris ; PDF de l'OIM et du ministère espagnol de l'Intérieur (403).
 
-## Avant publication
+## Reste à faire
 
-**Levée du `noindex` et de l'exclusion du sitemap — liste de contrôle**
+La liste « Avant publication » a été remplacée le 20/12/2026 par la **feuille de route** de la
+section : [`todo-feuille-de-route.md`](./todo-feuille-de-route.md) (tâches ouvertes, données à
+confirmer, sujets à ouvrir). Ce qui est fait se lit dans le journal des décisions ci-dessus.
 
-- [x] Rédaction : sept événements passés en `publie` le 13/12/2026.
-- [ ] Rédaction : textes de méthode et dossiers validés.
-- [ ] Partenaire : premier lot importé et `attribution.active` à `true` depuis le 13/12/2026 ;
-      accord écrit d'Ayoba Faye sur la mention et sur chaque fiche **à consigner hors dépôt**.
-- [x] Familles : autorisations confirmées en bloc par Ayoba Faye pour le lot publié
-      (communiqué le 16/12/2026, voir « État des autorisations »). Pas de justificatif
-      individuel dans le dépôt. Fiche de mineur : validation propre (`validation_mineur`).
-- [ ] Photos : droits et crédits de chaque image (voir « Photos attendues ») — en particulier
-      les deux photos de presse des événements, et les portraits portant un filigrane tiers.
-- [ ] Carte : tracé Maroc / Sahara occidental validé ; localités « probables » confirmées avec
-      l'OIM (Thialane, Bakous, Diamniadio du Saloum) ou laissées en pointillé.
-- [ ] Chiffres : date d'arrêté du CCADM confirmée, rapport du CILMI obtenu.
-- [ ] Bulletin OIM juin – juillet 2026 : graphie « Wandié » (libellé presque illisible sur la
-      carte 1) et localité confirmées avec l'OIM avant tout placement ; Ziguinchor = ville
-      (et non région) à confirmer ; décision de la rédaction sur l'affichage éventuel des
-      compléments (incidents, haute mer, recrutements).
-- [ ] **Chantier : enrichir les fiches à partir du texte des publications du journaliste**
-      (noté le 19/12/2026, à la demande de la rédaction). Ses publications contiennent bien
-      plus que le fichier de relecture : localité d'origine, date et lieu de départ, âge,
-      circonstances, proches partis ensemble, éléments retrouvés. Méthode déjà en place pour
-      six fiches : la rédaction transmet le texte ; chaque valeur est saisie hors dépôt dans
-      `complements-redaction.csv` (une ligne par fiche, **avec l'origine de la valeur**), lu
-      par `construire-lot-2.ts`, puis `npm run migrations:portraits`. Règles : (1) seulement
-      ce que le texte dit — une date sans année prend l'année de la publication (décision de
-      la rédaction), et c'est consigné dans la colonne `origine` ; (2) champs affichés
-      aujourd'hui : âge, localité, date et lieu de départ ; (3) à décider avant d'aller plus
-      loin : citer le texte du journaliste comme récit (jamais un récit rédigé par nous),
-      nommer un proche ou un compagnon de voyage (tiers : accord propre), mentionner un
-      élément retrouvé (ex. une pièce d'identité) sans en tirer de conclusion sur la
-      situation de la personne ; (4) jamais rien sur un enfant mentionné dans une publication.
-      Reste à faire : passer en revue les 43 fiches publiées, publication par publication
-      (les textes ne peuvent plus être lus automatiquement sur X : à fournir par la rédaction
-      ou le journaliste, idéalement en un seul export).
-- [ ] Portraits, reste du fichier du journaliste partenaire (9 fiches en attente, hors dépôt,
-      `lot-portraits-en-attente-2026-12-18.csv`) : (1) 7 « retrait à vérifier », examinées
-      par la rédaction — publier ou écarter fiche par fiche ; (2) 1 homonyme sans
-      photographie — à publier dès qu'un élément public le distingue (âge, localité, photo) ;
-      (3) 1 fiche de mineur sans nom relevé — non publiable en l'état. Puis : photographies
-      des 2 fiches publiées sans image, âges manquants, si le journaliste les fournit.
-- [x] Séries historiques — **valeurs confirmées par la rédaction sur les sources primaires le
-      20/12/2026, à ne pas modifier** : Caminando Fronteras 2022 = 1 784 sur la route des
-      Canaries ; Caminando Fronteras 2020 = 1 851 (1 784 disparitions + 67 décès confirmés —
-      le 1 784 commun aux deux années est une coïncidence vérifiée) ; OIM 2017 = 1 ; OIM
-      2026 = 522 de janvier à septembre (rapport T3, p. 15, `OIM-MMP-Q3`). Années annotées
-      sur la courbe (règle mécanique) et ouverture sur 10 ans : validées.
-- [ ] Séries historiques : les **13 références nouvelles** ne sont pas archivées par nos soins
-      (`recupere: false`, lien seul, pas de couverture) — les télécharger et passer `recupere`
-      à `true`, ou les laisser ainsi ; leurs adresses ne sont pas contrôlées par script.
-- [ ] Lien du rapport OIM T3 2026 (`OIM-MMP-Q3`, `dtm.iom.int/dtm_download_track/108176#page=15`,
-      nettoyé dans le classeur le 20/12/2026) : contenu confirmé par la rédaction (522, p. 15).
-      Le serveur de l'OIM répond 403 aux clients automatisés : accessibilité directe du lien
-      à recontrôler à la main avant publication ; s'il casse, le remplacer par l'adresse de la
-      page du rapport sur `dtm.iom.int/reports/…`, plus stable.
-- [ ] Interceptions : revérifier l'accès à `cilmi.gouv.sn` (inaccessible le 16/12/2026) et
-      obtenir le rapport complet. Classeur de référence actualisé par la rédaction le
-      16/12/2026 (CIL24, CIL25, MINT26, deux sous-ensembles).
-- [ ] Essais sur de vrais téléphones (iPhone, Android), navigateurs intégrés (WhatsApp,
-      Facebook), lecteur d'écran, projecteur de la salle.
-- [x] `MIGRATIONS_INDEXABLE` à `true` le 16/12/2026 : tableau de bord, Ressources, chronologie
-      et fiches d'événement indexables ; annuaire et fiches de portrait en `noindex, follow`.
-- [x] `sitemap.exclude` (`nuxt.config.ts`) réduit à `/migrations/visages` et
-      `/migrations/visages/**` ; entrées datées poussées par la source dynamique.
-- [x] Rédaction (16/12/2026) : annuaire et fiches de portrait référencés, noms complets
-      conservés sur le tableau de bord et l'annuaire (base documentaire publique).
-- [ ] Frontex : décision « à confirmer » sur octobre 2026 réexaminée avec le dernier fichier
-      (`frontexStatutsMensuels`), et levée si la valeur est corrigée.
-- [x] JSON-LD (`Dataset`, `DataCatalog`, `CollectionPage`, `BreadcrumbList`, avec `key`),
-      `buildLlmsSections()`, puce `CHANGELOG.md` : faits le 16/12/2026.
-- [ ] Image de partage à refaire si l'ouverture a changé (elle date du 13/12/2026).
-- [ ] Vérifier le HTML de production (`curl -A facebookexternalhit`), un seul `<h1>`, canonical.
-- [ ] Entrées vers la page : carte d'accueil (`app/pages/index.vue`), liens depuis les articles.
-      **Au 16/12/2026, seul `/dashboard` (page interne en `noindex`) pointe vers l'Observatoire :**
-      **aucune page indexable du site n'y mène.** C'est le premier frein à son référencement.
+Valeurs historiques **confirmées sur les sources primaires le 20/12/2026, à ne pas modifier** :
+Caminando Fronteras 2022 = 1 784 sur la route des Canaries ; Caminando Fronteras 2020 = 1 851
+(1 784 disparitions + 67 décès confirmés — le 1 784 commun aux deux années est une coïncidence
+vérifiée) ; OIM 2017 = 1 ; OIM 2026 = 522 de janvier à septembre (rapport T3, p. 15).
