@@ -179,6 +179,33 @@ function build(): MigrationsSnapshot {
     profils: b.profils,
   }));
 
+  // Arrivées mensuelles : les CUMULS officiels de fin de mois sont repris tels quels, avec le
+  // bulletin où chacun a été relevé. Les valeurs mensuelles sont des différences, calculées
+  // par le modèle. Un mois sans cumul n'a pas de ligne (jamais zéro).
+  const am = raw.arriveesMensuelles;
+  const arriveesMensuelles = am
+    ? {
+        indicateur: am.indicateur as string,
+        segment: am.segment as string,
+        unite: am.unite as string,
+        perimetre: am.perimetre as string,
+        repere: am.repere as string,
+        methode: am.methode as string,
+        controleLe: am.controleLe as string,
+        cumuls: (am.annees as number[]).flatMap((annee, index) =>
+          (am.cumuls as [number, ...(number | string | null)[]][]).flatMap((row) => {
+            const mois = row[0];
+            const cumul = row[1 + index] as number | null;
+            if (cumul === null || cumul === undefined) return [];
+            // Le cumul de décembre est le bilan annuel, quand l'année en a un.
+            const idSource: string =
+              (mois === 12 && am.sourcesAnnuelles?.[annee]) || am.sources[annee];
+            return [{ annee, mois, cumul, idSource, url: row[row.length - 1] as string }];
+          }),
+        ),
+      }
+    : undefined;
+
   const fx = raw.complementFrontex;
   return {
     dateConsolidation: raw.dateConsolidation,
@@ -199,6 +226,7 @@ function build(): MigrationsSnapshot {
     },
     cartesOIM,
     complementsOIM,
+    ...(arriveesMensuelles && { arriveesMensuelles }),
     sigles: editorial.sigles,
   };
 }

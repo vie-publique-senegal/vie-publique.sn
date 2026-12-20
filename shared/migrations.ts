@@ -13,6 +13,8 @@ import type {
   MigrationsHeadlineFigure,
   MigrationsLibrary,
   MigrationsModel,
+  MigrationsMonthlyArrivals,
+  MigrationsMonthlyShare,
   MigrationsObservation,
   MigrationsOperationYear,
   MigrationsOperations,
@@ -230,6 +232,101 @@ function buildArrivals(observations: MigrationsObservation[]): MigrationsArrival
           }
         : null,
   };
+}
+
+/** « 1er janv.–30 nov. » → 11 (mois de fin de la plage), ou `null`. */
+function rangeEndMonth(range: string): number | null {
+  const end = expandMonths(range).split('–')[1]?.trim().split(' ').at(-1);
+  const index = end ? MONTH_NAMES.indexOf(end.toLowerCase()) : -1;
+  return index < 0 ? null : index + 1;
+}
+
+/**
+ * Arrivées mensuelles aux Canaries, toutes nationalités : chaque valeur est la différence
+ * entre deux cumuls officiels de fin de mois successifs (janvier = son propre cumul).
+ * Un mois sans cumul reste `null` : jamais zéro, jamais interpolé. Série distincte des
+ * détections mensuelles de Frontex (ressortissants sénégalais) : jamais rapprochées.
+ */
+export function buildMonthlyArrivals(
+  snapshot: MigrationsSnapshot,
+): MigrationsMonthlyArrivals | null {
+  const series = snapshot.arriveesMensuelles;
+  if (!series?.cumuls.length) return null;
+
+  const years = [...new Set(series.cumuls.map((c) => c.annee))]
+    .sort((a, b) => a - b)
+    .map((year) => {
+      const byMonth = new Map(
+        series.cumuls.filter((c) => c.annee === year).map((c) => [c.mois, c.cumul]),
+      );
+      const months: (number | null)[] = [];
+      let published = 0;
+      for (let m = 1; m <= 12; m += 1) {
+        const cumul = byMonth.get(m);
+        const previous = m === 1 ? 0 : byMonth.get(m - 1);
+        // Sans le cumul du mois précédent, aucune différence n'est calculable.
+        const value = cumul === undefined || previous === undefined ? null : cumul - previous;
+        months.push(value);
+        if (value !== null && published === m - 1) published = m;
+      }
+      return { year, months, published, total: byMonth.get(published) ?? 0 };
+    });
+
+  const last = years.at(-1)!;
+  const ranked = last.months
+    .map((value, month) => ({ value, month }))
+    .filter((m): m is { value: number; month: number } => m.value !== null)
+    .sort((a, b) => b.value - a.value);
+  const share = (items: { value: number; month: number }[]): MigrationsMonthlyShare => {
+    const value = sum(items.map((i) => i.value));
+    return {
+      months: items.map((i) => i.month).sort((a, b) => a - b),
+      value,
+      pct: (value / last.total) * 100,
+    };
+  };
+
+  return {
+    years,
+    max: Math.max(...years.flatMap((y) => y.months.map((v) => v ?? 0)), 1),
+    concentration:
+      ranked.length >= 3 && last.total > 0
+        ? {
+            year: last.year,
+            published: last.published,
+            total: last.total,
+            peak: share(ranked.slice(0, 1)),
+            topTwo: share(ranked.slice(0, 2)),
+          }
+        : null,
+  };
+}
+
+/** Lignes du tableau et du CSV : une par mois publié, avec le lien de son bulletin. */
+export function monthlyArrivalRows(snapshot: MigrationsSnapshot): MigrationsDataRow[] {
+  const series = snapshot.arriveesMensuelles;
+  const model = buildMonthlyArrivals(snapshot);
+  if (!series || !model) return [];
+  return model.years.flatMap((y) =>
+    y.months.flatMap((valeur, index) => {
+      const cumul = series.cumuls.find((c) => c.annee === y.year && c.mois === index + 1);
+      if (valeur === null || !cumul) return [];
+      return [
+        {
+          indicateur: `${series.indicateur} · mois`,
+          segment: series.segment,
+          periode: `${MONTH_NAMES[index]![0]!.toUpperCase()}${MONTH_NAMES[index]!.slice(1)} ${y.year}`,
+          valeur,
+          unite: series.unite,
+          perimetre: series.perimetre,
+          idSource: cumul.idSource,
+          repere: `${series.repere} · cumul au mois : ${cumul.cumul}`,
+          statut: 'Calculé par différence entre deux cumuls officiels successifs · provisoire',
+          url: cumul.url,
+        },
+      ];
+    }),
+  );
 }
 
 function buildSenegalese(snapshot: MigrationsSnapshot): MigrationsSenegaleseYear[] {
@@ -784,6 +881,7 @@ export function buildMigrationsModel(snapshot: MigrationsSnapshot): MigrationsMo
   return {
     dateConsolidation: snapshot.dateConsolidation,
     arrivals,
+    monthlyArrivals: buildMonthlyArrivals(snapshot),
     senegalese: buildSenegalese(snapshot),
     toll,
     departures,
@@ -902,7 +1000,7 @@ export function toCsv(
       source?.publication ?? '',
       row.repere,
       row.statut,
-      source?.url ?? '',
+      row.url ?? source?.url ?? '',
       dateConsolidation,
     ]
       .map(csvCell)
@@ -1022,6 +1120,7 @@ export function validateMigrationsSnapshot(snapshot: MigrationsSnapshot): string
   }
 
   errors.push(...validateOimComplements(snapshot, ids));
+  errors.push(...validateMonthlyArrivals(snapshot, ids));
 
   // Cartes OIM : les lieux VENTILENT le total du bulletin, ils doivent le retrouver.
   for (const period of snapshot.cartesOIM.periodes) {
@@ -1057,6 +1156,58 @@ export function validateMigrationsSnapshot(snapshot: MigrationsSnapshot): string
     }
   }
 
+  return errors;
+}
+
+/**
+ * Arrivées mensuelles : les cumuls de fin de mois doivent se suivre sans trou depuis
+ * janvier, ne jamais décroître (une arrivée mensuelle négative trahit une erreur de saisie)
+ * et RETROUVER les chiffres déjà publiés de la même source : le bilan annuel (décembre) et
+ * le cumul à date (« 1er janv.–30 nov. »). Un écart refuse l'import.
+ */
+export function validateMonthlyArrivals(snapshot: MigrationsSnapshot, ids: Set<string>): string[] {
+  const series = snapshot.arriveesMensuelles;
+  if (!series) return [];
+  const errors: string[] = [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(series.controleLe)) {
+    errors.push('Arrivées mensuelles : date de contrôle invalide');
+  }
+  const byYear = new Map<number, Map<number, number>>();
+  for (const c of series.cumuls) {
+    const where = `Arrivées mensuelles ${c.annee}-${String(c.mois).padStart(2, '0')}`;
+    if (!ids.has(c.idSource)) errors.push(`${where} : source inconnue « ${c.idSource} »`);
+    if (!/^https:\/\//.test(c.url)) errors.push(`${where} : lien du bulletin absent`);
+    if (!Number.isInteger(c.mois) || c.mois < 1 || c.mois > 12)
+      errors.push(`${where} : mois invalide`);
+    if (!Number.isInteger(c.cumul) || c.cumul < 0) errors.push(`${where} : cumul invalide`);
+    if (!byYear.has(c.annee)) byYear.set(c.annee, new Map());
+    if (byYear.get(c.annee)!.has(c.mois)) errors.push(`${where} : mois en double`);
+    byYear.get(c.annee)!.set(c.mois, c.cumul);
+  }
+  for (const [year, months] of byYear) {
+    const last = Math.max(...months.keys());
+    for (let m = 1; m <= last; m += 1) {
+      if (!months.has(m)) errors.push(`Arrivées mensuelles ${year} : cumul manquant au mois ${m}`);
+      else if (m > 1 && months.has(m - 1) && months.get(m)! < months.get(m - 1)!) {
+        errors.push(`Arrivées mensuelles ${year} : le cumul décroît au mois ${m}`);
+      }
+    }
+  }
+  // Recoupement avec les observations de la même mesure (même périmètre, même unité).
+  for (const obs of snapshot.observations) {
+    if (obs.indicateur !== series.indicateur || obs.segment !== series.segment) continue;
+    if (obs.valeur === null) continue;
+    const fullYear = fullYearOf(obs.periode);
+    const split = splitRange(obs.periode);
+    const year = fullYear ?? split?.year;
+    const month = fullYear !== null ? 12 : split ? rangeEndMonth(split.range) : null;
+    const cumul = year && month ? byYear.get(year)?.get(month) : undefined;
+    if (cumul !== undefined && cumul !== obs.valeur) {
+      errors.push(
+        `Arrivées mensuelles ${year} : cumul ${cumul} au mois ${month} ≠ ${obs.valeur} publié (${obs.periode})`,
+      );
+    }
+  }
   return errors;
 }
 

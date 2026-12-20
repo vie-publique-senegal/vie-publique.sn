@@ -42,7 +42,7 @@
       "categorie": "Statistiques officielles",
       "nature": "Arrivées enregistrées en Espagne",
       "recupere": false,
-      "description": "Bulletin cumulé au 30 novembre 2026 : personnes et embarcations arrivées aux Canaries, comparées à la même période de 2025 (page 7).",
+      "description": "Bulletin cumulé au 30 novembre 2026 : personnes et embarcations arrivées aux Canaries, comparées à la même période de 2025 (page 7). Les arrivées mois par mois sont calculées par différence entre les bulletins cumulés de fin de mois de la même série.",
       "limites": "Données provisoires, à comparer seulement à date égale.",
       "publieLe": null,
       "tri": "2026-11",
@@ -418,6 +418,10 @@
         {
           "ancre": "fig-arrivees-a-date",
           "libelle": "Arrivées à date égale"
+        },
+        {
+          "ancre": "fig-arrivees-mensuelles",
+          "libelle": "Arrivées mois par mois"
         }
       ]
     },

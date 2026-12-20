@@ -151,6 +151,12 @@ Règles qui ne se devinent pas dans le code :
   plein écran et en présentation. Zoom **borné** (`MAX_ZOOM` : ×6 littoral, ×3 route) — ne pas le
   relever : un repère est un centre de localité. Aucun repère déplacé pour éviter un
   chevauchement ; pas de `<title>` dans le SVG (infobulle native) : `aria-label` + `<desc>`.
+- **Arrivées mois par mois (section 02, `#fig-arrivees-mensuelles`)** : la donnée brute est le
+  **cumul officiel de fin de mois** (`arriveesMensuelles`, avec le lien de chaque bulletin) ; la
+  valeur mensuelle est une différence **calculée** (`buildMonthlyArrivals`), les parts aussi.
+  Mois sans bulletin = « n. d. », jamais zéro, jamais interpolé. L'import refuse un cumul qui
+  décroît, un trou, ou un écart avec le bilan annuel / le cumul à date déjà publiés. Toutes
+  nationalités : **jamais rapprochée des détections Frontex ni du HCR**.
 - **Interceptions (section 04, `#fig-operations`)** : série annuelle `model.operations`
   (CILB + MINT26). Une valeur par année ; deux sources d'accord = une référence + une
   confirmation, en désaccord = import refusé. Jamais additionnées aux départs signalés, aux

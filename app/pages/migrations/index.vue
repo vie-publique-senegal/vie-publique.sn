@@ -7,6 +7,8 @@ import {
   frontexRows,
   latestPublishedProfile,
   latestTollPeriod,
+  MONTH_NAMES,
+  monthlyArrivalRows,
   monthSpanLabel,
   OPERATION_READING,
   observationToRow,
@@ -63,6 +65,7 @@ definePageMeta({ layout: 'migrations', colorMode: 'light' });
 const route = useRoute();
 const { snapshot, model } = useMigrationsData();
 const { arrivals, toll, departures, sexAge, operations, embarkation, frontex } = model;
+const monthly = model.monthlyArrivals;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -246,6 +249,25 @@ const arrivalsOngoing = (() => {
   return end ? { ...last, end } : null;
 })();
 const arrivalsCutoff = arrivalsOngoing ? cutoffLabel(arrivalsOngoing.end) : null;
+
+// Arrivées mois par mois (différences de cumuls officiels) : parts calculées, jamais saisies.
+const share1 = (pct: number) =>
+  `${pct.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+const monthNames = (months: number[]) => months.map((m) => MONTH_NAMES[m]).join(' et ');
+const monthlyRows = monthlyArrivalRows(snapshot);
+const monthlyFocus = monthly?.concentration ?? null;
+/** « de janvier à novembre 2026 » : la période que couvre le cumul de l'année en cours. */
+const monthlySpan = monthlyFocus
+  ? `de janvier à ${MONTH_NAMES[monthlyFocus.published - 1]} ${monthlyFocus.year}`
+  : '';
+const monthlyYears = monthly ? monthly.years.map((y) => y.year) : [];
+const monthlyPeriod = monthly
+  ? `${cap(MONTH_NAMES[0]!)} ${monthlyYears[0]} – ${MONTH_NAMES[monthly.years.at(-1)!.published - 1]} ${monthlyYears.at(-1)}`
+  : '';
+/** Mois de la dernière année sans bulletin : dits « non disponibles », jamais comptés zéro. */
+const monthlyMissing = monthly
+  ? monthly.years.at(-1)!.months.flatMap((v, m) => (v === null ? [MONTH_NAMES[m]!] : []))
+  : [];
 const arrivalsItems = [
   ...arrivals.years.map((y) => ({ label: String(y.year), value: y.value, hint: 'Année entière' })),
   ...(arrivalsOngoing
@@ -1004,6 +1026,81 @@ useHead({
                 <MigrationsBarRows :items="yearBars(arrivals.partial.boats)" />
               </MigrationsFigure>
             </div>
+          </div>
+
+          <!-- Troisième ligne : mois par mois, les deux années côte à côte -->
+          <div v-if="monthly && monthly.years.length >= 2" class="mt-16">
+            <h3 class="obs-block-title">
+              Mois par mois : {{ monthlyYears.at(-1) }} face à {{ monthlyYears.at(-2) }}
+            </h3>
+            <p class="obs-block-who">
+              Toutes nationalités confondues : cette série ne se compare pas aux détections de
+              ressortissants sénégalais présentées plus bas.
+            </p>
+
+            <dl v-if="monthlyFocus" class="obs-synth obs-dark mt-6">
+              <div class="obs-synth-cell">
+                <dt>
+                  {{ cap(monthNames(monthlyFocus.topTwo.months)) }} {{ monthlyFocus.year }} : part
+                  des arrivées {{ monthlySpan }}
+                </dt>
+                <dd class="obs-num">{{ share1(monthlyFocus.topTwo.pct) }}</dd>
+              </div>
+              <div class="obs-synth-cell">
+                <dt>
+                  {{ cap(monthNames(monthlyFocus.peak.months)) }} {{ monthlyFocus.year }}, à lui
+                  seul
+                </dt>
+                <dd class="obs-num">{{ share1(monthlyFocus.peak.pct) }}</dd>
+              </div>
+            </dl>
+
+            <MigrationsFigure
+              id="fig-arrivees-mensuelles"
+              class="mt-8"
+              method="evolutions"
+              title="Arrivées aux Canaries, mois par mois"
+              :subtitle="
+                monthlyFocus
+                  ? `${share1(monthlyFocus.topTwo.pct)} des arrivées recensées ${monthlySpan} se concentrent sur ${monthNames(monthlyFocus.topTwo.months)}`
+                  : undefined
+              "
+              icon="people"
+              :periode="monthlyPeriod"
+              unite="personnes"
+              :rows="monthlyRows"
+              csv-name="observatoire-migrations-arrivees-mensuelles"
+            >
+              <MigrationsMonthlyColumns
+                :years="monthly.years"
+                :max="monthly.max"
+                unit="personnes"
+              />
+              <template #method>
+                <p>
+                  Chaque valeur mensuelle est la différence entre deux cumuls officiels de fin de
+                  mois successifs, relevés page 7 des bulletins du ministère espagnol de
+                  l’Intérieur. Ces chiffres sont provisoires et peuvent inclure des révisions.
+                </p>
+                <p v-if="monthlyFocus">
+                  Parts calculées sur le cumul {{ monthlySpan }} :
+                  <span class="obs-num">
+                    {{ formatNumber(monthlyFocus.topTwo.value) }} ÷
+                    {{ formatNumber(monthlyFocus.total) }}
+                  </span>
+                  = {{ share1(monthlyFocus.topTwo.pct) }} ;
+                  <span class="obs-num">
+                    {{ formatNumber(monthlyFocus.peak.value) }} ÷
+                    {{ formatNumber(monthlyFocus.total) }}
+                  </span>
+                  = {{ share1(monthlyFocus.peak.pct) }}.
+                </p>
+                <p v-if="monthlyMissing.length">
+                  {{ cap(monthlyMissing.join(', ')) }} {{ monthlyYears.at(-1) }} : non disponible
+                  (aucun bulletin publié), jamais compté comme zéro.
+                </p>
+              </template>
+            </MigrationsFigure>
           </div>
 
           <!-- Les Sénégalais sur la route des Canaries : détections Frontex -->

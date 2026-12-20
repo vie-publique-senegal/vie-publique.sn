@@ -1474,6 +1474,178 @@
       }
     }
   ],
+  "arriveesMensuelles": {
+    "indicateur": "Arrivées par voie maritime",
+    "segment": "Toutes nationalités",
+    "unite": "personnes",
+    "perimetre": "Canaries",
+    "repere": "p. 7",
+    "methode": "Différence entre deux cumuls officiels de fin de mois successifs. Valeurs provisoires, susceptibles d’inclure des révisions.",
+    "controleLe": "2026-12-20",
+    "cumuls": [
+      {
+        "annee": 2025,
+        "mois": 1,
+        "cumul": 4752,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/2_informe_quincenal_acumulado_01-01_al_31-01-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 2,
+        "cumul": 7138,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/4_informe_quincenal_acumulado_01-01_al_28-02-2026-AR.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 3,
+        "cumul": 9424,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/6_informe_quincenal_acumulado_01-01_al_31-03-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 4,
+        "cumul": 10562,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/8_informe_quincenal_acumulado_01-01_al_30-04-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 5,
+        "cumul": 10983,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/10_informe_quincenal_acumulado_01-01_al_31-05-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 6,
+        "cumul": 11321,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/12_informe_quincenal_acumulado_01-01_al_30-06-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 7,
+        "cumul": 11575,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/14_informe_quincenal_acumulado_01-01_al_31-07-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 8,
+        "cumul": 12126,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/16_informe_quincenal_acumulado_01-01_al_31-08-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 9,
+        "cumul": 12848,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/18_informe_quincenal_acumulado_01-01_al_30-09-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 10,
+        "cumul": 14099,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/20_informe_quincenal_acumulado_01-01_al_31-10-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 11,
+        "cumul": 16807,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/21_informe_quincenal_acumulado_01-01_al_30-11-2026.pdf#page=7"
+      },
+      {
+        "annee": 2025,
+        "mois": 12,
+        "cumul": 17788,
+        "idSource": "ES25",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2025/23_informe_quincenal_acumulado_01-01_al_31-12-2025.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 1,
+        "cumul": 959,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/2_informe_quincenal_acumulado_01-01_al_31-01-2026.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 2,
+        "cumul": 1274,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/4_informe_quincenal_acumulado_01-01_al_28-02-2026-AR.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 3,
+        "cumul": 1640,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/6_informe_quincenal_acumulado_01-01_al_31-03-2026.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 4,
+        "cumul": 2276,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/8_informe_quincenal_acumulado_01-01_al_30-04-2026.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 5,
+        "cumul": 3184,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/10_informe_quincenal_acumulado_01-01_al_31-05-2026.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 6,
+        "cumul": 3708,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/12_informe_quincenal_acumulado_01-01_al_30-06-2026.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 7,
+        "cumul": 4675,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/14_informe_quincenal_acumulado_01-01_al_31-07-2026.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 8,
+        "cumul": 5163,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/16_informe_quincenal_acumulado_01-01_al_31-08-2026.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 9,
+        "cumul": 7133,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/18_informe_quincenal_acumulado_01-01_al_30-09-2026.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 10,
+        "cumul": 13327,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/20_informe_quincenal_acumulado_01-01_al_31-10-2026.pdf#page=7"
+      },
+      {
+        "annee": 2026,
+        "mois": 11,
+        "cumul": 29081,
+        "idSource": "ES26",
+        "url": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2026/21_informe_quincenal_acumulado_01-01_al_30-11-2026.pdf#page=7"
+      }
+    ]
+  },
   "sigles": [
     {
       "sigle": "APS",

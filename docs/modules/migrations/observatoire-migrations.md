@@ -165,7 +165,8 @@ Le site ne contacte **jamais** Google Sheets. Tout vit dans des fichiers version
 
 1. Exporter le classeur au format de `scripts/migrations/source/annexe-v2.json` : observations,
    catalogue des sources, `complementFrontex` (mois publiés par année + `dernierMois`),
-   `cartesOIM` (lieu, pirogues, personnes estimées par bulletin).
+   `cartesOIM` (lieu, pirogues, personnes estimées par bulletin), `arriveesMensuelles`
+   (cumuls officiels de fin de mois + lien du bulletin ; mois non publié = `null`).
 2. Source nouvelle → langue, période, groupe, catégorie, nature des données, `description`,
    `limites`, `publieLe` (**`null` si la date n'est pas attestée** : rien n'est alors affiché),
    `tri`, `annees` et `recupere` dans `source/editorial.json` (contenu **public**). Organisme
@@ -316,6 +317,34 @@ Sources et méthodologie.
   communiqué.
 - L'explication destinée au public est dans la méthodologie (page Ressources, « données
   manquantes »), générée depuis `statuts` — pas de paragraphe ajouté au tableau de bord.
+
+### Section 02 : arrivées mois par mois (`#fig-arrivees-mensuelles`, 20/12/2026)
+
+Histogramme comparatif des deux dernières années, **toutes nationalités**, sous le bloc « à date
+égale ». Composant `MonthlyColumns.vue` (colonnes groupées à partir de 768 px, barres
+horizontales par mois en dessous ; une seule structure HTML).
+
+- **Donnée brute = les cumuls officiels de fin de mois** (`arriveesMensuelles` dans
+  `annexe-v2.json`, onglet « Arrivées mensuelles » du classeur), chacun avec le lien du bulletin
+  où il a été relevé (page 7). Les cumuls 2025 de janvier à novembre sont le comparatif des
+  bulletins 2026 (`ES26`) ; décembre 2025 est le bilan annuel (`ES25`).
+- **Valeur mensuelle = différence de deux cumuls successifs**, calculée par
+  `buildMonthlyArrivals()` — jamais saisie. Sans le cumul du mois précédent, pas de valeur.
+- **Mois sans bulletin = aucune ligne** : « n. d. » sur le graphique, rien au tableau ni au CSV,
+  jamais zéro (décembre 2026 au 20/12/2026).
+- **Parts** (« 75,5 % sur octobre et novembre », « novembre à lui seul 54,2 % ») : calculées sur
+  le cumul de l'année en cours (`concentration` : mois le plus fort, deux mois les plus forts),
+  à une décimale ; le calcul est écrit dans « Méthode ». Rien n'est saisi.
+- **Contrôles à l'import** (`validateMonthlyArrivals`) : série sans trou depuis janvier, cumul
+  jamais décroissant, et **recoupement avec les chiffres déjà publiés** (bilan annuel = cumul
+  de décembre, cumul « 1er janv.–30 nov. » = cumul de novembre). Un écart refuse l'import.
+- **Série à part** : jamais rapprochée des détections mensuelles Frontex (ressortissants
+  sénégalais) ni des chiffres du HCR ; la phrase sous le titre du bloc le dit. Les graphiques
+  annuels, les chiffres clés et le bloc « à date égale » ne lisent pas cette série.
+- `dateConsolidation` de l'instantané n'a pas été modifiée (seul cet onglet a été repris) ;
+  la série porte sa propre date de contrôle (`controleLe`).
+- Lien de chaque bulletin : `url` de la ligne (`MigrationsDataRow.url`), qui remplace celui de
+  la source dans la colonne `url_source` du CSV.
 
 ### Section 03 « Bilan humain » : trois niveaux de lecture
 
@@ -1130,6 +1159,7 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 19/12/2026 | Bilan humain (`#fig-bilan-humain`) : le bilan provisoire de l'année en cours apparaît en **colonne hachurée** après les bilans annuels (« au 31 mai », légende « Bilan provisoire : chiffres arrêtés au… »), ligne ajoutée au tableau et au CSV. Remplace la règle « le graphique ne reçoit que les bilans annuels ». Aucun taux entre le bilan provisoire et un bilan annuel ; la part de la route des Canaries reste calculée sur le dernier bilan annuel | Demande de la rédaction : même lecture que les arrivées (02) et les interceptions (04) |
 | 19/12/2026 | Arrivées : la phrase de lecture du graphique dit le mouvement le plus récent quand l'année en cours est publiée (« repartent à la hausse en 2026, après une baisse de 62 % en 2025 »), le sous-titre donne le chiffre qui la fonde (cumul, variation **à période égale**). Tout est calculé (`arrivalsTitle`, `arrivalsSubtitle`) ; sans année en cours, l'ancienne phrase revient | Une phrase arrêtée à 2025 contredisait la colonne 2026 affichée juste en dessous |
 | 20/12/2026 | Ligne d'annonce au-dessus de l'ouverture du tableau de bord (`Migrations/ConferenceStrip.vue`) : la campagne en cours de l'accueil (`app/config/campaign.config.ts`, ici la Conférence de Dakar du 21/12/2026), en une phrase et un lien d'inscription. Tableau de bord seulement (jamais sur une fiche de portrait), masquée en mode présentation, éteinte seule à l'échéance (`endsAt`). Aucun événement de mesure ajouté : l'attribution passe par les `utm_*` du lien. | Demande de la rédaction à la veille de la conférence : les visiteurs de l'Observatoire doivent pouvoir s'inscrire |
+| 20/12/2026 | La ligne d'annonce (`ConferenceStrip.vue`) mène désormais à la page de l'événement `/evenements/conference-dakar-2026` (module Événements, inscription Eventbrite intégrée), dans le même onglet et sans `utm_*` (lien interne). Simple `<a>` : rien n'est préchargé depuis le tableau de bord. | Une seule destination pour s'inscrire, avec programme et panels |
 | 18/12/2026 | Second lot de portraits : 18 fiches ajoutées (42 publiées), âge laissé vide quand le fichier ne le donne pas, fiches sans photographie quand aucune image n'est rattachée explicitement ; 10 fiches en attente (7 retraits, 1 sans nom, 2 homonymes indistinguables) | Décision de la rédaction : confirmation d'Ayoba Faye étendue à tout sauf les retraits ; « publier ce que nous avons », ne rien inventer |
 | 18/12/2026 | Arrivées aux Canaries (`#fig-arrivees-annuelles`) : l'année en cours apparaît en **colonne hachurée** après les années complètes (« au 30 nov. », légende « Année en cours : chiffres arrêtés au… »), comme pour les interceptions. Valeur = dernier cumul publié (`arrivals.partial`), seulement s'il porte sur une année postérieure à la dernière année complète ; ligne ajoutée au tableau et au CSV. Le titre reste l'évolution entre les deux dernières années **complètes** ; aucun taux entre l'année en cours et une année entière (la comparaison à période égale reste dans le bloc du dessous). | Cohérence de lecture entre les sections 02 et 04 |
 | 16/12/2026 | Photos d'ambiance des sections (`bilan-humain`, `profils`, `visages`, `chronologie`) : légende et crédit **repliés** derrière un bouton « Crédit photo » posé sur l'image (`fold` de `Photo.vue`, élément `<details>` natif : fonctionne sans JavaScript, texte présent dans le HTML servi). Auteur, licence et lien Wikimedia restent à un clic. **Jamais** pour un portrait ni pour la photo d'un événement (légende, crédit et « Photo d’illustration » toujours visibles). | Les légendes longues alourdissaient les blocs ; mesure provisoire, le temps que la rédaction choisisse ses propres photographies. Retirer `fold` suffit à revenir à la légende visible |
@@ -1159,10 +1189,10 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 16/12/2026 | Une fiche de portrait est toujours chargée comme un document à part entière ; GA4 reçoit un chemin et un titre génériques ; Clarity et le pixel Meta ne s'exécutent pas sur les fiches ; `Referrer-Policy: strict-origin` | La page vue automatique de GA4 ignore toute surcharge d'adresse en navigation interne (constaté) ; Clarity n'a pas de réglage par page |
 | 16/12/2026 | `Person` + fil d'Ariane sur les fiches ; pas de `ProfilePage` | Google réserve `ProfilePage` aux profils de créateurs affiliés au site |
 | 16/12/2026 | Lien « Observatoire des migrations » dans le pied de page du site (libellé court demandé), sans préchargement ; la rangée de liens passe à la ligne entre deux liens | Aucune page indexable ne menait à la section. ⚠️ Ce pied de page n'est pas affiché sous 768 px : sur téléphone, le lien existe dans le HTML mais n'est pas visible (entrée à prévoir dans `/menu`) |
-| 20/12/2026 | La ligne d'annonce (`ConferenceStrip.vue`) mène désormais à la page de l'événement `/evenements/conference-dakar-2026` (module Événements, inscription Eventbrite intégrée), dans le même onglet et sans `utm_*` (lien interne). Simple `<a>` : rien n'est préchargé depuis le tableau de bord. | Une seule destination pour s'inscrire, avec programme et panels |
 | 16/12/2026 | Référencement ouvert : tableau de bord, Ressources, chronologie et fiches d'événement indexables sur l'hôte public de production ; annuaire et fiches de portrait en `noindex`, hors sitemap ; photos de portrait en `X-Robots-Tag: noindex`, noms hors extraits (`data-nosnippet`) | Lancement public du 21/12/2026 ; personnes privées protégées en attendant l'arbitrage éditorial |
 | 16/12/2026 | Données structurées : Vie Publique `publisher`, jamais `creator` ; ni licence ni fichier à télécharger déclarés | Ne pas s'attribuer les données de tiers, ne rien inventer |
 | 16/12/2026 | Performance : vignettes et variantes d'images produites par script ; hydratation différée, mutualisation des tracés SVG et report supplémentaire de `gtag.js` étudiés et écartés (mesures dans la doc) | Gain réel sur la chronologie (2,2 Mo → 0,6 Mo) ; gains marginaux ou risque sur la carte pour le reste |
+| 20/12/2026 | Arrivées **mois par mois** 2025–2026 (`#fig-arrivees-mensuelles`) : histogramme comparatif, cumuls officiels de fin de mois en donnée brute, valeurs mensuelles et parts calculées, décembre 2026 « n. d. » ; contrôles d'import contre les bilans déjà publiés (17 788 et 29 081). Graphiques annuels et chiffres clés inchangés. | Montrer le retournement de l'automne 2026 sans mêler cette série à Frontex ni au HCR |
 
 ## Bandeau « Les visages du drame », après les chiffres clés (validé le 16/12/2026)
 

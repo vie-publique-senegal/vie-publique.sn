@@ -356,7 +356,37 @@ export interface MigrationsSnapshot {
   cartesOIM: MigrationsPlacesMaps;
   /** Compléments des bulletins OIM (événements, incidents…) : contrôle, aucune série. */
   complementsOIM: MigrationsOimComplement[];
+  /** Cumuls officiels de fin de mois des arrivées aux Canaries (toutes nationalités). */
+  arriveesMensuelles?: MigrationsMonthlyCumuls;
   sigles: MigrationsSigle[];
+}
+
+/**
+ * Cumul officiel des arrivées depuis le 1er janvier, relevé à la fin d'un mois dans un
+ * bulletin du ministère espagnol de l'Intérieur. Un mois sans bulletin n'a PAS de ligne :
+ * une donnée absente n'est jamais un zéro.
+ */
+export interface MigrationsMonthlyCumul {
+  annee: number;
+  /** 1 = janvier … 12 = décembre */
+  mois: number;
+  cumul: number;
+  idSource: string;
+  /** Bulletin où le cumul a été relevé */
+  url: string;
+}
+
+export interface MigrationsMonthlyCumuls {
+  indicateur: string;
+  segment: string;
+  unite: string;
+  perimetre: string;
+  repere: string;
+  /** Comment une valeur mensuelle est obtenue (différence de deux cumuls successifs). */
+  methode: string;
+  /** Date du dernier contrôle de la série (AAAA-MM-JJ) */
+  controleLe: string;
+  cumuls: MigrationsMonthlyCumul[];
 }
 
 // ─── Modèle d'affichage ──────────────────────────────────────────────────────
@@ -369,6 +399,41 @@ export interface MigrationsValue {
 
 export interface MigrationsYearValue extends MigrationsValue {
   year: number;
+}
+
+/** Une année de la série mensuelle des arrivées. */
+export interface MigrationsMonthlyArrivalsYear {
+  year: number;
+  /** 12 entrées ; `null` = mois sans bulletin (jamais zéro). */
+  months: (number | null)[];
+  /** Nombre de mois publiés, depuis janvier. */
+  published: number;
+  /** Cumul officiel au dernier mois publié. */
+  total: number;
+}
+
+/** Part d'un ou de plusieurs mois dans le cumul de l'année, en % non arrondi. */
+export interface MigrationsMonthlyShare {
+  /** Indices de mois (0 = janvier), dans l'ordre du calendrier. */
+  months: number[];
+  value: number;
+  pct: number;
+}
+
+/** Arrivées mensuelles aux Canaries, toutes nationalités : différences de cumuls officiels. */
+export interface MigrationsMonthlyArrivals {
+  years: MigrationsMonthlyArrivalsYear[];
+  /** Plus forte valeur mensuelle (échelle commune aux deux années). */
+  max: number;
+  /** Concentration de la dernière année : mois le plus fort, et les deux plus forts. */
+  concentration: {
+    year: number;
+    /** Nombre de mois couverts par le cumul (11 = janvier à novembre). */
+    published: number;
+    total: number;
+    peak: MigrationsMonthlyShare;
+    topTwo: MigrationsMonthlyShare;
+  } | null;
 }
 
 export interface MigrationsArrivals {
@@ -511,6 +576,8 @@ export interface MigrationsOperations {
 export interface MigrationsModel {
   dateConsolidation: string;
   arrivals: MigrationsArrivals;
+  /** Série mensuelle des arrivées (absente si l'instantané ne la porte pas). */
+  monthlyArrivals: MigrationsMonthlyArrivals | null;
   senegalese: MigrationsSenegaleseYear[];
   toll: MigrationsTollPeriod[];
   departures: MigrationsDeparturePeriod[];
@@ -549,6 +616,8 @@ export interface MigrationsDataRow {
   idSource: string;
   repere: string;
   statut: string;
+  /** Lien propre à la ligne (bulletin du mois) : remplace celui de la source dans le CSV. */
+  url?: string;
   /**
    * Place de la ligne quand plusieurs se recoupent : valeur retenue, confirmation d'une
    * autre source, sous-ensemble d'une autre ligne. Sert à ne rien compter deux fois.
