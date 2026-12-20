@@ -68,7 +68,11 @@ const heightOf = (value: number) => `${(value / max.value) * 84}%`;
       v-if="partialLegend && items.some((i) => i.partial)"
       class="obs-t2 mt-4 flex items-center gap-2 text-[13px] leading-snug"
     >
-      <span class="obs-col is-partial obs-col-key" aria-hidden="true" />
+      <span
+        class="obs-col is-partial obs-col-key"
+        :class="{ 'is-navy': tone === 'navy' }"
+        aria-hidden="true"
+      />
       {{ partialLegend }}
     </p>
   </div>
@@ -95,6 +99,12 @@ const heightOf = (value: number) => `${(value / max.value) * 84}%`;
   background: var(--obs-data-1-soft)
     repeating-linear-gradient(135deg, var(--obs-data-1) 0 2px, transparent 2px 7px);
   box-shadow: inset 0 0 0 1.5px var(--obs-data-1);
+}
+
+.obs-col.is-navy.is-partial {
+  background: var(--obs-surface-2)
+    repeating-linear-gradient(135deg, var(--obs-navy) 0 2px, transparent 2px 7px);
+  box-shadow: inset 0 0 0 1.5px var(--obs-navy);
 }
 
 .obs-col-key {

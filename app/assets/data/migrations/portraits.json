@@ -3,7 +3,7 @@
   "attribution": {
     "active": true
   },
-  "dateActualisation": "2026-12-18",
+  "dateActualisation": "2026-12-19",
   "portraits": [
     {
       "id": "DIS-001",
@@ -782,12 +782,15 @@
       "dernieresNouvelles": "",
       "signalement": "novembre 2023",
       "annee": 2023,
-      "localite": null,
-      "departDate": null,
+      "localite": "Kayar",
+      "departDate": "9 octobre 2023",
       "departLieu": "Kayar",
       "recit": "",
       "chronologie": [],
-      "photo": null,
+      "photo": {
+        "src": "/migrations-media/portraits/aliou-dieng.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
       "liens": [
         {
           "type": "publication",
@@ -926,12 +929,15 @@
       "dernieresNouvelles": "",
       "signalement": "décembre 2023",
       "annee": 2023,
-      "localite": null,
-      "departDate": null,
+      "localite": "Touba Gouy Mbind",
+      "departDate": "2021",
       "departLieu": null,
       "recit": "",
       "chronologie": [],
-      "photo": null,
+      "photo": {
+        "src": "/migrations-media/portraits/modou-mbacke.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
       "liens": [
         {
           "type": "publication",
@@ -1073,12 +1079,45 @@
       "dernieresNouvelles": "",
       "signalement": "septembre 2024",
       "annee": 2024,
-      "localite": null,
-      "departDate": null,
+      "localite": "Fatick",
+      "departDate": "12 juillet 2024",
       "departLieu": "Mauritanie",
       "recit": "",
       "chronologie": [],
-      "photo": null,
+      "photo": {
+        "src": "/migrations-media/portraits/hassane-balde.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
+      "liens": [
+        {
+          "type": "publication",
+          "media": "Ayoba Faye sur X",
+          "titre": "Publication d’origine du 16 septembre 2024",
+          "url": "https://x.com/autruicomoi/status/1835668765788275169"
+        }
+      ],
+      "sourcePublique": null,
+      "miseAJour": "2026-12-18",
+      "evenementId": null
+    },
+    {
+      "id": "DIS-038",
+      "slug": "fatou-fall-dis-038",
+      "nomPublic": "Fatou Fall",
+      "statut": "signale",
+      "age": null,
+      "dernieresNouvelles": "",
+      "signalement": "septembre 2024",
+      "annee": 2024,
+      "localite": "Fatick",
+      "departDate": "12 juillet 2024",
+      "departLieu": "Mauritanie",
+      "recit": "",
+      "chronologie": [],
+      "photo": {
+        "src": "/migrations-media/portraits/fatou-fall-dis-038.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
       "liens": [
         {
           "type": "publication",
@@ -1100,12 +1139,15 @@
       "dernieresNouvelles": "",
       "signalement": "septembre 2024",
       "annee": 2024,
-      "localite": null,
-      "departDate": null,
+      "localite": "Fatick",
+      "departDate": "12 juillet 2024",
       "departLieu": "Mauritanie",
       "recit": "",
       "chronologie": [],
-      "photo": null,
+      "photo": {
+        "src": "/migrations-media/portraits/hawa-diame.jpg",
+        "credit": "publication d’Ayoba Faye sur X"
+      },
       "liens": [
         {
           "type": "publication",
@@ -1127,8 +1169,8 @@
       "dernieresNouvelles": "",
       "signalement": "septembre 2024",
       "annee": 2024,
-      "localite": null,
-      "departDate": null,
+      "localite": "Fatick",
+      "departDate": "12 juillet 2024",
       "departLieu": "Mauritanie",
       "recit": "",
       "chronologie": [],

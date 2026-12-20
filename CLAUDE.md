@@ -114,8 +114,10 @@ Règles qui ne se devinent pas dans le code :
   les données, tableaux, CSV et la page Ressources.
 - **Bilan humain (section 03)** : le bloc d'ouverture montre le bilan le plus récent par période
   couverte (`latestTollPeriod`), avec sa période et son statut au-dessus du chiffre ; le graphique
-  d'évolution ne reçoit que les bilans **annuels** ; un bilan provisoire n'apparaît que dans la
-  répartition par route, à part. Jamais d'évolution calculée entre un bilan partiel et un annuel.
+  d'évolution montre les bilans **annuels**, puis le bilan provisoire de l'année en cours en
+  **colonne hachurée** avec sa date d'arrêt (« au 31 mai », décision du 19/12/2026) — même forme
+  que les arrivées et les interceptions. Jamais d'évolution calculée entre un bilan partiel et
+  un annuel ; une phrase de lecture ne compare que des périodes égales.
 - **Thème** : identité **bleu océan + blanc** (V2), forcée en clair. Couleurs en variables CSS
   `--obs-*` dans `app/layouts/migrations.vue` ; un bloc sombre = classe `obs-dark` (mêmes
   variables, autres valeurs). Gris réservé aux données inconnues. Les règles dark mode du site

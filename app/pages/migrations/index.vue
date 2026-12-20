@@ -227,11 +227,6 @@ const heroPlaceLabel = computed(() => {
 
 // ─── 02 · Arrivées ───────────────────────────────────────────────────────────
 
-const arrivalsTitle =
-  arrivals.latest && arrivals.previous && arrivals.changePct !== null
-    ? `En ${arrivals.latest.year}, les arrivées aux Canaries ont ${arrivals.changePct < 0 ? 'diminué' : 'augmenté'} de ${absPct(arrivals.changePct)} par rapport à ${arrivals.previous.year}`
-    : 'Arrivées par la mer aux îles Canaries';
-
 /** Cumul à date égale : une série (personnes ou embarcations), ses deux années, son évolution. */
 const partialSeries = (values: { year: number; value: number; obs: MigrationsValue['obs'] }[]) => {
   const last = values.at(-1);
@@ -265,6 +260,40 @@ const arrivalsItems = [
       ]
     : []),
 ];
+/**
+ * Phrase de lecture du graphique. Quand l'année en cours est publiée, elle dit le mouvement
+ * le plus récent — établi **à période égale** (janvier – novembre des deux années), jamais
+ * entre une année entière et une année en cours — puis rappelle la dernière variation annuelle.
+ */
+const arrivalsTitle = (() => {
+  const { latest, previous, changePct: annual, partial } = arrivals;
+  const annualText =
+    latest && previous && annual !== null
+      ? `${annual < 0 ? 'une baisse' : 'une hausse'} de ${absPct(annual)} en ${latest.year}`
+      : null;
+  if (arrivalsOngoing && partial && partial.changePct !== null) {
+    const up = partial.changePct > 0;
+    const sameWay = annual !== null && annual > 0 === up;
+    const verb = sameWay
+      ? up
+        ? 'continuent d’augmenter'
+        : 'continuent de baisser'
+      : up
+        ? 'repartent à la hausse'
+        : 'reculent';
+    return `Les arrivées aux Canaries ${verb} en ${arrivalsOngoing.year}${annualText ? `, après ${annualText}` : ''}`;
+  }
+  return latest && previous && annual !== null
+    ? `En ${latest.year}, les arrivées aux Canaries ont ${annual < 0 ? 'diminué' : 'augmenté'} de ${absPct(annual)} par rapport à ${previous.year}`
+    : 'Arrivées par la mer aux îles Canaries';
+})();
+/** Sous la phrase : le chiffre qui la fonde, avec sa période et sa base de comparaison. */
+const arrivalsSubtitle =
+  arrivalsOngoing && partialPersonsSeries && partialPersonsSeries.pct !== null
+    ? `${cap(partialSpan)} ${arrivalsOngoing.year} : ${formatNumber(arrivalsOngoing.value)} personnes arrivées par la mer, ${signedPct(partialPersonsSeries.pct)} par rapport à la même période de ${partialPersonsSeries.prev.year}`
+    : arrivalsOngoing
+      ? 'Personnes arrivées par la mer, années complètes et année en cours'
+      : 'Personnes arrivées par la mer, années complètes';
 const arrivalsPeriod = arrivals.years.length
   ? arrivalsCutoff
     ? `${arrivals.years[0]!.year} – ${arrivalsCutoff}`
@@ -335,6 +364,36 @@ const tollAnnual = toll.filter((t) => !t.partial);
 const tollAnnualAtlantic = tollAnnual.filter((t) => t.atlantic);
 /** « Les bilans 2024 et 2025 sont arrêtés au 15 décembre. » — si les périodes diffèrent. */
 const tollCaveat = yearEndCaveat(tollAnnualAtlantic.map((t) => t.period));
+/**
+ * Bilan provisoire de l'année en cours : montré en colonne hachurée après les bilans annuels,
+ * avec sa date d'arrêt. Seulement s'il porte sur une année postérieure au dernier bilan
+ * annuel ; jamais comparé en pourcentage à un bilan annuel.
+ */
+const tollOngoing = (() => {
+  const last = toll.filter((t) => t.partial && t.atlantic).at(-1);
+  const lastAnnual = tollAnnualAtlantic.at(-1);
+  if (!last || !last.period.end || (lastAnnual && last.year <= lastAnnual.year)) return null;
+  return { ...last, end: last.period.end };
+})();
+const tollCutoff = tollOngoing ? cutoffLabel(tollOngoing.end) : null;
+const tollItems = [
+  ...tollAnnualAtlantic.map((t) => ({
+    label: t.shortLabel,
+    value: t.atlantic!.value,
+    hint: `Période de collecte : ${t.label}`,
+  })),
+  ...(tollOngoing
+    ? [
+        {
+          label: String(tollOngoing.year),
+          value: tollOngoing.atlantic!.value,
+          partial: true,
+          note: `au ${cutoffLabel(tollOngoing.end, true)}`,
+          hint: `Période de collecte : ${tollOngoing.label}, bilan provisoire`,
+        },
+      ]
+    : []),
+];
 const tollRows = (periods: typeof toll) => periods.flatMap((t) => rowsOf(t.total, t.atlantic));
 /** Bilan mis en avant : le plus récent par période couverte, annuel ou non. */
 const leadToll = latestTollPeriod(toll);
@@ -864,11 +923,7 @@ useHead({
             id="fig-arrivees-annuelles"
             method="evolutions"
             :title="arrivalsTitle"
-            :subtitle="
-              arrivalsOngoing
-                ? 'Personnes arrivées par la mer, années complètes et année en cours'
-                : 'Personnes arrivées par la mer, années complètes'
-            "
+            :subtitle="arrivalsSubtitle"
             :periode="arrivalsPeriod"
             unite="personnes"
             :rows="rowsOf(...arrivals.years, ...(arrivalsOngoing ? [arrivalsOngoing] : []))"
@@ -1150,19 +1205,29 @@ useHead({
             method="bilan-humain"
             class="mt-14"
             title="Décès et disparitions sur la route des Canaries"
-            subtitle="Cas documentés sur la route atlantique, bilans annuels"
-            :periode="`${tollAnnualAtlantic[0]!.year}–${tollAnnualAtlantic.at(-1)!.year}`"
+            :subtitle="
+              tollOngoing
+                ? 'Cas documentés sur la route atlantique, bilans annuels et bilan provisoire en cours'
+                : 'Cas documentés sur la route atlantique, bilans annuels'
+            "
+            :periode="
+              tollCutoff
+                ? `${tollAnnualAtlantic[0]!.year} – ${tollCutoff}`
+                : `${tollAnnualAtlantic[0]!.year}–${tollAnnualAtlantic.at(-1)!.year}`
+            "
             unite="personnes (décès et disparitions réunis)"
-            :rows="rowsOf(...tollAnnualAtlantic.map((t) => t.atlantic))"
+            :rows="
+              rowsOf(
+                ...tollAnnualAtlantic.map((t) => t.atlantic),
+                ...(tollOngoing ? [tollOngoing.atlantic] : []),
+              )
+            "
             csv-name="observatoire-migrations-bilan-humain"
           >
             <MigrationsColumnChart
-              :items="
-                tollAnnualAtlantic.map((t) => ({
-                  label: t.shortLabel,
-                  value: t.atlantic!.value,
-                  hint: `Période de collecte : ${t.label}`,
-                }))
+              :items="tollItems"
+              :partial-legend="
+                tollCutoff ? `Bilan provisoire : chiffres arrêtés au ${tollCutoff}.` : undefined
               "
               tone="navy"
               tall

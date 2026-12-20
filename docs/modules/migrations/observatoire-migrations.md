@@ -144,7 +144,7 @@ tableau de données n'est construit qu'à la première ouverture de « Données 
 | Instantané des données chiffrées (seul fichier de chiffres lu par le site) | `app/assets/data/migrations/snapshot.json` |
 | Bibliothèque documentaire, organismes, glossaire | `app/assets/data/migrations/bibliotheque.json` |
 | Fond de carte projeté (2 vues) | `app/assets/data/migrations/map.json` |
-| Événements validés (7) / portraits publiés (**42 fiches** au 18/12/2026 : 24 du 13/12 + 18 du second lot) : fiches complètes et index des cartes / photos par emplacement (**vide**) | `app/assets/data/migrations/evenements.json`, `portraits.json`, `portraits-index.json`, `photos.json` |
+| Événements validés (7) / portraits publiés (**43 fiches** au 19/12/2026 : 24 du 13/12 + 19 du second lot) : fiches complètes et index des cartes / photos par emplacement (**vide**) | `app/assets/data/migrations/evenements.json`, `portraits.json`, `portraits-index.json`, `photos.json` |
 | Images servies : couvertures de rapports, portraits, photos | `public/migrations-media/` (⚠️ **jamais** `public/migrations/` : ce dossier masque la page en développement — 301 vers `/migrations/`) |
 | Logique pure (modèle, validation, CSV) | `shared/migrations.ts` |
 | Adaptateurs éditoriaux en liste blanche (événements, portraits, lecture CSV) | `shared/migrations-editorial.ts` |
@@ -825,6 +825,22 @@ elles donneraient deux pages identiques : à distinguer par le journaliste, ou �
 s'il s'agit d'un doublon. Construction : `construire-lot-2.ts` (hors dépôt), qui ne modifie
 aucun fichier du premier lot ; vignettes `-360` produites en même temps que les photos.
 
+**Complément du 19/12/2026 : 43 fiches publiées, 9 en attente.** La rédaction a remis cinq
+photographies, enregistrées par elle depuis les publications du journaliste partenaire (une
+personne par image, nommée par la rédaction) ; originaux conservés hors dépôt. Cinq fiches
+reçoivent ainsi leur photographie, dont celle de l'adulte dont la publication mentionne un
+enfant (image écartée par précaution le 13/12, examinée depuis par la rédaction : elle ne
+montre que lui ; la fiche ne dit toujours rien de l'enfant). Le journaliste confirme que les
+deux homonymes sont **deux personnes** : celle qui a une photographie est publiée ; l'autre
+reste en attente tant que rien de public ne la distingue (titre et description seraient ceux
+de la première). Restent sans photographie : 2 fiches publiées. La lecture directe des
+publications de X ne renvoie plus ni texte ni image (constat du 19/12/2026) : toute nouvelle
+photographie est remise par la rédaction ou par le journaliste, jamais obtenue par un
+contournement.
+Six fiches reçoivent aussi localité, date et lieu de départ, tirés du texte des publications
+transmis par la rédaction (`complements-redaction.csv`, hors dépôt, origine de chaque valeur
+consignée ; voir le chantier d'enrichissement dans « Reste à faire »).
+
 ### État des autorisations au 16/12/2026
 
 Les 24 fiches publiées portent `validation = publie`, `accord_diffusion = oui`,
@@ -1110,6 +1126,8 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 13/12/2026 | Frontex 2026 affiché comme total provisoire, sans évolution | Le zéro d'octobre 2026 figure dans le jeu de données (voir ligne précédente) ; une année partielle ne se compare pas à une année entière |
 | 13/12/2026 | Fiche d'événement en `Article` (JSON-LD), jamais `Event` | Un naufrage n'est pas un « événement » au sens de schema.org |
 | 13/12/2026 | Photos du littoral : uniquement des fichiers sous licence libre, crédit + licence affichés ; « Photo d'illustration » sur les fiches d'événement | Aucune photo d'un autre fait présentée comme documentaire |
+| 19/12/2026 | Bilan humain (`#fig-bilan-humain`) : le bilan provisoire de l'année en cours apparaît en **colonne hachurée** après les bilans annuels (« au 31 mai », légende « Bilan provisoire : chiffres arrêtés au… »), ligne ajoutée au tableau et au CSV. Remplace la règle « le graphique ne reçoit que les bilans annuels ». Aucun taux entre le bilan provisoire et un bilan annuel ; la part de la route des Canaries reste calculée sur le dernier bilan annuel | Demande de la rédaction : même lecture que les arrivées (02) et les interceptions (04) |
+| 19/12/2026 | Arrivées : la phrase de lecture du graphique dit le mouvement le plus récent quand l'année en cours est publiée (« repartent à la hausse en 2026, après une baisse de 62 % en 2025 »), le sous-titre donne le chiffre qui la fonde (cumul, variation **à période égale**). Tout est calculé (`arrivalsTitle`, `arrivalsSubtitle`) ; sans année en cours, l'ancienne phrase revient | Une phrase arrêtée à 2025 contredisait la colonne 2026 affichée juste en dessous |
 | 18/12/2026 | Second lot de portraits : 18 fiches ajoutées (42 publiées), âge laissé vide quand le fichier ne le donne pas, fiches sans photographie quand aucune image n'est rattachée explicitement ; 10 fiches en attente (7 retraits, 1 sans nom, 2 homonymes indistinguables) | Décision de la rédaction : confirmation d'Ayoba Faye étendue à tout sauf les retraits ; « publier ce que nous avons », ne rien inventer |
 | 18/12/2026 | Arrivées aux Canaries (`#fig-arrivees-annuelles`) : l'année en cours apparaît en **colonne hachurée** après les années complètes (« au 30 nov. », légende « Année en cours : chiffres arrêtés au… »), comme pour les interceptions. Valeur = dernier cumul publié (`arrivals.partial`), seulement s'il porte sur une année postérieure à la dernière année complète ; ligne ajoutée au tableau et au CSV. Le titre reste l'évolution entre les deux dernières années **complètes** ; aucun taux entre l'année en cours et une année entière (la comparaison à période égale reste dans le bloc du dessous). | Cohérence de lecture entre les sections 02 et 04 |
 | 16/12/2026 | Photos d'ambiance des sections (`bilan-humain`, `profils`, `visages`, `chronologie`) : légende et crédit **repliés** derrière un bouton « Crédit photo » posé sur l'image (`fold` de `Photo.vue`, élément `<details>` natif : fonctionne sans JavaScript, texte présent dans le HTML servi). Auteur, licence et lien Wikimedia restent à un clic. **Jamais** pour un portrait ni pour la photo d'un événement (légende, crédit et « Photo d’illustration » toujours visibles). | Les légendes longues alourdissaient les blocs ; mesure provisoire, le temps que la rédaction choisisse ses propres photographies. Retirer `fold` suffit à revenir à la légende visible |
@@ -1878,6 +1896,29 @@ ne sont pas repris ; PDF de l'OIM et du ministère espagnol de l'Intérieur (403
       carte 1) et localité confirmées avec l'OIM avant tout placement ; Ziguinchor = ville
       (et non région) à confirmer ; décision de la rédaction sur l'affichage éventuel des
       compléments (incidents, haute mer, recrutements).
+- [ ] **Chantier : enrichir les fiches à partir du texte des publications du journaliste**
+      (noté le 19/12/2026, à la demande de la rédaction). Ses publications contiennent bien
+      plus que le fichier de relecture : localité d'origine, date et lieu de départ, âge,
+      circonstances, proches partis ensemble, éléments retrouvés. Méthode déjà en place pour
+      six fiches : la rédaction transmet le texte ; chaque valeur est saisie hors dépôt dans
+      `complements-redaction.csv` (une ligne par fiche, **avec l'origine de la valeur**), lu
+      par `construire-lot-2.ts`, puis `npm run migrations:portraits`. Règles : (1) seulement
+      ce que le texte dit — une date sans année prend l'année de la publication (décision de
+      la rédaction), et c'est consigné dans la colonne `origine` ; (2) champs affichés
+      aujourd'hui : âge, localité, date et lieu de départ ; (3) à décider avant d'aller plus
+      loin : citer le texte du journaliste comme récit (jamais un récit rédigé par nous),
+      nommer un proche ou un compagnon de voyage (tiers : accord propre), mentionner un
+      élément retrouvé (ex. une pièce d'identité) sans en tirer de conclusion sur la
+      situation de la personne ; (4) jamais rien sur un enfant mentionné dans une publication.
+      Reste à faire : passer en revue les 43 fiches publiées, publication par publication
+      (les textes ne peuvent plus être lus automatiquement sur X : à fournir par la rédaction
+      ou le journaliste, idéalement en un seul export).
+- [ ] Portraits, reste du fichier du journaliste partenaire (9 fiches en attente, hors dépôt,
+      `lot-portraits-en-attente-2026-12-18.csv`) : (1) 7 « retrait à vérifier », examinées
+      par la rédaction — publier ou écarter fiche par fiche ; (2) 1 homonyme sans
+      photographie — à publier dès qu'un élément public le distingue (âge, localité, photo) ;
+      (3) 1 fiche de mineur sans nom relevé — non publiable en l'état. Puis : photographies
+      des 2 fiches publiées sans image, âges manquants, si le journaliste les fournit.
 - [ ] Interceptions : revérifier l'accès à `cilmi.gouv.sn` (inaccessible le 16/12/2026) et
       obtenir le rapport complet. Classeur de référence actualisé par la rédaction le
       16/12/2026 (CIL24, CIL25, MINT26, deux sous-ensembles).
