@@ -484,6 +484,20 @@ export interface MigrationsTollPeriod {
   others: number | null;
 }
 
+/**
+ * Décès et disparitions documentés par l'OIM (Missing Migrants Project) sur la route
+ * atlantique. Série INDÉPENDANTE de celle de Caminando Fronteras : méthodes différentes,
+ * jamais additionnées, jamais substituées l'une à l'autre.
+ */
+export interface MigrationsTollMmp {
+  /** Années entières, par ordre chronologique. */
+  years: MigrationsYearValue[];
+  /** Dernier cumul publié de l'année en cours, avec sa date d'arrêt (AAAA-MM-JJ). */
+  ongoing: (MigrationsYearValue & { end: string }) | null;
+  /** Cumuls antérieurs de l'année en cours : conservés au tableau, jamais tracés. */
+  history: MigrationsValue[];
+}
+
 export interface MigrationsShareItem {
   label: string;
   value: number;
@@ -580,6 +594,8 @@ export interface MigrationsModel {
   monthlyArrivals: MigrationsMonthlyArrivals | null;
   senegalese: MigrationsSenegaleseYear[];
   toll: MigrationsTollPeriod[];
+  /** Série OIM / Missing Migrants Project (route atlantique), distincte de `toll`. */
+  tollMmp: MigrationsTollMmp;
   departures: MigrationsDeparturePeriod[];
   sexAge: MigrationsSexAgePeriod[];
   operations: MigrationsOperations;

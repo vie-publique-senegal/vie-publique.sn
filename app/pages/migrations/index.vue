@@ -14,6 +14,7 @@ import {
   observationToRow,
   operationRows,
   periodYear,
+  tollMmpRows,
 } from '#shared/migrations';
 import { countryCodeOf } from '#shared/migrations-countries';
 import { buildDashboardDataset, buildMigrationsBreadcrumb } from '#shared/migrations-seo';
@@ -398,20 +399,40 @@ const tollOngoing = (() => {
   return { ...last, end: last.period.end };
 })();
 const tollCutoff = tollOngoing ? cutoffLabel(tollOngoing.end) : null;
-const tollItems = [
-  ...tollAnnualAtlantic.map((t) => ({
-    label: t.shortLabel,
-    value: t.atlantic!.value,
-    hint: `Période de collecte : ${t.label}`,
-  })),
-  ...(tollOngoing
+/** Colonnes empilées : route atlantique + autres routes = total publié, bilan par bilan. */
+const tollStacked = [...tollAnnual, ...(tollOngoing ? [tollOngoing] : [])].filter(
+  (t) => t.total && t.atlantic && t.others !== null,
+);
+const tollStackItems = tollStacked.map((t) => {
+  const ongoing = tollOngoing?.periode === t.periode;
+  return {
+    label: ongoing ? String(t.year) : t.shortLabel,
+    main: t.atlantic!.value,
+    other: t.others!,
+    partial: ongoing,
+    note: ongoing ? `au ${cutoffLabel(tollOngoing!.end, true)}` : undefined,
+    hint: `Période de collecte : ${t.label}${ongoing ? ', bilan provisoire' : ''}`,
+  };
+});
+/** « En 2025 : 3 090 décès et disparitions documentés, dont 1 906 sur la route atlantique ». */
+const tollLeadSentence =
+  latestToll?.total && latestToll.atlantic
+    ? `En ${latestToll.shortLabel} : ${formatNumber(latestToll.total.value)} décès et disparitions documentés sur les routes vers l’Espagne, dont ${formatNumber(latestToll.atlantic.value)} sur la route atlantique vers les Canaries`
+    : undefined;
+
+// Série OIM / Missing Migrants Project : à part, jamais additionnée à Caminando Fronteras.
+const tollMmp = model.tollMmp;
+const tollMmpCutoff = tollMmp.ongoing ? cutoffLabel(tollMmp.ongoing.end) : null;
+const tollMmpItems = [
+  ...tollMmp.years.map((y) => ({ label: String(y.year), value: y.value, hint: 'Année entière' })),
+  ...(tollMmp.ongoing
     ? [
         {
-          label: String(tollOngoing.year),
-          value: tollOngoing.atlantic!.value,
+          label: String(tollMmp.ongoing.year),
+          value: tollMmp.ongoing.value,
           partial: true,
-          note: `au ${cutoffLabel(tollOngoing.end, true)}`,
-          hint: `Période de collecte : ${tollOngoing.label}, bilan provisoire`,
+          note: `au ${cutoffLabel(tollMmp.ongoing.end, true)}`,
+          hint: `${detailedPeriod(tollMmp.ongoing.obs.periode)}, année incomplète`,
         },
       ]
     : []),
@@ -1298,44 +1319,47 @@ useHead({
             />
           </div>
 
-          <!-- 2 · Une seule question : comment évolue le bilan sur la route des Canaries ? -->
+          <!-- 2 · Le bilan de Caminando Fronteras : route atlantique + autres routes = total -->
           <MigrationsFigure
-            v-if="tollAnnualAtlantic.length"
+            v-if="tollStackItems.length"
             id="fig-bilan-humain"
             method="bilan-humain"
             class="mt-14"
-            title="Décès et disparitions sur la route des Canaries"
-            :subtitle="
-              tollOngoing
-                ? 'Cas documentés sur la route atlantique, bilans annuels et bilan provisoire en cours'
-                : 'Cas documentés sur la route atlantique, bilans annuels'
-            "
+            title="Décès et disparitions sur les routes vers l’Espagne"
+            :subtitle="tollLeadSentence"
             :periode="
               tollCutoff
-                ? `${tollAnnualAtlantic[0]!.year} – ${tollCutoff}`
-                : `${tollAnnualAtlantic[0]!.year}–${tollAnnualAtlantic.at(-1)!.year}`
+                ? `${tollStacked[0]!.year} – ${tollCutoff}`
+                : `${tollStacked[0]!.year}–${tollStacked.at(-1)!.year}`
             "
             unite="personnes (décès et disparitions réunis)"
-            :rows="
-              rowsOf(
-                ...tollAnnualAtlantic.map((t) => t.atlantic),
-                ...(tollOngoing ? [tollOngoing.atlantic] : []),
-              )
-            "
+            :rows="tollRows(tollStacked)"
             csv-name="observatoire-migrations-bilan-humain"
           >
-            <MigrationsColumnChart
-              :items="tollItems"
+            <MigrationsStackedColumns
+              :items="tollStackItems"
+              main-label="Route atlantique vers les Canaries"
+              other-label="Autres routes vers l’Espagne"
+              total-label="total toutes routes"
               :partial-legend="
                 tollCutoff ? `Bilan provisoire : chiffres arrêtés au ${tollCutoff}.` : undefined
               "
-              tone="navy"
-              tall
             />
             <!-- Périodes de collecte inégales : la précision reste près du graphique -->
             <p v-if="tollCaveat" class="obs-t3 mt-4 text-[13px] leading-relaxed">
               {{ tollCaveat }}
             </p>
+            <template #method>
+              <p>
+                Le total affiché au-dessus de chaque colonne est celui que publie Caminando
+                Fronteras. « Autres routes vers l’Espagne » est calculé par différence : total
+                publié moins route atlantique.
+              </p>
+              <p v-if="tollCutoff">
+                Le bilan en cours s’arrête au {{ tollCutoff }} : il n’est pas comparé en pourcentage
+                à un bilan annuel.
+              </p>
+            </template>
           </MigrationsFigure>
           <p v-else class="obs-empty mt-14">Le bilan humain n’est pas disponible.</p>
 
@@ -1368,6 +1392,54 @@ useHead({
               </p>
             </template>
           </MigrationsFigure>
+
+          <!-- 4 · Un autre décompte, à part : l'OIM (Missing Migrants Project) -->
+          <div v-if="tollMmpItems.length" class="mt-16">
+            <h3 class="obs-block-title">Un autre décompte : celui de l’OIM</h3>
+            <p class="obs-block-who">
+              Caminando Fronteras recense les victimes à partir des alertes reçues et des familles,
+              sur toutes les routes vers l’Espagne. L’<MigrationsSigle s="OIM" />, par son
+              <MigrationsSigle s="MMP">Missing Migrants Project</MigrationsSigle>, publie un minimum
+              documenté pour la seule route atlantique. Les méthodes diffèrent : les deux séries ne
+              s’additionnent pas et l’une ne remplace pas l’autre.
+            </p>
+            <MigrationsFigure
+              id="fig-bilan-humain-oim"
+              method="bilan-humain"
+              class="mt-8"
+              title="Décès et disparitions sur la route atlantique, selon l’OIM"
+              subtitle="Minimum documenté par le Missing Migrants Project, toutes nationalités"
+              :periode="
+                tollMmpCutoff
+                  ? `${tollMmpItems[0]!.label} – ${tollMmpCutoff}`
+                  : `${tollMmpItems[0]!.label}–${tollMmpItems.at(-1)!.label}`
+              "
+              unite="personnes (décès et disparitions réunis)"
+              :rows="tollMmpRows(tollMmp)"
+              csv-name="observatoire-migrations-bilan-humain-oim"
+            >
+              <MigrationsColumnChart
+                :items="tollMmpItems"
+                :partial-legend="
+                  tollMmpCutoff
+                    ? `Année en cours : chiffres arrêtés au ${tollMmpCutoff}.`
+                    : undefined
+                "
+                tall
+              />
+              <template #method>
+                <p>
+                  Chaque valeur est celle que publie l’OIM pour la période indiquée. L’année en
+                  cours s’arrête au {{ tollMmpCutoff }} : elle n’est pas comparée en pourcentage à
+                  une année entière.
+                </p>
+                <p v-if="tollMmp.history.length">
+                  Un cumul antérieur de la même année reste dans le tableau des données, pour
+                  mémoire ; il n’est ni tracé, ni soustrait du dernier cumul.
+                </p>
+              </template>
+            </MigrationsFigure>
+          </div>
         </MigrationsSection>
 
         <!-- ══ 04 · Qui part du Sénégal ? — ouverture claire : chiffres et littoral ══ -->

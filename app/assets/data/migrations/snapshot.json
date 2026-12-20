@@ -206,6 +206,30 @@
       "urlDocument": null
     },
     {
+      "id": "OIM-WA",
+      "organisme": "OIM / DTM et Missing Migrants Project",
+      "groupe": "OIM",
+      "publication": "Route Atlantique Ouest, juin 2026",
+      "periode": "2021 – juin 2026",
+      "typePublication": "intermediaire",
+      "anneeReference": null,
+      "provisoire": true,
+      "url": "https://dtm.iom.int/fr/reports/afrique-de-louest-et-du-centre-routes-de-la-migration-irreguliere-vers-leurope-route-8",
+      "urlDocument": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/2026.06%20-%20FR%20-%20IOM%20-%20Flow%20From%20Western.pdf"
+    },
+    {
+      "id": "OIM-MMP-Q3",
+      "organisme": "OIM / DTM Europe et Missing Migrants Project",
+      "groupe": "OIM",
+      "publication": "Mixed Migration Flows to Europe, rapport du 3e trimestre 2026",
+      "periode": "Janvier–septembre 2026",
+      "typePublication": "intermediaire",
+      "anneeReference": null,
+      "provisoire": true,
+      "url": "https://dtm.iom.int/dtm_download_track/108176?file=1&id=70656&type=node#page=15",
+      "urlDocument": null
+    },
+    {
       "id": "FRONTEX-CP",
       "organisme": "Frontex",
       "groupe": "Frontex",
@@ -881,6 +905,97 @@
       "audit": "verifie",
       "auditLibelle": "Vérifié dans le document d’origine",
       "repere": "p. 8"
+    },
+    {
+      "vue": "Bilan humain",
+      "indicateur": "Décès et disparitions documentés",
+      "segment": "Toutes nationalités",
+      "periode": "2021",
+      "valeur": 1173,
+      "unite": "personnes",
+      "perimetre": "Route ouest-africaine atlantique vers les Canaries",
+      "idSource": "OIM-WA",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "fig. 3"
+    },
+    {
+      "vue": "Bilan humain",
+      "indicateur": "Décès et disparitions documentés",
+      "segment": "Toutes nationalités",
+      "periode": "2022",
+      "valeur": 543,
+      "unite": "personnes",
+      "perimetre": "Route ouest-africaine atlantique vers les Canaries",
+      "idSource": "OIM-WA",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "fig. 3"
+    },
+    {
+      "vue": "Bilan humain",
+      "indicateur": "Décès et disparitions documentés",
+      "segment": "Toutes nationalités",
+      "periode": "2023",
+      "valeur": 956,
+      "unite": "personnes",
+      "perimetre": "Route ouest-africaine atlantique vers les Canaries",
+      "idSource": "OIM-WA",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "fig. 3"
+    },
+    {
+      "vue": "Bilan humain",
+      "indicateur": "Décès et disparitions documentés",
+      "segment": "Toutes nationalités",
+      "periode": "2024",
+      "valeur": 1239,
+      "unite": "personnes",
+      "perimetre": "Route ouest-africaine atlantique vers les Canaries",
+      "idSource": "OIM-WA",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "fig. 3"
+    },
+    {
+      "vue": "Bilan humain",
+      "indicateur": "Décès et disparitions documentés",
+      "segment": "Toutes nationalités",
+      "periode": "2025",
+      "valeur": 1214,
+      "unite": "personnes",
+      "perimetre": "Route ouest-africaine atlantique vers les Canaries",
+      "idSource": "OIM-WA",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "fig. 3"
+    },
+    {
+      "vue": "Bilan humain",
+      "indicateur": "Décès et disparitions documentés",
+      "segment": "Toutes nationalités",
+      "periode": "1er janv.–30 juin 2026",
+      "valeur": 168,
+      "unite": "personnes",
+      "perimetre": "Route ouest-africaine atlantique vers les Canaries",
+      "idSource": "OIM-WA",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "fig. 3 et texte du 1er semestre 2026"
+    },
+    {
+      "vue": "Bilan humain",
+      "indicateur": "Décès et disparitions documentés",
+      "segment": "Toutes nationalités",
+      "periode": "1er janv.–30 sept. 2026",
+      "valeur": 522,
+      "unite": "personnes",
+      "perimetre": "Route ouest-africaine atlantique vers les Canaries",
+      "idSource": "OIM-MMP-Q3",
+      "audit": "verifie",
+      "auditLibelle": "Vérifié dans le document d’origine",
+      "repere": "p. 15"
     }
   ],
   "frontex": {

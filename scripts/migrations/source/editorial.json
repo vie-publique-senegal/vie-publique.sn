@@ -305,6 +305,45 @@
       ],
       "typePublication": "annuel",
       "anneeReference": 2025
+    },
+    "OIM-WA": {
+      "groupe": "OIM",
+      "periode": "2021 – juin 2026",
+      "langue": "français",
+      "categorie": "Rapport",
+      "nature": "Décès et disparitions documentés",
+      "recupere": false,
+      "description": "Panorama régional de la route atlantique ouest-africaine : décès et disparitions documentés par le Missing Migrants Project, par année de 2021 à 2025 et pour le premier semestre 2026 (figure 3).",
+      "limites": "Minimum documenté par le Missing Migrants Project : le nombre réel est inconnu. Décès et disparitions ne sont pas ventilés. Méthode distincte de celle de Caminando Fronteras : les deux séries ne s’additionnent pas et ne se remplacent pas.",
+      "publieLe": null,
+      "tri": "2026-06",
+      "annees": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "typePublication": "intermediaire",
+      "provisoire": true
+    },
+    "OIM-MMP-Q3": {
+      "groupe": "OIM",
+      "periode": "Janvier–septembre 2026",
+      "langue": "anglais",
+      "categorie": "Rapport",
+      "nature": "Décès et disparitions documentés",
+      "recupere": false,
+      "description": "Rapport trimestriel sur les flux migratoires vers l’Europe : décès et disparitions documentés sur la route ouest-africaine atlantique vers les Canaries, de janvier à septembre 2026 (page 15).",
+      "limites": "Minimum documenté par le Missing Migrants Project : le nombre réel est inconnu. Décès et disparitions ne sont pas ventilés. Méthode distincte de celle de Caminando Fronteras : les deux séries ne s’additionnent pas et ne se remplacent pas.",
+      "publieLe": null,
+      "tri": "2026-09",
+      "annees": [
+        2026
+      ],
+      "typePublication": "intermediaire",
+      "provisoire": true
     }
   },
   "sourcesComplementaires": [
@@ -477,7 +516,7 @@
       "nom": "Organisation internationale pour les migrations",
       "sigle": "OIM",
       "description": "Organisme des Nations unies. Au Sénégal, son dispositif de suivi des déplacements (DTM) publie le suivi des zones de départ (DAMT).",
-      "donnees": "Départs signalés par des points focaux sur le littoral : personnes, embarcations, nationalités, hommes, femmes et enfants, lieux de départ.",
+      "donnees": "Départs signalés par des points focaux sur le littoral : personnes, embarcations, nationalités, hommes, femmes et enfants, lieux de départ. Son Missing Migrants Project documente par ailleurs les décès et disparitions sur la route atlantique.",
       "perimetre": "Littoral sénégalais, dans les localités couvertes par les points focaux.",
       "frequence": "Un bulletin tous les deux mois pour les quatre périodes exploitées (décembre 2025 à juillet 2026).",
       "limites": "Observation partielle : elle ne donne pas le total des départs. Les départs empêchés ne sont pas comptés. Certaines ventilations ne sont pas publiées pour toutes les périodes.",
@@ -501,6 +540,10 @@
         {
           "ancre": "carte",
           "libelle": "Carte des lieux de départ"
+        },
+        {
+          "ancre": "fig-bilan-humain-oim",
+          "libelle": "Décès et disparitions sur la route atlantique"
         }
       ]
     },

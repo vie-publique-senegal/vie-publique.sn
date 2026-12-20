@@ -353,14 +353,37 @@ horizontales par mois en dessous ; une seule structure HTML).
    Sa période et son statut sont écrits au-dessus du chiffre : « Janvier – mai 2026 · Bilan
    provisoire » (`monthRangeLabel()` + `reportStatusLabel()`) ou « Bilan annuel 2025 ». Aucune
    valeur ni année écrite dans la page ; « Selon … » lit le `groupe` de la source.
-2. **`fig-bilan-humain`** — une seule série (route atlantique), **bilans annuels seulement** :
-   un bilan intermédiaire n'entre jamais dans ce graphique. Axe à zéro, valeurs au-dessus,
-   période de collecte exacte en infobulle. Pas de phrase de hausse ou de baisse : les périodes
-   de collecte ne sont pas identiques (note « arrêtés au 15 décembre » sous le graphique).
+2. **`fig-bilan-humain`** — depuis le 20/12/2026, **colonnes empilées** (`StackedColumns.vue`) :
+   route atlantique vers les Canaries + autres routes vers l'Espagne, **total publié écrit
+   au-dessus** de chaque colonne, valeur de chaque segment sous la colonne. Bilans annuels, puis
+   le bilan provisoire de l'année en cours en colonnes hachurées avec sa date d'arrêt. « Autres
+   routes » = total − route atlantique (calculé). Le sous-titre dit le dernier bilan annuel
+   (« En 2025 : 3 090 décès et disparitions documentés…, dont 1 906 sur la route atlantique »),
+   lu dans le modèle. Note « arrêtés au 15 décembre » sous le graphique ; pas de phrase de hausse
+   ou de baisse. L'import refuse une route atlantique sans total ou supérieure au total.
 3. **`fig-bilan-humain-routes`** — part de la route des Canaries dans le total publié
    (`TollShare.vue`). Le grand pourcentage porte sur le **dernier bilan annuel**. Le bilan
    intermédiaire figure sous un filet, avec sa période et son statut ; valeurs absolues et
    totaux dans l'infobulle, le tableau « Données » et le CSV.
+
+4. **`fig-bilan-humain-oim`** (20/12/2026) — série **indépendante** de l'OIM (Missing Migrants
+   Project) pour la seule route atlantique : années entières 2021–2025 (`OIM-WA`, fig. 3), puis
+   le **dernier cumul publié** de l'année en cours en colonne hachurée (522 au 30 septembre
+   2026, `OIM-MMP-Q3`, p. 15). Le cumul antérieur de la même année (168 au 30 juin, `OIM-WA`)
+   reste dans l'historique : présent au tableau et au CSV (colonne `lecture`), jamais tracé ni
+   soustrait — on ne recalcule pas un cumul à partir de deux éditions. Modèle :
+   `buildTollMmp()` / `tollMmpRows()`, indicateur `IND.tollMmp`. Un court texte au-dessus dit
+   la différence de méthode (alertes et familles, toutes routes, pour Caminando Fronteras ;
+   minimum documenté, route atlantique, pour l'OIM).
+
+**Caminando Fronteras et OIM / MMP ne s'additionnent jamais et ne se remplacent pas** : le bloc
+d'ouverture et les chiffres clés restent sur Caminando Fronteras, même quand l'OIM publie une
+période plus récente (méthodes différentes).
+
+**Règle transversale des chiffres clés (20/12/2026)** — pour chaque indicateur, on retient la
+donnée vérifiée la plus récente **à périmètre et définition compatibles**, toujours avec sa
+source et sa période. Deux sources de méthodes différentes = deux séries distinctes, aucune
+substitution automatique ; aucune comparaison entre périodes non équivalentes.
 
 Interdits ici : évolution calculée entre un bilan intermédiaire et un bilan annuel,
 extrapolation d'une année en cours, rouge / vert / flèches, pictogrammes. L'ancienne figure
@@ -1193,6 +1216,7 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 16/12/2026 | Données structurées : Vie Publique `publisher`, jamais `creator` ; ni licence ni fichier à télécharger déclarés | Ne pas s'attribuer les données de tiers, ne rien inventer |
 | 16/12/2026 | Performance : vignettes et variantes d'images produites par script ; hydratation différée, mutualisation des tracés SVG et report supplémentaire de `gtag.js` étudiés et écartés (mesures dans la doc) | Gain réel sur la chronologie (2,2 Mo → 0,6 Mo) ; gains marginaux ou risque sur la carte pour le reste |
 | 20/12/2026 | Arrivées **mois par mois** 2025–2026 (`#fig-arrivees-mensuelles`) : histogramme comparatif, cumuls officiels de fin de mois en donnée brute, valeurs mensuelles et parts calculées, décembre 2026 « n. d. » ; contrôles d'import contre les bilans déjà publiés (17 788 et 29 081). Graphiques annuels et chiffres clés inchangés. | Montrer le retournement de l'automne 2026 sans mêler cette série à Frontex ni au HCR |
+| 20/12/2026 | Bilan humain : graphique principal en **colonnes empilées** (route atlantique + autres routes, total au-dessus) ; série **OIM / MMP** ajoutée à part (`#fig-bilan-humain-oim`, 2021 – 30 sept. 2026, sources `OIM-WA` et `OIM-MMP-Q3`), 168 au 30 juin conservé dans l'historique. Remplace la série unique « route atlantique » décidée le 19/12/2026. | Montrer le bilan global de 2025 (3 090, dont 1 906) et une seconde source sans jamais additionner les deux |
 
 ## Bandeau « Les visages du drame », après les chiffres clés (validé le 16/12/2026)
 

@@ -26,6 +26,7 @@ import type {
   MigrationsShareItem,
   MigrationsSnapshot,
   MigrationsSource,
+  MigrationsTollMmp,
   MigrationsTollPeriod,
   MigrationsValue,
   MigrationsValueStatus,
@@ -45,6 +46,8 @@ export const IND = {
   arrivalBoats: 'Embarcations arrivées',
   senegalese: 'Arrivées de ressortissants sénégalais',
   toll: 'Victimes documentées',
+  /** Série OIM / Missing Migrants Project : jamais mêlée à `toll` (Caminando Fronteras). */
+  tollMmp: 'Décès et disparitions documentés',
   sexAge: 'Sexe / âge selon catégories OIM',
   nationality: 'Nationalité des personnes observées',
   departurePersons: 'Personnes à bord de départs signalés',
@@ -418,6 +421,55 @@ function buildToll(
       others: p.total && p.atlantic ? p.total.value - p.atlantic.value : null,
     }))
     .sort((a, b) => a.year - b.year);
+}
+
+/**
+ * Série OIM / Missing Migrants Project sur la route atlantique : une valeur par année
+ * entière, puis le DERNIER cumul publié de l'année en cours. Un cumul antérieur de la même
+ * année (premier semestre) reste dans l'historique : il n'est ni tracé, ni soustrait — on ne
+ * recalcule jamais un cumul à partir de deux éditions différentes.
+ */
+export function buildTollMmp(observations: MigrationsObservation[]): MigrationsTollMmp {
+  const rows = observations.filter((o) => o.indicateur === IND.tollMmp && o.valeur !== null);
+  const years: MigrationsYearValue[] = rows
+    .filter((o) => /^20\d{2}$/.test(o.periode))
+    .map((obs) => ({ year: Number(obs.periode), value: obs.valeur as number, obs }))
+    .sort((a, b) => a.year - b.year);
+  const lastFull = years.at(-1)?.year ?? 0;
+  const partials = rows
+    .map((obs) => ({ obs, split: splitRange(obs.periode), end: parseStatPeriod(obs.periode).end }))
+    .filter(
+      (
+        p,
+      ): p is { obs: MigrationsObservation; split: { range: string; year: number }; end: string } =>
+        Boolean(p.split && p.end) && p.split!.year > lastFull,
+    )
+    .sort((a, b) => a.end.localeCompare(b.end));
+  const last = partials.at(-1);
+  return {
+    years,
+    ongoing: last
+      ? { year: last.split.year, value: last.obs.valeur as number, obs: last.obs, end: last.end }
+      : null,
+    history: partials.slice(0, -1).map((p) => ({ value: p.obs.valeur as number, obs: p.obs })),
+  };
+}
+
+/** Lecture d'une ligne de la série OIM : la valeur tracée, ou une édition antérieure. */
+export const TOLL_MMP_READING = {
+  retained: 'Valeur retenue',
+  earlier: 'Cumul antérieur de la même année (non tracé)',
+} as const;
+
+/** Tableau et CSV de la série OIM : années, dernier cumul, puis cumuls antérieurs conservés. */
+export function tollMmpRows(mmp: MigrationsTollMmp): MigrationsDataRow[] {
+  return [
+    ...[...mmp.years, ...(mmp.ongoing ? [mmp.ongoing] : [])].map((v) => ({
+      ...observationToRow(v.obs),
+      lecture: TOLL_MMP_READING.retained,
+    })),
+    ...mmp.history.map((v) => ({ ...observationToRow(v.obs), lecture: TOLL_MMP_READING.earlier })),
+  ];
 }
 
 /**
@@ -884,6 +936,7 @@ export function buildMigrationsModel(snapshot: MigrationsSnapshot): MigrationsMo
     monthlyArrivals: buildMonthlyArrivals(snapshot),
     senegalese: buildSenegalese(snapshot),
     toll,
+    tollMmp: buildTollMmp(observations),
     departures,
     headlines: buildHeadlines(arrivals, toll, snapshot.sources),
     placesCumul: buildPlacesCumul(departures),
@@ -1117,6 +1170,28 @@ export function validateMigrationsSnapshot(snapshot: MigrationsSnapshot): string
     for (const ref of flag.references) {
       if (!ids.has(ref)) errors.push(`Frontex ${flag.mois} : source « ${ref} » inconnue`);
     }
+  }
+
+  // Bilan humain, Caminando Fronteras : la route atlantique n'existe pas sans son total
+  // (les « autres routes » sont une différence), et une période n'a qu'une valeur par segment.
+  const tollSeen = new Set<string>();
+  for (const obs of snapshot.observations.filter((o) => o.indicateur === IND.toll)) {
+    const key = `${obs.periode} · ${obs.segment}`;
+    if (tollSeen.has(key)) errors.push(`Bilan humain ${key} : valeur en double`);
+    tollSeen.add(key);
+  }
+  for (const period of buildToll(snapshot.observations, snapshot.sources)) {
+    if (period.atlantic && !period.total) {
+      errors.push(`Bilan humain ${period.periode} : route atlantique sans total toutes routes`);
+    }
+  }
+  // Série OIM / MMP : une valeur par année entière ; les cumuls d'une même année ne décroissent pas.
+  const mmp = buildTollMmp(snapshot.observations);
+  if (new Set(mmp.years.map((y) => y.year)).size !== mmp.years.length) {
+    errors.push('Bilan OIM / MMP : deux valeurs pour une même année');
+  }
+  if (mmp.ongoing && mmp.history.some((h) => h.value > mmp.ongoing!.value)) {
+    errors.push('Bilan OIM / MMP : un cumul antérieur dépasse le dernier cumul de l’année');
   }
 
   errors.push(...validateOimComplements(snapshot, ids));

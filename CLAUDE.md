@@ -113,11 +113,20 @@ Règles qui ne se devinent pas dans le code :
   bilan arrêté au 15 décembre n'est jamais appelé année civile. Libellés d'origine intacts dans
   les données, tableaux, CSV et la page Ressources.
 - **Bilan humain (section 03)** : le bloc d'ouverture montre le bilan le plus récent par période
-  couverte (`latestTollPeriod`), avec sa période et son statut au-dessus du chiffre ; le graphique
-  d'évolution montre les bilans **annuels**, puis le bilan provisoire de l'année en cours en
-  **colonne hachurée** avec sa date d'arrêt (« au 31 mai », décision du 19/12/2026) — même forme
-  que les arrivées et les interceptions. Jamais d'évolution calculée entre un bilan partiel et
-  un annuel ; une phrase de lecture ne compare que des périodes égales.
+  couverte (`latestTollPeriod`), avec sa période et son statut au-dessus du chiffre. Graphique
+  principal (`#fig-bilan-humain`, 20/12/2026) en **colonnes empilées** : route atlantique +
+  autres routes vers l'Espagne (= total − atlantique, calculé), **total publié au-dessus** ;
+  bilans annuels, puis bilan provisoire en colonnes **hachurées** avec sa date d'arrêt. Jamais
+  d'évolution calculée entre un bilan partiel et un annuel.
+- **Bilan humain : deux séries, jamais mêlées.** Caminando Fronteras (`IND.toll`) et OIM /
+  Missing Migrants Project (`IND.tollMmp`, `#fig-bilan-humain-oim`) ont des méthodes
+  différentes : **jamais additionnées, jamais substituées** (ouverture et chiffres clés restent
+  sur Caminando Fronteras). Série OIM = années entières + **dernier cumul publié** de l'année
+  en cours ; un cumul antérieur (168 au 30 juin 2026) reste au tableau et au CSV, ni tracé ni
+  soustrait.
+- **Chiffres clés, règle transversale** : la donnée vérifiée la plus récente **à périmètre et
+  définition compatibles**, toujours avec source et période ; méthodes différentes = séries
+  distinctes ; aucune comparaison entre périodes non équivalentes.
 - **Thème** : identité **bleu océan + blanc** (V2), forcée en clair. Couleurs en variables CSS
   `--obs-*` dans `app/layouts/migrations.vue` ; un bloc sombre = classe `obs-dark` (mêmes
   variables, autres valeurs). Gris réservé aux données inconnues. Les règles dark mode du site

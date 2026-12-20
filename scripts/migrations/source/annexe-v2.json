@@ -126,6 +126,20 @@
    "Spain Sea and Land Arrivals",
    "https://data.unhcr.org/en/documents/download/120563",
    "https://data.unhcr.org/en/documents/download/120563"
+  ],
+  [
+   "OIM-WA",
+   "OIM / DTM et Missing Migrants Project",
+   "Route Atlantique Ouest, juin 2026",
+   "https://dtm.iom.int/fr/reports/afrique-de-louest-et-du-centre-routes-de-la-migration-irreguliere-vers-leurope-route-8",
+   "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/2026.06%20-%20FR%20-%20IOM%20-%20Flow%20From%20Western.pdf"
+  ],
+  [
+   "OIM-MMP-Q3",
+   "OIM / DTM Europe et Missing Migrants Project",
+   "Mixed Migration Flows to Europe, rapport du 3e trimestre 2026",
+   "https://dtm.iom.int/dtm_download_track/108176?file=1&id=70656&type=node#page=15",
+   null
   ]
  ],
  "colonnesObservations": [
@@ -752,6 +766,90 @@
    "CF23",
    "🟢 PDF vérifié",
    "p. 8"
+  ],
+  [
+   "Bilan humain",
+   "Décès et disparitions documentés",
+   "Toutes nationalités",
+   "2021",
+   1173,
+   "personnes",
+   "Route ouest-africaine atlantique vers les Canaries",
+   "OIM-WA",
+   "🟢 PDF vérifié",
+   "fig. 3"
+  ],
+  [
+   "Bilan humain",
+   "Décès et disparitions documentés",
+   "Toutes nationalités",
+   "2022",
+   543,
+   "personnes",
+   "Route ouest-africaine atlantique vers les Canaries",
+   "OIM-WA",
+   "🟢 PDF vérifié",
+   "fig. 3"
+  ],
+  [
+   "Bilan humain",
+   "Décès et disparitions documentés",
+   "Toutes nationalités",
+   "2023",
+   956,
+   "personnes",
+   "Route ouest-africaine atlantique vers les Canaries",
+   "OIM-WA",
+   "🟢 PDF vérifié",
+   "fig. 3"
+  ],
+  [
+   "Bilan humain",
+   "Décès et disparitions documentés",
+   "Toutes nationalités",
+   "2024",
+   1239,
+   "personnes",
+   "Route ouest-africaine atlantique vers les Canaries",
+   "OIM-WA",
+   "🟢 PDF vérifié",
+   "fig. 3"
+  ],
+  [
+   "Bilan humain",
+   "Décès et disparitions documentés",
+   "Toutes nationalités",
+   "2025",
+   1214,
+   "personnes",
+   "Route ouest-africaine atlantique vers les Canaries",
+   "OIM-WA",
+   "🟢 PDF vérifié",
+   "fig. 3"
+  ],
+  [
+   "Bilan humain",
+   "Décès et disparitions documentés",
+   "Toutes nationalités",
+   "1er janv.–30 juin 2026",
+   168,
+   "personnes",
+   "Route ouest-africaine atlantique vers les Canaries",
+   "OIM-WA",
+   "🟢 PDF vérifié",
+   "fig. 3 et texte du 1er semestre 2026"
+  ],
+  [
+   "Bilan humain",
+   "Décès et disparitions documentés",
+   "Toutes nationalités",
+   "1er janv.–30 sept. 2026",
+   522,
+   "personnes",
+   "Route ouest-africaine atlantique vers les Canaries",
+   "OIM-MMP-Q3",
+   "🟢 PDF vérifié",
+   "p. 15"
   ]
  ],
  "complementFrontex": {
