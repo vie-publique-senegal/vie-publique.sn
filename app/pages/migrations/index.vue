@@ -705,6 +705,9 @@ useHead({
       </p>
     </DevOnly>
 
+    <!-- Annonce en cours (conférence) : une ligne, éteinte seule à son échéance -->
+    <MigrationsConferenceStrip />
+
     <!-- ══ 01 · Ouverture : bandeau bleu océan, pleine largeur ══ -->
     <section id="vue-ensemble" class="obs-hero" aria-labelledby="vue-ensemble-titre">
       <div class="obs-dark obs-hero-band">

@@ -50,6 +50,11 @@ export interface CampaignBanner {
   /** Destination, sans paramètres : les UTM sont ajoutés par le composant */
   url: string;
   /**
+   * Second bouton, discret, vers une page du site liée à la campagne (ici le
+   * tableau de bord dont la conférence présente les données). Facultatif.
+   */
+  secondary?: { label: string; to: string };
+  /**
    * Visuel de campagne, servi depuis `public/` pour ne pas dépendre d'un autre
    * domaine. Le cadre prend les proportions déclarées ici (`imageWidth` /
    * `imageHeight`) : l'affiche apparaît entière, sans recadrage, quel que soit
@@ -86,6 +91,7 @@ export const CAMPAIGN_BANNER: CampaignBanner = {
   showCountdown: false,
   ctaLabel: "S'inscrire",
   url: 'https://www.eventbrite.com/e/conference-de-dakar-sur-le-drame-migratoire-tickets-2006600175140',
+  secondary: { label: "Consulter l'Observatoire", to: '/migrations' },
   image: '/img/conference-dakar-2026.webp',
   imageWidth: 1880,
   imageHeight: 940,

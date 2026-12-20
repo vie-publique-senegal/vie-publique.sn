@@ -14,9 +14,9 @@
  * L'affiche porte déjà le titre, donc le texte à côté ne répète que ce qu'elle
  * ne dit pas : qui organise, la question posée, les freins levés, l'échéance.
  *
- * BOUTON — le bouton blanc arrondi des autres sections de l'accueil (« Voir
- * tous les dossiers »…), pas une couleur propre à la campagne : l'affiche porte
- * déjà la couleur, un second accent à côté lui disputait l'attention.
+ * BOUTON — jaune des boutons du site (`#FFD400`), texte sombre : la seule action de la carte
+ * doit se voir. C'est aussi le SEUL lien : il est étiré sur toute la carte, donc
+ * l'image, le titre et le texte sont cliquables sans lien en double.
  *
  * Le compte à rebours, facultatif (`showCountdown`), est volontairement NEUTRE.
  *
@@ -61,7 +61,7 @@ const onCtaClick = () => {
 <template>
   <section
     v-if="isVisible"
-    class="overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 dark:bg-gray-800 dark:ring-gray-700"
+    class="group relative overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 transition hover:ring-gray-300 dark:bg-gray-800 dark:ring-gray-700 dark:hover:ring-gray-600"
     :aria-label="`${campaign.kind} : ${campaign.title}`"
   >
     <div class="flex flex-col sm:flex-row sm:items-center">
@@ -69,15 +69,7 @@ const onCtaClick = () => {
         Affiche décorative (`alt=""`) : elle reprend le titre, que le texte porte
         déjà juste à côté. L'annoncer la ferait lire deux fois à un lecteur d'écran.
       -->
-      <a
-        :href="ctaUrl"
-        target="_blank"
-        rel="noopener"
-        tabindex="-1"
-        aria-hidden="true"
-        class="block shrink-0 sm:w-[44%] lg:w-[40%]"
-        @click="onCtaClick"
-      >
+      <div class="shrink-0 sm:w-[44%] lg:w-[40%]">
         <img
           :src="campaign.image"
           alt=""
@@ -89,7 +81,7 @@ const onCtaClick = () => {
           fetchpriority="high"
           decoding="async"
         />
-      </a>
+      </div>
 
       <div class="flex min-w-0 flex-1 flex-col gap-3 p-5 sm:p-6">
         <!-- Le logo seul dit où mène le lien : pas besoin d'une phrase pour ça -->
@@ -137,32 +129,55 @@ const onCtaClick = () => {
           </li>
         </ul>
 
-        <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <UButton
-            :to="ctaUrl"
+        <!-- La date garde sa propre ligne, au-dessus des boutons, dans le style de l'accroche -->
+        <p class="text-sm text-gray-600 dark:text-gray-300">
+          <template v-if="campaign.showCountdown">
+            <span class="font-semibold tabular-nums">{{ countdown }}</span>
+            &middot;
+          </template>
+          {{ campaign.deadlineLabel }}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!--
+            Seul lien de la carte, étiré sur toute sa surface (`after:inset-0`) :
+            un clic n'importe où mène à l'inscription, sans lien en double pour
+            le clavier ni pour les lecteurs d'écran.
+          -->
+          <a
+            :href="ctaUrl"
             target="_blank"
             rel="noopener"
-            color="gray"
-            variant="solid"
-            size="md"
-            trailing-icon="i-heroicons-arrow-right"
-            class="rounded-full border-gray-200 bg-white font-medium"
+            class="campaign-cta inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition after:absolute after:inset-0 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#012274] dark:focus-visible:outline-white"
             @click="onCtaClick"
           >
             {{ campaign.ctaLabel }}
-          </UButton>
+            <UIcon name="i-heroicons-arrow-right" class="h-5 w-5" aria-hidden="true" />
+          </a>
 
-          <p class="text-xs text-gray-500 dark:text-gray-400">
-            <template v-if="campaign.showCountdown">
-              <span class="font-semibold tabular-nums text-gray-700 dark:text-gray-200">
-                {{ countdown }}
-              </span>
-              &middot;
-            </template>
-            {{ campaign.deadlineLabel }}
-          </p>
+          <!-- Au-dessus du lien étiré (`relative z-10`), sinon il ne recevrait aucun clic -->
+          <NuxtLink
+            v-if="campaign.secondary"
+            :to="campaign.secondary.to"
+            class="relative z-10 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-medium text-gray-900 ring-1 ring-inset ring-gray-300 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#012274] dark:text-white dark:ring-gray-600 dark:hover:bg-gray-700 dark:focus-visible:outline-white"
+          >
+            <UIcon name="i-heroicons-chart-bar" class="h-5 w-5" aria-hidden="true" />
+            {{ campaign.secondary.label }}
+          </NuxtLink>
         </div>
       </div>
     </div>
   </section>
 </template>
+
+<style scoped>
+/* Jaune des boutons du site (`#FFD400`, celui des pages de document), texte sombre. */
+.campaign-cta {
+  background-color: #ffd400;
+  color: #111827;
+}
+
+.campaign-cta:hover {
+  background-color: #facc15;
+}
+</style>
