@@ -118,6 +118,14 @@ Règles qui ne se devinent pas dans le code :
   autres routes vers l'Espagne (= total − atlantique, calculé), **total publié au-dessus** ;
   bilans annuels, puis bilan provisoire en colonnes **hachurées** avec sa date d'arrêt. Jamais
   d'évolution calculée entre un bilan partiel et un annuel.
+- **Bilan humain : plus de graphique des parts par route** (`fig-bilan-humain-routes` retiré le
+  20/12/2026, ancre renvoyée vers `#fig-bilan-humain`) : ne pas le rétablir, les colonnes
+  empilées disent la même chose.
+- **Séries longues** (arrivées 1994–, Caminando Fronteras 2018–, OIM / MMP 2014– : valeurs
+  anciennes **pas encore intégrées**, elles viendront du classeur) : sélecteur « 5 · 10 ans · tout »
+  (`HistorySpan.vue`, `shared/migrations-columns.ts`), proposé seulement s'il retire une année ;
+  tableau, CSV et période du pied suivent la fenêtre. Plus de 12 colonnes = aucune valeur sur les
+  colonnes (ligne « plus élevée · dernière » dessous). Les périodes acceptent 19xx.
 - **Bilan humain : deux séries, jamais mêlées.** Caminando Fronteras (`IND.toll`) et OIM /
   Missing Migrants Project (`IND.tollMmp`, `#fig-bilan-humain-oim`) ont des méthodes
   différentes : **jamais additionnées, jamais substituées** (ouverture et chiffres clés restent

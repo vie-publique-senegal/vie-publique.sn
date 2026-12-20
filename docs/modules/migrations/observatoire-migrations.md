@@ -141,7 +141,7 @@ tableau de données n'est construit qu'à la première ouverture de « Données 
 | Données par route : tableau de bord, annuaire, fiche | `app/composables/useMigrationsEditorial.ts`, `useMigrationsDirectory.ts`, `useMigrationsPortraitSheet.ts` |
 | Section active + arrivée sur une ancre ; lien de fiche et mode démo | `app/composables/useMigrationsSectionSpy.ts`, `useMigrationsPortraitLink.ts` |
 | Chemins, sections des deux pages, menu « Explorer », anciennes ancres, questions de méthode, `MIGRATIONS_INDEXABLE` | `app/config/migrations.ts` |
-| Composants | `app/components/Migrations/` (`Figure`, `Map`, `Explorer`, `FrontexChart`, `FrontexMatrix`, `TollShare` (répartition par route du bilan humain), `Timeline` (chronologie illustrée), `FrontexTable`, `Portraits` (annuaire filtrable), `PortraitGrid`, `NavLink`, `PageBand`, `Photo`, `Logo`, `Sigle`, `Presenter`, `Sommaire`…) |
+| Composants | `app/components/Migrations/` (`Figure`, `Map`, `Explorer`, `FrontexChart`, `FrontexMatrix`, `ColumnChart` / `StackedColumns` (colonnes, séries longues comprises), `HistorySpan` (sélecteur 5 ans · 10 ans · tout), `Timeline` (chronologie illustrée), `FrontexTable`, `Portraits` (annuaire filtrable), `PortraitGrid`, `NavLink`, `PageBand`, `Photo`, `Logo`, `Sigle`, `Presenter`, `Sommaire`…) |
 | Instantané des données chiffrées (seul fichier de chiffres lu par le site) | `app/assets/data/migrations/snapshot.json` |
 | Bibliothèque documentaire, organismes, glossaire | `app/assets/data/migrations/bibliotheque.json` |
 | Fond de carte projeté (2 vues) | `app/assets/data/migrations/map.json` |
@@ -361,12 +361,7 @@ horizontales par mois en dessous ; une seule structure HTML).
    (« En 2025 : 3 090 décès et disparitions documentés…, dont 1 906 sur la route atlantique »),
    lu dans le modèle. Note « arrêtés au 15 décembre » sous le graphique ; pas de phrase de hausse
    ou de baisse. L'import refuse une route atlantique sans total ou supérieure au total.
-3. **`fig-bilan-humain-routes`** — part de la route des Canaries dans le total publié
-   (`TollShare.vue`). Le grand pourcentage porte sur le **dernier bilan annuel**. Le bilan
-   intermédiaire figure sous un filet, avec sa période et son statut ; valeurs absolues et
-   totaux dans l'infobulle, le tableau « Données » et le CSV.
-
-4. **`fig-bilan-humain-oim`** (20/12/2026) — série **indépendante** de l'OIM (Missing Migrants
+3. **`fig-bilan-humain-oim`** (20/12/2026) — série **indépendante** de l'OIM (Missing Migrants
    Project) pour la seule route atlantique : années entières 2021–2025 (`OIM-WA`, fig. 3), puis
    le **dernier cumul publié** de l'année en cours en colonne hachurée (522 au 30 septembre
    2026, `OIM-MMP-Q3`, p. 15). Le cumul antérieur de la même année (168 au 30 juin, `OIM-WA`)
@@ -386,9 +381,48 @@ source et sa période. Deux sources de méthodes différentes = deux séries dis
 substitution automatique ; aucune comparaison entre périodes non équivalentes.
 
 Interdits ici : évolution calculée entre un bilan intermédiaire et un bilan annuel,
-extrapolation d'une année en cours, rouge / vert / flèches, pictogrammes. L'ancienne figure
-`fig-bilan-humain-partiel` est renvoyée vers `fig-bilan-humain-routes`
-(`MIGRATIONS_LEGACY_FIGURES`).
+extrapolation d'une année en cours, rouge / vert / flèches, pictogrammes.
+
+**Graphique des parts par route retiré (20/12/2026).** `fig-bilan-humain-routes` (part de la
+route des Canaries en pourcentage, `TollShare.vue`) faisait double emploi avec les colonnes
+empilées : supprimé, composant compris. Ses anciennes ancres (`fig-bilan-humain-routes`,
+`fig-bilan-humain-partiel`) mènent à `fig-bilan-humain` (`MIGRATIONS_LEGACY_FIGURES`).
+
+### Séries longues : sélecteur de période (20/12/2026, préparé, sans données anciennes)
+
+Préparé pour l'extension annoncée des séries — arrivées aux Canaries **1994–2026**, Caminando
+Fronteras **2018–2026**, OIM / MMP **2014–2026**. **Aucune valeur ancienne n'est intégrée** :
+elles sont en cours de consolidation dans le classeur et arriveront par `npm run
+migrations:import`, sans changement de code.
+
+- **Trois graphiques concernés** : `fig-arrivees-annuelles`, `fig-bilan-humain`,
+  `fig-bilan-humain-oim`. Sélecteur `HistorySpan.vue` : « 5 dernières années · 10 dernières
+  années · Tout l'historique ». Logique pure dans `shared/migrations-columns.ts`.
+- **Fenêtre** en années civiles depuis la dernière année de la série, **année en cours
+  comprise** (5 ans = 2022–2026). Une fenêtre n'est proposée que si elle retire au moins une
+  année : au 20/12/2026, seul le graphique OIM (2021–2026) affiche « 5 dernières années · Tout
+  l'historique ». À l'ouverture : 10 ans si la série les dépasse, sinon tout (`defaultHistorySpan`).
+- Le **tableau, le CSV et la période du pied** suivent la fenêtre affichée (même règle que
+  Frontex). Le sélecteur est absent de l'image PNG (`obs-export-hide`) ; il reste utilisable en
+  mode présentation. Pas de paramètre d'URL (adresse canonique inchangée).
+- **Lisibilité** (`columnLayout`) : jusqu'à 6 colonnes, rendu inchangé. 7 à 12 (« dense ») :
+  toutes les valeurs à partir de 640 px ; sur téléphone, seulement la dernière, la plus haute et
+  la première quand leurs étiquettes ne se touchent pas. Plus de 12 (« compacte ») : **aucune
+  valeur sur les colonnes** (une étiquette couvrirait plusieurs colonnes et pourrait être
+  attribuée à la mauvaise année), remplacée sous le graphique par « Valeur la plus élevée : … ·
+  Dernière valeur : … », chacune avec son année. Années graduées depuis la dernière (pas de 1, 2,
+  5 ou 10 ans ; au plus 8 sur téléphone, 12 au-delà). Toute valeur non écrite reste dans
+  l'infobulle, le texte des lecteurs d'écran et le tableau.
+- **Années antérieures à 2000** : la lecture des périodes accepte désormais 1900–2099
+  (`parseStatPeriod`, `periodYear`, `fullYearOf`, `splitRange`, `buildTollMmp`) ; jusqu'ici,
+  une ligne « 1994 · année complète » aurait été ignorée sans message.
+- Contrôles : `test/unit/migrations/series-longues.test.ts` (fenêtres, densité, années 199x,
+  avec des valeurs fictives propres au test). Rendu vérifié le 20/12/2026 sous Chrome, Firefox
+  et WebKit (Safari), à 1 440, 768 et 390 px, avec une copie locale de l'instantané complétée de
+  valeurs **fictives**, puis restaurée : aucun débordement, CSV et PNG conformes.
+- À trancher avec la rédaction quand les données arriveront : l'ouverture sur 10 ans (plutôt
+  que tout l'historique) et la phrase-titre des arrivées, qui ne parle que des deux dernières
+  années.
 
 ### Repères visuels : pictogrammes, drapeaux, synthèse
 
@@ -734,8 +768,8 @@ frontières) :
 
 Règles : toute couleur passe par une variable `--obs-*` (aucune valeur écrite dans un
 composant) ; un bloc sombre = classe `obs-dark` ; pas de rouge ni de vert porteurs de jugement ;
-avant de créer une variante de composant, réutiliser `Figure`, `ColumnChart`, `BarRows`,
-`StackedBars`, `TollShare`, `.obs-synth`, `.obs-sequence`.
+avant de créer une variante de composant, réutiliser `Figure`, `ColumnChart`,
+`StackedColumns`, `BarRows`, `StackedBars`, `HistorySpan`, `.obs-synth`, `.obs-sequence`.
 
 ## Lieux : référentiel géographique
 
@@ -1217,6 +1251,7 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 16/12/2026 | Performance : vignettes et variantes d'images produites par script ; hydratation différée, mutualisation des tracés SVG et report supplémentaire de `gtag.js` étudiés et écartés (mesures dans la doc) | Gain réel sur la chronologie (2,2 Mo → 0,6 Mo) ; gains marginaux ou risque sur la carte pour le reste |
 | 20/12/2026 | Arrivées **mois par mois** 2025–2026 (`#fig-arrivees-mensuelles`) : histogramme comparatif, cumuls officiels de fin de mois en donnée brute, valeurs mensuelles et parts calculées, décembre 2026 « n. d. » ; contrôles d'import contre les bilans déjà publiés (17 788 et 29 081). Graphiques annuels et chiffres clés inchangés. | Montrer le retournement de l'automne 2026 sans mêler cette série à Frontex ni au HCR |
 | 20/12/2026 | Bilan humain : graphique principal en **colonnes empilées** (route atlantique + autres routes, total au-dessus) ; série **OIM / MMP** ajoutée à part (`#fig-bilan-humain-oim`, 2021 – 30 sept. 2026, sources `OIM-WA` et `OIM-MMP-Q3`), 168 au 30 juin conservé dans l'historique. Remplace la série unique « route atlantique » décidée le 19/12/2026. | Montrer le bilan global de 2025 (3 090, dont 1 906) et une seconde source sans jamais additionner les deux |
+| 20/12/2026 | Présentation du bilan humain **validée** par la rédaction ; graphique des parts par route (`fig-bilan-humain-routes`) **retiré** ; sélecteur de période (5 ans · 10 ans · tout) et colonnes lisibles sur séries longues, **sans** intégrer les valeurs anciennes | Le graphique des parts redisait les colonnes empilées ; séries historiques (1994, 2018, 2014 →) en consolidation dans le classeur |
 
 ## Bandeau « Les visages du drame », après les chiffres clés (validé le 16/12/2026)
 
@@ -1976,6 +2011,12 @@ ne sont pas repris ; PDF de l'OIM et du ministère espagnol de l'Intérieur (403
       photographie — à publier dès qu'un élément public le distingue (âge, localité, photo) ;
       (3) 1 fiche de mineur sans nom relevé — non publiable en l'état. Puis : photographies
       des 2 fiches publiées sans image, âges manquants, si le journaliste les fournit.
+- [ ] Lien du rapport OIM T3 2026 (`OIM-MMP-Q3`, `dtm.iom.int/dtm_download_track/108176…#page=15`) :
+      le serveur de l'OIM répond « Access Denied » (403) aux clients automatisés le 20/12/2026 —
+      contrôle impossible par script. **À ouvrir à la main dans un navigateur** : le PDF
+      s'ouvre-t-il, et la page 15 porte-t-elle bien 522 au 30 septembre ? Lien de téléchargement
+      suivi (`dtm_download_track`) : s'il casse, le remplacer par l'adresse de la page du rapport
+      sur `dtm.iom.int/reports/…`, plus stable.
 - [ ] Interceptions : revérifier l'accès à `cilmi.gouv.sn` (inaccessible le 16/12/2026) et
       obtenir le rapport complet. Classeur de référence actualisé par la rédaction le
       16/12/2026 (CIL24, CIL25, MINT26, deux sous-ensembles).
