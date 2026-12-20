@@ -50,6 +50,24 @@ const readout = computed(() => {
   return { max: r.max === r.last ? null : at(r.max), last: at(r.last) };
 });
 const dense = computed(() => layout.value.density !== 'normal');
+
+// ─── Lecture d'une valeur non écrite : survol, toucher, clavier (rangées denses) ───
+const active = ref<number | null>(null);
+// Le survol est réservé à la souris : au toucher, c'est l'appui qui choisit la colonne.
+const onEnter = (event: PointerEvent, index: number) => {
+  if (dense.value && event.pointerType === 'mouse') active.value = index;
+};
+const onLeave = (event: PointerEvent) => {
+  if (event.pointerType === 'mouse') active.value = null;
+};
+/** Axe gradué : là où des valeurs ne sont pas écrites (téléphone, ou partout au-delà de 14 colonnes). */
+const axisEverywhere = computed(() => layout.value.values.includes('none'));
+const axisClass = computed(() => (axisEverywhere.value ? '' : 'sm:hidden'));
+const axisPad = computed(() =>
+  !dense.value ? '' : axisEverywhere.value ? 'pl-10' : 'max-sm:pl-10',
+);
+/** L'invite n'a de sens que là où des valeurs ne sont pas écrites. */
+const promptClass = computed(() => (layout.value.values.includes('none') ? '' : 'sm:hidden'));
 /** `wide` : masqué sous 640 px. La place de l'année est gardée (`invisible`) : alignement. */
 const valueClass = (v: LabelVisibility) =>
   v === 'none' ? 'hidden' : v === 'wide' ? 'max-sm:hidden' : '';
@@ -70,59 +88,70 @@ const edgeClass = (index: number) => {
 </script>
 
 <template>
-  <div>
+  <div class="obs-chart">
+    <div class="obs-chart-plot relative" :class="axisPad">
+      <MigrationsColumnAxis v-if="dense" :max="max" :fill="84" :class="axisClass" />
+      <ul
+        class="obs-baseline flex h-52 items-end border-b sm:h-60"
+        :class="[
+          { 'lg:h-80': tall },
+          layout.density === 'normal'
+            ? 'gap-3'
+            : layout.density === 'dense'
+              ? 'gap-1.5 sm:gap-2'
+              : 'gap-px sm:gap-1',
+          { 'has-active': active !== null },
+        ]"
+        @pointerleave="onLeave"
+      >
+        <li
+          v-for="(item, index) in items"
+          :key="item.label"
+          class="obs-col-cell flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+          :class="{ 'is-active': active === index, 'cursor-pointer': dense }"
+          :tabindex="dense ? 0 : undefined"
+          :title="
+            dense
+              ? `${item.label} : ${formatNumber(item.value)}${item.hint ? ` · ${item.hint}` : ''}`
+              : item.hint
+          "
+          @pointerenter="onEnter($event, index)"
+          @click="dense && (active = index)"
+          @focus="dense && (active = index)"
+        >
+          <span
+            class="obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold"
+            :class="[valueClass(layout.values[index]!), edgeClass(index)]"
+            :aria-hidden="layout.values[index] !== 'all' || undefined"
+          >
+            {{ formatNumber(item.value) }}
+          </span>
+          <span
+            class="obs-col block w-full"
+            :class="[
+              tall ? 'max-w-[120px]' : 'max-w-[72px]',
+              { 'is-navy': tone === 'navy', 'is-partial': item.partial, 'is-zero': !item.value },
+            ]"
+            :style="{ height: heightOf(item.value) }"
+          />
+          <!-- Valeur toujours dite aux lecteurs d'écran, même quand elle n'est pas écrite -->
+          <span v-if="layout.values[index] !== 'all'" class="sr-only">
+            {{ item.label }} : {{ formatNumber(item.value) }}
+          </span>
+          <span v-if="item.hint" class="sr-only">{{ item.label }} — {{ item.hint }}</span>
+        </li>
+      </ul>
+    </div>
     <ul
-      class="obs-baseline flex h-52 items-end border-b sm:h-60"
+      class="mt-2 flex"
       :class="[
-        { 'lg:h-80': tall },
+        axisPad,
         layout.density === 'normal'
           ? 'gap-3'
           : layout.density === 'dense'
             ? 'gap-1.5 sm:gap-2'
             : 'gap-px sm:gap-1',
       ]"
-    >
-      <li
-        v-for="(item, index) in items"
-        :key="item.label"
-        class="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-        :title="
-          dense
-            ? `${item.label} : ${formatNumber(item.value)}${item.hint ? ` · ${item.hint}` : ''}`
-            : item.hint
-        "
-      >
-        <span
-          class="obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold"
-          :class="[valueClass(layout.values[index]!), edgeClass(index)]"
-          :aria-hidden="layout.values[index] !== 'all' || undefined"
-        >
-          {{ formatNumber(item.value) }}
-        </span>
-        <span
-          class="obs-col block w-full"
-          :class="[
-            tall ? 'max-w-[120px]' : 'max-w-[72px]',
-            { 'is-navy': tone === 'navy', 'is-partial': item.partial },
-          ]"
-          :style="{ height: heightOf(item.value) }"
-        />
-        <!-- Valeur toujours dite aux lecteurs d'écran, même quand elle n'est pas écrite -->
-        <span v-if="layout.values[index] !== 'all'" class="sr-only">
-          {{ item.label }} : {{ formatNumber(item.value) }}
-        </span>
-        <span v-if="item.hint" class="sr-only">{{ item.label }} — {{ item.hint }}</span>
-      </li>
-    </ul>
-    <ul
-      class="mt-2 flex"
-      :class="
-        layout.density === 'normal'
-          ? 'gap-3'
-          : layout.density === 'dense'
-            ? 'gap-1.5 sm:gap-2'
-            : 'gap-px sm:gap-1'
-      "
       aria-hidden="true"
     >
       <li
@@ -143,7 +172,22 @@ const edgeClass = (index: number) => {
         </span>
       </li>
     </ul>
-    <p v-if="readout" class="obs-t2 mt-4 text-[13px] leading-snug">
+    <!-- Rangée dense : la colonne choisie est dite ici (toucher, survol, clavier) -->
+    <p
+      v-if="dense"
+      class="obs-chart-readout obs-t2 mt-3 min-h-5 text-[13px] leading-snug"
+      aria-live="polite"
+    >
+      <template v-if="active !== null && items[active]">
+        <strong class="obs-t1">{{ items[active]!.label }}</strong> :
+        <strong class="obs-num obs-t1">{{ formatNumber(items[active]!.value) }}</strong>
+        <template v-if="items[active]!.hint"> · {{ items[active]!.hint }}</template>
+      </template>
+      <span v-else class="obs-t3 obs-export-hide obs-chart-hint" :class="promptClass">
+        Touchez ou survolez une colonne pour lire sa valeur.
+      </span>
+    </p>
+    <p v-if="readout" class="obs-t2 mt-2 text-[13px] leading-snug">
       <template v-if="readout.max">
         Valeur la plus élevée :
         <strong class="obs-num obs-t1">{{ readout.max.value }}</strong> ({{ readout.max.when }})
@@ -175,7 +219,21 @@ const edgeClass = (index: number) => {
 .obs-col {
   background: var(--obs-data-1);
   border-radius: 3px 3px 0 0;
-  min-height: 2px;
+  /* Hauteur strictement proportionnelle ; une valeur non nulle garde un filet d'un pixel. */
+  min-height: 1px;
+}
+
+.obs-col.is-zero {
+  min-height: 0;
+}
+
+.has-active .obs-col-cell:not(.is-active) .obs-col {
+  opacity: 0.45;
+}
+
+.obs-col-cell:focus-visible {
+  outline: 2px solid var(--obs-accent);
+  outline-offset: 2px;
 }
 
 .obs-col.is-navy {

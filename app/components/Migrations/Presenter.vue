@@ -168,6 +168,8 @@ html.obs-presenting .is-presented {
   justify-content: safe center;
   visibility: visible;
   overflow-y: auto;
+  /* Une figure espacée de la précédente (`mt-14`) ne décale pas le cadre. */
+  margin: 0;
   padding: clamp(1rem, 3vh, 2.5rem) clamp(1.25rem, 7vw, 8rem);
   background: var(--obs-surface);
 }
@@ -185,6 +187,85 @@ html.obs-presenting .is-presented .obs-figure-title {
 /* Projection : la source et la période restent ; les actions (exports, partage,
    méthode) ne servent pas pendant un exposé. */
 html.obs-presenting .is-presented .obs-figure-actions {
+  display: none;
+}
+
+/* La source, la période et la date d'arrêt (pied de la figure) restent à l'écran, même si
+   la figure dépasse : le pied colle au bas du cadre, le reste défile dessous. */
+html.obs-presenting .is-presented .obs-figure-foot {
+  position: sticky;
+  bottom: calc(-1 * clamp(1rem, 3vh, 2.5rem));
+  z-index: 1;
+  margin-top: 0.75rem;
+  padding-bottom: 0.5rem;
+  background: var(--obs-surface);
+}
+
+/* Graphiques en colonnes et courbe : leur hauteur suit celle de l'écran (16:9 compris), pour
+   que titre, graphique, légende et pied tiennent sans défilement. Les unités `vh` ne suivent
+   pas le zoom de projection : on divise par lui. */
+html.obs-presenting .is-presented > * {
+  flex: none;
+}
+
+html.obs-presenting .is-presented > .obs-chart {
+  display: flex;
+  min-height: 0;
+  flex: 0 1 auto;
+  flex-direction: column;
+}
+
+html.obs-presenting .is-presented > .obs-chart > * {
+  flex: none;
+}
+
+/* Seule la rangée de colonnes cède de la hauteur (jusqu'à 5rem) ; le reste garde la sienne. */
+html.obs-presenting .is-presented > .obs-chart > .obs-chart-plot {
+  display: flex;
+  min-height: 5rem;
+  flex: 0 1 20rem;
+}
+
+html.obs-presenting .is-presented .obs-chart-plot > ul {
+  height: auto;
+  flex: 1 1 auto;
+}
+
+html.obs-presenting .is-presented .obs-ln-wrap {
+  /* Tracé « wide » de 960 × 300 : la largeur donne la hauteur. */
+  max-width: calc(33vh / var(--obs-present-zoom, 1) * 960 / 300);
+  margin-inline: auto;
+}
+
+html.obs-presenting .is-presented .obs-ln.is-large,
+html.obs-presenting .is-presented .obs-ln.is-compact {
+  display: none;
+}
+
+html.obs-presenting .is-presented .obs-ln.is-wide {
+  display: block;
+}
+
+html.obs-presenting .is-presented .obs-ln-tip {
+  left: var(--tip-wide);
+}
+
+/* Précisions d'édition : dites par l'orateur ; elles restent dans « Méthode » et sur la page. */
+html.obs-presenting .is-presented .obs-present-hide {
+  display: none;
+}
+
+/* Invites de lecture (« Touchez une colonne… ») : inutiles pendant un exposé. */
+html.obs-presenting .is-presented .obs-chart-hint {
+  display: none;
+}
+
+/* La ligne de lecture ne prend de la place que lorsqu'une colonne est choisie. */
+html.obs-presenting .is-presented .obs-chart-readout {
+  min-height: 0;
+}
+
+html.obs-presenting .is-presented .obs-chart-readout:has(.obs-chart-hint) {
   display: none;
 }
 

@@ -13,7 +13,10 @@ import {
   filterHistorySpan,
   historySpanOptions,
   keyColumns,
+  niceScale,
+  notablePeaks,
   readoutOf,
+  usesLine,
 } from '../../../shared/migrations-columns';
 import { parseStatPeriod } from '../../../shared/migrations-periods';
 import type { MigrationsSnapshot } from '../../../types/migrations';
@@ -128,8 +131,64 @@ describe('Séries longues — lisibilité des colonnes', () => {
   it('rangée compacte (> 12) : aucune valeur sur les colonnes, une ligne de repères', () => {
     const values = range(1994, 2026).map((y) => (y === 2024 ? 46843 : y === 2026 ? 29081 : 1000));
     expect(columnLayout(values).values.every((v) => v === 'none')).toBe(true);
+    // Jusqu'à 14 colonnes (OIM 2014–2026 : 13), les valeurs restent écrites à partir de 640 px.
+    expect(columnLayout(values.slice(-13)).values.every((v) => v === 'wide')).toBe(true);
+    expect(columnLayout(values.slice(-15)).values.every((v) => v === 'none')).toBe(true);
     expect(readoutOf(values)).toEqual({ max: 2024 - 1994, last: 2026 - 1994 });
     expect(readoutOf(values.slice(-10))).toBeNull();
+  });
+});
+
+describe('Séries longues — courbe de l’historique complet des arrivées', () => {
+  const model = buildMigrationsModel(snapshotJson as unknown as MigrationsSnapshot);
+  const ongoing = model.arrivals.partial!.persons.at(-1)!;
+  const series = [...model.arrivals.years, ongoing];
+  const values = series.map((v) => v.value);
+  const isPartial = (i: number) => i === series.length - 1;
+
+  it('trace une courbe pour l’historique complet, des colonnes pour 5 et 10 ans', () => {
+    expect(series).toHaveLength(33);
+    expect(usesLine(series.length)).toBe(true);
+    expect(usesLine(filterHistorySpan(series, (v) => v.year, '10').length)).toBe(false);
+    expect(usesLine(filterHistorySpan(series, (v) => v.year, '5').length)).toBe(false);
+    expect(defaultHistorySpan(series.map((v) => v.year))).toBe('10');
+  });
+
+  it('donne à chaque fenêtre un libellé court pour le téléphone', () => {
+    expect(historySpanOptions(series.map((v) => v.year)).map((o) => o.short)).toEqual([
+      '5 ans',
+      '10 ans',
+      'Historique',
+    ]);
+  });
+
+  it('annote les sommets de la série : 2002, 2006, 2020 et 2024', () => {
+    expect(notablePeaks(values, isPartial).map((i) => series[i]!.year)).toEqual([
+      2002, 2006, 2020, 2024,
+    ]);
+  });
+
+  it('ne retient jamais l’année en cours comme sommet, et ne la laisse en masquer aucun', () => {
+    // Un cumul provisoire plus haut que tout le reste ne devient pas un sommet…
+    const inflated = [...values.slice(0, -1), 99999];
+    const peaks = notablePeaks(inflated, isPartial);
+    expect(peaks).not.toContain(series.length - 1);
+    // … et 2024 reste annoté.
+    expect(peaks.map((i) => series[i]!.year)).toContain(2024);
+  });
+
+  it('ignore les petits sommets et les séries vides', () => {
+    expect(notablePeaks([1, 5, 1, 1, 1, 100, 1])).toEqual([5]);
+    expect(notablePeaks([])).toEqual([]);
+    expect(notablePeaks([0, 0, 0])).toEqual([]);
+    // Deux années égales côte à côte : un seul repère.
+    expect(notablePeaks([1, 50, 50, 1])).toEqual([1]);
+  });
+
+  it('gradue l’axe en valeurs rondes à partir de zéro', () => {
+    expect(niceScale(46843)).toEqual({ top: 50000, ticks: [0, 10000, 20000, 30000, 40000, 50000] });
+    expect(niceScale(1239).ticks[0]).toBe(0);
+    expect(niceScale(0).top).toBeGreaterThan(0);
   });
 });
 

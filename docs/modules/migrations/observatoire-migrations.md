@@ -141,7 +141,7 @@ tableau de données n'est construit qu'à la première ouverture de « Données 
 | Données par route : tableau de bord, annuaire, fiche | `app/composables/useMigrationsEditorial.ts`, `useMigrationsDirectory.ts`, `useMigrationsPortraitSheet.ts` |
 | Section active + arrivée sur une ancre ; lien de fiche et mode démo | `app/composables/useMigrationsSectionSpy.ts`, `useMigrationsPortraitLink.ts` |
 | Chemins, sections des deux pages, menu « Explorer », anciennes ancres, questions de méthode, `MIGRATIONS_INDEXABLE` | `app/config/migrations.ts` |
-| Composants | `app/components/Migrations/` (`Figure`, `Map`, `Explorer`, `FrontexChart`, `FrontexMatrix`, `ColumnChart` / `StackedColumns` (colonnes, séries longues comprises), `HistorySpan` (sélecteur 5 ans · 10 ans · tout), `Timeline` (chronologie illustrée), `FrontexTable`, `Portraits` (annuaire filtrable), `PortraitGrid`, `NavLink`, `PageBand`, `Photo`, `Logo`, `Sigle`, `Presenter`, `Sommaire`…) |
+| Composants | `app/components/Migrations/` (`Figure`, `Map`, `Explorer`, `FrontexChart`, `FrontexMatrix`, `ColumnChart` / `StackedColumns` (colonnes, séries longues comprises), `LineChart` (courbe de l'historique complet des arrivées), `HistorySpan` (sélecteur 5 ans · 10 ans · tout), `Timeline` (chronologie illustrée), `FrontexTable`, `Portraits` (annuaire filtrable), `PortraitGrid`, `NavLink`, `PageBand`, `Photo`, `Logo`, `Sigle`, `Presenter`, `Sommaire`…) |
 | Instantané des données chiffrées (seul fichier de chiffres lu par le site) | `app/assets/data/migrations/snapshot.json` |
 | Bibliothèque documentaire, organismes, glossaire | `app/assets/data/migrations/bibliotheque.json` |
 | Fond de carte projeté (2 vues) | `app/assets/data/migrations/map.json` |
@@ -173,6 +173,9 @@ Le site ne contacte **jamais** Google Sheets. Tout vit dans des fichiers version
    nouveau → une entrée dans `organismes` (`frequence: null` si elle n'est pas connue). `recupere: true` seulement si le document
    a été téléchargé et ouvert ; sa couverture (1re page, JPEG ≤ 440 px) va alors dans
    `public/migrations-media/couvertures/<id en minuscules>.jpg`.
+   Précision propre à une édition (périmètre, date d'arrêt) à dire près d'un graphique →
+   `noteSerie` de la source (courte, sans majuscule ni point final) : recopiée dans
+   `snapshot.sources[].note`, jamais écrite dans la page.
    Document utile au contrôle mais absent du classeur (communiqué, note) → `sourcesComplementaires`
    dans `editorial.json` : il entre au catalogue sans alimenter aucun graphique.
    **Fichier Frontex rafraîchi → réexaminer chaque entrée de `frontexStatutsMensuels`** (voir
@@ -361,8 +364,20 @@ horizontales par mois en dessous ; une seule structure HTML).
    (« En 2025 : 3 090 décès et disparitions documentés…, dont 1 906 sur la route atlantique »),
    lu dans le modèle. Note « arrêtés au 15 décembre » sous le graphique ; pas de phrase de hausse
    ou de baisse. L'import refuse une route atlantique sans total ou supérieure au total.
+   **Série 2018–2026 depuis le 20/12/2026** : un bilan par **édition annuelle d'origine**
+   (`CF18` → `CF25`, puis `CF26` provisoire), jamais une valeur reprise d'une édition
+   ultérieure. Sous le graphique : « le collectif a pu réviser ses chiffres depuis », puis ce
+   qui change d'une édition à l'autre, lu dans `noteSerie` de `editorial.json` (2018 et 2022 :
+   routes terrestres comprises ; 2020 : routes maritimes, publié le 29 décembre 2020 sans date
+   d'arrêt précisée). Ces précisions ne sont pas écrites dans la page : version courte sous
+   le graphique (`noteSerie`, années de même périmètre réunies, une seule phrase avec la note
+   « arrêtés au 15 décembre »), version détaillée dans « Méthode » (`noteMethode`). Valeurs
+   **confirmées sur les éditions d'origine** le 20/12/2026 : 2022 = 1 784 sur la route des
+   Canaries ; 2020 = 1 851 (1 784 disparitions + 67 décès confirmés).
 3. **`fig-bilan-humain-oim`** (20/12/2026) — série **indépendante** de l'OIM (Missing Migrants
-   Project) pour la seule route atlantique : années entières 2021–2025 (`OIM-WA`, fig. 3), puis
+   Project) pour la seule route atlantique : années entières **2014–2020** (`OIM-MMP-HIST24`,
+   p. 2, édition du 28 octobre 2024, dernier relevé au 31 mai 2024) et 2021–2025 (`OIM-WA`,
+   fig. 3, édition de juin 2026), puis
    le **dernier cumul publié** de l'année en cours en colonne hachurée (522 au 30 septembre
    2026, `OIM-MMP-Q3`, p. 15). Le cumul antérieur de la même année (168 au 30 juin, `OIM-WA`)
    reste dans l'historique : présent au tableau et au CSV (colonne `lecture`), jamais tracé ni
@@ -370,6 +385,11 @@ horizontales par mois en dessous ; une seule structure HTML).
    `buildTollMmp()` / `tollMmpRows()`, indicateur `IND.tollMmp`. Un court texte au-dessus dit
    la différence de méthode (alertes et familles, toutes routes, pour Caminando Fronteras ;
    minimum documenté, route atlantique, pour l'OIM).
+   **Millésimes** : la base du MMP est révisée en continu ; chaque année vient d'**une seule**
+   édition, et « Méthode » liste les éditions de la fenêtre affichée (`tollMmpEditions`,
+   calculé depuis les observations). Ne jamais remplacer une année par la valeur d'une autre
+   édition sans le consigner au journal des décisions. Valeurs **confirmées sur la source
+   primaire** par la rédaction le 20/12/2026 : 2017 = 1 ; 2026 = 522 (T3, p. 15).
 
 **Caminando Fronteras et OIM / MMP ne s'additionnent jamais et ne se remplacent pas** : le bloc
 d'ouverture et les chiffres clés restent sur Caminando Fronteras, même quand l'OIM publie une
@@ -388,41 +408,81 @@ route des Canaries en pourcentage, `TollShare.vue`) faisait double emploi avec l
 empilées : supprimé, composant compris. Ses anciennes ancres (`fig-bilan-humain-routes`,
 `fig-bilan-humain-partiel`) mènent à `fig-bilan-humain` (`MIGRATIONS_LEGACY_FIGURES`).
 
-### Séries longues : sélecteur de période (20/12/2026, préparé, sans données anciennes)
+### Séries longues : données intégrées le 20/12/2026
 
-Préparé pour l'extension annoncée des séries — arrivées aux Canaries **1994–2026**, Caminando
-Fronteras **2018–2026**, OIM / MMP **2014–2026**. **Aucune valeur ancienne n'est intégrée** :
-elles sont en cours de consolidation dans le classeur et arriveront par `npm run
-migrations:import`, sans changement de code.
+Séries historiques consolidées dans le classeur de référence puis intégrées par
+`npm run migrations:import` (104 observations, 33 sources) :
 
-- **Trois graphiques concernés** : `fig-arrivees-annuelles`, `fig-bilan-humain`,
-  `fig-bilan-humain-oim`. Sélecteur `HistorySpan.vue` : « 5 dernières années · 10 dernières
-  années · Tout l'historique ». Logique pure dans `shared/migrations-columns.ts`.
-- **Fenêtre** en années civiles depuis la dernière année de la série, **année en cours
-  comprise** (5 ans = 2022–2026). Une fenêtre n'est proposée que si elle retire au moins une
-  année : au 20/12/2026, seul le graphique OIM (2021–2026) affiche « 5 dernières années · Tout
-  l'historique ». À l'ouverture : 10 ans si la série les dépasse, sinon tout (`defaultHistorySpan`).
-- Le **tableau, le CSV et la période du pied** suivent la fenêtre affichée (même règle que
-  Frontex). Le sélecteur est absent de l'image PNG (`obs-export-hide`) ; il reste utilisable en
-  mode présentation. Pas de paramètre d'URL (adresse canonique inchangée).
-- **Lisibilité** (`columnLayout`) : jusqu'à 6 colonnes, rendu inchangé. 7 à 12 (« dense ») :
-  toutes les valeurs à partir de 640 px ; sur téléphone, seulement la dernière, la plus haute et
-  la première quand leurs étiquettes ne se touchent pas. Plus de 12 (« compacte ») : **aucune
-  valeur sur les colonnes** (une étiquette couvrirait plusieurs colonnes et pourrait être
-  attribuée à la mauvaise année), remplacée sous le graphique par « Valeur la plus élevée : … ·
-  Dernière valeur : … », chacune avec son année. Années graduées depuis la dernière (pas de 1, 2,
-  5 ou 10 ans ; au plus 8 sur téléphone, 12 au-delà). Toute valeur non écrite reste dans
-  l'infobulle, le texte des lecteurs d'écran et le tableau.
-- **Années antérieures à 2000** : la lecture des périodes accepte désormais 1900–2099
-  (`parseStatPeriod`, `periodYear`, `fullYearOf`, `splitRange`, `buildTollMmp`) ; jusqu'ici,
-  une ligne « 1994 · année complète » aurait été ignorée sans message.
-- Contrôles : `test/unit/migrations/series-longues.test.ts` (fenêtres, densité, années 199x,
-  avec des valeurs fictives propres au test). Rendu vérifié le 20/12/2026 sous Chrome, Firefox
-  et WebKit (Safari), à 1 440, 768 et 390 px, avec une copie locale de l'instantané complétée de
-  valeurs **fictives**, puis restaurée : aucun débordement, CSV et PNG conformes.
-- À trancher avec la rédaction quand les données arriveront : l'ouverture sur 10 ans (plutôt
-  que tout l'historique) et la phrase-titre des arrivées, qui ne parle que des deux dernières
-  années.
+| Série | Étendue | Origine dans le classeur | Sources |
+| --- | --- | --- | --- |
+| Arrivées aux Canaries, toutes nationalités, voie maritime | 32 années complètes 1994–2025, puis 2026 provisoire (au 30 novembre) | « Données maquette », lignes 51–79 (1994–2022) | `ES-HIST12` (1994–2012), `ES-HIST15` (2013–2015), `ES-HIST16` (2016), `ES-HIST18` (2017–2018), `ES-HIST20` (2019–2020), `ES-HIST22` (2021–2022), puis `ES23-24`, `ES25`, `ES26` |
+| Caminando Fronteras, total et route atlantique | 2018–2025, puis 2026 provisoire (au 31 mai) | « Données maquette », lignes 80–89 (2018–2022) | `CF18` → `CF26`, une édition par année |
+| OIM / MMP, route atlantique | 2014–2025, puis 2026 provisoire (au 30 septembre) | « Données complémentaires », lignes 161–167 (2014–2020) | `OIM-MMP-HIST24`, `OIM-WA`, `OIM-MMP-Q3` |
+
+- **Pas de doublon** : les quatre arrivées 2019–2022 de « Données complémentaires » (lignes
+  37–40, `ES-FAMI` / `OIM-WA`) sont déjà reprises dans « Données maquette » avec leur source
+  primaire ; elles ne sont **pas** importées. `ES-DEF20` (Défenseur du peuple, 1994–2020) est
+  une source de **recoupement** : au catalogue, sans aucune observation.
+- **13 références** ajoutées au catalogue (lignes 54–66) : aucune n'a été téléchargée par nos
+  soins (`recupere: false`, pas de couverture). Les bilans `ES-HIST18` / `20` / `22` sont des
+  bilans provisoires au 31 décembre : dit dans leurs limites.
+- Lien `OIM-MMP-Q3` nettoyé (`…/dtm_download_track/108176#page=15`).
+
+**Affichage**
+
+- **Sélecteur** `HistorySpan.vue` sur `fig-arrivees-annuelles`, `fig-bilan-humain`,
+  `fig-bilan-humain-oim` : « 5 dernières années · 10 dernières années · Tout l'historique ».
+  Fenêtre en années civiles depuis la dernière année, **année en cours comprise** (5 ans =
+  2022–2026). Une fenêtre n'est proposée que si elle retire une année (Caminando Fronteras,
+  9 ans : « 5 ans · tout »). Ouverture : **10 ans** si la série les dépasse
+  (`defaultHistorySpan`), décision confirmée par la rédaction le 20/12/2026.
+- Le **tableau, le CSV et la période du pied** suivent la fenêtre. Sélecteur et invites de
+  lecture absents du PNG (`obs-export-hide`) ; pas de paramètre d'URL.
+- **Arrivées, historique complet = courbe** (`LineChart.vue`, dès que la fenêtre dépasse 12
+  points, `usesLine`) ; 5 et 10 ans restent en colonnes. Axe à zéro, graduations rondes
+  (`niceScale`). **2026 provisoire** : point évidé + segment en pointillé + légende avec la
+  date d'arrêt. **Années marquantes** (`notablePeaks`) : règle mécanique, sans jugement
+  éditorial — sommet local (valeur la plus haute à deux années près) atteignant au moins un
+  cinquième du maximum ; l'année en cours n'est jamais un sommet. Au 20/12/2026 : 2002, 2006,
+  2020, 2024. Une étiquette n'est écrite que si elle ne touche ni la courbe, ni une autre
+  étiquette, ni le bord (aucun point déplacé) ; « Valeur la plus élevée · Dernière valeur »
+  est toujours redit dessous. La règle est expliquée dans « Méthode ».
+- **Colonnes** (`columnLayout`) : jusqu'à 6, rendu inchangé. 7 à 12 (« dense ») : toutes les
+  valeurs à partir de 640 px ; sur téléphone, la dernière, la plus haute et la première quand
+  leurs étiquettes ne se touchent pas. Plus de 12 (« compacte », OIM 2014–2026 = 13) : aucune
+  valeur sur téléphone, ligne « plus élevée · dernière » dessous ; valeurs écrites à partir de
+  640 px tant que la rangée ne dépasse pas 14 colonnes. Années graduées depuis la dernière.
+- **Chaque valeur se lit au survol, au toucher et au clavier** : courbe = infobulle (appui ou
+  glissement horizontal, flèches, Début, Fin) ; colonnes denses = ligne sous le graphique
+  (`aria-live`), colonne choisie mise en avant. Jamais de défilement horizontal.
+- **Ajustements validés le 20/12/2026** :
+  - titre de l'historique complet des arrivées : « Arrivées maritimes aux Canaries depuis
+    1994 » (année lue dans la série) ; la tendance récente reste en sous-titre ;
+  - sélecteur sur téléphone : « 5 ans · 10 ans · Historique », sur une ligne (`short` dans
+    `HISTORY_SPANS` ; le libellé complet reste le nom accessible) ;
+  - **axe vertical gradué** (`ColumnAxis.vue`) derrière les colonnes là où des valeurs ne sont
+    pas écrites : sur téléphone pour les rangées denses et compactes, partout au-delà de 14
+    colonnes. Il sert à estimer ; la valeur exacte se lit au toucher ;
+  - **proportionnalité stricte** des colonnes : plus de hauteur minimale de 2 px ; une valeur
+    non nulle garde un filet d'un pixel (OIM 2017 = 1), zéro = rien. La zone tactile est la
+    colonne sur toute la hauteur du tracé, quelle que soit la valeur ;
+  - **mode présentation** : la marge d'une figure ne décale plus le cadre ; la rangée de
+    colonnes cède de la hauteur et la courbe a un tracé large (`wide`), pour que titre,
+    graphique, date d'arrêt et pied tiennent **sans défilement** en 1280×720, 1366×768 et
+    1920×1080 ; le pied (source, période) colle au bas du cadre ; invites de lecture et
+    précisions d'édition masquées (`obs-chart-hint`, `obs-present-hide`) ;
+  - titres : « toutes nationalités » écrit dans le sous-titre des arrivées annuelles et dans
+    les titres « à date » et « mois par mois » — jamais confondu avec « Sénégalais »
+    (Frontex, CILMI) ni avec les personnes parties du Sénégal (départs signalés, OIM).
+- **Chiffres clés de l'ouverture** : toujours l'année en cours + les **trois** dernières
+  années complètes (`HEADLINE_FULL_YEARS`) — la série longue ne s'y déverse pas. 2023 a
+  désormais son évolution (2022 est dans les données).
+- **Années antérieures à 2000** : la lecture des périodes accepte 1900–2099.
+- Contrôles : `test/unit/migrations/series-longues.test.ts`, `bilan-humain.test.ts`,
+  `model.test.ts` (continuité 1994–2025 et 2014–2025, une édition par année, sommets, fenêtres).
+  Rendu vérifié le 20/12/2026 avec les séries réelles, sous Chrome, Firefox et WebKit, à
+  1 440, 768 et 390 px : aucun débordement, lecture au toucher, CSV (33 / 18 / 14 lignes sur
+  l'historique complet), PNG et mode présentation conformes.
 
 ### Repères visuels : pictogrammes, drapeaux, synthèse
 
@@ -769,7 +829,7 @@ frontières) :
 Règles : toute couleur passe par une variable `--obs-*` (aucune valeur écrite dans un
 composant) ; un bloc sombre = classe `obs-dark` ; pas de rouge ni de vert porteurs de jugement ;
 avant de créer une variante de composant, réutiliser `Figure`, `ColumnChart`,
-`StackedColumns`, `BarRows`, `StackedBars`, `HistorySpan`, `.obs-synth`, `.obs-sequence`.
+`StackedColumns`, `LineChart`, `BarRows`, `StackedBars`, `HistorySpan`, `.obs-synth`, `.obs-sequence`.
 
 ## Lieux : référentiel géographique
 
@@ -1252,6 +1312,8 @@ JPEG ou WebP, crédit et texte alternatif obligatoires.
 | 20/12/2026 | Arrivées **mois par mois** 2025–2026 (`#fig-arrivees-mensuelles`) : histogramme comparatif, cumuls officiels de fin de mois en donnée brute, valeurs mensuelles et parts calculées, décembre 2026 « n. d. » ; contrôles d'import contre les bilans déjà publiés (17 788 et 29 081). Graphiques annuels et chiffres clés inchangés. | Montrer le retournement de l'automne 2026 sans mêler cette série à Frontex ni au HCR |
 | 20/12/2026 | Bilan humain : graphique principal en **colonnes empilées** (route atlantique + autres routes, total au-dessus) ; série **OIM / MMP** ajoutée à part (`#fig-bilan-humain-oim`, 2021 – 30 sept. 2026, sources `OIM-WA` et `OIM-MMP-Q3`), 168 au 30 juin conservé dans l'historique. Remplace la série unique « route atlantique » décidée le 19/12/2026. | Montrer le bilan global de 2025 (3 090, dont 1 906) et une seconde source sans jamais additionner les deux |
 | 20/12/2026 | Présentation du bilan humain **validée** par la rédaction ; graphique des parts par route (`fig-bilan-humain-routes`) **retiré** ; sélecteur de période (5 ans · 10 ans · tout) et colonnes lisibles sur séries longues, **sans** intégrer les valeurs anciennes | Le graphique des parts redisait les colonnes empilées ; séries historiques (1994, 2018, 2014 →) en consolidation dans le classeur |
+| 20/12/2026 | **Séries historiques intégrées** : arrivées 1994–2025 (+ 2026 provisoire), Caminando Fronteras 2018–2026, OIM / MMP 2014–2026 ; 13 références au catalogue. Historique complet des arrivées en **courbe**, années marquantes désignées par une règle mécanique ; ouverture sur 10 ans ; chiffres clés limités à l'année en cours + trois années complètes | Classeur de référence consolidé et vérifié par la rédaction. 33 colonnes ne se lisent pas ; une règle évite de choisir les années « marquantes » à la main ; 33 boutons d'année n'ont pas leur place dans l'ouverture |
+| 20/12/2026 | Séries historiques **validées** ; valeurs CF 2020, CF 2022, OIM 2017 et OIM 2026 confirmées sur les sources primaires. Ajustements : titre « depuis 1994 », sélecteur court sur téléphone, axe gradué quand les valeurs sont masquées, colonnes strictement proportionnelles, notes visibles allégées (détail dans « Méthode »), présentation sans défilement en 16:9 | Retours de la rédaction après essai en local |
 
 ## Bandeau « Les visages du drame », après les chiffres clés (validé le 16/12/2026)
 
@@ -2011,12 +2073,20 @@ ne sont pas repris ; PDF de l'OIM et du ministère espagnol de l'Intérieur (403
       photographie — à publier dès qu'un élément public le distingue (âge, localité, photo) ;
       (3) 1 fiche de mineur sans nom relevé — non publiable en l'état. Puis : photographies
       des 2 fiches publiées sans image, âges manquants, si le journaliste les fournit.
-- [ ] Lien du rapport OIM T3 2026 (`OIM-MMP-Q3`, `dtm.iom.int/dtm_download_track/108176…#page=15`) :
-      le serveur de l'OIM répond « Access Denied » (403) aux clients automatisés le 20/12/2026 —
-      contrôle impossible par script. **À ouvrir à la main dans un navigateur** : le PDF
-      s'ouvre-t-il, et la page 15 porte-t-elle bien 522 au 30 septembre ? Lien de téléchargement
-      suivi (`dtm_download_track`) : s'il casse, le remplacer par l'adresse de la page du rapport
-      sur `dtm.iom.int/reports/…`, plus stable.
+- [x] Séries historiques — **valeurs confirmées par la rédaction sur les sources primaires le
+      20/12/2026, à ne pas modifier** : Caminando Fronteras 2022 = 1 784 sur la route des
+      Canaries ; Caminando Fronteras 2020 = 1 851 (1 784 disparitions + 67 décès confirmés —
+      le 1 784 commun aux deux années est une coïncidence vérifiée) ; OIM 2017 = 1 ; OIM
+      2026 = 522 de janvier à septembre (rapport T3, p. 15, `OIM-MMP-Q3`). Années annotées
+      sur la courbe (règle mécanique) et ouverture sur 10 ans : validées.
+- [ ] Séries historiques : les **13 références nouvelles** ne sont pas archivées par nos soins
+      (`recupere: false`, lien seul, pas de couverture) — les télécharger et passer `recupere`
+      à `true`, ou les laisser ainsi ; leurs adresses ne sont pas contrôlées par script.
+- [ ] Lien du rapport OIM T3 2026 (`OIM-MMP-Q3`, `dtm.iom.int/dtm_download_track/108176#page=15`,
+      nettoyé dans le classeur le 20/12/2026) : contenu confirmé par la rédaction (522, p. 15).
+      Le serveur de l'OIM répond 403 aux clients automatisés : accessibilité directe du lien
+      à recontrôler à la main avant publication ; s'il casse, le remplacer par l'adresse de la
+      page du rapport sur `dtm.iom.int/reports/…`, plus stable.
 - [ ] Interceptions : revérifier l'accès à `cilmi.gouv.sn` (inaccessible le 16/12/2026) et
       obtenir le rapport complet. Classeur de référence actualisé par la rédaction le
       16/12/2026 (CIL24, CIL25, MINT26, deux sous-ensembles).

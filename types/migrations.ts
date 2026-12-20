@@ -39,6 +39,10 @@ export interface MigrationsSource {
   anneeReference: number | null;
   /** Chiffres provisoires (année en cours, bilan intermédiaire). */
   provisoire: boolean;
+  /** Précision publique propre à l'édition (périmètre, date d'arrêt), dite près du graphique. */
+  note?: string | null;
+  /** La même précision, détaillée, pour « Méthode ». */
+  noteDetail?: string | null;
   /** Page d'origine (avec repère de page quand il existe). */
   url: string;
   /** Document de l'éditeur (PDF, fichier), s'il est distinct de la page d'origine. */

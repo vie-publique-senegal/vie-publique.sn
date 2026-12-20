@@ -22,14 +22,16 @@ export type HistorySpanId = '5' | '10' | 'tout';
 export interface HistorySpan {
   id: HistorySpanId;
   label: string;
+  /** Libellé court, pour le téléphone (« 5 ans ») : le sélecteur tient sur une ligne. */
+  short: string;
   /** Nombre d'années civiles retenues ; `null` = tout l'historique. */
   years: number | null;
 }
 
 export const HISTORY_SPANS: readonly HistorySpan[] = [
-  { id: '5', label: '5 dernières années', years: 5 },
-  { id: '10', label: '10 dernières années', years: 10 },
-  { id: 'tout', label: 'Tout l’historique', years: null },
+  { id: '5', label: '5 dernières années', short: '5 ans', years: 5 },
+  { id: '10', label: '10 dernières années', short: '10 ans', years: 10 },
+  { id: 'tout', label: 'Tout l’historique', short: 'Historique', years: null },
 ];
 
 /** Étendue en années civiles d'une série (première à dernière année, trous compris). */
@@ -78,9 +80,11 @@ export function filterHistorySpan<T>(
  * - `normal`  (≤ 6 colonnes) : toutes les valeurs et toutes les années, partout ;
  * - `dense`   (7–12) : toutes à partir de 640 px ; sur téléphone, les valeurs repères
  *   seulement, et une année sur deux au-delà de 8 colonnes ;
- * - `compact` (> 12) : aucune valeur sur les colonnes — une étiquette couvrirait plusieurs
- *   colonnes voisines et pourrait être attribuée à la mauvaise année ; la valeur la plus
- *   élevée et la dernière sont dites dans une ligne sous le graphique (`readoutOf`).
+ * - `compact` (> 12) : aucune valeur sur les colonnes d'un téléphone — une étiquette
+ *   couvrirait plusieurs colonnes voisines et pourrait être attribuée à la mauvaise année ;
+ *   la valeur la plus élevée et la dernière sont dites dans une ligne sous le graphique
+ *   (`readoutOf`). Jusqu'à 14 colonnes, chaque valeur reste écrite à partir de 640 px
+ *   (une colonne y fait au moins 40 px) ; au-delà, nulle part.
  *   Graduation des années par pas de 2, 5 ou 10 ans, comptée depuis la dernière année.
  */
 export type ColumnDensity = 'normal' | 'dense' | 'compact';
@@ -116,6 +120,9 @@ export function densityOf(n: number): ColumnDensity {
  * tracé, ~70 px pour deux demi-étiquettes et la marge), il faut ⌈n / 5⌉ colonnes ; à partir
  * de 640 px, ⌈n / 9⌉. Toujours au moins une colonne libre entre deux repères.
  */
+/** Rangée compacte : nombre de colonnes jusqu'auquel les valeurs restent écrites dès 640 px. */
+const COMPACT_VALUES_MAX = 14;
+
 const minGap = (n: number, narrow: boolean) => Math.max(2, Math.ceil(n / (narrow ? 5 : 9)));
 
 /**
@@ -161,10 +168,12 @@ export function columnLayout(values: number[]): ColumnLayout {
     return fromEnd % wide === 0 ? 'wide' : 'none';
   });
   // Rangée dense : toutes les valeurs à partir de 640 px, les repères sur téléphone.
-  // Rangée compacte : aucune (voir `readoutOf`).
-  const shown = values.map(
-    (_, i): LabelVisibility => (density === 'compact' ? 'none' : (keys.get(i) ?? 'wide')),
-  );
+  // Rangée compacte : aucune sur téléphone (voir `readoutOf`), toutes à partir de 640 px tant
+  // que la rangée ne dépasse pas 14 colonnes.
+  const shown = values.map((_, i): LabelVisibility => {
+    if (density === 'compact') return n <= COMPACT_VALUES_MAX ? 'wide' : 'none';
+    return keys.get(i) ?? 'wide';
+  });
   return { density, values: shown, ticks };
 }
 
@@ -176,4 +185,42 @@ export function readoutOf(values: number[]): { max: number; last: number } | nul
   if (densityOf(values.length) !== 'compact') return null;
   const max = values.reduce((best, v, i) => (v >= values[best]! ? i : best), 0);
   return { max, last: values.length - 1 };
+}
+
+// ─── Courbe d'une série longue ──────────────────────────────────────────────
+
+/** Une série passe en courbe quand ses colonnes seraient compactes (plus de 12 points). */
+export const usesLine = (n: number) => densityOf(n) === 'compact';
+
+/**
+ * Années marquantes d'une série longue, par leur index : les sommets locaux — la valeur la
+ * plus haute à deux années près de part et d'autre — qui atteignent au moins un cinquième du
+ * maximum de la série. Règle mécanique, sans jugement éditorial : elle ne retient que ce que
+ * les chiffres montrent. Un point `partial` (année en cours) n'est jamais un sommet et n'en
+ * masque aucun : une année incomplète ne se compare pas à une année entière.
+ */
+export function notablePeaks(
+  values: number[],
+  partial: (index: number) => boolean = () => false,
+): number[] {
+  const full = values.map((v, i) => (partial(i) ? null : v));
+  const max = Math.max(...full.filter((v): v is number => v !== null), 0);
+  if (max <= 0) return [];
+  return full.flatMap((v, i) => {
+    if (v === null || v < max / 5) return [];
+    const around = full.slice(Math.max(0, i - 2), i + 3).filter((n): n is number => n !== null);
+    const first = full.indexOf(v, Math.max(0, i - 2));
+    // À valeurs égales dans la fenêtre, la première année l'emporte (un seul repère).
+    return v >= Math.max(...around) && first === i ? [i] : [];
+  });
+}
+
+/** Graduations rondes d'un axe partant de zéro : pas de 1, 2 ou 5 × 10ⁿ, trois à cinq intervalles. */
+export function niceScale(max: number): { top: number; ticks: number[] } {
+  const safe = Math.max(max, 1);
+  const magnitude = 10 ** Math.floor(Math.log10(safe));
+  const step =
+    [0.2, 0.5, 1, 2, 5].map((k) => k * magnitude).find((v) => safe / v <= 5) ?? magnitude;
+  const count = Math.max(1, Math.ceil(safe / step));
+  return { top: count * step, ticks: Array.from({ length: count + 1 }, (_, i) => i * step) };
 }

@@ -121,11 +121,20 @@ Règles qui ne se devinent pas dans le code :
 - **Bilan humain : plus de graphique des parts par route** (`fig-bilan-humain-routes` retiré le
   20/12/2026, ancre renvoyée vers `#fig-bilan-humain`) : ne pas le rétablir, les colonnes
   empilées disent la même chose.
-- **Séries longues** (arrivées 1994–, Caminando Fronteras 2018–, OIM / MMP 2014– : valeurs
-  anciennes **pas encore intégrées**, elles viendront du classeur) : sélecteur « 5 · 10 ans · tout »
-  (`HistorySpan.vue`, `shared/migrations-columns.ts`), proposé seulement s'il retire une année ;
-  tableau, CSV et période du pied suivent la fenêtre. Plus de 12 colonnes = aucune valeur sur les
-  colonnes (ligne « plus élevée · dernière » dessous). Les périodes acceptent 19xx.
+- **Séries longues (intégrées le 20/12/2026)** : arrivées 1994–2025 + 2026 provisoire, Caminando
+  Fronteras 2018–2026, OIM / MMP 2014–2026. **Une édition par année, jamais deux** (CF = édition
+  annuelle d'origine ; OIM = `OIM-MMP-HIST24` jusqu'à 2020, `OIM-WA` ensuite) ; les arrivées
+  2019–2022 de « Données complémentaires » ne se réimportent pas. Sélecteur « 5 · 10 ans · tout »
+  (`HistorySpan.vue`, `shared/migrations-columns.ts`), ouverture sur 10 ans ; tableau, CSV et
+  période du pied suivent la fenêtre. Arrivées en **courbe** au-delà de 12 points
+  (`LineChart.vue`), années annotées par `notablePeaks` (règle mécanique, jamais une liste
+  écrite dans la page), 2026 en pointillé. Précision d'une édition = `noteSerie` dans
+  `editorial.json` (détail : `noteMethode`). Chiffres clés : année en cours + 3 années complètes
+  (`HEADLINE_FULL_YEARS`). Valeurs confirmées sur sources primaires, **à ne pas modifier** : CF 2022
+  = 1 784, CF 2020 = 1 851, OIM 2017 = 1, OIM 2026 = 522. Colonnes **strictement
+  proportionnelles** (pas de hauteur minimale au-delà d'un pixel) ; axe gradué (`ColumnAxis.vue`)
+  là où les valeurs ne sont pas écrites ; en présentation, source, période et date d'arrêt
+  visibles sans défilement en 16:9 (règles dans `Presenter.vue`).
 - **Bilan humain : deux séries, jamais mêlées.** Caminando Fronteras (`IND.toll`) et OIM /
   Missing Migrants Project (`IND.tollMmp`, `#fig-bilan-humain-oim`) ont des méthodes
   différentes : **jamais additionnées, jamais substituées** (ouverture et chiffres clés restent

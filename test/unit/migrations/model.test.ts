@@ -88,11 +88,38 @@ describe('validation', () => {
 
 describe('arrivées', () => {
   it('ne retient que les années complètes, dans l’ordre', () => {
-    expect(model.arrivals.years.map((y) => [y.year, y.value])).toEqual([
+    const years = model.arrivals.years;
+    // 32 années civiles complètes, 1994–2025, sans trou ni doublon.
+    expect(years.map((y) => y.year)).toEqual(Array.from({ length: 32 }, (_, i) => 1994 + i));
+    expect(years.slice(-3).map((y) => [y.year, y.value])).toEqual([
       [2023, 39910],
       [2024, 46843],
       [2025, 17788],
     ]);
+    expect(years.slice(0, 3).map((y) => [y.year, y.value])).toEqual([
+      [1994, 10],
+      [1995, 29],
+      [1996, 27],
+    ]);
+    const at = (year: number) => years.find((y) => y.year === year)!;
+    expect([2002, 2006, 2012, 2016, 2020, 2022].map((y) => at(y).value)).toEqual([
+      9875, 31678, 173, 672, 23023, 15682,
+    ]);
+    // Une édition par tranche d'années, jamais deux pour la même année.
+    expect([1994, 2013, 2016, 2018, 2020, 2022, 2024, 2025].map((y) => at(y).obs.idSource)).toEqual(
+      [
+        'ES-HIST12',
+        'ES-HIST15',
+        'ES-HIST16',
+        'ES-HIST18',
+        'ES-HIST20',
+        'ES-HIST22',
+        'ES23-24',
+        'ES25',
+      ],
+    );
+    // 2026 reste un cumul provisoire : il n'entre pas dans les années complètes.
+    expect(model.arrivals.partial!.persons.at(-1)).toMatchObject({ year: 2026, value: 29081 });
   });
 
   it('calcule −62 % entre 2024 et 2025', () => {
@@ -135,6 +162,11 @@ describe('bilan humain', () => {
     expect(
       model.toll.map((t) => [t.periode, t.total?.value, t.atlantic?.value, t.partial]),
     ).toEqual([
+      ['2018', 843, 6, false],
+      ['2019', 893, 365, false],
+      ['2020', 2170, 1851, false],
+      ['2021', 4404, 4016, false],
+      ['2022', 2390, 1784, false],
       ['2023', 6618, 6007, false],
       ['1er janv.–15 déc. 2024', 10457, 9757, false],
       ['1er janv.–15 déc. 2025', 3090, 1906, false],
@@ -360,6 +392,11 @@ describe('périodes', () => {
 
   it('sépare bilans annuels et bilan intermédiaire d’après la publication', () => {
     expect(model.toll.map((t) => [t.shortLabel, t.partial, t.period.publication])).toEqual([
+      ['2018', false, 'annuel'],
+      ['2019', false, 'annuel'],
+      ['2020', false, 'annuel'],
+      ['2021', false, 'annuel'],
+      ['2022', false, 'annuel'],
       ['2023', false, 'annuel'],
       ['2024', false, 'annuel'],
       ['2025', false, 'annuel'],
@@ -387,14 +424,14 @@ describe('périodes', () => {
 
 describe('export CSV', () => {
   it('exporte les lignes avec leurs métadonnées publiques', () => {
-    const rows = model.arrivals.years.map((y) => observationToRow(y.obs));
+    const rows = model.arrivals.years.slice(-3).map((y) => observationToRow(y.obs));
     const csv = toCsv(rows, snapshot.sources, snapshot.dateConsolidation);
     const lines = csv.split('\r\n');
     expect(lines).toHaveLength(4);
     expect(lines[0]).toMatch(/^indicateur;segment;periode;valeur;unite/);
     expect(lines[1]).toContain(';39910;personnes;');
     expect(lines[1]).toContain(snapshot.dateConsolidation);
-    expect(snapshot.dateConsolidation).toBe('2026-12-18');
+    expect(snapshot.dateConsolidation).toBe('2026-12-20');
     expect(csv).not.toMatch(/drive\.google/);
   });
 
@@ -606,6 +643,11 @@ describe('Frontex : série mensuelle par nationalité', () => {
 describe('bilan humain : autres routes par différence', () => {
   it('calcule total − route atlantique, sans jamais dépasser le total', () => {
     expect(model.toll.map((t) => [t.year, t.partial, t.others])).toEqual([
+      [2018, false, 837],
+      [2019, false, 528],
+      [2020, false, 319],
+      [2021, false, 388],
+      [2022, false, 606],
       [2023, false, 611],
       [2024, false, 700],
       [2025, false, 1184],
@@ -973,11 +1015,17 @@ describe('chiffres clés de l’ouverture', () => {
     expect(current.toll!.value).toBe(635);
   });
 
-  it('compare les années complètes entre elles, et signale l’année sans référence', () => {
+  it('compare les années complètes entre elles', () => {
     expect(Math.round(byKey['2025']!.change!.pct)).toBe(-62);
     expect(Math.round(byKey['2024']!.change!.pct)).toBe(17);
-    expect(byKey['2023']!.change).toBeNull();
-    expect(byKey['2023']!.changeMissing).toBeTruthy();
+    // 2022 est dans les données depuis le 20/12/2026 : 2023 a désormais sa référence.
+    expect(Math.round(byKey['2023']!.change!.pct)).toBe(154);
+    expect(byKey['2023']!.changeMissing).toBeNull();
+  });
+
+  it('ne propose que l’année en cours et les trois dernières années complètes', () => {
+    // La série longue (1994 →) se lit dans le graphique, pas dans le sélecteur de l'ouverture.
+    expect(Object.keys(byKey).sort()).toEqual(['2023', '2024', '2025', '2026']);
   });
 });
 
@@ -1044,6 +1092,8 @@ describe('bibliothèque documentaire (/migrations/ressources)', () => {
           'anneeReference',
           'groupe',
           'id',
+          'note',
+          'noteDetail',
           'organisme',
           'periode',
           'provisoire',
@@ -1081,6 +1131,7 @@ describe('bibliothèque documentaire (/migrations/ressources)', () => {
   it('rattache chaque organisme à ses documents et à des graphiques existants', () => {
     expect(library.organismes.map((o) => o.id)).toEqual([
       'interieur-espagne',
+      'defenseur-du-peuple-espagne',
       'cilmi',
       'interieur-senegal',
       'oim',

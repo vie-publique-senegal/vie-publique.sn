@@ -1,5 +1,5 @@
 {
-  "_lisezMoi": "Compléments éditoriaux PUBLICS joints à l'instantané par ID source, et contenu de la bibliothèque documentaire (/migrations/ressources) : descriptions des documents, catalogue des organismes, glossaire. Aucune note interne, aucun lien Drive, aucun contact ici : tout ce fichier part dans le rendu public. `recupere` = le document a été effectivement téléchargé et ouvert par nos soins (sinon la page ne propose que la publication d'origine). Une couverture n'est affichée que si `recupere` est vrai ET que public/migrations-media/couvertures/<id en minuscules>.jpg existe (première page du document). `publieLe` = date de publication ATTESTÉE (page de l'éditeur, nom ou adresse du fichier), sinon null : ne jamais la deviner. `tri` = AAAA-MM, date de publication si connue, sinon fin de la période couverte. `frequence` d'un organisme : null si elle n'est pas connue. `sourcesComplementaires` = documents ajoutés au catalogue par la rédaction (ils ne viennent pas du classeur et n'alimentent aucun graphique). `frontexStatutsMensuels` = décisions éditoriales sur un mois de la série Frontex (`provisoire`, `a_confirmer`, `indisponible`) : la valeur brute reste dans annexe-v2.json, la décision est ici, datée, motivée, sourcée et assortie d'une échéance de réexamen. Ne jamais y inscrire un zéro au seul motif qu'il est un zéro.",
+  "_lisezMoi": "Compléments éditoriaux PUBLICS joints à l'instantané par ID source, et contenu de la bibliothèque documentaire (/migrations/ressources) : descriptions des documents, catalogue des organismes, glossaire. Aucune note interne, aucun lien Drive, aucun contact ici : tout ce fichier part dans le rendu public. `recupere` = le document a été effectivement téléchargé et ouvert par nos soins (sinon la page ne propose que la publication d'origine). Une couverture n'est affichée que si `recupere` est vrai ET que public/migrations-media/couvertures/<id en minuscules>.jpg existe (première page du document). `publieLe` = date de publication ATTESTÉE (page de l'éditeur, nom ou adresse du fichier), sinon null : ne jamais la deviner. `tri` = AAAA-MM, date de publication si connue, sinon fin de la période couverte. `frequence` d'un organisme : null si elle n'est pas connue. `sourcesComplementaires` = documents ajoutés au catalogue par la rédaction (ils ne viennent pas du classeur et n'alimentent aucun graphique). `frontexStatutsMensuels` = décisions éditoriales sur un mois de la série Frontex (`provisoire`, `a_confirmer`, `indisponible`) : la valeur brute reste dans annexe-v2.json, la décision est ici, datée, motivée, sourcée et assortie d'une échéance de réexamen. Ne jamais y inscrire un zéro au seul motif qu'il est un zéro. `noteSerie` = précision PUBLIQUE propre à une édition, affichée sous le graphique de la série à côté de son année : quelques mots, sans majuscule ni point final. `noteMethode` = la même précision, détaillée (périmètre, date de publication ou d'arrêt), affichée dans « Méthode ».",
   "sources": {
     "ES23-24": {
       "groupe": "Ministère espagnol de l’Intérieur",
@@ -344,6 +344,297 @@
       ],
       "typePublication": "intermediaire",
       "provisoire": true
+    },
+    "ES-HIST12": {
+      "groupe": "Ministère espagnol de l’Intérieur",
+      "langue": "espagnol",
+      "categorie": "Statistiques officielles",
+      "nature": "Arrivées enregistrées en Espagne",
+      "recupere": false,
+      "publieLe": null,
+      "typePublication": "annuel",
+      "periode": "1994–2012",
+      "tri": "2012-12",
+      "annees": [
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012
+      ],
+      "description": "Bilan 2012 de la lutte contre l’immigration irrégulière. Il donne la série annuelle des arrivées par la mer aux Canaries depuis 1994, toutes nationalités confondues (page 8 du fichier). Les années 1994 à 2012 du graphique en sont tirées.",
+      "limites": "Années civiles, toutes nationalités confondues : ce bilan ne dit ni la nationalité, ni le pays de départ."
+    },
+    "ES-HIST15": {
+      "groupe": "Ministère espagnol de l’Intérieur",
+      "langue": "espagnol",
+      "categorie": "Statistiques officielles",
+      "nature": "Arrivées enregistrées en Espagne",
+      "recupere": false,
+      "publieLe": null,
+      "typePublication": "annuel",
+      "periode": "2001–2015",
+      "tri": "2015-12",
+      "annees": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015
+      ],
+      "description": "Bilan 2015 de la lutte contre l’immigration irrégulière : arrivées par la mer aux Canaries de 2001 à 2015, toutes nationalités confondues (page 8). Les années 2013 à 2015 du graphique en sont tirées ; les années 2001 à 2012 recoupent le bilan 2012.",
+      "limites": "Années civiles, toutes nationalités confondues : ce bilan ne dit ni la nationalité, ni le pays de départ."
+    },
+    "ES-HIST16": {
+      "groupe": "Ministère espagnol de l’Intérieur",
+      "langue": "espagnol",
+      "categorie": "Statistiques officielles",
+      "nature": "Arrivées enregistrées en Espagne",
+      "recupere": false,
+      "publieLe": null,
+      "typePublication": "annuel",
+      "periode": "2015–2016",
+      "tri": "2016-12",
+      "annees": [
+        2015,
+        2016
+      ],
+      "description": "Bilan 2016 de la lutte contre l’immigration irrégulière : comparaison 2015–2016 des entrées par la mer aux Canaries, toutes nationalités confondues. L’année 2016 du graphique en est tirée.",
+      "limites": "Années civiles, toutes nationalités confondues : ce bilan ne dit ni la nationalité, ni le pays de départ."
+    },
+    "ES-HIST18": {
+      "groupe": "Ministère espagnol de l’Intérieur",
+      "langue": "espagnol",
+      "categorie": "Statistiques officielles",
+      "nature": "Arrivées enregistrées en Espagne",
+      "recupere": false,
+      "publieLe": null,
+      "typePublication": "annuel",
+      "periode": "2017–2018",
+      "tri": "2018-12",
+      "annees": [
+        2017,
+        2018
+      ],
+      "description": "Bulletin cumulé du 1er janvier au 31 décembre 2018 : arrivées par la mer aux Canaries en 2017 et en 2018, toutes nationalités confondues (page 2).",
+      "limites": "Années civiles, toutes nationalités confondues : ce bilan ne dit ni la nationalité, ni le pays de départ. Bilan arrêté au 31 décembre tel qu’il a été publié : il a pu être révisé depuis."
+    },
+    "ES-HIST20": {
+      "groupe": "Ministère espagnol de l’Intérieur",
+      "langue": "espagnol",
+      "categorie": "Statistiques officielles",
+      "nature": "Arrivées enregistrées en Espagne",
+      "recupere": false,
+      "publieLe": null,
+      "typePublication": "annuel",
+      "periode": "2019–2020",
+      "tri": "2020-12",
+      "annees": [
+        2019,
+        2020
+      ],
+      "description": "Bulletin cumulé du 1er janvier au 31 décembre 2020 : arrivées par la mer aux Canaries en 2019 et en 2020, toutes nationalités confondues (page 5).",
+      "limites": "Années civiles, toutes nationalités confondues : ce bilan ne dit ni la nationalité, ni le pays de départ. Bilan arrêté au 31 décembre tel qu’il a été publié : il a pu être révisé depuis."
+    },
+    "ES-HIST22": {
+      "groupe": "Ministère espagnol de l’Intérieur",
+      "langue": "espagnol",
+      "categorie": "Statistiques officielles",
+      "nature": "Arrivées enregistrées en Espagne",
+      "recupere": false,
+      "publieLe": null,
+      "typePublication": "annuel",
+      "periode": "2021–2022",
+      "tri": "2022-12",
+      "annees": [
+        2021,
+        2022
+      ],
+      "description": "Bulletin cumulé du 1er janvier au 31 décembre 2022 : arrivées par la mer aux Canaries en 2021 et en 2022, toutes nationalités confondues (page 5).",
+      "limites": "Années civiles, toutes nationalités confondues : ce bilan ne dit ni la nationalité, ni le pays de départ. Bilan arrêté au 31 décembre tel qu’il a été publié : il a pu être révisé depuis."
+    },
+    "CF18": {
+      "groupe": "Caminando Fronteras",
+      "langue": "espagnol",
+      "categorie": "Rapport associatif",
+      "nature": "Décès et disparitions documentés",
+      "recupere": false,
+      "typePublication": "annuel",
+      "periode": "2018",
+      "tri": "2018-12",
+      "annees": [
+        2018
+      ],
+      "anneeReference": 2018,
+      "publieLe": null,
+      "description": "Bilan annuel 2018 du collectif sur les personnes mortes ou disparues sur les routes migratoires vers l’Espagne, avec le sous-total de la route des Canaries.",
+      "limites": "Recensement associatif, distinct des statistiques officielles. Chiffres de l’édition annuelle d’origine : le collectif a pu les réviser depuis. Le sous-total de la route atlantique est inclus dans le total toutes routes. Le total de cette édition comprend aussi les frontières terrestres.",
+      "noteSerie": "routes terrestres comprises",
+      "noteMethode": "le total de cette édition comprend aussi les frontières terrestres"
+    },
+    "CF19": {
+      "groupe": "Caminando Fronteras",
+      "langue": "espagnol",
+      "categorie": "Rapport associatif",
+      "nature": "Décès et disparitions documentés",
+      "recupere": false,
+      "typePublication": "annuel",
+      "periode": "2019",
+      "tri": "2019-12",
+      "annees": [
+        2019
+      ],
+      "anneeReference": 2019,
+      "publieLe": null,
+      "description": "Bilan annuel 2019 du collectif sur les personnes mortes ou disparues sur les routes migratoires vers l’Espagne, avec le sous-total de la route des Canaries.",
+      "limites": "Recensement associatif, distinct des statistiques officielles. Chiffres de l’édition annuelle d’origine : le collectif a pu les réviser depuis. Le sous-total de la route atlantique est inclus dans le total toutes routes."
+    },
+    "CF20": {
+      "groupe": "Caminando Fronteras",
+      "langue": "espagnol",
+      "categorie": "Rapport associatif",
+      "nature": "Décès et disparitions documentés",
+      "recupere": false,
+      "typePublication": "annuel",
+      "periode": "2020 (bilan publié le 29 décembre 2020)",
+      "tri": "2020-12",
+      "annees": [
+        2020
+      ],
+      "anneeReference": 2020,
+      "publieLe": "29 décembre 2020",
+      "description": "Bilan annuel 2020 du collectif, route par route. Le total repris ici est la somme des décès et des disparitions du tableau par route ; celui des Canaries additionne les disparitions et les décès confirmés.",
+      "limites": "Recensement associatif, distinct des statistiques officielles. Chiffres de l’édition annuelle d’origine : le collectif a pu les réviser depuis. Le sous-total de la route atlantique est inclus dans le total toutes routes. Cette édition porte sur les routes maritimes. Elle a été publiée le 29 décembre 2020, sans indiquer la date exacte à laquelle le décompte a été arrêté.",
+      "noteSerie": "routes maritimes seulement",
+      "noteMethode": "cette édition porte sur les routes maritimes ; elle a été publiée le 29 décembre 2020, sans indiquer la date exacte à laquelle le décompte a été arrêté"
+    },
+    "CF21": {
+      "groupe": "Caminando Fronteras",
+      "langue": "espagnol",
+      "categorie": "Rapport associatif",
+      "nature": "Décès et disparitions documentés",
+      "recupere": false,
+      "typePublication": "annuel",
+      "periode": "2021",
+      "tri": "2021-12",
+      "annees": [
+        2021
+      ],
+      "anneeReference": 2021,
+      "publieLe": null,
+      "description": "Bilan annuel 2021 du collectif, route par route. Le chiffre des Canaries additionne les personnes portées disparues et les décès confirmés du tableau par route.",
+      "limites": "Recensement associatif, distinct des statistiques officielles. Chiffres de l’édition annuelle d’origine : le collectif a pu les réviser depuis. Le sous-total de la route atlantique est inclus dans le total toutes routes."
+    },
+    "CF22": {
+      "groupe": "Caminando Fronteras",
+      "langue": "espagnol",
+      "categorie": "Rapport associatif",
+      "nature": "Décès et disparitions documentés",
+      "recupere": false,
+      "typePublication": "annuel",
+      "periode": "2022",
+      "tri": "2022-12",
+      "annees": [
+        2022
+      ],
+      "anneeReference": 2022,
+      "publieLe": null,
+      "description": "Bilan annuel 2022 du collectif sur les personnes mortes ou disparues sur les routes migratoires vers l’Espagne, route par route.",
+      "limites": "Recensement associatif, distinct des statistiques officielles. Chiffres de l’édition annuelle d’origine : le collectif a pu les réviser depuis. Le sous-total de la route atlantique est inclus dans le total toutes routes. Le total de cette édition comprend les routes terrestres.",
+      "noteSerie": "routes terrestres comprises",
+      "noteMethode": "le total de cette édition comprend les routes terrestres"
+    },
+    "OIM-MMP-HIST24": {
+      "groupe": "OIM",
+      "periode": "2014–2024 (2024 partiel)",
+      "langue": "anglais",
+      "categorie": "Rapport",
+      "nature": "Décès et disparitions documentés",
+      "recupere": false,
+      "publieLe": "28 octobre 2024",
+      "tri": "2024-10",
+      "annees": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "typePublication": "intermediaire",
+      "description": "Point de situation de l’OIM sur la Méditerranée et la route atlantique. Son tableau des décès et disparitions donne, pour la route ouest-africaine atlantique, une valeur par année depuis 2014 (page 2). Les années 2014 à 2020 du graphique en sont tirées.",
+      "limites": "Minimum documenté par le Missing Migrants Project : le nombre réel est inconnu. Édition de 2024 : la base est révisée en continu, une édition plus récente peut donner d’autres valeurs pour les mêmes années. Le document porte la date du 28 octobre 2024 et indique un dernier relevé au 31 mai 2024. Les années 2021 et suivantes du graphique viennent d’une édition de 2026. Méthode distincte de celle de Caminando Fronteras : les deux séries ne s’additionnent pas et ne se remplacent pas."
+    },
+    "ES-DEF20": {
+      "groupe": "Défenseur du peuple (Espagne)",
+      "periode": "1994–2020",
+      "langue": "anglais",
+      "categorie": "Rapport",
+      "nature": "Arrivées enregistrées en Espagne",
+      "recupere": false,
+      "publieLe": null,
+      "tri": "2021-04",
+      "annees": [
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020
+      ],
+      "description": "Rapport du Défenseur du peuple espagnol sur la migration aux Canaries. Son graphique des arrivées par la mer de 1994 à 2020 reprend les chiffres du ministère espagnol de l’Intérieur (page 19 du fichier). Il a servi à recouper la série annuelle.",
+      "limites": "Source de contrôle : elle reprend les chiffres du ministère, ce n’est pas une série indépendante. Elle n’alimente aucun graphique.",
+      "typePublication": "annuel"
     }
   },
   "sourcesComplementaires": [
@@ -463,6 +754,22 @@
           "libelle": "Arrivées mois par mois"
         }
       ]
+    },
+    {
+      "id": "defenseur-du-peuple-espagne",
+      "groupe": "Défenseur du peuple (Espagne)",
+      "nom": "Défenseur du peuple (Espagne)",
+      "sigle": null,
+      "description": "Institution espagnole indépendante chargée de la défense des droits fondamentaux. Elle a consacré un rapport à la migration aux Canaries.",
+      "donnees": "Série des arrivées par la mer aux Canaries de 1994 à 2020, reprise du ministère espagnol de l’Intérieur.",
+      "perimetre": "Îles Canaries, toutes nationalités confondues.",
+      "frequence": null,
+      "limites": "Source de contrôle : elle ne produit pas ces chiffres, elle les reprend du ministère.",
+      "site": {
+        "libelle": "defensordelpueblo.es",
+        "url": "https://www.defensordelpueblo.es/"
+      },
+      "figures": []
     },
     {
       "id": "cilmi",

@@ -75,6 +75,9 @@ function build(): MigrationsSnapshot {
       typePublication: extra.typePublication ?? null,
       anneeReference: extra.anneeReference ?? null,
       provisoire: extra.provisoire === true,
+      // Précision propre à l'édition (périmètre, date d'arrêt), dite près du graphique.
+      note: (extra.noteSerie as string | undefined) ?? null,
+      noteDetail: (extra.noteMethode as string | undefined) ?? null,
       url,
       // Inutile de proposer deux fois le même lien.
       urlDocument: urlDocument && urlDocument !== url.split('#')[0] ? urlDocument : null,

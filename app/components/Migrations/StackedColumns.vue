@@ -56,6 +56,24 @@ const readout = computed(() => {
   return { max: r.max === r.last ? null : at(r.max), last: at(r.last) };
 });
 const dense = computed(() => layout.value.density !== 'normal');
+
+// ─── Lecture d'une valeur non écrite : survol, toucher, clavier (rangées denses) ───
+const active = ref<number | null>(null);
+// Le survol est réservé à la souris : au toucher, c'est l'appui qui choisit la colonne.
+const onEnter = (event: PointerEvent, index: number) => {
+  if (dense.value && event.pointerType === 'mouse') active.value = index;
+};
+const onLeave = (event: PointerEvent) => {
+  if (event.pointerType === 'mouse') active.value = null;
+};
+/** Axe gradué : là où des valeurs ne sont pas écrites (téléphone, ou partout au-delà de 14 colonnes). */
+const axisEverywhere = computed(() => layout.value.values.includes('none'));
+const axisClass = computed(() => (axisEverywhere.value ? '' : 'sm:hidden'));
+const axisPad = computed(() =>
+  !dense.value ? '' : axisEverywhere.value ? 'pl-10' : 'max-sm:pl-10',
+);
+/** L'invite n'a de sens que là où des valeurs ne sont pas écrites. */
+const promptClass = computed(() => (layout.value.values.includes('none') ? '' : 'sm:hidden'));
 const gapClass = computed(() =>
   layout.value.density === 'normal'
     ? 'gap-3'
@@ -86,7 +104,7 @@ const tooltip = (item: StackedItem) =>
 </script>
 
 <template>
-  <div>
+  <div class="obs-chart">
     <ul class="obs-t2 mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-hidden="true">
       <li class="flex items-center gap-1.5"><span class="obs-sc-key is-main" />{{ mainLabel }}</li>
       <li class="flex items-center gap-1.5">
@@ -94,52 +112,64 @@ const tooltip = (item: StackedItem) =>
       </li>
     </ul>
 
-    <ul class="obs-sc-plot flex h-56 items-end border-b sm:h-64 lg:h-80" :class="gapClass">
-      <li
-        v-for="(item, index) in items"
-        :key="item.label"
-        class="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-        :title="tooltip(item)"
+    <div class="obs-chart-plot relative" :class="axisPad">
+      <MigrationsColumnAxis v-if="dense" :max="max" :fill="86" :class="axisClass" />
+      <ul
+        class="obs-sc-plot flex h-56 items-end border-b sm:h-64 lg:h-80"
+        :class="[gapClass, { 'has-active': active !== null }]"
+        @pointerleave="onLeave"
       >
-        <span
-          class="obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold"
-          :class="[
-            dense ? '' : 'sm:text-base',
-            valueClass(layout.values[index]!),
-            edgeClass(index),
-          ]"
-          :aria-hidden="layout.values[index] !== 'all' || undefined"
+        <li
+          v-for="(item, index) in items"
+          :key="item.label"
+          class="obs-sc-cell flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+          :class="{ 'is-active': active === index, 'cursor-pointer': dense }"
+          :tabindex="dense ? 0 : undefined"
+          :title="tooltip(item)"
+          @pointerenter="onEnter($event, index)"
+          @click="dense && (active = index)"
+          @focus="dense && (active = index)"
         >
-          <span class="sr-only">{{ item.label }} — {{ totalLabel }} : </span>
-          {{ formatNumber(total(item)) }}
-        </span>
-        <!-- Rangée dense : tout reste dit aux lecteurs d'écran -->
-        <span v-if="dense" class="sr-only">
-          <template v-if="layout.values[index] !== 'all'">
-            {{ item.label }} — {{ totalLabel }} : {{ formatNumber(total(item)) }}.
-          </template>
-          {{ mainLabel }} : {{ formatNumber(item.main) }}. {{ otherLabel }} :
-          {{ formatNumber(item.other) }}.
-          <template v-if="item.hint">{{ item.hint }}</template>
-        </span>
-        <span
-          class="obs-sc-seg is-other block w-full max-w-[120px]"
-          :class="{ 'is-partial': item.partial }"
-          :style="{ height: heightOf(item.other) }"
-          aria-hidden="true"
-        />
-        <span
-          class="obs-sc-seg is-main block w-full max-w-[120px]"
-          :class="{ 'is-partial': item.partial }"
-          :style="{ height: heightOf(item.main) }"
-          aria-hidden="true"
-        />
-      </li>
-    </ul>
+          <span
+            class="obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold"
+            :class="[
+              dense ? '' : 'sm:text-base',
+              valueClass(layout.values[index]!),
+              edgeClass(index),
+            ]"
+            :aria-hidden="layout.values[index] !== 'all' || undefined"
+          >
+            <span class="sr-only">{{ item.label }} — {{ totalLabel }} : </span>
+            {{ formatNumber(total(item)) }}
+          </span>
+          <!-- Rangée dense : tout reste dit aux lecteurs d'écran -->
+          <span v-if="dense" class="sr-only">
+            <template v-if="layout.values[index] !== 'all'">
+              {{ item.label }} — {{ totalLabel }} : {{ formatNumber(total(item)) }}.
+            </template>
+            {{ mainLabel }} : {{ formatNumber(item.main) }}. {{ otherLabel }} :
+            {{ formatNumber(item.other) }}.
+            <template v-if="item.hint">{{ item.hint }}</template>
+          </span>
+          <span
+            class="obs-sc-seg is-other block w-full max-w-[120px]"
+            :class="{ 'is-partial': item.partial, 'is-zero': !item.other }"
+            :style="{ height: heightOf(item.other) }"
+            aria-hidden="true"
+          />
+          <span
+            class="obs-sc-seg is-main block w-full max-w-[120px]"
+            :class="{ 'is-partial': item.partial, 'is-zero': !item.main }"
+            :style="{ height: heightOf(item.main) }"
+            aria-hidden="true"
+          />
+        </li>
+      </ul>
+    </div>
 
     <!-- Rangée dense : années graduées ; valeurs des deux routes à partir de 640 px
          (rangée dense) ou nulle part (rangée compacte) — toujours dites aux lecteurs d'écran -->
-    <ul v-if="dense" class="mt-2 flex" :class="gapClass" aria-hidden="true">
+    <ul v-if="dense" class="mt-2 flex" :class="[gapClass, axisPad]" aria-hidden="true">
       <li
         v-for="(item, index) in items"
         :key="item.label"
@@ -184,7 +214,24 @@ const tooltip = (item: StackedItem) =>
       </li>
     </ul>
 
-    <p v-if="readout" class="obs-t2 mt-4 text-[13px] leading-snug">
+    <!-- Rangée dense : la colonne choisie est dite ici (toucher, survol, clavier) -->
+    <p
+      v-if="dense"
+      class="obs-chart-readout obs-t2 mt-3 min-h-5 text-[13px] leading-snug"
+      aria-live="polite"
+    >
+      <template v-if="active !== null && items[active]">
+        <strong class="obs-t1">{{ items[active]!.label }}</strong> :
+        <strong class="obs-num obs-t1">{{ formatNumber(total(items[active]!)) }}</strong>
+        ({{ mainLabel }} : {{ formatNumber(items[active]!.main) }} · {{ otherLabel }} :
+        {{ formatNumber(items[active]!.other) }})
+        <template v-if="items[active]!.hint"> · {{ items[active]!.hint }}</template>
+      </template>
+      <span v-else class="obs-t3 obs-export-hide obs-chart-hint" :class="promptClass">
+        Touchez ou survolez une colonne pour lire ses valeurs.
+      </span>
+    </p>
+    <p v-if="readout" class="obs-t2 mt-2 text-[13px] leading-snug">
       <template v-if="readout.max">
         Total le plus élevé :
         <strong class="obs-num obs-t1">{{ readout.max.value }}</strong> ({{ readout.max.when }})
@@ -210,7 +257,21 @@ const tooltip = (item: StackedItem) =>
 }
 
 .obs-sc-seg {
-  min-height: 2px;
+  /* Hauteur strictement proportionnelle ; une valeur non nulle garde un filet d'un pixel. */
+  min-height: 1px;
+}
+
+.obs-sc-seg.is-zero {
+  min-height: 0;
+}
+
+.has-active .obs-sc-cell:not(.is-active) .obs-sc-seg {
+  opacity: 0.45;
+}
+
+.obs-sc-cell:focus-visible {
+  outline: 2px solid var(--obs-accent);
+  outline-offset: 2px;
 }
 
 .obs-sc-seg.is-main,

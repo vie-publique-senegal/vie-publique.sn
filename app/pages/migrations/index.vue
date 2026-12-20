@@ -21,6 +21,8 @@ import {
   filterHistorySpan,
   historySpanOptions,
   inHistorySpan,
+  notablePeaks,
+  usesLine,
 } from '#shared/migrations-columns';
 import { countryCodeOf } from '#shared/migrations-countries';
 import { buildDashboardDataset, buildMigrationsBreadcrumb } from '#shared/migrations-seo';
@@ -295,6 +297,22 @@ const arrivalsItems = computed(() =>
       : { label: String(v.year), value: v.value, hint: 'Année entière' },
   ),
 );
+// Historique complet : une courbe (33 colonnes ne se lisent plus), années marquantes annotées.
+const arrivalsAsLine = computed(() => usesLine(arrivalsItems.value.length));
+const arrivalsMarks = computed(() =>
+  notablePeaks(
+    arrivalsItems.value.map((i) => i.value),
+    (index) => Boolean(arrivalsItems.value[index]?.partial),
+  ),
+);
+/** Historique complet : le titre nomme la série ; la tendance récente reste en sous-titre. */
+const arrivalsLongTitle = computed(
+  () => `Arrivées maritimes aux Canaries depuis ${arrivalsShown.value[0]?.year ?? ''}`,
+);
+/** Bilans d'où vient la série affichée : un par édition, dans l'ordre des années. */
+const arrivalsEditions = computed(
+  () => new Set(arrivalsShown.value.map((v) => v.obs.idSource)).size,
+);
 /**
  * Phrase de lecture du graphique. Quand l'année en cours est publiée, elle dit le mouvement
  * le plus récent — établi **à période égale** (janvier – novembre des deux années), jamais
@@ -325,10 +343,10 @@ const arrivalsTitle = (() => {
 /** Sous la phrase : le chiffre qui la fonde, avec sa période et sa base de comparaison. */
 const arrivalsSubtitle =
   arrivalsOngoing && partialPersonsSeries && partialPersonsSeries.pct !== null
-    ? `${cap(partialSpan)} ${arrivalsOngoing.year} : ${formatNumber(arrivalsOngoing.value)} personnes arrivées par la mer, ${signedPct(partialPersonsSeries.pct)} par rapport à la même période de ${partialPersonsSeries.prev.year}`
+    ? `${cap(partialSpan)} ${arrivalsOngoing.year} : ${formatNumber(arrivalsOngoing.value)} personnes arrivées par la mer, toutes nationalités, ${signedPct(partialPersonsSeries.pct)} par rapport à la même période de ${partialPersonsSeries.prev.year}`
     : arrivalsOngoing
-      ? 'Personnes arrivées par la mer, années complètes et année en cours'
-      : 'Personnes arrivées par la mer, années complètes';
+      ? 'Personnes arrivées par la mer, toutes nationalités, années complètes et année en cours'
+      : 'Personnes arrivées par la mer, toutes nationalités, années complètes';
 const arrivalsPeriod = computed(() => {
   const first = arrivalsShown.value[0];
   if (!first || !arrivals.latest) return '';
@@ -433,6 +451,25 @@ const tollStackItems = computed(() =>
     };
   }),
 );
+/** Précisions propres à une édition (périmètre, date d'arrêt), pour les bilans affichés. */
+const tollEditionNotes = computed(() =>
+  tollShown.value.flatMap((t) => {
+    const source = snapshot.sources.find((s) => s.id === t.total?.obs.idSource);
+    return source?.note
+      ? [{ year: t.year, note: source.note, detail: source.noteDetail ?? source.note }]
+      : [];
+  }),
+);
+/** Version courte, sous le graphique : les années de même périmètre sont réunies. */
+const tollNotes = computed(() => {
+  const byNote = new Map<string, number[]>();
+  for (const n of tollEditionNotes.value)
+    byNote.set(n.note, [...(byNote.get(n.note) ?? []), n.year]);
+  return [...byNote].map(([note, years]) => ({
+    note,
+    years: years.length > 1 ? `${years.slice(0, -1).join(', ')} et ${years.at(-1)}` : `${years[0]}`,
+  }));
+});
 /** « En 2025 : 3 090 décès et disparitions documentés, dont 1 906 sur la route atlantique ». */
 const tollLeadSentence =
   latestToll?.total && latestToll.atlantic
@@ -456,6 +493,29 @@ const tollMmpShown = computed(() => {
     ongoing: tollMmp.ongoing,
     history: tollMmp.history.filter((h) => keep(periodYear(h.obs.periode) ?? last)),
   };
+});
+/**
+ * Millésimes de la série OIM : la base du Missing Migrants Project est révisée en continu,
+ * chaque valeur est donc datée par l'édition où elle a été relevée.
+ */
+const tollMmpEditions = computed(() => {
+  const shown = [
+    ...tollMmpShown.value.years,
+    ...(tollMmpShown.value.ongoing ? [tollMmpShown.value.ongoing] : []),
+  ];
+  const editions: { id: string; publication: string; from: number; to: number }[] = [];
+  for (const v of shown) {
+    const lastEdition = editions.at(-1);
+    if (lastEdition?.id === v.obs.idSource) lastEdition.to = v.year;
+    else
+      editions.push({
+        id: v.obs.idSource,
+        publication: snapshot.sources.find((s) => s.id === v.obs.idSource)?.publication ?? '',
+        from: v.year,
+        to: v.year,
+      });
+  }
+  return editions;
 });
 const tollMmpItems = computed(() => [
   ...tollMmpShown.value.years.map((y) => ({
@@ -993,7 +1053,7 @@ useHead({
             v-if="arrivals.years.length"
             id="fig-arrivees-annuelles"
             method="evolutions"
-            :title="arrivalsTitle"
+            :title="arrivalsAsLine ? arrivalsLongTitle : arrivalsTitle"
             :subtitle="arrivalsSubtitle"
             :periode="arrivalsPeriod"
             unite="personnes"
@@ -1005,7 +1065,19 @@ useHead({
               :options="arrivalsSpanOptions"
               label="Période des arrivées annuelles"
             />
+            <MigrationsLineChart
+              v-if="arrivalsAsLine"
+              :items="arrivalsItems"
+              :marks="arrivalsMarks"
+              unite="personnes"
+              :partial-legend="
+                arrivalsCutoff
+                  ? `Année en cours : chiffres arrêtés au ${arrivalsCutoff}.`
+                  : undefined
+              "
+            />
             <MigrationsColumnChart
+              v-else
               :items="arrivalsItems"
               :partial-legend="
                 arrivalsCutoff
@@ -1015,6 +1087,16 @@ useHead({
               tall
             />
             <template #method>
+              <p v-if="arrivalsEditions > 1">
+                Chaque année est relevée dans le bilan de fin d’année que le ministère espagnol de
+                l’Intérieur a publié à l’époque : {{ arrivalsEditions }} éditions pour la période
+                affichée, citées ligne par ligne dans le tableau des données. Ces bilans sont
+                arrêtés au 31 décembre ; le ministère a pu les réviser depuis.
+              </p>
+              <p v-if="arrivalsAsLine && arrivalsMarks.length">
+                Les années annotées sur la courbe sont ses sommets : la valeur la plus haute à deux
+                années près, quand elle atteint au moins un cinquième du maximum de la série.
+              </p>
               <p v-if="arrivals.latest && arrivals.previous && arrivals.changePct !== null">
                 Variation {{ arrivals.previous.year }}–{{ arrivals.latest.year }} :
                 <span class="obs-num">
@@ -1043,7 +1125,7 @@ useHead({
               <MigrationsFigure
                 id="fig-arrivees-a-date"
                 method="evolutions"
-                title="Personnes arrivées"
+                title="Personnes arrivées, toutes nationalités"
                 icon="people"
                 :periode="`${cap(partialSpan)} ${partialPersonsSeries.prev.year} et ${partialPersonsSeries.last.year}`"
                 unite="personnes"
@@ -1110,7 +1192,7 @@ useHead({
               id="fig-arrivees-mensuelles"
               class="mt-8"
               method="evolutions"
-              title="Arrivées aux Canaries, mois par mois"
+              title="Arrivées aux Canaries mois par mois, toutes nationalités"
               :subtitle="
                 monthlyFocus
                   ? `${share1(monthlyFocus.topTwo.pct)} des arrivées recensées ${monthlySpan} se concentrent sur ${monthNames(monthlyFocus.topTwo.months)}`
@@ -1380,15 +1462,32 @@ useHead({
                 tollCutoff ? `Bilan provisoire : chiffres arrêtés au ${tollCutoff}.` : undefined
               "
             />
-            <!-- Périodes de collecte inégales : la précision reste près du graphique -->
-            <p v-if="tollCaveat" class="obs-t3 mt-4 text-[13px] leading-relaxed">
-              {{ tollCaveat }}
+            <!-- Ce qui change d'un bilan à l'autre, en bref ; le détail est dans « Méthode » -->
+            <p class="obs-t3 obs-present-hide mt-4 text-[13px] leading-relaxed">
+              Éditions annuelles d’origine, que le collectif a pu réviser depuis.
+              <template v-if="tollNotes.length">
+                <template v-for="(n, i) in tollNotes" :key="n.note">
+                  {{ n.years }}&nbsp;: {{ n.note }}{{ i < tollNotes.length - 1 ? ' ; ' : '.' }}
+                </template>
+              </template>
+              <template v-if="tollCaveat">{{ ' ' }}{{ tollCaveat }}</template>
             </p>
             <template #method>
               <p>
                 Le total affiché au-dessus de chaque colonne est celui que publie Caminando
                 Fronteras. « Autres routes vers l’Espagne » est calculé par différence : total
                 publié moins route atlantique.
+              </p>
+              <p>
+                Les bilans ne sont pas révisés ici : chaque valeur est reprise de l’édition parue
+                pour son année, jamais d’une édition ultérieure. Ils ne s’additionnent pas à la
+                série de l’OIM.
+              </p>
+              <p v-if="tollEditionNotes.length">
+                Le périmètre varie d’une édition à l’autre.
+                <template v-for="n in tollEditionNotes" :key="n.year">
+                  {{ n.year }} : {{ n.detail }}.
+                </template>
               </p>
               <p v-if="tollCutoff">
                 Le bilan en cours s’arrête au {{ tollCutoff }} : il n’est pas comparé en pourcentage
@@ -1442,6 +1541,16 @@ useHead({
                   Chaque valeur est celle que publie l’OIM pour la période indiquée. L’année en
                   cours s’arrête au {{ tollMmpCutoff }} : elle n’est pas comparée en pourcentage à
                   une année entière.
+                </p>
+                <p v-if="tollMmpEditions.length > 1">
+                  La base du Missing Migrants Project est révisée en continu : une même année peut
+                  changer d’une édition à l’autre. Valeurs retenues, par édition :
+                  <template v-for="(e, i) in tollMmpEditions" :key="e.id">
+                    {{ e.from === e.to ? e.from : `${e.from}–${e.to}` }}, « {{ e.publication }} »{{
+                      i < tollMmpEditions.length - 1 ? ' ; ' : '.'
+                    }}
+                  </template>
+                  Aucune année n’est reprise de deux éditions.
                 </p>
                 <p v-if="tollMmp.history.length">
                   Un cumul antérieur de la même année reste dans le tableau des données, pour

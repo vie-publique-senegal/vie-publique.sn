@@ -565,6 +565,9 @@ export function placesCoverage(
   return { total, confirme, probable, nonPlace: total - confirme - probable };
 }
 
+/** Années complètes proposées dans les chiffres clés de l'ouverture, en plus de l'année en cours. */
+export const HEADLINE_FULL_YEARS = 3;
+
 /**
  * Chiffres clés de l'ouverture, par période. Règle : l'année en cours n'est
  * comparée qu'à la même période de l'année précédente ; une année complète qu'à
@@ -617,7 +620,9 @@ export function buildHeadlines(
       boats: partial.boats.find((b) => b.year === pLast.year)?.value ?? null,
     });
   }
-  for (const current of [...arrivals.years].reverse()) {
+  // Les chiffres clés restent ceux des dernières années : la série longue (1994 →) se lit
+  // dans le graphique des arrivées, pas dans le sélecteur de l'ouverture.
+  for (const current of [...arrivals.years].reverse().slice(0, HEADLINE_FULL_YEARS)) {
     const previous = arrivals.years.find((y) => y.year === current.year - 1);
     const pct = previous ? changePct(current.value, previous.value) : null;
     out.push({
