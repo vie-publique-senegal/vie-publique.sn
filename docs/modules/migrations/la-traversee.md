@@ -30,7 +30,7 @@ Référence de mise en scène : [CARNE y ARENA, PHI Studio](https://phi.ca/fr/st
 
 ## Ce que les prototypes ont appris
 
-Deux prototypes, réalisés par Ousmane Barry :
+Deux prototypes, réalisés par Ousmane Barry (équipe Vie Publique) :
 [première version](https://traversee-atlantique-sn.obarry.chatgpt.site/) ·
 [version « Grande Pirogue »](https://traversee-grande-pirogue.obarry.chatgpt.site/)
 (parcours en dix étapes, environ six minutes).
@@ -57,6 +57,57 @@ Deux prototypes, réalisés par Ousmane Barry :
 - **La voix.** Jamais de voix de synthèse attribuée à un témoin.
 - **Le passage avec les familles.** Dire dès la bascule que les familles présentées par le
   CICR en 2017 racontent **d'autres voyages**.
+
+### Audit du code (V3, dépôt `vie-publique-senegal/migration-la-traversee`, 20/12/2026)
+
+- **Technique** : HTML, CSS et JavaScript sans dépendance ni compilation (`dist/`, environ
+  2,2 Mo). Le rendu se fait en **Canvas 2D, pas en WebGL** : mer, ciel et pirogue sont
+  calculés par le code. On évite donc les pannes de WebGL, mais la mer est calculée pixel par
+  pixel, ce qui charge le processeur (à tester sur une borne et sur un téléphone modeste).
+- **Médias** : deux seulement, `atlas.webp` (carte, 1,4 Mo) et `ocean.mp3` (son). **Leur origine
+  est à documenter** ; tout le reste est généré par le code.
+- **Déjà bien** : version texte du récit dans `sources.js`, sources liées à chaque étape,
+  mention « Reconstitution », respect de `prefers-reduced-motion`, navigation au clavier,
+  aucune mesure d'audience, aucun appel réseau en dehors des liens.
+- **Écarts avec les règles de ce document** :
+  - la lecture vocale (`speechSynthesis`) lit en voix de synthèse les étapes « Djiby Sy »,
+    citations comprises : c'est une voix de synthèse attribuée au témoin ;
+  - les 350 silhouettes (« nombre illustratif ») et le geste d'écoper, emprunté à un autre
+    récit, restent dans le parcours individuel ;
+  - les routes Gambie, Mauritanie et Maroc présentent des récits génériques ;
+  - les chiffres (23 023 arrivées en 2020, 46 embarcations, 9 000 départs, 38 bateaux
+    disparus…) **ne viennent pas de l'instantané de l'Observatoire** : c'est une seconde
+    source de chiffres ;
+  - le mode guidé fait alterner toutes les 12 s le récit de Djiby Sy et les portraits du CICR
+    (2017, d'autres voyages), ce qui peut suggérer un lien entre eux ;
+  - `localStorage` garde l'étape atteinte : sur une borne partagée, le visiteur suivant
+    reprendrait là où s'est arrêté le précédent ;
+  - les liens externes s'ouvrent dans un nouvel onglet : sur une borne, c'est une sortie vers
+    le navigateur.
+
+### État du prototype corrigé (20/12/2026)
+
+Branche locale `conference-bornes` du dépôt `migration-la-traversee` (non poussée, à relire).
+Décisions appliquées :
+
+- **un seul récit**, le parcours sénégalais ; les routes Gambie, Mauritanie et Maroc sont retirées ;
+- **aucun chiffre dans la scène** : seuls les chiffres validés du tableau de bord sont
+  autorisés, et aucun de ceux du prototype n'y figurait. Les étapes concernées n'ont plus de
+  « repère » ;
+- **lecture vocale désactivée**, geste d'écoper retiré ;
+- **mentions à l'écran** : « Scène reconstituée · silhouettes illustratives » pendant le récit,
+  « Portrait du CICR · sans lien avec le voyage de Djiby Sy » sur les portraits de familles,
+  « Prototype en cours de validation » et thèmes sensibles sur l'accueil ;
+- **mode borne** (`?borne=1`, scripts `borne.sh` / `borne.bat`) : retour à l'accueil après 90 s
+  sans contact, liens neutralisés (la source s'affiche sur place), pas de reprise de session,
+  fonctionnement hors connexion ;
+- **tailles d'écran contrôlées** (Chrome, et WebKit sur trois tailles) : téléphone 360, 390 et
+  430 px, téléphone en paysage, tablette en portrait et en paysage, ordinateur de 1366 à
+  1920 px, borne verticale 1080 × 1920, 4K. Aucune erreur de script, aucun débordement.
+
+Reste à faire : origine et droits de `atlas.webp` et `ocean.mp3` ; accord et relecture du
+témoin ; essai sur le matériel réel des bornes (charge du processeur) ; l'alternance guidée
+entre le récit et les portraits du CICR reste à arbitrer (la mention est en place).
 
 ## Règles de publication (non négociables)
 
@@ -156,6 +207,93 @@ Valeurs de « Usage permis » : *référence de travail* (on lit, on cite) · *e
 secours, avec effectifs et méthode) sont séparées par zone de départ, période et type
 d'embarcation.
 
+## Collecte documentaire du 20/12/2026
+
+Trois recherches menées le 20/12/2026 pour passer d'un récit centré sur une personne à un récit
+fondé sur des **traversées réelles documentées**, et pour représenter la mer, la pirogue et la
+vie à bord sans rien inventer.
+
+**Statut des citations.** Sauf mention « lu en entier », les pages ont été lues par un outil
+qui en restitue des extraits : chaque chiffre repris dans le récit doit être **relu sur la page**
+avant usage. Sites non lus (refus d'accès) : OIM, BBC, The Guardian, article d'origine de l'AP,
+instructions nautiques. Un fait du récit entre d'abord dans les données de l'Observatoire
+(fiche d'événement, source, validation) : La Traversée n'affiche aucun chiffre que le tableau de
+bord n'a pas.
+
+### Événements candidats
+
+| Événement | Ce qui est publié | Sources principales | Niveau | Ce qui manque |
+| --- | --- | --- | --- | --- |
+| **Fass Boye → large de Sal (Cap-Vert), 10 juillet – 14 août 2023** | 101 personnes à bord ; carburant épuisé vers le 10ᵉ jour ; 36 jours en mer ; secourue par un navire de pêche ; bilan OIM en trois catégories : 38 rescapés, 7 corps, 56 personnes portées disparues | [Ministère sénégalais, repris par Dakaractu](https://www.dakaractu.com/Immigration-irreguliere-Sur-une-embarcation-de-101-passagers-qui-a-quitte-Fass-Boye-Thies--38-ont-ete-secourus-MAESE_a237032.html) · [reconstitution de l'AP, reprise](https://www.tribuneindia.com/news/world/hallucinations-thirst-and-desperation-how-migrants-endured-36-days-at-sea-573145) · [Al Jazeera](https://www.aljazeera.com/news/2023/8/16/dozens-feared-dead-after-boat-capsizes-off-cape-verde) | Fort | Taille de la pirogue, eau et carburant embarqués, position, vidéos |
+| **Bargny → Nouadhibou, 19 – 28 novembre 2026** (fiche EVT-006) | Départ vers 17 h ; 395 personnes selon la mairie ; eau épuisée au 5ᵉ jour ; environ dix jours en mer ; secourue par les garde-côtes mauritaniens ; bilans divergents | [AFP, reprise par Le360](https://afrique.le360.ma/societe/migration-au-senegal-un-survivant-raconte-sa-traversee-maudite-hante-par-219-morts-en-mer_V5OC36DJURFMVIQ3ACCHVYYWLE/) (lue en entier) · [Maghreb Émergent](https://maghrebemergent.news/fr/mauritanie-jusqua-224-morts-ou-disparus-parmi-les-passagers-dune-pirogue-partie-du-senegal/) | Fort, bilan non stabilisé | Bilan d'État, communiqués mauritanien et OIM d'origine |
+| **Joal → embouchure de Saint-Louis, 21 – 28 février 2024** | « Environ 300 personnes » ; eaux marocaines atteintes, capitaine perdu, demi-tour, naufrage sur un banc de sable ; 24 puis 26 corps | [AFP via VOA](https://www.voaafrica.com/a/at-least-24-migrants-die-as-boat-sinks-off-senegal/7508047.html) · [Seneweb](https://www.seneweb.com/fr/news/Societe/pirogue-echouee-a-saint-louis-le-bilan-p_n_434279.html) | Moyen | Nombre à bord, rescapés, disparus |
+| **Arrivées à La Restinga (El Hierro), 13-14 novembre 2026** | Depuis Yenn : 122 personnes, 5 jours ; depuis Kayar : 148 personnes, 6 jours ; heure d'arrivée et navire de secours | [Diario de Avisos (EFE)](https://diariodeavisos.elespanol.com/2026/11/el-hierro-cayucos/) ; autre cas : [Saint-Louis → La Restinga, août 2021, 117 personnes, 6 jours](https://rtvc.es/llega-a-el-hierro-un-cayuco-con-117-personas-que-partio-de-senegal/) | Moyen | Aucun témoignage, aucune condition de mer |
+| **Mbour, 8 septembre 2024** | Chavirement à 4 km de la côte ; bilan officiel suivi jour par jour (40 corps, 4 rescapés au 14/09) ; volet judiciaire | [Marine nationale via Senego](https://senego.com/naufrage-au-large-de-mbour-39-corps-sans-vie-decouverts-les-recherches-se-poursuivent-marine-nationale_1743508.html) · [Al Jazeera](https://www.aljazeera.com/amp/news/2024/9/10/death-toll-from-boat-that-capsized-off-senegal-rises-to-26) | Moyen (départ et surcharge, pas la haute mer) | Nombre à bord, disparus jamais chiffrés |
+
+**Écartés du récit sénégalais** (départ de Mauritanie ou de Gambie selon les sources) : naufrage
+d'El Hierro du 28/09/2024, pirogues retrouvées à Tobago (2021) et au Pará (2024), arrivée du
+10/09/2026 à El Hierro. **Peu utilisables comme trajet** : pirogue à la dérive au large de Dakar
+(22/09/2024, 30 corps, provenance jamais publiée), Lompoul (novembre 2026, pas de récit de la
+traversée), Mbour (octobre 2020, « 140 morts » obtenu par soustraction par l'OIM).
+
+**Règle de lecture des bilans.** Les disparus ne sont chiffrés que pour Fass Boye. Ailleurs les
+sources passent de « à bord » à « morts » par soustraction : à présenter comme tel, jamais
+comme un décompte.
+
+### La pirogue et la vie à bord
+
+| Élément | Ce que disent les sources | Solidité |
+| --- | --- | --- |
+| Distance et durée | 1 400 à 1 800 km en 8 à 15 jours ([urgentistes de l'hôpital d'El Hierro, 2024](https://www.reue.org/wp-content/uploads/2025/11/01-02.pdf), lu en entier) ; « une semaine », « 6 à 12 jours sans incident » selon la presse | Bonne |
+| Longueur | « Une vingtaine de mètres » ([AFP, 2023](https://www.dakaractu.com/Les-pecheurs-du-Senegal-pris-dans-le-grand-courant-des-migrations_a240652.html)), « environ 23 mètres » (France Télévisions, 2026, via reprise) ; 18 à 30 m dans des sources de 2006-2010 | Presse seulement |
+| Aspect | Bois ; peintes de couleurs au départ du Sénégal et de Gambie, blanches en Mauritanie ([elDiario.es, 2022](https://www.eldiario.es/canariasahora/migraciones/principio-pateras-llegan-canarias_1_8762469.html)) | Presse |
+| Personnes à bord | Fourchette de presse « 100 à 150, parfois 200 » ; cas datés de 42 à 395 personnes | Bonne sur les cas, faible sur la fourchette |
+| Entassement | Immobilité, impossibilité de se déplacer, absence de gilets (source médicale d'El Hierro) ; départ par petites pirogues de 10 à 15 personnes vers la grande (BBC Africa Eye, 2024, via reprise) | Bonne |
+| Eau et vivres | Épuisés au 3ᵉ ou au 5ᵉ jour dans plusieurs récits concordants, puis eau de mer | Bonne |
+| État à l'arrivée | Déshydratation, hypothermie, infections de la peau, brûlures par le mélange carburant et eau de mer, lésions dues à l'immobilité | Bonne (source médicale) |
+| Arrivée à La Restinga | Tri sanitaire au quai, réhydratation progressive, vêtements secs ; hôpital à 45 minutes, 30 lits | Bonne |
+| Prix | Fourchettes publiées de 200 000 à 600 000 francs CFA, 600 euros, 1 000 dollars ; [Mixed Migration Centre, 2026](https://mixedmigration.org/wp-content/uploads/2026/05/443_Evidence-from-the-Atlantic-Route.pdf) (lu en entier) | Jamais à moyenner |
+
+**Non documenté, donc schématique dans la scène** : largeur, pont, abri ou bâche ; puissance des
+moteurs (une seule valeur : 60 CV, 2026) ; carburant et eau embarqués ; vitesse réelle ; route
+suivie et distance à la côte ; boussole ou téléphone satellite à bord.
+
+### La mer et le ciel
+
+| Élément | Valeur publiée | Source |
+| --- | --- | --- |
+| Houle au large de Saint-Louis | Hauteur moyenne 1,32 m ; 86 % des hauteurs entre 0,75 et 1,75 m ; période moyenne 7,56 s ; maximum de la série 3,92 m ; extrêmes en hiver, surtout en février | [Dramé et al., 2024](https://discovery.ucl.ac.uk/10208065/1/Drame%20et%20al%202024.pdf) (1940-2023, lu en entier) |
+| Houle par côte et par saison | Grande Côte 1 à 1,2 m, Dakar 1,2 à 1,4 m, Petite Côte environ moitié moins ; hiver et printemps ≈ 1,6 m, automne ≈ 1,4 m, été ≈ 1,2 m ; provenance nord-ouest | [Samou et al., 2023](https://www.mdpi.com/2073-4433/14/7/1142) |
+| Approche des Canaries | Bouée de Gran Canaria (1997-2026) : classes de hauteur les plus fréquentes 1 à 1,5 m (35 %) et 1,5 à 2 m (30 %) ; plus de 3 m dans environ 3 % des cas sur l'année ; provenance nord à nord-est | [Puertos del Estado](https://bancodatos.puertos.es/BD/informes/medios/MED_1_2_2442.pdf) (lu en entier) |
+| Courant des Canaries | Large de 1 000 km, lent (10 à 30 cm/s), vers le sud toute l'année, au plus faible en automne ; tourne vers l'ouest vers 15° N | [Université de Miami](https://web.archive.org/web/2022id_/https://oceancurrents.rsmas.miami.edu/atlantic/canary.html) |
+| Dérive | Sans moteur, courant et vent poussent vers l'Amérique ; six à huit mois jusqu'aux Caraïbes ; vents plus calmes en septembre-octobre | [BBC Mundo, 2024, avec un océanographe](https://www.lanacion.com.ar/el-mundo/la-peligrosa-corriente-que-arrastra-hasta-el-caribe-a-migrantes-que-intentan-llegar-a-las-canarias-nid16012024/) (presse) |
+| Température de l'eau | Eaux d'upwelling vers 18 à 20 °C en hiver au large du Sénégal et de la Mauritanie ; refroidissement de septembre à début mars | [Menna et al., 2015](https://pagesperso.locean-ipsl.upmc.fr/ala/Publications/Mennaetal_accepted_BGTA15.pdf) · [Faye et al., 2015](https://www.frontiersin.org/articles/10.3389/fphy.2015.00076/pdf) |
+| Seuils d'alerte au Sénégal | Houle « pouvant atteindre ou dépasser 2,5 mètres » (ANACIM, reprise de presse, 2025) | [Ndarinfo](https://www.ndarinfo.com/Alerte-a-une-houle-dangereuse-a-partir-de-mercredi_a40718.html) |
+
+Les valeurs de houle viennent de points, de périodes et de modèles différents : **ne pas les
+moyenner**. **Non trouvé** : vent chiffré mois par mois, conditions au large de la Mauritanie et
+du Sahara occidental, température de l'air en mer de jour et de nuit, visibilité sous la brume de
+poussière, obscurité et lune, densité du trafic maritime, explication publiée de la « période
+favorable » de l'automne (presse seulement).
+
+**Conséquence pour la scène.** La météo habituelle d'une saison n'est pas la météo d'un drame.
+La mer simulée s'affiche soit comme « conditions habituelles de la saison » (valeurs ci-dessus),
+soit d'après ce que les sources disent des jours du récit (« mauvais temps au cinquième jour »),
+soit d'après des données océanographiques relevées aux dates et positions connues, à chercher
+(Copernicus Marine, bouées de Puertos del Estado).
+
+### Documentaires à transcrire
+
+| Titre | Média · date | État |
+| --- | --- | --- |
+| « Dark Waters: Africa's Deadliest Migration Route » | BBC Africa Eye · octobre 2024 · 52 min | Lien YouTube repéré, non vérifié |
+| « Sénégal : l'exode des pêcheurs » | ARTE Reportage · 10/11/2023 · 25 min | Lien vidéo non trouvé |
+| Reportage du 20 heures sur une traversée depuis le Sénégal | France Télévisions · décembre 2026 | Connu par une reprise seulement |
+
+Aucune traversée du Sénégal aux Canaries filmée de l'intérieur par un journaliste n'a été
+trouvée. On cite ces documentaires et on y renvoie ; ni leurs images ni leur son ne sont repris
+sans accord du média.
+
 ## Parcours proposé (à tester, environ 3 minutes)
 
 1. **La côte s'éloigne.** Depuis la pirogue, se retourner pour voir le rivage. Quelques
@@ -225,14 +363,26 @@ vidéo précalculée au même cadrage suffit.
   les postures manquent de justesse.
 - **Mesure d'audience** : un événement dans la liste fermée (`migrations_traversee_start`, à
   documenter), sans nom ni identifiant de témoin, sans mesure en continu.
-- **Reprise du prototype** : demander à Ousmane Barry le code exportable, les médias, les
-  dépendances, les conditions de réutilisation et les sources par scène. Tant que ce n'est pas
-  réglé, on part du principe qu'**on recrée** une scène à partir de références autorisées.
+- **Reprise du prototype** : Ousmane Barry fait partie de l'équipe, son code peut donc être
+  repris. Restent à vérifier l'**origine et les droits de chaque média** (modèles 3D, textures,
+  sons, images) et les sources de chaque scène. Un média sans origine claire est remplacé.
 
 **Essai avant production** : monter d'abord 45 secondes autour de la bascule à bord / à terre.
 Tester sur téléphone, en connexion limitée et sur vidéoprojecteur. Demander ensuite au public
 ce qui est reconstitué, à qui se rapporte le bilan, et ce qu'il a appris du témoin et ce
 qu'ont ajouté les auteurs.
+
+## Supports de diffusion
+
+Une seule source pour le récit (chapitres, textes, sources, mentions), déclinée en trois sorties :
+
+| Support | Contexte | Exigences propres |
+| --- | --- | --- |
+| **Site** (`/migrations/traversee`) | Téléphone, tablette, ordinateur | Version légère d'abord, 3D à la demande, gestes tactiles (glisser pour regarder autour de soi), portrait et paysage, réseau lent |
+| **Bornes tactiles** (conférence) | Écrans tactiles en libre accès, souvent sans surveillance | Mode borne : écran d'attente en boucle, retour automatique à l'accueil après inactivité, aucune sortie possible vers le reste du site ni le navigateur, grandes zones tactiles, aucune saisie, fonctionnement **hors connexion** (copie locale), son au casque ou sous-titres, mesure d'audience désactivée |
+| **Diffusion** (salle, direct télévisé, réseaux) | Lecture linéaire, sans interaction | Vidéo 16:9 Full HD sous-titrée en français (et en wolof si la voix l'est), mentions « Scène reconstituée » et sources incrustées, durée courte (60 à 90 s), droits vérifiés pour chaque média diffusé |
+
+La vidéo de diffusion sert aussi de **secours** pour la salle et les bornes.
 
 ## Vérifications avant une démonstration
 
@@ -278,3 +428,6 @@ la vidéo locale, **sans page publique ni lien dans l'en-tête**.
 | 16/12/2026 | Proposé (CDC) : récit accessible dès l'ouverture, version légère et `?compat=1`, repli au chapitre en cours | Incident d'affichage pendant le direct de Walf TV |
 | 19/12/2026 | Documentation déplacée du Google Docs vers ce fichier | Centraliser et itérer dans le dépôt |
 | 19/12/2026 | Le récit de la V1 est ouvert : Djiby Sy peut être revu ou remplacé (piste « pirogue disparue documentée ») ; recensement des reportages de grands médias comme sources | Choisir l'histoire la mieux documentée et la plus faisable à faire valider |
+| 20/12/2026 | Trois supports : site (téléphone, tablette, ordinateur), bornes tactiles à la conférence, diffusion vidéo envisagée. Le prototype est repris (Ousmane Barry fait partie de l'équipe) | Usage prévu à la conférence |
+| 20/12/2026 | Prototype corrigé : récit sénégalais seul, lecture vocale désactivée, uniquement les chiffres validés du tableau de bord (donc aucun dans la scène), mentions à l'écran, mode borne. Intégration au site (`/migrations/traversee`) après la conférence | Décisions de la rédaction ; ne pas toucher au dépôt de production avant la conférence |
+| 20/12/2026 | Le récit s'oriente vers des **traversées réelles documentées** (drames, sauvetages, arrivées) plutôt que vers un seul profil ; collecte documentaire consignée (événements, pirogue et vie à bord, mer et ciel). La version de la conférence reste le prototype actuel | Lever la dépendance à l'accord d'une personne, s'appuyer sur les fiches d'événement de l'Observatoire ; la vérification ne peut pas être bâclée avant le 21 décembre |
