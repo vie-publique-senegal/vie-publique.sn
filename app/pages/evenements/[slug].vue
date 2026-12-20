@@ -79,6 +79,12 @@ const onOrderComplete = () => {
 
 onMounted(() => trackView(ticketing));
 
+// Horaires : plage complète si la fin est confirmée, sinon l'heure de début seule
+const hours =
+  siteEvent.endDate && siteEvent.hoursLabel
+    ? siteEvent.hoursLabel
+    : `À partir de ${siteEvent.startTimeLabel}`;
+
 // Données structurées : un nœud `Event` (WebSite, Organization et fil d'Ariane sont
 // déjà émis par @nuxtjs/seo et <AppBreadcrumb>). Fin non confirmée → `endDate` absent.
 const eventSchema = computed(() => ({
@@ -192,7 +198,7 @@ useHead({
               <div class="ev-fact">
                 <dt>Horaires</dt>
                 <dd>
-                  À partir de {{ siteEvent.startTimeLabel }}
+                  {{ hours }}
                   <span
                     v-if="!siteEvent.endDate && siteEvent.endNote"
                     class="block text-sm font-normal text-white/70"
@@ -452,9 +458,9 @@ useHead({
               <dd class="text-gray-900 dark:text-white">{{ siteEvent.dateLabel }}</dd>
             </div>
             <div class="grid grid-cols-[7rem_1fr] gap-4 py-3">
-              <dt class="text-gray-500 dark:text-gray-400">Début</dt>
+              <dt class="text-gray-500 dark:text-gray-400">Horaires</dt>
               <dd class="text-gray-900 dark:text-white">
-                {{ siteEvent.startTimeLabel }}
+                {{ hours }}
                 <span
                   v-if="!siteEvent.endDate && siteEvent.endNote"
                   class="text-gray-500 dark:text-gray-400"

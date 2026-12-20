@@ -92,6 +92,8 @@ export interface SiteEvent {
   calendarEnd: string;
   /** « 09h30 GMT » : l'heure telle qu'on la lit au Sénégal */
   startTimeLabel: string;
+  /** « 09h30 – 16h30 GMT » : affiché seulement quand `endDate` est renseignée */
+  hoursLabel?: string;
   /** « Lundi 21 décembre 2026 » */
   dateLabel: string;
   venue: {
@@ -139,12 +141,13 @@ export const SITE_EVENTS: SiteEvent[] = [
       'Au programme : trois panels d’échange et la signature du Pacte de Dakar.',
     ],
     startDate: '2026-12-21T09:30:00+00:00',
-    // Fin NON confirmée : 16h30 sur l'affiche, 17h30 sur Eventbrite.
-    endNote: 'Heure de fin à confirmer',
-    // Agenda personnel : on retient la plus tardive des deux (Eventbrite, référentiel
-    // de la billetterie) pour ne pas bloquer un créneau trop court.
-    calendarEnd: '2026-12-21T17:30:00+00:00',
+    // Fin harmonisée sur les visuels officiels (affiche, programme, panels : 09h30 – 16h30),
+    // confirmée par l'organisation le 20/12/2026. Eventbrite affichait 17h30 : à aligner
+    // côté Eventbrite.
+    endDate: '2026-12-21T16:30:00+00:00',
+    calendarEnd: '2026-12-21T16:30:00+00:00',
     startTimeLabel: '09h30 GMT',
+    hoursLabel: '09h30 – 16h30 GMT',
     dateLabel: 'Lundi 21 décembre 2026',
     venue: {
       name: 'Salle de conférence UCAD 2',

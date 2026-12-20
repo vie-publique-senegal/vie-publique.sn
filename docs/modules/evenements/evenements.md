@@ -30,10 +30,11 @@ Inauguré le 20/12/2026 avec la **Conférence de Dakar sur le drame migratoire**
 - **Uniquement des contenus validés** (affiche, visuels officiels, page Eventbrite, textes déjà
   diffusés). Aucun texte ni chiffre inventé ; un bloc facultatif vide (programme, intervenants,
   teaser) n'est pas affiché.
-- **Heure de fin non confirmée** (Conférence de Dakar : 16h30 sur l'affiche, 17h30 sur
-  Eventbrite) : jamais affichée, `endDate` absent du JSON-LD. Seul l'agenda personnel en a
-  besoin (`calendarEnd` = 17h30, la plus tardive) et sa description dit « Heure de fin à
-  confirmer ». Une fois confirmée : renseigner `endDate`, retirer `endNote`.
+- **Heure de fin** : tant qu'elle n'est pas confirmée, jamais affichée (« Heure de fin à
+  confirmer », `endNote`) ni déclarée aux moteurs (`endDate` absent) ; l'agenda personnel
+  utilise `calendarEnd`. Conférence de Dakar : **09h30 – 16h30 GMT**, harmonisée le
+  20/12/2026 sur les visuels officiels après confirmation de l'organisation (Eventbrite
+  affichait 17h30 : à corriger côté Eventbrite).
 - **Visuels de panels** : affichés entiers (aucun recadrage, ratio 2:1), sans légende qui
   répéterait leur texte ; le texte alternatif restitue titre et horaire.
 - Le programme est une frise HTML recopiée du visuel officiel ; le visuel lui-même est
