@@ -49,6 +49,8 @@ const securityConfig =
               'https://analytics.google.com',
               'https://*.analytics.google.com',
               'https://stats.g.doubleclick.net',
+              // Télémétrie de la balise Google (/td) envoyée à googletagmanager.com
+              'https://www.googletagmanager.com',
               'https://www.google.com',
               // Google Signals (ga-audiences) passe par le domaine Google du pays du visiteur ;
               // pas de joker possible sur le TLD : on ouvre google.sn (audience majoritaire),

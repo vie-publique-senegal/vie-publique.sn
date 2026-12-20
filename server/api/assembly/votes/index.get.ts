@@ -100,16 +100,12 @@ export default defineCachedEventHandler(
           totalPages: Math.ceil(totalCount / limit),
         },
       };
-    } catch (error: any) {
-      console.error('Error fetching assembly votes:', error);
-      console.error('Error details:', {
-        message: error.message,
-        errors: error.errors,
-        stack: error.stack,
-      });
+    } catch (error) {
+      reportServerError(error, 'assembly-votes');
       throw createError({
         statusCode: 500,
-        statusMessage: `Une erreur est survenue lors de la récupération des votes parlementaires: ${error.message || 'Unknown error'}`,
+        statusMessage: 'Votes indisponibles',
+        message: 'Une erreur est survenue lors de la récupération des votes parlementaires.',
       });
     }
   },
