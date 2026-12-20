@@ -28,11 +28,14 @@ interface Props {
   height?: number;
   /** Libellé du formulaire pour les lecteurs d'écran */
   label?: string;
+  /** Langue du formulaire (« fr_FR ») ; absente = langue réglée sur l'événement chez Eventbrite */
+  locale?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   height: 620,
   label: 'Formulaire d’inscription Eventbrite',
+  locale: undefined,
 });
 
 const emit = defineEmits<{
@@ -63,8 +66,18 @@ function cleanup() {
   clearTimeout(readyTimer);
 }
 
+/**
+ * Le script d'Eventbrite n'a pas d'option de langue : le cadre suit la langue réglée sur
+ * l'événement. Le paramètre `locale` de l'adresse du cadre la force (vérifié le 20/12/2026).
+ */
+function localize(iframe: HTMLIFrameElement) {
+  if (!props.locale || !iframe.src || iframe.src.includes('locale=')) return;
+  iframe.src = `${iframe.src}&locale=${encodeURIComponent(props.locale)}`;
+}
+
 function onIframe(iframe: HTMLIFrameElement) {
   cleanup();
+  localize(iframe);
   iframe.title = props.label;
   status.value = 'ready';
 }

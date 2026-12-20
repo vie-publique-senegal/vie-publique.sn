@@ -10,22 +10,32 @@ import { CAMPAIGN_BANNER } from '~/config/campaign.config';
  * Tableau de bord seulement : ni sur les fiches de portrait (aucune sollicitation
  * à côté d'un nom), ni en mode présentation (masquée par `html.obs-presenting`).
  * Pas de mesure d'audience propre : la liste des événements `migrations_*` est
- * fermée ; l'attribution passe par les paramètres `utm_*` du lien.
+ * fermée ; vers une page du site, le passage se lit dans GA4 (page précédente).
  */
 const campaign = CAMPAIGN_BANNER;
 
 const visible = computed(() => campaign.enabled && Date.now() < Date.parse(campaign.endsAt));
 
-const url = `${campaign.url}?utm_source=vie-publique.sn&utm_medium=observatoire&utm_campaign=${campaign.id}`;
+// Lien interne (`/…`) : même onglet, sans UTM. Simple <a> (chargement complet), pas de
+// NuxtLink : rien n'est préchargé depuis le tableau de bord (règle de la section).
+const isInternal = campaign.url.startsWith('/');
+const url = isInternal
+  ? campaign.url
+  : `${campaign.url}?utm_source=vie-publique.sn&utm_medium=observatoire&utm_campaign=${campaign.id}`;
 </script>
 
 <template>
   <p v-if="visible" class="obs-conf">
     <span class="obs-conf-title">{{ campaign.title }}</span>
     <span class="obs-conf-when">{{ campaign.deadlineLabel }}</span>
-    <a :href="url" target="_blank" rel="noopener" class="obs-conf-link">
+    <a
+      :href="url"
+      :target="isInternal ? undefined : '_blank'"
+      :rel="isInternal ? undefined : 'noopener'"
+      class="obs-conf-link"
+    >
       {{ campaign.ctaLabel }}<span aria-hidden="true">&nbsp;&rarr;</span>
-      <span class="sr-only"> à la conférence (nouvel onglet)</span>
+      <span class="sr-only"> à la conférence{{ isInternal ? '' : ' (nouvel onglet)' }}</span>
     </a>
   </p>
 </template>

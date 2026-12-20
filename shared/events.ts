@@ -35,6 +35,11 @@ export type EventRegistration =
       /** Hauteur du cadre d'inscription intégré, en pixels */
       widgetHeight: number;
       free: boolean;
+      /**
+       * Langue du formulaire intégré (« fr_FR »). Sans elle, Eventbrite applique la langue
+       * réglée sur l'événement chez lui (anglais par défaut).
+       */
+      locale?: string;
     }
   | {
       mode: 'internal';
@@ -109,6 +114,12 @@ export interface SiteEvent {
   organizer: { name: string; url: string };
   /** Visuel officiel, servi depuis `public/` */
   image: { src: string; width: number; height: number; alt: string };
+  /**
+   * Photographie de fond de l'ouverture, SANS texte (la page écrit elle-même le titre, la
+   * date et le lieu). Fichiers : `<base>-960.webp` et `<base>-1920.webp`. Absente =
+   * l'affiche officielle (`image`) est affichée à droite du texte.
+   */
+  backdrop?: { base: string; width: number; height: number };
   /** Image de partage (JPEG : WhatsApp et Facebook lisent mal le WebP) */
   shareImage: { src: string; width: number; height: number };
   registration: EventRegistration;
@@ -167,6 +178,8 @@ export const SITE_EVENTS: SiteEvent[] = [
       height: 940,
       alt: 'Affiche de la Conférence de Dakar sur le drame migratoire : « Construire des territoires de l’espoir », lundi 21 décembre 2026, UCAD 2, organisée par Vie Publique. Signature du Pacte de Dakar.',
     },
+    // Photographie de l'affiche officielle, sans son texte (fichier fourni par l'organisation)
+    backdrop: { base: '/img/evenements/conference-dakar-2026/fond', width: 1920, height: 1081 },
     shareImage: { src: '/img/conference-dakar-2026-partage.jpg', width: 1200, height: 600 },
     registration: {
       mode: 'external',
@@ -175,6 +188,7 @@ export const SITE_EVENTS: SiteEvent[] = [
       url: 'https://www.eventbrite.com/e/conference-de-dakar-sur-le-drame-migratoire-tickets-2006600175140',
       widgetHeight: 620,
       free: true,
+      locale: 'fr_FR',
     },
     // Programme : visuel officiel « Le programme de la journée », recopié à l'identique.
     programme: [

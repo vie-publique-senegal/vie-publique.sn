@@ -173,14 +173,21 @@ useHead({
   <div>
     <!-- Ouverture : identité de l'affiche (bleu nuit, jaune) -->
     <section class="ev-hero text-white">
-      <div class="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8 lg:pb-12">
+      <div class="relative z-10 mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 lg:px-8 lg:pb-12">
         <div class="ev-breadcrumb">
           <AppBreadcrumb
             :items="[{ label: 'Événements', to: '/evenements' }, { label: siteEvent.title }]"
           />
         </div>
 
-        <div class="mt-2 grid items-center gap-6 lg:mt-4 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+        <div
+          class="mt-2 lg:mt-4"
+          :class="
+            siteEvent.backdrop
+              ? 'lg:max-w-[31rem]'
+              : 'grid items-center gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10'
+          "
+        >
           <div>
             <p class="text-sm font-semibold uppercase tracking-wider text-[#F4C430]">
               {{ siteEvent.kind }}
@@ -235,7 +242,8 @@ useHead({
             </p>
           </div>
 
-          <div>
+          <!-- Sans photographie de fond : l'affiche officielle, à droite -->
+          <div v-if="!siteEvent.backdrop">
             <img
               :src="siteEvent.image.src"
               :alt="siteEvent.image.alt"
@@ -249,6 +257,22 @@ useHead({
             />
           </div>
         </div>
+      </div>
+
+      <!-- Photographie de fond, sans texte : à droite sur ordinateur, sous le texte sur mobile.
+           Décorative (les informations sont dans le texte) : texte alternatif vide. -->
+      <div v-if="siteEvent.backdrop" class="ev-backdrop" aria-hidden="true">
+        <img
+          :src="`${siteEvent.backdrop.base}-960.webp`"
+          :srcset="`${siteEvent.backdrop.base}-960.webp 960w, ${siteEvent.backdrop.base}-1920.webp 1920w`"
+          sizes="(min-width: 1024px) 62vw, 100vw"
+          alt=""
+          :width="siteEvent.backdrop.width"
+          :height="siteEvent.backdrop.height"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
       </div>
     </section>
 
@@ -293,6 +317,7 @@ useHead({
                 :event-id="registration.eventId"
                 :fallback-url="registration.url"
                 :height="registration.widgetHeight"
+                :locale="registration.locale"
                 @complete="onOrderComplete"
                 @fallback-click="onRegistrationClick('fallback')"
               />
@@ -423,7 +448,9 @@ useHead({
         <h2 id="panels-title" class="text-2xl font-semibold text-gray-900 dark:text-white">
           Les panels
         </h2>
-        <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Deux par ligne sur ordinateur (le texte des visuels reste lisible) ; un visuel
+             seul sur sa ligne est centré, à la même taille que les autres -->
+        <ul class="ev-panels mt-5 grid gap-5 sm:grid-cols-2 lg:gap-6">
           <li
             v-for="panel in siteEvent.panels"
             :id="panel.id"
@@ -433,7 +460,7 @@ useHead({
             <img
               :src="`${panel.base}-800.webp`"
               :srcset="`${panel.base}-800.webp 800w, ${panel.base}-1400.webp 1400w`"
-              sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+              sizes="(min-width: 1152px) 540px, (min-width: 640px) 50vw, 100vw"
               :alt="panel.alt"
               :width="panel.width"
               :height="panel.height"
@@ -606,7 +633,79 @@ useHead({
 }
 
 .ev-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #0c2146;
+}
+
+/* Photographie de fond : bandeau sous le texte (mobile), moitié droite (ordinateur).
+   Le dégradé la fond dans le bleu nuit, comme sur l'affiche officielle. */
+.ev-backdrop {
+  position: relative;
+  height: 13rem;
+}
+
+.ev-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 55%;
+}
+
+.ev-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #0c2146 0%,
+    rgb(12 33 70 / 0.45) 40%,
+    rgb(12 33 70 / 0.2) 100%
+  );
+}
+
+@media (min-width: 640px) {
+  .ev-backdrop {
+    height: 18rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ev-backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 64%;
+    height: auto;
+  }
+
+  .ev-backdrop::after {
+    background: linear-gradient(
+      90deg,
+      #0c2146 0%,
+      rgb(12 33 70 / 0.94) 28%,
+      rgb(12 33 70 / 0.6) 50%,
+      rgb(12 33 70 / 0.2) 80%,
+      rgb(12 33 70 / 0.15) 100%
+    );
+  }
+}
+
+/* Le titre peut déborder sur la partie claire de la photographie */
+.ev-hero h1 {
+  text-shadow: 0 1px 14px rgb(12 33 70 / 0.7);
+}
+
+/* Panels : un dernier visuel seul sur sa ligne est centré, à la taille d'une colonne */
+@media (min-width: 640px) {
+  .ev-panels > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 0.625rem);
+  }
 }
 
 /* Fil d'Ariane lisible sur fond bleu nuit */

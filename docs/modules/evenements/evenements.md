@@ -36,7 +36,14 @@ Inauguré le 20/12/2026 avec la **Conférence de Dakar sur le drame migratoire**
   20/12/2026 sur les visuels officiels après confirmation de l'organisation (Eventbrite
   affichait 17h30 : à corriger côté Eventbrite).
 - **Visuels de panels** : affichés entiers (aucun recadrage, ratio 2:1), sans légende qui
-  répéterait leur texte ; le texte alternatif restitue titre et horaire.
+  répéterait leur texte ; le texte alternatif restitue titre et horaire. **Deux par ligne** à
+  partir de 640 px (à trois, leur texte devenait illisible) ; un visuel seul sur sa ligne est
+  centré, à la même taille.
+- **Ouverture** : photographie de fond **sans texte** (`backdrop`, fichiers `<base>-960.webp` et
+  `<base>-1920.webp`), fondue dans le bleu nuit ; la page écrit elle-même titre, date, horaires
+  et lieu. À droite sur ordinateur, en bandeau sous les boutons sur mobile ; décorative (texte
+  alternatif vide). Sans `backdrop`, l'affiche officielle (`image`) s'affiche à droite du texte.
+  L'affiche reste l'image de partage et celle du JSON-LD.
 - Le programme est une frise HTML recopiée du visuel officiel ; le visuel lui-même est
   proposé en téléchargement (`programmeDownload`).
 
@@ -57,6 +64,11 @@ Inauguré le 20/12/2026 avec la **Conférence de Dakar sur le drame migratoire**
   n'est ni conservé ni transmis.
 - Hauteur du cadre : 620 px (`widgetHeight`) — vérifié le 20/12/2026 : le bouton « Register »
   d'Eventbrite reste ancré en bas du cadre, sur ordinateur comme sur mobile.
+- **Langue** : le script n'a pas d'option de langue, le cadre suit celle réglée sur l'événement
+  chez Eventbrite (anglais pour la Conférence de Dakar). `registration.locale` (`fr_FR`) est
+  ajouté à l'adresse du cadre dès son insertion — vérifié le 20/12/2026 sur la page de
+  production (`lang="fr"`, « Gratuit », « 196 restants »). Les e-mails et la page Eventbrite,
+  eux, ne changent qu'en réglant la langue de l'événement chez Eventbrite.
 - ⚠️ **Eventbrite exige HTTPS et refuse `localhost`** comme page parente (cadre en 403,
   constaté le 20/12/2026 ; accepté avec `www.vie-publique.sn`). **Le widget ne se teste
   qu'en production** (ou sur un domaine HTTPS public). En local, seul le chemin d'erreur et
