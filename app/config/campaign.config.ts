@@ -4,7 +4,7 @@
  * Source unique des textes, du visuel, de la destination et de la durée de vie.
  *
  * TROIS FAÇONS DE L'ÉTEINDRE, de la plus souple à la plus définitive :
- *  1. Sans déploiement : créer le flag `campaign_parole_aux_jeunes` dans la
+ *  1. Sans déploiement : créer le flag nommé par `featureKey` dans la
  *     collection Directus `vp_feature_flags` et le passer à `enabled: false`
  *     (effet en 5 min, le temps du cache de `/api/features/flags`).
  *  2. Toute seule : la bannière disparaît après `endsAt`, SSR compris.
@@ -24,60 +24,69 @@ export interface CampaignBanner {
   featureKey: string;
   /** Garde-fou local, prime sur tout le reste */
   enabled: boolean;
+  /** Nature de l'annonce, lue par les lecteurs d'écran avant le titre (« Conférence », « Consultation citoyenne ») */
+  kind: string;
   /** Titre de la campagne, très court */
   title: string;
   /** Une phrase, l'accroche */
   question: string;
   /**
-   * Ce qui lève le frein principal à participer. UNE seule : l'affiche porte déjà
-   * le titre et « Consultation citoyenne », le texte ne répète rien.
+   * Ce qui donne envie de venir ou lève un frein à participer. Une ou deux,
+   * courtes : le texte ne répète pas ce que l'affiche dit déjà.
    */
   reassurances: string[];
   /** Échéance telle qu'elle est lue par le citoyen */
   deadlineLabel: string;
   /** Fin réelle (ISO) : sert au compte à rebours ET à l'extinction automatique */
   endsAt: string;
+  /**
+   * Compte à rebours « J-3 » devant l'échéance. Il a un sens pour une date
+   * limite (consultation), pas pour un événement d'une journée : `endsAt` y est
+   * l'heure de clôture, le décompte tomberait un jour trop tard.
+   */
+  showCountdown: boolean;
   /** Libellé du bouton */
   ctaLabel: string;
   /** Destination, sans paramètres : les UTM sont ajoutés par le composant */
   url: string;
   /**
-   * Visuel de campagne, servi depuis `public/` (et non depuis kaddu.org) pour ne
-   * pas dépendre d'un autre domaine. Il DOIT être en 16/9 : le cadre l'est aussi,
-   * donc l'affiche apparaît entière, sans recadrage.
-   * Visuel retenu parmi trois : c'est le seul dont le fond (#012274) est le bleu
-   * de l'en-tête du site (#010272). Il tient donc dans les DEUX thèmes — il se
-   * fond dans la carte sombre, et sur la carte blanche il répond à l'en-tête et
-   * au bouton. Les variantes à fond clair éblouissaient en mode sombre.
-   * Sources PNG d'origine hors dépôt (1,9 Mo pièce) : elles n'ont rien à faire
-   * dans `public/`, qui est publié tel quel.
+   * Visuel de campagne, servi depuis `public/` pour ne pas dépendre d'un autre
+   * domaine. Le cadre prend les proportions déclarées ici (`imageWidth` /
+   * `imageHeight`) : l'affiche apparaît entière, sans recadrage, quel que soit
+   * son format. Un visuel à fond sombre tient dans les DEUX thèmes ; un fond
+   * clair éblouit en mode sombre.
    */
   image: string;
   imageWidth: number;
   imageHeight: number;
-  /** Nom du site porteur */
-  partnerName: string;
-  /** Logos du porteur : le bleu sur fond clair, le blanc sur fond sombre */
-  partnerLogoLight: string;
-  partnerLogoDark: string;
+  /**
+   * Porteur de la campagne quand ce n'est pas Vie Publique : son logo s'affiche
+   * au-dessus du titre et dit où mène le lien. Absent pour nos propres annonces.
+   */
+  partner?: {
+    name: string;
+    /** Le logo sur fond clair, puis celui sur fond sombre */
+    logoLight: string;
+    logoDark: string;
+  };
 }
 
 export const CAMPAIGN_BANNER: CampaignBanner = {
-  id: 'parole-aux-jeunes-2026-10',
-  featureKey: 'campaign_parole_aux_jeunes',
+  id: 'conference-dakar-2026-12',
+  featureKey: 'campaign_conference_dakar',
   enabled: true,
-  title: 'La parole aux jeunes',
-  question: 'Quelle place pour les jeunes dans les décisions publiques ?',
-  reassurances: ['Anonyme, sans compte'],
-  deadlineLabel: "jusqu'au 31 octobre",
-  // Le Sénégal est à UTC+0 : la bannière reste visible toute la journée du 31.
-  endsAt: '2026-10-31T23:59:59Z',
-  ctaLabel: 'Participez en 2 minutes',
-  url: 'https://www.kaddu.org/consultations/la-parole-aux-jeunes',
-  image: '/img/campagne-parole-aux-jeunes-photo.webp',
-  imageWidth: 960,
-  imageHeight: 540,
-  partnerName: 'Kaddu',
-  partnerLogoLight: '/img/kaddu-logo-bleu.png',
-  partnerLogoDark: '/img/kaddu-logo-blanc.png',
+  kind: 'Conférence',
+  title: 'Conférence de Dakar sur le drame migratoire',
+  question:
+    'Pourquoi tant de jeunes partent-ils encore ? Données, témoignages et solutions pour les faire rester.',
+  reassurances: [],
+  deadlineLabel: 'Lundi 21 décembre 2026 · UCAD 2, Dakar',
+  // Le Sénégal est à UTC+0 : la bannière s'éteint à la fin de la journée de conférence.
+  endsAt: '2026-12-21T18:00:00Z',
+  showCountdown: false,
+  ctaLabel: "S'inscrire",
+  url: 'https://www.eventbrite.com/e/conference-de-dakar-sur-le-drame-migratoire-tickets-2006600175140',
+  image: '/img/conference-dakar-2026.webp',
+  imageWidth: 1880,
+  imageHeight: 940,
 };

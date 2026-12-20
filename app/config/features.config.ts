@@ -24,11 +24,11 @@ export const DEFAULT_FEATURES: Record<string, FeatureFlag> = {
   // Campagnes temporaires. Ce défaut sert de FALLBACK : créer le flag dans
   // Directus (`vp_feature_flags`) permet de couper la bannière en production
   // sans redéploiement (cache 5 min). Contenu : app/config/campaign.config.ts
-  campaign_parole_aux_jeunes: {
-    key: 'campaign_parole_aux_jeunes',
+  campaign_conference_dakar: {
+    key: 'campaign_conference_dakar',
     enabled: true,
     environments: ['dev', 'test', 'production'],
-    description: "Bannière d'accueil — consultation « La parole aux jeunes » (Kaddu)",
+    description: "Bannière d'accueil — Conférence de Dakar sur le drame migratoire (21/12/2026)",
   },
   // Menu principal
   menu_actualites: {
