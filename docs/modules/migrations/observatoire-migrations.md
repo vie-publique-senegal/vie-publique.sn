@@ -30,7 +30,8 @@
 > visuelles et de structure du précédent, **jamais** ses règles de lecture des données.
 >
 > Docs liés : [pistes pour le futur site dédié et chantiers P2](./site-dedie-pistes.md) ·
-> [schéma Directus proposé (événements, portraits)](./schema-directus-propose.md).
+> [schéma Directus proposé (événements, portraits)](./schema-directus-propose.md) ·
+> [La Traversée, projet de récit interactif (non développé)](./la-traversee.md).
 
 ## Pages
 
