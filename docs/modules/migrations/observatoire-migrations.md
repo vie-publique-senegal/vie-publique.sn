@@ -1055,8 +1055,11 @@ aucun dossier de travail publié automatiquement ; pas de formulaire de signalem
 - **Statuts, toujours distingués** : `signale` (signalement daté, repris tel quel : « Signalé
   sans nouvelles en octobre 2024 »), `disparu` (disparition vérifiée : « Sans nouvelles
   depuis … »), `decede` (« Décès confirmé », jamais déduit), `retrouve` (« Contact
-  rétabli »). La date de situation actualisée est `mise_a_jour`. Ni lieu, ni âge, ni date,
-  ni circonstance ne sont complétés quand la donnée manque.
+  rétabli »). `disparu`, `decede` et `retrouve` sont des situations **vérifiées** : la
+  colonne `dernieres_nouvelles` est obligatoire. `signale` exige la colonne `signalement`
+  (le mois, « octobre 2024 ») et ne se lit jamais comme la situation d'aujourd'hui. La date
+  de situation actualisée est `mise_a_jour`. Ni lieu, ni âge, ni date, ni circonstance ne
+  sont complétés quand la donnée manque.
 
 ### Retirer une fiche
 
@@ -1091,8 +1094,8 @@ Décision de la rédaction, transmise le 18 décembre 2026 : la confirmation d'A
 (autorisations des familles, publications faites par lui) vaut pour **toutes les fiches en
 attente sauf les 7 « retrait à vérifier »**, que la rédaction examine à part ; « si l'âge
 n'est pas disponible, ne pas le mettre : publier ce que nous avons ». Comme pour le premier
-lot, c'est une **déclaration d'ensemble** : aucun justificatif individuel n'existe dans le
-dépôt et aucun ne doit y être créé.
+lot, c'est une **déclaration d'ensemble** : sa portée et ses limites sont dans
+« Autorisations » ci-dessous, et valent pour les deux lots.
 
 18 fiches ajoutées (statut `signale`, sans récit), les 24 premières **inchangées** :
 
@@ -1135,7 +1138,7 @@ Les 24 fiches du premier lot portent `validation = publie`, `accord_diffusion = 
 rédaction, par le script de construction du lot (hors dépôt). **Le dépôt ne permet pas
 d'établir**, fiche par fiche : l'accord de la famille, l'accord portant sur la photographie,
 ni un accord portant sur le référencement — ces trois points sont à consigner hors dépôt.
-Aucun statut individuel n'a été modifié par le passage à la nouvelle doctrine..
+Aucun statut individuel n'a été modifié par le passage à la nouvelle doctrine.
 
 **Validation éditoriale du premier lot (communiquée le 16/12/2026).** Ayoba Faye a confirmé
 avoir obtenu l'autorisation de **toutes les familles concernées** et avoir **lui-même publié
@@ -1194,10 +1197,8 @@ date et lieu de départ, âge, circonstances, proches partis ensemble, élément
   `mineur` renseigné (« non », ou « oui » avec `validation_mineur = oui`), `suspendu ≠ oui`,
   avec nom public, statut et date de validation. Colonnes facultatives `indexation = non` et
   `photo_indexation = non` : seule l'exception est écrite dans la donnée publique
-  (`indexable: false`). Statuts : `disparu`, `decede`, `retrouve` = situation **vérifiée**, avec
-  `dernieres_nouvelles` obligatoire ; `signale` = **signalement daté repris tel quel**, avec
-  `signalement` obligatoire (mois, « octobre 2024 ») — toujours affiché « Signalé sans
-  nouvelles en <mois> », jamais comme la situation d'aujourd'hui. Le **récit est facultatif** :
+  (`indexable: false`). Statuts et colonnes qu'ils exigent : « Précautions éditoriales »,
+  point « Statuts ». Le **récit est facultatif** :
   sans récit, la fiche ne montre que les faits (aucun texte n'est rédigé pour la remplir).
   Photo sans crédit = pas de photo.
 - **Premier lot publié (13/12/2026) : 24 fiches**, sur décision de la rédaction — fiches avec
@@ -1217,7 +1218,7 @@ date et lieu de départ, âge, circonstances, proches partis ensemble, élément
   d'origine, articles), événement lié, date de mise à jour, demande de correction/retrait
   (en tête de fiche et en bas, vers la page `/contact` existante). Titre et description
   uniques par `portraitSeo()` ; aperçu de partage = la photographie de la fiche.
-- **Mention du journaliste partenaire et de l'initiative #PortésDisparus** : le texte est prêt
+- **Mention du journaliste partenaire et de l'initiative #PortésDisparus** : le texte
   (annuaire et fiches) n'est rendu que si `attribution.active` vaut `true`
   (`npm run migrations:portraits -- <lot.csv> --attribution oui`). **Active** depuis le premier
   lot ; `--attribution non` la retire.
@@ -1297,15 +1298,7 @@ portraits sur le tableau de bord, la galerie sur `/migrations/visages`, les fich
 - **Export PNG** : `html-to-image`, chargé à la demande. Les styles SVG sont figés le temps de
   l'export (sinon les graphiques sortent noirs). Image = figure sans boutons + ligne de
   signature (unité, source, Observatoire).
-- **Mode présentation** (`Presenter.vue`) : la figure de la page est mise au premier plan par
-  CSS (pas de copie) ; Précédent / Suivant, flèches, Échap. La page continue reste intacte.
-- **Mode présentation** : bouton « Plein écran » (API Fullscreen, absent sur iPhone — et
-  **absent en production** : l'en-tête `Permissions-Policy: fullscreen=()` du site l'interdit,
-  décision de sécurité globale dans `nuxt.config.ts` ; le plein écran du navigateur, F11 ou
-  ⌃⌘F, fonctionne ; pour activer le bouton, une règle `routeRules` limitée à `/migrations/**`,
-  sur le modèle de `/chat/**`), figure
-  agrandie ×1,2 au-delà de 1 280 px, notifications de mise à jour et outils de développement
-  masqués (règles limitées à `html.theme-migrations`).
+- **Mode présentation** : voir « Mode présentation » ci-dessous.
 - **Carte en plein écran** : classe `obs-fullscreen` sur `<html>`, sortie par Échap ; gestes
   libres sur la carte, mise en page sans défilement sur un écran 16:9.
 - **Symbole** (`Logo.vue`) : dessin original (cercle, deux lignes de houle, arc qui s'élève).
@@ -1318,6 +1311,32 @@ portraits sur le tableau de bord, la galerie sur `/migrations/visages`, les fich
   `true` depuis le 16/12/2026 ; détail dans « Référencement, données structurées et mesure
   d'audience ».
 - **Tactile** : filtres, actions de figure et champs à 44 px de haut (`pointer: coarse`).
+
+### Mode présentation
+
+Passage de référence ; les réglages propres à une figure restent dans sa section.
+
+- **Principe** (`Presenter.vue`) : la figure de la page est mise au premier plan par CSS (pas
+  de copie) ; Précédent / Suivant, flèches, Échap. La page continue reste intacte. Ouverture
+  par l'entrée de l'en-tête ou par `?presentation=1`.
+- **Agrandissement** : figure agrandie ×1,2 au-delà de 1 280 px (un cran de moins pour la
+  carte) ; notifications de mise à jour et outils de développement masqués (règles limitées
+  à `html.theme-migrations`).
+- **Tout tient sans défilement en 16:9** (1 280 × 720, 1 366 × 768, 1 920 × 1 080) : titre,
+  graphique, date d'arrêt d'une donnée provisoire, source et période. Les boutons du pied,
+  les invites de lecture et les précisions d'édition sont masqués (`obs-chart-hint`,
+  `obs-present-hide`) : c'est voulu.
+- **Bouton « Plein écran »** : API Fullscreen, absent sur iPhone — et **absent en
+  production** : l'en-tête `Permissions-Policy: fullscreen=()` du site l'interdit, décision
+  de sécurité globale dans `nuxt.config.ts`. Le plein écran du navigateur (F11, ⌃⌘F)
+  fonctionne ; pour activer le bouton, une règle `routeRules` limitée à `/migrations/**`,
+  sur le modèle de `/chat/**` (décision en attente : feuille de route).
+- **Ce qui n'est pas présenté** : la ligne des chiffres clés et le bandeau des visages ne
+  sont pas des figures.
+- **Réglages par figure** : colonnes et courbe des séries longues (« Séries longues »),
+  bloc des interceptions (« Section 04 : les interceptions au Sénégal »), carte (« Section
+  05 : carte interactive »), absence de notification et de rechargement sur scène
+  (« Robustesse de l'affichage »).
 
 ### Photos
 
@@ -1468,13 +1487,8 @@ visages, grille des portraits : sans lui, les légendes ne sont plus alignées e
 `:has()` (chronologie : mise en page des vignettes), `aspect-ratio` (Safari < 15 : cadres
 d'image de hauteur libre), `text-wrap: balance`.
 
-**Chargement initial sur mobile lent (site en ligne, 16/12/2026, téléphone simulé, processeur
-ralenti ×4).** « 4G lente » (1,6 Mbit/s, 150 ms) : premier affichage 1,9 s, chargement 2,9 s,
-679 ko en 69 requêtes. « 3G » (400 kbit/s, 400 ms) : premier affichage 5,8 s, chargement
-10,3 s. L'élément le plus grand est du texte (pas d'image à attendre). Postes : scripts
-479 ko dont 199 ko de tiers (mesure d'audience), HTML 69 ko compressé (369 ko brut : 132 ko de
-SVG en ligne dont les deux cartes, 69 ko de styles en ligne), styles 48 ko, images 75 ko.
-Pistes examinées et décisions : « Performance (mesures de laboratoire du 16/12/2026) ».
+Mesures de chargement et pistes examinées : « Performance (mesures de laboratoire du
+16/12/2026) ».
 
 **Limites.** Pas de Chrome < 120 ni d'ancien Safari réels testés ; WebKit non testé sur le
 build de production local (ce serveur impose HTTPS, que WebKit applique à `localhost`) ;
@@ -1514,26 +1528,28 @@ Le référencement de la section est **ouvert** depuis le 16/12/2026 (conférenc
 
 ### Portraits : ce que les moteurs voient
 
-Depuis la doctrine du 16/12/2026, les noms complets, les photographies, les textes
-alternatifs (« Portrait de <nom> ») et les adresses nominatives sont **proposés aux moteurs** :
-annuaire, fiches, section 07 et bandeau du tableau de bord. Ont été retirés : le `noindex` de
-l'annuaire et des fiches, leurs règles de route, l'exclusion du sitemap, l'en-tête
-`X-Robots-Tag: noindex` posé sur toutes les photographies de portrait, et `data-nosnippet` sur
-le bandeau et la section 07. Le bandeau garde ses prénoms courts (composition graphique) ; le
-nom complet reste dans le nom accessible du lien et le texte alternatif.
+La doctrine et ses deux exceptions (`indexation = non`, `photo_indexation = non`, fiche par
+fiche, décidées par la rédaction seule) sont décrites dans « Les visages du drame » (« Vocation et doctrine », « Précautions
+éditoriales »). Ici, leurs conséquences techniques :
 
-Deux exceptions restent possibles, fiche par fiche, et ne se décident qu'à la rédaction :
-`indexation = non` (fiche en ligne, `noindex`, hors sitemap) et `photo_indexation = non`
-(photographie servie avec `X-Robots-Tag: noindex` : règles de route calculées au build par
-`portraitPhotoRobotsRules()` depuis `portraits-index.json`).
+- noms complets, photographies, textes alternatifs (« Portrait de <nom> ») et adresses
+  nominatives sont **proposés aux moteurs** : annuaire, fiches, section 07 et bandeau du
+  tableau de bord ;
+- ont été retirés le 16/12/2026 : le `noindex` de l'annuaire et des fiches, leurs règles de
+  route, l'exclusion du sitemap, l'en-tête `X-Robots-Tag: noindex` posé sur toutes les
+  photographies de portrait, et `data-nosnippet` sur le bandeau et la section 07 ;
+- le bandeau garde ses prénoms courts (composition graphique) ; le nom complet reste dans le
+  nom accessible du lien et le texte alternatif ;
+- `photo_indexation = non` : les règles de route de la photographie sont calculées au build
+  par `portraitPhotoRobotsRules()` depuis `portraits-index.json`.
 
 **Fiche individuelle** : titre « <nom public> – <situation datée> | Vie Publique Sénégal »
 (`portraitSituation`) ; description composée des seuls champs validés (`portraitSeo`) ; adresse
 canonique sans paramètre ; `og:title`, `og:description`, `og:image` = photographie de la fiche
 (aperçu WhatsApp), `article:modified_time` ; date « Fiche mise à jour le … » visible ; fil
-d'Ariane ; lien de correction ou de retrait en tête de fiche. L'exemple « Sans nouvelles
-depuis novembre 2023 » n'est employé que pour le statut `disparu` : un signalement (`signale`)
-s'écrit « Signalé sans nouvelles en novembre 2023 », parce qu'il ne dit rien d'aujourd'hui.
+d'Ariane ; lien de correction ou de retrait en tête de fiche. La formule suit le statut
+(« Sans nouvelles depuis… » pour `disparu` seulement, « Signalé sans nouvelles en… » pour
+`signale`) : voir « Précautions éditoriales ».
 
 ### Paramètres d'adresse
 
@@ -1757,6 +1773,13 @@ compressé) :
 Le tableau de bord ne change pas (LCP 1,4 s sur mobile lent, CLS 0 partout). Sur la
 chronologie, le LCP mobile reste à la limite de l'objectif de 2,5 s en laboratoire : à
 remesurer en production, où le HTML est compressé.
+
+**Détail du chargement de `/migrations` (site en ligne, 16/12/2026, téléphone simulé,
+processeur ralenti ×4).** « 4G lente » (1,6 Mbit/s, 150 ms) : premier affichage 1,9 s, chargement 2,9 s,
+679 ko en 69 requêtes. « 3G » (400 kbit/s, 400 ms) : premier affichage 5,8 s, chargement
+10,3 s. L'élément le plus grand est du texte (pas d'image à attendre). Postes : scripts
+479 ko dont 199 ko de tiers (mesure d'audience), HTML 69 ko compressé (369 ko brut : 132 ko de
+SVG en ligne dont les deux cartes, 69 ko de styles en ligne), styles 48 ko, images 75 ko.
 
 Pistes étudiées et **non retenues**, avec leur mesure :
 
