@@ -49,7 +49,11 @@ const countdown = computed(() => {
 });
 
 // UTM : la destination doit pouvoir attribuer les visites venues de Vie-Publique.
-const ctaUrl = `${campaign.url}?utm_source=vie-publique.sn&utm_medium=banner&utm_campaign=${campaign.id}`;
+// Lien interne (`/…`) : même onglet, sans UTM — ils couperaient la session GA4.
+const isInternal = campaign.url.startsWith('/');
+const ctaUrl = isInternal
+  ? campaign.url
+  : `${campaign.url}?utm_source=vie-publique.sn&utm_medium=banner&utm_campaign=${campaign.id}`;
 
 const { trackCampaignClick } = useAnalytics();
 
@@ -144,16 +148,16 @@ const onCtaClick = () => {
             un clic n'importe où mène à l'inscription, sans lien en double pour
             le clavier ni pour les lecteurs d'écran.
           -->
-          <a
-            :href="ctaUrl"
-            target="_blank"
-            rel="noopener"
+          <NuxtLink
+            :to="ctaUrl"
+            :target="isInternal ? undefined : '_blank'"
+            :rel="isInternal ? undefined : 'noopener'"
             class="campaign-cta inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition after:absolute after:inset-0 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#012274] dark:focus-visible:outline-white"
             @click="onCtaClick"
           >
             {{ campaign.ctaLabel }}
             <UIcon name="i-heroicons-arrow-right" class="h-5 w-5" aria-hidden="true" />
-          </a>
+          </NuxtLink>
 
           <!-- Au-dessus du lien étiré (`relative z-10`), sinon il ne recevrait aucun clic -->
           <NuxtLink

@@ -47,7 +47,11 @@ export interface CampaignBanner {
   showCountdown: boolean;
   /** Libellé du bouton */
   ctaLabel: string;
-  /** Destination, sans paramètres : les UTM sont ajoutés par le composant */
+  /**
+   * Destination. Chemin du site (`/…`) : même onglet, sans UTM (des UTM sur un lien
+   * interne couperaient la session GA4). URL externe : nouvel onglet, UTM ajoutés
+   * par le composant.
+   */
   url: string;
   /**
    * Second bouton, discret, vers une page du site liée à la campagne (ici le
@@ -90,7 +94,9 @@ export const CAMPAIGN_BANNER: CampaignBanner = {
   endsAt: '2026-12-21T18:00:00Z',
   showCountdown: false,
   ctaLabel: "S'inscrire",
-  url: 'https://www.eventbrite.com/e/conference-de-dakar-sur-le-drame-migratoire-tickets-2006600175140',
+  // Page de l'événement (module Événements) : présentation, programme et inscription
+  // Eventbrite intégrée. Avant le 20/12/2026 : lien direct vers Eventbrite.
+  url: '/evenements/conference-dakar-2026',
   secondary: { label: "Consulter l'Observatoire", to: '/migrations' },
   image: '/img/conference-dakar-2026.webp',
   imageWidth: 1880,
