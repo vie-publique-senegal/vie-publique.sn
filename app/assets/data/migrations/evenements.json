@@ -62,13 +62,13 @@
       "validation": "publie",
       "titre": "Bargny sans nouvelles de nombreux passagers d’une pirogue partie vers l’Espagne",
       "type": "Drame en mer",
-      "resume": "Selon la mairie de Bargny, une pirogue a quitté la commune le 19 novembre avec 395 personnes ; elle dénombre 171 rescapés et 224 personnes dont elle ignore le sort. Ce bilan municipal n’est pas confirmé par les autres autorités : l’OIM évoque 176 personnes à bord à l’arrivée en Mauritanie et deux décès, les garde-côtes mauritaniens 177 personnes. Les versions divergent et aucun bilan n’est consolidé.",
+      "resume": "Selon la mairie de Bargny, une pirogue a quitté la commune le 19 novembre avec 395 personnes ; secourue le 28 novembre par les garde-côtes mauritaniens, elle comptait 176 survivants, dont trois sont morts ensuite, d’après le recensement municipal rapporté par l’AFP le 17 décembre. Les 219 autres personnes ne sont pas revenues ; l’AFP écrit qu’elles ont perdu la vie en mer. Ce décompte municipal, d’abord établi à 171 rescapés, n’est pas confirmé par les autres autorités : l’OIM évoque 176 personnes à bord à l’arrivée en Mauritanie et deux décès, les garde-côtes mauritaniens 177 personnes.",
       "recit_texte": "",
       "date_fait": "2026-11-19",
       "date_libelle": "départ le 19 novembre 2026, selon la mairie",
-      "date_maj": "2026-12-07",
+      "date_maj": "2026-12-17",
       "date_publication": "",
-      "attribution": "Mairie de Bargny ; chiffres non confirmés par les autres autorités",
+      "attribution": "Mairie de Bargny, recensement rapporté par l’AFP le 17 décembre ; chiffres non confirmés par les autres autorités",
       "lieu": {
         "nom": "Bargny",
         "nature": "depart",
@@ -90,7 +90,7 @@
         {
           "cle": "secourus",
           "libelle": "Personnes secourues ou rescapées",
-          "valeur": 171,
+          "valeur": 176,
           "statut": "provisoire"
         },
         {
@@ -102,12 +102,31 @@
         {
           "cle": "disparus",
           "libelle": "Personnes sans nouvelles",
-          "valeur": 224,
+          "valeur": 219,
           "statut": "provisoire"
         }
       ],
-      "revisions": [],
+      "revisions": [
+        {
+          "date": "2026-12-02",
+          "libelle": "Personnes secourues ou rescapées",
+          "valeur": 171,
+          "source": "Mairie de Bargny"
+        },
+        {
+          "date": "2026-12-02",
+          "libelle": "Personnes sans nouvelles",
+          "valeur": 224,
+          "source": "Mairie de Bargny"
+        }
+      ],
       "sources": [
+        {
+          "media": "Le360 Afrique, avec l’AFP",
+          "titre": "Migration : au Sénégal, un survivant raconte sa traversée maudite, hanté par 219 morts en mer",
+          "url": "https://afrique.le360.ma/societe/migration-au-senegal-un-survivant-raconte-sa-traversee-maudite-hante-par-219-morts-en-mer_V5OC36DJURFMVIQ3ACCHVYYWLE/",
+          "date": "2026-12-17"
+        },
         {
           "media": "APS",
           "titre": "Désarroi à Bargny après un énième drame migratoire",
@@ -141,13 +160,13 @@
       "validation": "publie",
       "titre": "Une pirogue chavire au large de Yenne",
       "type": "Chavirement",
-      "resume": "Une pirogue a chaviré en mer dans la nuit du 17 au 18 novembre, au niveau de « Yen Todd ». Quatre corps ont été découverts le 18 novembre, trois à Sendou et un à Yenne ; police et gendarmerie n’ont identifié qu’un rescapé. Le nombre de personnes à bord et le lieu de départ ne sont pas connus.",
+      "resume": "Une pirogue a chaviré en mer dans la nuit du 17 au 18 novembre, au niveau de « Yen Todd ». Quatre corps ont été découverts le 18 novembre, trois à Sendou et un à Yenne, puis neuf autres le 22 novembre sur le littoral de Yenne Todd, selon L’Observateur, ce qui porte à treize le nombre de corps retrouvés ; la gendarmerie n’a identifié qu’un rescapé. Le nombre de personnes à bord n’est pas connu et aucun bilan officiel n’a été publié ; selon la presse, la pirogue serait partie de Saint-Louis.",
       "recit_texte": "",
       "date_fait": "2026-11-17",
       "date_libelle": "nuit du 17 au 18 novembre 2026",
-      "date_maj": "2026-11-19",
+      "date_maj": "2026-11-23",
       "date_publication": "",
-      "attribution": "Police et gendarmerie, citées par Seneweb",
+      "attribution": "L’Observateur, repris par Ndarinfo et Senego, pour les treize corps ; police et gendarmerie pour le rescapé ; aucun bilan officiel publié",
       "lieu": {
         "nom": "Yenne",
         "nature": "incident",
@@ -175,7 +194,7 @@
         {
           "cle": "deces",
           "libelle": "Décès rapportés",
-          "valeur": 4,
+          "valeur": 13,
           "statut": "provisoire"
         },
         {
@@ -185,13 +204,32 @@
           "statut": "inconnu"
         }
       ],
-      "revisions": [],
+      "revisions": [
+        {
+          "date": "2026-11-18",
+          "libelle": "Décès rapportés",
+          "valeur": 4,
+          "source": "Police et gendarmerie, citées par Seneweb"
+        }
+      ],
       "sources": [
         {
           "media": "Seneweb",
           "titre": "Chavirement d’une pirogue à Yen Todd : quatre corps sans vie de présumés migrants découverts à Sendou et à Yenne",
           "url": "https://seneweb.com/fr/news/Societe/chavirement-dune-pirogue-a-yen-todd-quatre-corps-sans-vie-de-presumes-migrants-decouverts-a-sendou-et-a-yenne_n_999004046.html",
           "date": "2026-11-19"
+        },
+        {
+          "media": "Ndarinfo",
+          "titre": "Yenne : neuf nouveaux corps retrouvés, le naufrage d’une pirogue partie de Saint-Louis fait 13 morts",
+          "url": "https://www.ndarinfo.com/Yenne-neuf-nouveaux-corps-retrouves-le-naufrage-d-une-pirogue-partie-de-Saint-Louis-fait-13-morts_a47314.html",
+          "date": "2026-11-23"
+        },
+        {
+          "media": "Senego",
+          "titre": "Naufrage au large de la Petite-Côte : neuf nouveaux corps retrouvés à Yenne Todd",
+          "url": "https://senego.com/naufrage-au-large-de-la-petite-cote-neuf-nouveaux-corps-retrouves-a-yenne-todd_2027113.html",
+          "date": "2026-11-23"
         }
       ],
       "photo": {
