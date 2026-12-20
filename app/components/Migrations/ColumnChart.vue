@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { formatNumber } from '#shared/format';
+import { columnLayout, readoutOf, type LabelVisibility } from '#shared/migrations-columns';
 
 /**
  * Colonnes verticales à une série, partant de zéro, en HTML/CSS : rendu serveur,
- * aucune librairie. Chaque colonne porte sa valeur (lisible sans survol).
+ * aucune librairie. Jusqu'à 6 colonnes, chacune porte sa valeur (lisible sans survol).
+ * Au-delà (séries historiques), les valeurs repères restent écrites et les années sont
+ * graduées (`columnLayout`) ; chaque valeur reste dans l'infobulle, le texte des
+ * lecteurs d'écran et le tableau des données.
  */
 interface ColumnItem {
   label: string;
@@ -30,21 +34,69 @@ const max = computed(() => Math.max(...props.items.map((i) => i.value), 1));
 
 // 84 % : réserve la place de l'étiquette au-dessus de la plus haute colonne.
 const heightOf = (value: number) => `${(value / max.value) * 84}%`;
+
+const layout = computed(() => columnLayout(props.items.map((i) => i.value)));
+/** Rangée compacte : la valeur la plus élevée et la dernière, dites sous le graphique. */
+const readout = computed(() => {
+  const r = readoutOf(props.items.map((i) => i.value));
+  if (!r) return null;
+  const at = (i: number) => {
+    const item = props.items[i]!;
+    return {
+      value: formatNumber(item.value),
+      when: item.note ? `${item.label}, ${item.note}` : item.label,
+    };
+  };
+  return { max: r.max === r.last ? null : at(r.max), last: at(r.last) };
+});
+const dense = computed(() => layout.value.density !== 'normal');
+/** `wide` : masqué sous 640 px. La place de l'année est gardée (`invisible`) : alignement. */
+const valueClass = (v: LabelVisibility) =>
+  v === 'none' ? 'hidden' : v === 'wide' ? 'max-sm:hidden' : '';
+const tickClass = (v: LabelVisibility) =>
+  v === 'none' ? 'invisible' : v === 'wide' ? 'max-sm:invisible' : '';
+/**
+ * Étiquette d'une colonne de bord, plus large que sa colonne : alignée vers l'intérieur, elle
+ * ne déborde pas du cadre. Rangée dense : sur téléphone seulement ; compacte : partout.
+ */
+const edgeClass = (index: number) => {
+  const last = props.items.length - 1;
+  if (layout.value.density === 'normal' || (index !== 0 && index !== last)) return '';
+  // Classes écrites en entier : Tailwind ne voit pas une classe construite par morceaux.
+  if (layout.value.density === 'dense')
+    return index === 0 ? 'max-sm:self-start' : 'max-sm:self-end';
+  return index === 0 ? 'self-start' : 'self-end';
+};
 </script>
 
 <template>
   <div>
     <ul
-      class="obs-baseline flex h-52 items-end gap-3 border-b sm:h-60"
-      :class="{ 'lg:h-80': tall }"
+      class="obs-baseline flex h-52 items-end border-b sm:h-60"
+      :class="[
+        { 'lg:h-80': tall },
+        layout.density === 'normal'
+          ? 'gap-3'
+          : layout.density === 'dense'
+            ? 'gap-1.5 sm:gap-2'
+            : 'gap-px sm:gap-1',
+      ]"
     >
       <li
-        v-for="item in items"
+        v-for="(item, index) in items"
         :key="item.label"
         class="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-        :title="item.hint"
+        :title="
+          dense
+            ? `${item.label} : ${formatNumber(item.value)}${item.hint ? ` · ${item.hint}` : ''}`
+            : item.hint
+        "
       >
-        <span class="obs-num obs-t1 mb-1.5 text-sm font-semibold">
+        <span
+          class="obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold"
+          :class="[valueClass(layout.values[index]!), edgeClass(index)]"
+          :aria-hidden="layout.values[index] !== 'all' || undefined"
+        >
           {{ formatNumber(item.value) }}
         </span>
         <span
@@ -55,15 +107,52 @@ const heightOf = (value: number) => `${(value / max.value) * 84}%`;
           ]"
           :style="{ height: heightOf(item.value) }"
         />
+        <!-- Valeur toujours dite aux lecteurs d'écran, même quand elle n'est pas écrite -->
+        <span v-if="layout.values[index] !== 'all'" class="sr-only">
+          {{ item.label }} : {{ formatNumber(item.value) }}
+        </span>
         <span v-if="item.hint" class="sr-only">{{ item.label }} — {{ item.hint }}</span>
       </li>
     </ul>
-    <ul class="mt-2 flex gap-3" aria-hidden="true">
-      <li v-for="item in items" :key="item.label" class="obs-t2 min-w-0 flex-1 text-center text-sm">
-        {{ item.label }}
-        <span v-if="item.note" class="obs-t3 block text-xs leading-tight">{{ item.note }}</span>
+    <ul
+      class="mt-2 flex"
+      :class="
+        layout.density === 'normal'
+          ? 'gap-3'
+          : layout.density === 'dense'
+            ? 'gap-1.5 sm:gap-2'
+            : 'gap-px sm:gap-1'
+      "
+      aria-hidden="true"
+    >
+      <li
+        v-for="(item, index) in items"
+        :key="item.label"
+        class="obs-t2 flex min-w-0 flex-1 flex-col items-center text-center"
+        :class="dense ? 'text-xs' : 'text-sm'"
+      >
+        <span
+          class="whitespace-nowrap"
+          :class="[tickClass(layout.ticks[index]!), edgeClass(index)]"
+        >
+          {{ item.label }}
+        </span>
+        <!-- Rangée dense : la date d'arrêt est dite par la légende des colonnes hachurées -->
+        <span v-if="item.note && !dense" class="obs-t3 block text-xs leading-tight">
+          {{ item.note }}
+        </span>
       </li>
     </ul>
+    <p v-if="readout" class="obs-t2 mt-4 text-[13px] leading-snug">
+      <template v-if="readout.max">
+        Valeur la plus élevée :
+        <strong class="obs-num obs-t1">{{ readout.max.value }}</strong> ({{ readout.max.when }})
+        <span class="obs-t3" aria-hidden="true"> · </span>
+      </template>
+      Dernière valeur : <strong class="obs-num obs-t1">{{ readout.last.value }}</strong> ({{
+        readout.last.when
+      }})
+    </p>
     <p
       v-if="partialLegend && items.some((i) => i.partial)"
       class="obs-t2 mt-4 flex items-center gap-2 text-[13px] leading-snug"

@@ -116,13 +116,13 @@ const MONTHS: Record<string, string> = {
 
 /** Dernière année citée dans un libellé de période, ou `null`. */
 export function periodYear(periode: string): number | null {
-  const all = periode.match(/\b(20\d{2})\b/g);
+  const all = periode.match(/\b((?:19|20)\d{2})\b/g);
   return all ? Number(all[all.length - 1]) : null;
 }
 
 /** « 2025 · année complète » → 2025 ; autre chose → `null`. */
 export function fullYearOf(periode: string): number | null {
-  const m = periode.match(/^(20\d{2}) · année complète$/);
+  const m = periode.match(/^((?:19|20)\d{2}) · année complète$/);
   return m ? Number(m[1]) : null;
 }
 
@@ -131,7 +131,7 @@ export function fullYearOf(periode: string): number | null {
  * `null` si le libellé n'est pas un cumul borné par deux dates.
  */
 export function splitRange(periode: string): { range: string; year: number } | null {
-  const m = periode.match(/^(.+–.+) (20\d{2})$/);
+  const m = periode.match(/^(.+–.+) ((?:19|20)\d{2})$/);
   return m ? { range: m[1]!, year: Number(m[2]) } : null;
 }
 
@@ -432,7 +432,7 @@ function buildToll(
 export function buildTollMmp(observations: MigrationsObservation[]): MigrationsTollMmp {
   const rows = observations.filter((o) => o.indicateur === IND.tollMmp && o.valeur !== null);
   const years: MigrationsYearValue[] = rows
-    .filter((o) => /^20\d{2}$/.test(o.periode))
+    .filter((o) => /^(?:19|20)\d{2}$/.test(o.periode))
     .map((obs) => ({ year: Number(obs.periode), value: obs.valeur as number, obs }))
     .sort((a, b) => a.year - b.year);
   const lastFull = years.at(-1)?.year ?? 0;

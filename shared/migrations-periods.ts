@@ -107,10 +107,10 @@ export function parseStatPeriod(raw: string, meta: StatPeriodMeta = {}): StatPer
   let guess: StatPublicationType = 'intermediaire';
   let bareYear = false;
 
-  const full = text.match(/^(20\d{2}) · année complète$/);
-  const bare = text.match(/^(20\d{2})$/);
-  const days = text.match(/^(1er|\d{1,2}) (\S+?)\s*–\s*(\d{1,2}) (\S+) (20\d{2})$/);
-  const months = text.match(/^(\S+?)(?: (20\d{2}))?\s*–\s*(\S+) (20\d{2})$/);
+  const full = text.match(/^((?:19|20)\d{2}) · année complète$/);
+  const bare = text.match(/^((?:19|20)\d{2})$/);
+  const days = text.match(/^(1er|\d{1,2}) (\S+?)\s*–\s*(\d{1,2}) (\S+) ((?:19|20)\d{2})$/);
+  const months = text.match(/^(\S+?)(?: ((?:19|20)\d{2}))?\s*–\s*(\S+) ((?:19|20)\d{2})$/);
 
   if (full) {
     year = Number(full[1]);
@@ -134,7 +134,7 @@ export function parseStatPeriod(raw: string, meta: StatPeriodMeta = {}): StatPer
     end = iso(year, to, lastDay(year, to));
     guess = 'bulletin';
   } else {
-    const all = text.match(/\b(20\d{2})\b/g);
+    const all = text.match(/\b((?:19|20)\d{2})\b/g);
     year = all ? Number(all[all.length - 1]) : null;
   }
 
