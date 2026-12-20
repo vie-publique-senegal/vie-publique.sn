@@ -4,7 +4,7 @@ const { siteName, siteUrl, keywords, themeColor } = useSiteMetadata();
 const title = 'Financement & indépendance | Vie Publique Sénégal';
 const description =
   "Vie Publique Sénégal publie ses principes de financement, ses garanties d'indépendance éditoriale et la liste de ses partenaires de projets, dans un souci de transparence.";
-const url = `${siteUrl}/financement-independance`;
+const url = `${siteUrl}/a-propos/financement-independance`;
 const image = `${siteUrl}/og-image.png`;
 
 useSeoMeta({
