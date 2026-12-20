@@ -123,9 +123,14 @@ export const MIGRATIONS_LEGACY_ANCHORS: Record<string, string> = {
   glossaire: 'glossaire',
 };
 
-/** Anciennes ancres de figures du tableau de bord → figure actuelle. */
+/**
+ * Anciennes ancres de figures du tableau de bord → figure actuelle. La répartition par
+ * route (`fig-bilan-humain-routes`) est retirée le 20/12/2026 : les colonnes empilées de
+ * `fig-bilan-humain` montrent la même chose (route atlantique + autres routes = total).
+ */
 export const MIGRATIONS_LEGACY_FIGURES: Record<string, string> = {
-  'fig-bilan-humain-partiel': 'fig-bilan-humain-routes',
+  'fig-bilan-humain-partiel': 'fig-bilan-humain',
+  'fig-bilan-humain-routes': 'fig-bilan-humain',
 };
 
 /**

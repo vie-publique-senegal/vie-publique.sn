@@ -804,11 +804,7 @@
       "figures": [
         {
           "ancre": "fig-bilan-humain",
-          "libelle": "Bilan humain sur la route des Canaries"
-        },
-        {
-          "ancre": "fig-bilan-humain-routes",
-          "libelle": "Répartition par route, bilan provisoire compris"
+          "libelle": "Décès et disparitions : route atlantique et autres routes vers l’Espagne"
         }
       ],
       "indicateurs": [

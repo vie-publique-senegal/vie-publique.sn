@@ -16,6 +16,12 @@ import {
   periodYear,
   tollMmpRows,
 } from '#shared/migrations';
+import {
+  defaultHistorySpan,
+  filterHistorySpan,
+  historySpanOptions,
+  inHistorySpan,
+} from '#shared/migrations-columns';
 import { countryCodeOf } from '#shared/migrations-countries';
 import { buildDashboardDataset, buildMigrationsBreadcrumb } from '#shared/migrations-seo';
 import {
@@ -45,7 +51,6 @@ import {
 } from '~/config/migrations';
 import photosJson from '~/assets/data/migrations/photos.json';
 import type { BarRow } from '~/components/Migrations/BarRows.vue';
-import type { TollShareRow } from '~/components/Migrations/TollShare.vue';
 import type {
   MigrationsDataRow,
   MigrationsPhoto,
@@ -269,20 +274,27 @@ const monthlyPeriod = monthly
 const monthlyMissing = monthly
   ? monthly.years.at(-1)!.months.flatMap((v, m) => (v === null ? [MONTH_NAMES[m]!] : []))
   : [];
-const arrivalsItems = [
-  ...arrivals.years.map((y) => ({ label: String(y.year), value: y.value, hint: 'Année entière' })),
-  ...(arrivalsOngoing
-    ? [
-        {
-          label: String(arrivalsOngoing.year),
-          value: arrivalsOngoing.value,
+// Série longue (historique à venir) : fenêtre de période locale à la figure. Le tableau,
+// le CSV et la période du pied suivent les colonnes affichées.
+const arrivalsValues = [...arrivals.years, ...(arrivalsOngoing ? [arrivalsOngoing] : [])];
+const arrivalsSpanOptions = historySpanOptions(arrivalsValues.map((v) => v.year));
+const arrivalsSpan = ref(defaultHistorySpan(arrivalsValues.map((v) => v.year)));
+const arrivalsShown = computed(() =>
+  filterHistorySpan(arrivalsValues, (v) => v.year, arrivalsSpan.value),
+);
+const arrivalsItems = computed(() =>
+  arrivalsShown.value.map((v) =>
+    arrivalsOngoing && v === arrivalsOngoing
+      ? {
+          label: String(v.year),
+          value: v.value,
           partial: true,
           note: `au ${cutoffLabel(arrivalsOngoing.end, true)}`,
           hint: `${detailedPeriod(arrivalsOngoing.obs.periode)}, année incomplète`,
-        },
-      ]
-    : []),
-];
+        }
+      : { label: String(v.year), value: v.value, hint: 'Année entière' },
+  ),
+);
 /**
  * Phrase de lecture du graphique. Quand l'année en cours est publiée, elle dit le mouvement
  * le plus récent — établi **à période égale** (janvier – novembre des deux années), jamais
@@ -317,11 +329,13 @@ const arrivalsSubtitle =
     : arrivalsOngoing
       ? 'Personnes arrivées par la mer, années complètes et année en cours'
       : 'Personnes arrivées par la mer, années complètes';
-const arrivalsPeriod = arrivals.years.length
-  ? arrivalsCutoff
-    ? `${arrivals.years[0]!.year} – ${arrivalsCutoff}`
-    : `${arrivals.years[0]!.year}–${arrivals.latest!.year}`
-  : '';
+const arrivalsPeriod = computed(() => {
+  const first = arrivalsShown.value[0];
+  if (!first || !arrivals.latest) return '';
+  return arrivalsCutoff
+    ? `${first.year} – ${arrivalsCutoff}`
+    : `${first.year}–${arrivals.latest.year}`;
+});
 
 const yearBars = (values: { year: number; value: number }[]): BarRow[] =>
   values.map((v, i) => ({
@@ -403,17 +417,22 @@ const tollCutoff = tollOngoing ? cutoffLabel(tollOngoing.end) : null;
 const tollStacked = [...tollAnnual, ...(tollOngoing ? [tollOngoing] : [])].filter(
   (t) => t.total && t.atlantic && t.others !== null,
 );
-const tollStackItems = tollStacked.map((t) => {
-  const ongoing = tollOngoing?.periode === t.periode;
-  return {
-    label: ongoing ? String(t.year) : t.shortLabel,
-    main: t.atlantic!.value,
-    other: t.others!,
-    partial: ongoing,
-    note: ongoing ? `au ${cutoffLabel(tollOngoing!.end, true)}` : undefined,
-    hint: `Période de collecte : ${t.label}${ongoing ? ', bilan provisoire' : ''}`,
-  };
-});
+const tollSpanOptions = historySpanOptions(tollStacked.map((t) => t.year));
+const tollSpan = ref(defaultHistorySpan(tollStacked.map((t) => t.year)));
+const tollShown = computed(() => filterHistorySpan(tollStacked, (t) => t.year, tollSpan.value));
+const tollStackItems = computed(() =>
+  tollShown.value.map((t) => {
+    const ongoing = tollOngoing?.periode === t.periode;
+    return {
+      label: ongoing ? String(t.year) : t.shortLabel,
+      main: t.atlantic!.value,
+      other: t.others!,
+      partial: ongoing,
+      note: ongoing ? `au ${cutoffLabel(tollOngoing!.end, true)}` : undefined,
+      hint: `Période de collecte : ${t.label}${ongoing ? ', bilan provisoire' : ''}`,
+    };
+  }),
+);
 /** « En 2025 : 3 090 décès et disparitions documentés, dont 1 906 sur la route atlantique ». */
 const tollLeadSentence =
   latestToll?.total && latestToll.atlantic
@@ -423,8 +442,27 @@ const tollLeadSentence =
 // Série OIM / Missing Migrants Project : à part, jamais additionnée à Caminando Fronteras.
 const tollMmp = model.tollMmp;
 const tollMmpCutoff = tollMmp.ongoing ? cutoffLabel(tollMmp.ongoing.end) : null;
-const tollMmpItems = [
-  ...tollMmp.years.map((y) => ({ label: String(y.year), value: y.value, hint: 'Année entière' })),
+const tollMmpYears = [...tollMmp.years, ...(tollMmp.ongoing ? [tollMmp.ongoing] : [])].map(
+  (v) => v.year,
+);
+const tollMmpSpanOptions = historySpanOptions(tollMmpYears);
+const tollMmpSpan = ref(defaultHistorySpan(tollMmpYears));
+/** La série OIM réduite à la fenêtre : années, dernier cumul et cumuls antérieurs gardés. */
+const tollMmpShown = computed(() => {
+  const last = Math.max(...tollMmpYears);
+  const keep = (year: number) => inHistorySpan(year, last, tollMmpSpan.value);
+  return {
+    years: tollMmp.years.filter((y) => keep(y.year)),
+    ongoing: tollMmp.ongoing,
+    history: tollMmp.history.filter((h) => keep(periodYear(h.obs.periode) ?? last)),
+  };
+});
+const tollMmpItems = computed(() => [
+  ...tollMmpShown.value.years.map((y) => ({
+    label: String(y.year),
+    value: y.value,
+    hint: 'Année entière',
+  })),
   ...(tollMmp.ongoing
     ? [
         {
@@ -436,7 +474,7 @@ const tollMmpItems = [
         },
       ]
     : []),
-];
+]);
 const tollRows = (periods: typeof toll) => periods.flatMap((t) => rowsOf(t.total, t.atlantic));
 /** Bilan mis en avant : le plus récent par période couverte, annuel ou non. */
 const leadToll = latestTollPeriod(toll);
@@ -447,24 +485,6 @@ const leadTollKicker = leadToll
     : reportStatusLabel(leadToll.period)
   : '';
 const sourceGroup = (id: string) => snapshot.sources.find((s) => s.id === id)?.groupe ?? '';
-/** Part de la route atlantique dans le dernier bilan ANNUEL (jamais un bilan partiel). */
-const tollShare =
-  latestToll?.atlantic && latestToll.total
-    ? Math.round((latestToll.atlantic.value / latestToll.total.value) * 100)
-    : null;
-/** Répartition par bilan : les annuels, puis le bilan intermédiaire, dit comme tel. */
-const tollShareRows: TollShareRow[] = toll
-  .filter((t) => t.atlantic && t.total && t.others !== null)
-  .map((t) => ({
-    key: t.periode,
-    label: t.shortLabel,
-    status: t.partial ? reportStatusLabel(t.period).toLowerCase() : undefined,
-    atlantic: t.atlantic!.value,
-    others: t.others!,
-    total: t.total!.value,
-    coverage: cap(t.label),
-    partial: t.partial,
-  }));
 
 // ─── 04 · Qui part du Sénégal ? — sélecteur LOCAL de période ─────────────────
 
@@ -646,7 +666,7 @@ onMounted(() => {
     '#fig-frontex-courbe': 'courbe',
     '#fig-frontex-matrice': 'chaleur',
   };
-  // Ancienne figure du bilan provisoire : ses données sont dans la répartition par route.
+  // Anciennes figures du bilan humain (bilan provisoire, répartition par route) : colonnes empilées.
   const moved = MIGRATIONS_LEGACY_FIGURES[window.location.hash.slice(1)];
   if (moved) nextTick(() => document.getElementById(moved)?.scrollIntoView());
   const wanted = legacy[window.location.hash];
@@ -937,6 +957,11 @@ useHead({
                   <span :class="headline.change ? 'obs-hero-when' : 'obs-hero-meta'">
                     {{ headline.change ? headlineBasis : headline.changeMissing }}
                   </span>
+                  <!-- Même périmètre et même source que le premier chiffre : dits, pas sous-entendus -->
+                  <template v-if="headline.change && headline.arrivals">
+                    <span class="obs-hero-meta">Arrivées aux Canaries, toutes nationalités</span>
+                    <span class="obs-hero-meta">{{ headline.arrivals.source }}</span>
+                  </template>
                 </span>
               </a>
             </li>
@@ -972,9 +997,14 @@ useHead({
             :subtitle="arrivalsSubtitle"
             :periode="arrivalsPeriod"
             unite="personnes"
-            :rows="rowsOf(...arrivals.years, ...(arrivalsOngoing ? [arrivalsOngoing] : []))"
+            :rows="rowsOf(...arrivalsShown)"
             csv-name="observatoire-migrations-arrivees-annuelles"
           >
+            <MigrationsHistorySpan
+              v-model="arrivalsSpan"
+              :options="arrivalsSpanOptions"
+              label="Période des arrivées annuelles"
+            />
             <MigrationsColumnChart
               :items="arrivalsItems"
               :partial-legend="
@@ -1321,7 +1351,7 @@ useHead({
 
           <!-- 2 · Le bilan de Caminando Fronteras : route atlantique + autres routes = total -->
           <MigrationsFigure
-            v-if="tollStackItems.length"
+            v-if="tollStacked.length"
             id="fig-bilan-humain"
             method="bilan-humain"
             class="mt-14"
@@ -1329,13 +1359,18 @@ useHead({
             :subtitle="tollLeadSentence"
             :periode="
               tollCutoff
-                ? `${tollStacked[0]!.year} – ${tollCutoff}`
-                : `${tollStacked[0]!.year}–${tollStacked.at(-1)!.year}`
+                ? `${tollShown[0]!.year} – ${tollCutoff}`
+                : `${tollShown[0]!.year}–${tollShown.at(-1)!.year}`
             "
             unite="personnes (décès et disparitions réunis)"
-            :rows="tollRows(tollStacked)"
+            :rows="tollRows(tollShown)"
             csv-name="observatoire-migrations-bilan-humain"
           >
+            <MigrationsHistorySpan
+              v-model="tollSpan"
+              :options="tollSpanOptions"
+              label="Période du bilan de Caminando Fronteras"
+            />
             <MigrationsStackedColumns
               :items="tollStackItems"
               main-label="Route atlantique vers les Canaries"
@@ -1363,37 +1398,7 @@ useHead({
           </MigrationsFigure>
           <p v-else class="obs-empty mt-14">Le bilan humain n’est pas disponible.</p>
 
-          <!-- 3 · Le contexte : la route des Canaries parmi les routes vers l'Espagne -->
-          <MigrationsFigure
-            v-if="tollShareRows.length"
-            id="fig-bilan-humain-routes"
-            method="bilan-humain"
-            class="mt-16"
-            title="La route des Canaries parmi les routes migratoires vers l’Espagne"
-            :periode="tollShareRows.map((r) => r.label).join(' · ')"
-            unite="personnes (décès et disparitions réunis)"
-            :rows="tollRows(toll)"
-            csv-name="observatoire-migrations-bilan-humain-routes"
-          >
-            <div class="obs-share">
-              <p v-if="tollShare !== null && latestToll" class="obs-share-lead">
-                <strong class="obs-num">{{ tollShare }}&nbsp;%</strong>
-                <span>
-                  des décès et disparitions documentés sur les routes migratoires vers l’Espagne en
-                  {{ latestToll.shortLabel }} concernent la route des Canaries.
-                </span>
-              </p>
-              <MigrationsTollShare :rows="tollShareRows" />
-            </div>
-            <template #method>
-              <p>
-                « Autres routes vers l’Espagne » est calculé par différence : total publié moins
-                route atlantique.
-              </p>
-            </template>
-          </MigrationsFigure>
-
-          <!-- 4 · Un autre décompte, à part : l'OIM (Missing Migrants Project) -->
+          <!-- 3 · Un autre décompte, à part : l'OIM (Missing Migrants Project) -->
           <div v-if="tollMmpItems.length" class="mt-16">
             <h3 class="obs-block-title">Un autre décompte : celui de l’OIM</h3>
             <p class="obs-block-who">
@@ -1415,9 +1420,14 @@ useHead({
                   : `${tollMmpItems[0]!.label}–${tollMmpItems.at(-1)!.label}`
               "
               unite="personnes (décès et disparitions réunis)"
-              :rows="tollMmpRows(tollMmp)"
+              :rows="tollMmpRows(tollMmpShown)"
               csv-name="observatoire-migrations-bilan-humain-oim"
             >
+              <MigrationsHistorySpan
+                v-model="tollMmpSpan"
+                :options="tollMmpSpanOptions"
+                label="Période de la série de l’OIM"
+              />
               <MigrationsColumnChart
                 :items="tollMmpItems"
                 :partial-legend="
@@ -2917,38 +2927,6 @@ html.obs-presenting #fig-operations.is-presented .obs-figure-foot {
   letter-spacing: 0.08em;
   line-height: 1.4;
   text-transform: uppercase;
-}
-
-/* Part de la route des Canaries : le pourcentage, puis la répartition par bilan. */
-.theme-migrations .obs-share {
-  display: grid;
-  gap: 2rem;
-}
-
-.theme-migrations .obs-share-lead {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  max-width: 24rem;
-  color: var(--obs-ink-2);
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-.theme-migrations .obs-share-lead strong {
-  color: var(--obs-navy);
-  font-size: clamp(3rem, 12vw, 4.5rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-@media (min-width: 900px) {
-  .theme-migrations .obs-share {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 3.5rem;
-    align-items: start;
-  }
 }
 
 .theme-migrations .obs-sequence-num {
