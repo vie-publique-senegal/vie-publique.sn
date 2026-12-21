@@ -476,7 +476,7 @@ useHead({
               <div v-for="etat in CONFERENCE_ASSISTANT.etats" :key="etat.langue">
                 <dt>{{ etat.langue }}</dt>
                 <dd>
-                  <b>{{ etat.etat }}</b> · {{ etat.detail }}
+                  <b>{{ etat.etat }}</b>
                 </dd>
               </div>
             </dl>

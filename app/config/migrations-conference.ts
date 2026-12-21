@@ -95,7 +95,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     part: 1,
     title: 'Pourquoi cet Observatoire ?',
     speakers: ['thierno'],
-    tone: 'light',
+    tone: 'dark',
   },
   {
     id: 'arrivees',
@@ -103,7 +103,10 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     title: 'Les arrivées aux Canaries, année par année',
     speakers: ['ayoba', 'omar'],
     tone: 'light',
-    embed: { src: DASHBOARD, views: [{ label: 'Par année', figure: 'fig-arrivees-annuelles' }] },
+    embed: {
+      src: DASHBOARD,
+      views: [{ label: 'Par année', figure: 'fig-arrivees-annuelles' }],
+    },
   },
   {
     id: 'mensuel',
@@ -111,7 +114,10 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     title: 'Les arrivées, mois par mois',
     speakers: ['ayoba', 'omar'],
     tone: 'light',
-    embed: { src: DASHBOARD, views: [{ label: 'Par mois', figure: 'fig-arrivees-mensuelles' }] },
+    embed: {
+      src: DASHBOARD,
+      views: [{ label: 'Par mois', figure: 'fig-arrivees-mensuelles' }],
+    },
   },
   {
     id: 'senegalais',
@@ -194,7 +200,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     part: 3,
     title: 'Pourquoi les chiffres diffèrent-ils selon les sources ?',
     speakers: ['thierno'],
-    tone: 'light',
+    tone: 'dark',
   },
   {
     id: 'territoires',
@@ -222,7 +228,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     part: 3,
     title: 'Accéder à l’Observatoire',
     speakers: ['thierno'],
-    tone: 'light',
+    tone: 'dark',
   },
 ];
 
@@ -366,13 +372,13 @@ export const CONFERENCE_CROSSING = {
   subtitle: 'Un récit documentaire immersif',
   texte:
     'Donner à comprendre les conditions de la traversée et l’attente des proches, à partir de récits documentés.',
-  statut: 'À l’essai · à essayer sur le tableau de bord dès le 22 décembre',
+  statut: 'À l’essai',
   mention: 'Capture de la version à l’essai · scène reconstituée, silhouettes illustratives',
 };
 
 /**
- * Écran de l'assistant : présenté À L'ESSAI, ouvert au public sur le tableau de bord le
- * 22/12/2026 (décision du 21/12/2026). Jamais de réponse simulée.
+ * Écran de l'assistant : présenté À L'ESSAI, sans autre mention (ni date d'ouverture, ni
+ * réserve sur le wolof : décision du 21/12/2026). Jamais de réponse simulée.
  */
 export const CONFERENCE_ASSISTANT = {
   questions: [
@@ -385,12 +391,10 @@ export const CONFERENCE_ASSISTANT = {
     {
       langue: 'Français',
       etat: 'À l’essai',
-      detail: 'à essayer sur le tableau de bord dès le 22 décembre',
     },
     {
       langue: 'Wolof',
       etat: 'À l’essai',
-      detail: 'réponses pas encore relues par la rédaction',
     },
   ],
 };

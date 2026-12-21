@@ -124,14 +124,13 @@ licence.
 - **Territoires** : projet, annoncé comme tel ; aucun indicateur ni résultat.
 - **La Traversée** : capture réelle du prototype (branche `conference-bornes`), prise
   **sans son texte ni ses commandes** — le récit nomme un témoin dont l'accord reste à
-  recueillir et porte des durées non validées. Présentée **à l'essai** : « à essayer sur le
-  tableau de bord dès le 22 décembre » (décision du 21/12/2026 ; à corriger si l'ouverture
-  est reportée).
+  recueillir et porte des durées non validées. Présentée **à l'essai**, sans autre
+  mention : aucune date d'ouverture à l'écran (décision du 21/12/2026).
   Décisions : `la-traversee.md`.
 - **Assistant** : en direct là où il est allumé (`NUXT_MIGRATIONS_ASSISTANT_KEY`), sinon une
   capture de sa vraie réponse à l'une des deux questions de l'écran. Présenté **à l'essai**,
-  ouvert au public sur le tableau de bord le 22 décembre (décision du 21/12/2026) ; wolof à
-  l'essai aussi, « réponses pas encore relues par la rédaction ». Jamais de réponse simulée. **La capture porte des chiffres** :
+  en français comme en wolof, sans date d'ouverture ni autre réserve à l'écran (décision du
+  21/12/2026). Jamais de réponse simulée. **La capture porte des chiffres** :
   la refaire après toute mise à jour de l'instantané.
 
 ## Secours et contrôles
