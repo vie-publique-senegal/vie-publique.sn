@@ -32,7 +32,10 @@ const props = defineProps<{
   assistant?: boolean;
   /** Portraits floutés, fiches non ouvrables (autorisation de projection non confirmée). */
   anonymous?: boolean;
-  /** Agrandissement de la page montrée (vue `anchor` : section lisible du fond de la salle). */
+  /**
+   * Agrandissement : de la page montrée (vue `anchor`), ou de la figure présentée (vue
+   * `figure`, à la place du cran choisi par le mode présentation du site).
+   */
   zoom?: number;
   /**
    * Capture fidèle de cette vue : affichée pendant le chargement, et gardée si la page ne
@@ -60,6 +63,9 @@ html.deck-anon a[href*="/migrations/visages/"] :is(.obs-serif,.obs-t2){filter:bl
 html.deck-anon input[type="search"],html.deck-anon .obs-input:not(select){visibility:hidden}
 html.deck-section aside:has(> .obs-sommaire){display:none !important}
 html.deck-section .obs-wrap:has(> aside > .obs-sommaire){display:block !important}
+html.deck-zoomed.obs-presenting .is-presented{zoom:var(--deck-figure-zoom) !important;--obs-present-zoom:var(--deck-figure-zoom) !important;padding-inline:1.5rem !important}
+html.obs-fullscreen .obs-explorer-shell.is-full{zoom:1.2}
+html.obs-fullscreen .obs-explorer-shell.is-full :is(.obs-figure-actions,.obs-map-note.obs-t3){display:none !important}
 html.deck-inert{scrollbar-width:none}
 html.deck-inert::-webkit-scrollbar{display:none}
 `;
@@ -114,6 +120,12 @@ function apply() {
   // Vue d'une section : le sommaire latéral du site n'a rien à faire à l'écran.
   html.classList.toggle('deck-section', !!props.anchor && !props.figure);
   doc.body.style.zoom = props.zoom && !props.figure ? String(props.zoom) : '';
+  // Figure : agrandie d'un cran de plus que le mode présentation du site, quand elle tient.
+  html.classList.toggle('deck-zoomed', !!props.zoom && !!props.figure);
+  html.style.setProperty(
+    '--deck-figure-zoom',
+    props.zoom && props.figure ? String(props.zoom) : '',
+  );
 
   const target = props.figure ? doc.getElementById(props.figure) : null;
   doc.querySelectorAll('.is-presented').forEach((el) => {

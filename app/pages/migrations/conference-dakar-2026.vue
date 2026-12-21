@@ -235,8 +235,7 @@ useHead({
       <template #note-bilan-humain>
         <p>
           Décès et disparitions sont comptés ensemble :
-          <b>une personne disparue n’est pas déclarée décédée.</b> Caminando Fronteras et l’OIM ont
-          deux méthodes : leurs bilans ne s’additionnent pas.
+          <b>une personne disparue n’est pas déclarée décédée.</b>
         </p>
       </template>
       <template #note-departs>
@@ -301,6 +300,7 @@ useHead({
                   src="/migrations"
                   title="Départs signalés, figure du tableau de bord"
                   figure="fig-departs-signales"
+                  :zoom="1.3"
                   :load="near"
                 />
               </div>
@@ -730,8 +730,8 @@ useHead({
 /* ── Du rapport au graphique ── */
 .s-chain-row {
   display: grid;
-  grid-template-columns: 330px 500px 1fr;
-  gap: 70px;
+  grid-template-columns: 270px 480px 1fr;
+  gap: 50px;
   align-items: start;
   margin-top: 44px;
 }
@@ -749,7 +749,7 @@ useHead({
   color: var(--ink-2);
 }
 .s-chain-cover img {
-  width: 330px;
+  width: 270px;
   border: 1px solid var(--rule);
   box-shadow: 0 10px 30px rgba(7, 29, 43, 0.14);
 }
@@ -780,14 +780,15 @@ useHead({
   font-size: 23px;
   color: var(--ink-3);
 }
+/* Vignette lisible du fond de la salle : cadre plus large, page moins réduite. */
 .s-mini.is-chart {
-  width: 760px;
-  height: 428px;
+  width: 830px;
+  height: 468px;
 }
 .s-mini.is-chart iframe {
-  width: 1520px;
-  height: 856px;
-  transform: scale(0.5);
+  width: 1107px;
+  height: 624px;
+  transform: scale(0.75);
 }
 .s-chain-steps {
   position: absolute;

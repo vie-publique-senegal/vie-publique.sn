@@ -105,7 +105,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     tone: 'light',
     embed: {
       src: DASHBOARD,
-      views: [{ label: 'Par année', figure: 'fig-arrivees-annuelles' }],
+      views: [{ label: 'Par année', figure: 'fig-arrivees-annuelles', zoom: 1.8 }],
     },
   },
   {
@@ -116,7 +116,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     tone: 'light',
     embed: {
       src: DASHBOARD,
-      views: [{ label: 'Par mois', figure: 'fig-arrivees-mensuelles' }],
+      views: [{ label: 'Par mois', figure: 'fig-arrivees-mensuelles', zoom: 1.65 }],
     },
   },
   {
@@ -140,7 +140,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
       src: DASHBOARD,
       views: [
         { label: 'La section', anchor: 'bilan-humain', zoom: 1.3 },
-        { label: 'Caminando Fronteras', figure: 'fig-bilan-humain' },
+        { label: 'Caminando Fronteras', figure: 'fig-bilan-humain', zoom: 1.7 },
       ],
     },
   },
@@ -152,7 +152,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     tone: 'light',
     embed: {
       src: DASHBOARD,
-      views: [{ label: 'Par période', figure: 'fig-departs-signales' }],
+      views: [{ label: 'Par période', figure: 'fig-departs-signales', zoom: 1.8 }],
     },
   },
   {
@@ -382,7 +382,8 @@ export const CONFERENCE_CROSSING = {
 export const CONFERENCE_ASSISTANT = {
   questions: [
     'Combien de personnes sont arrivées aux Canaries en 2025 ?',
-    'Que savons-nous des départs depuis le Sénégal ?',
+    // Reprise mot pour mot d'un exemple proposé par l'assistant : un clic suffit en salle.
+    'D’où partent les pirogues signalées au Sénégal ?',
   ],
   principe:
     'L’assistant répond à partir des seules données du tableau de bord, et cite les figures d’où vient chaque réponse.',

@@ -103,6 +103,22 @@ un décès.
   cadre (`deck-section`, `Embed.vue`) et la section est calée au bord haut, sans le bandeau
   des visages. Rien n'est changé dans le tableau de bord.
 
+## Lisibilité en amphithéâtre (22/12/2026)
+
+Réglages propres au support, posés par `Embed.vue` dans le cadre — le tableau de bord et son
+mode présentation ne changent pas.
+
+- **Figures** : `zoom` sur une vue `figure` remplace le cran choisi par le mode présentation
+  du site (1,5 à cette taille) et réduit les marges latérales. Valeur réglée figure par
+  figure dans `migrations-conference.ts` : la plus forte qui tient sans défilement. Les
+  détections Frontex gardent le cran du site (la courbe déborde au-delà). **À revérifier
+  après toute retouche d'une figure montrée** (`npm run migrations:presentation`).
+- **Carte** : plein écran agrandi (×1,2) ; actions d'export et seconde note masquées. La
+  mention « Carte partielle » reste.
+- **Écran 11** : vignette du graphique plus large et moins réduite.
+- **Écran 16** : la seconde question reprend mot pour mot un exemple proposé par
+  l'assistant ; la première reste celle de la capture de secours.
+
 ## Ce que le support ne montre pas (décision du 21/12/2026)
 
 Une visite guidée montre **quelques éléments choisis, en gros plan** : elle ne reproduit pas
