@@ -112,9 +112,10 @@ Règles qui ne se devinent pas dans le code :
   **copie** du dépôt `migration-la-traversee` dans `public/migrations-media/traversee/`
   (`npm run migrations:traversee`) : **ne jamais le retoucher dans ce dépôt**. Entrées (bloc
   du tableau de bord, menu « Voir autrement » de l'en-tête, menu du téléphone) commandées par
-  `MIGRATIONS_CROSSING_LIVE` (`app/config/migrations.ts`) : `false` = visibles en
-  développement seulement ; **ne pas le passer à `true`** sans les validations listées dans
-  `docs/modules/migrations/la-traversee.md` (« Avant d'ouvrir les entrées »). Liens vers la
+  `MIGRATIONS_CROSSING_LIVE` (`app/config/migrations.ts`) : **ouvertes le
+  21/12/2026** (`true`) sur décision du responsable du site, les points de
+  `docs/modules/migrations/la-traversee.md` (« Points restés ouverts à l'ouverture ») n'étant
+  pas levés ; `false` les referme (visibles en développement seulement). Liens vers la
   page en `<a href>` (chargement complet). Dans l'en-tête, « Mode présentation » et La Traversée
   partagent le menu « Voir autrement » (pas la place pour deux libellés) ; entrées fermées =
   bouton « Mode présentation » d'origine.

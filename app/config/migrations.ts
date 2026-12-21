@@ -34,10 +34,9 @@ export const MIGRATIONS_PATHS = {
  * (`npm run migrations:traversee`). Non indexée, hors sitemap.
  *
  * `MIGRATIONS_CROSSING_LIVE` commande les ENTRÉES (menu « Voir autrement », menu du téléphone, bloc du
- * tableau de bord) : tant qu'il vaut `false`, elles n'apparaissent qu'en développement et
- * la page n'est atteignable en production que par son adresse. Ne le passer à `true`
- * qu'après la validation éditoriale décrite dans `docs/modules/migrations/la-traversee.md`
- * (« Avant d'ouvrir les entrées »).
+ * tableau de bord) : ouvertes le 21/12/2026. À `false`, elles n'apparaissent qu'en développement
+ * et la page n'est atteignable en production que par son adresse. Points éditoriaux encore à
+ * traiter : `docs/modules/migrations/la-traversee.md` (« Points restés ouverts à l'ouverture »).
  */
 export const MIGRATIONS_CROSSING = {
   path: '/migrations/traversee',
@@ -45,7 +44,7 @@ export const MIGRATIONS_CROSSING = {
   /** Le récit lui-même : fichiers statiques, `?site=1` y ajoute le lien de retour. */
   src: '/migrations-media/traversee/index.html?site=1',
 } as const;
-export const MIGRATIONS_CROSSING_LIVE = false;
+export const MIGRATIONS_CROSSING_LIVE = true;
 /** Entrées visibles : validées, ou serveur de développement (jamais dans un cadre). */
 export const migrationsCrossingVisible = (): boolean => MIGRATIONS_CROSSING_LIVE || import.meta.dev;
 

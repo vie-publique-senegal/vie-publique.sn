@@ -1,9 +1,9 @@
 # La Traversée — récit documentaire interactif (projet)
 
-> **Statut (21/12/2026) : à l'essai sur le site, entrées fermées.** La page
+> **Statut (21/12/2026) : à l'essai sur le site, entrées ouvertes.** La page
 > `/migrations/traversee` montre le récit dans un cadre ; elle n'est ni indexée, ni dans le
-> sitemap, et aucun lien n'y mène en production tant que `MIGRATIONS_CROSSING_LIVE` vaut
-> `false` (voir [Intégration à l'essai](#intégration-à-lessai-21122026)). Le contenu n'est
+> sitemap. Les liens qui y mènent sont ouverts depuis le 21/12/2026
+> (`MIGRATIONS_CROSSING_LIVE = true` ; `false` les referme) (voir [Intégration à l'essai](#intégration-à-lessai-21122026)). Le contenu n'est
 > **pas validé pour publication**. Ce document remplace l'onglet « La Traversée » du
 > cahier des charges partagé (Google Docs) depuis le 19/12/2026 : on itère désormais ici.
 > Le contenu repris du CDC est un **brainstorm** : chaque choix y est une proposition, à
@@ -221,8 +221,8 @@ version copiée dans le site ; la branche `conference-bornes` (récit de Djiby S
 - **Contrôles** (`outils/controle-ecrans.js`, `outils/controle-borne.js`) : 15 tailles d'écran
   sans débordement ni erreur de script, lecture guidée complète des deux récits.
 
-Réserves connues, à lever avant toute ouverture : voir
-[Avant d'ouvrir les entrées](#avant-douvrir-les-entrées).
+Réserves connues, non levées à l'ouverture des entrées : voir
+[Points restés ouverts à l'ouverture](#points-restés-ouverts-à-louverture).
 
 ### Registre des sources
 
@@ -426,9 +426,11 @@ section passés. **Non vérifié : le cadre en production.** Les en-têtes de s�
 désactivés en développement ; seul `npm run build && npm run preview` ou la préproduction le
 prouve (la règle a été écrite d'après le fonctionnement du module, lu dans son code).
 
-### Avant d'ouvrir les entrées
+### Points restés ouverts à l'ouverture
 
-`MIGRATIONS_CROSSING_LIVE` ne passe à `true` qu'une fois ces points levés :
+Les entrées ont été ouvertes le 21/12/2026 (`MIGRATIONS_CROSSING_LIVE = true`) sur décision du
+responsable du site, pour montrer le récit pendant la conférence. Ces points, prévus comme
+préalables, **ne sont pas levés** et restent à traiter :
 
 1. **Chiffres de Fass Boye** : créer la fiche d'événement dans l'Observatoire (source,
    validation). Aujourd'hui le récit affiche des chiffres que les données n'ont pas, ce qui

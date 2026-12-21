@@ -29,7 +29,7 @@
 | **Ce qui reste à faire, à confirmer, à décider ; les sujets à ouvrir** | [`todo-feuille-de-route.md`](./todo-feuille-de-route.md) — seule liste de tâches ouvertes |
 | Les chantiers plus lointains, non décidés | [`site-dedie-pistes.md`](./site-dedie-pistes.md) |
 | Le futur modèle Directus (rien n'est créé) | [`schema-directus-propose.md`](./schema-directus-propose.md) |
-| Le récit immersif « La Traversée » (à l'essai, entrées fermées) | [`la-traversee.md`](./la-traversee.md) |
+| Le récit immersif « La Traversée » (à l'essai, entrées ouvertes le 21/12/2026) | [`la-traversee.md`](./la-traversee.md) |
 | La page de la Conférence de Dakar | hors section : `docs/modules/evenements/evenements.md` |
 | Le support projeté à la Conférence de Dakar (`/migrations/conference-dakar-2026`) | [`presentation-conference-dakar.md`](./presentation-conference-dakar.md) |
 

@@ -471,7 +471,7 @@ fichiers et solutions de secours :
 
 ## 10. La Traversée, récit immersif (à l'essai depuis le 21/12/2026)
 
-Page `/migrations/traversee` en place, entrées fermées. État, règles et sources :
+Page `/migrations/traversee` en place, entrées ouvertes le 21/12/2026 (points ci-dessous non levés). État, règles et sources :
 [`la-traversee.md`](./la-traversee.md).
 
 - [ ] Vérifier le cadre sur un build (`npm run build && npm run preview`) : les en-têtes de
@@ -489,8 +489,9 @@ Page `/migrations/traversee` en place, entrées fermées. État, règles et sour
 - [ ] Mer plus physique (houle, écume, pluie), passage du jour à la nuit, compteur de jours.
 - [ ] Version légère rendue côté serveur, puis décision d'indexation.
 - [ ] Pousser ou non les branches du dépôt du prototype ; version à installer sur les bornes.
-- [ ] Ouvrir les entrées (`MIGRATIONS_CROSSING_LIVE`), retirer « Maquette de travail », ajouter
-      l'événement de mesure d'audience, puis mettre à jour `CLAUDE.md`.
+- [x] Entrées ouvertes (`MIGRATIONS_CROSSING_LIVE = true`) — 21/12/2026.
+- [ ] Retirer « Maquette de travail » une fois le contenu validé ; ajouter l'événement de
+      mesure d'audience.
 
 ## 11. Plus tard
 

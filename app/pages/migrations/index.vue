@@ -1352,7 +1352,7 @@ useHead({
     <!-- Les visages du drame : quatre portraits publiés, ou rien -->
     <MigrationsFacesBand v-if="portraits.featured.length" :portraits="portraits.featured" />
 
-    <!-- La Traversée (récit immersif, à l'essai) : entrée visible en développement seulement -->
+    <!-- La Traversée (récit immersif, à l'essai) : entrée commandée par MIGRATIONS_CROSSING_LIVE -->
     <MigrationsCrossingTeaser />
 
     <!-- ══ Après l'ouverture : sommaire latéral collant + sections ══ -->

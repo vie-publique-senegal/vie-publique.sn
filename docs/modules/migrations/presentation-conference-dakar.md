@@ -162,7 +162,7 @@ licence.
   un clic lance le récit sur place, ↺ ramène à l'accueil, les flèches du clavier restent
   celles du support. Note sous le cadre : une ligne d'usage, sans mention « à l'essai » (retirée le 21/12/2026). Le récit projeté est
   donc celui du site, **avec ses chiffres et ses passages non encore validés** (liste dans
-  `la-traversee.md`, « Avant d'ouvrir les entrées ») : c'est une décision de la rédaction,
+  `la-traversee.md`, « Points restés ouverts à l'ouverture ») : c'est une décision de la rédaction,
   à reprendre si l'un de ces points change. Capture de secours : `secours/traversee.jpg`.
   L'ancienne image du prototype (`conference/la-traversee.jpg`) est supprimée.
 - **Assistant** : en direct là où il est allumé (`NUXT_MIGRATIONS_ASSISTANT_KEY`), sinon une

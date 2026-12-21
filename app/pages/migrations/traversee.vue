@@ -14,6 +14,10 @@ import { MIGRATIONS_CROSSING, MIGRATIONS_NAME } from '~/config/migrations';
  */
 definePageMeta({ layout: false });
 
+// Balise ET en-tête `X-Robots-Tag` : sans cette ligne, l'en-tête du site disait « index »
+// alors que la balise disait « noindex » (constaté en production le 21/12/2026).
+useRobotsRule('noindex, nofollow');
+
 useSeoMeta({
   title: 'La Traversée, récit immersif',
   description: `Récit immersif de l’${MIGRATIONS_NAME} : des traversées en pirogue vers les Canaries, racontées étape par étape d’après les récits des rescapés et les bilans publiés.`,
