@@ -918,8 +918,9 @@ useHead({
                 <p v-for="flag in frontexPending" :key="flag.mois">
                   {{ flag.label }} est traité comme une donnée à confirmer. {{ flag.motif }} La
                   valeur du fichier est conservée telle quelle, mais elle n’est ni tracée, ni
-                  additionnée, ni exportée. Aucun chiffre n’est déduit du communiqué, qui ne
-                  distingue pas les nationalités. Réexamen : {{ flag.reexamen.toLowerCase() }}.
+                  additionnée, ni exportée. Aucun chiffre n’est déduit des communiqués de l’agence,
+                  qui ne distinguent pas les nationalités. Réexamen :
+                  {{ flag.reexamen.toLowerCase() }}.
                 </p>
                 <p>
                   Le gris est réservé aux données inconnues, par exemple une nationalité « non

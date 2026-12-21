@@ -82,3 +82,26 @@ describe('robustesse de l’affichage : image de secours de la carte', () => {
     }
   });
 });
+
+/**
+ * Collisions de noms de classes (audit du 21/12/2026). Un style non `scoped` est global : deux
+ * composants qui emploient le même nom se déforment l'un l'autre (tableau en pastille,
+ * bandeau de page élargi de 20 px sur téléphone).
+ */
+describe('robustesse de l’affichage : noms de classes', () => {
+  const read = (path: string) => readFileSync(join(root, path), 'utf8');
+
+  it('`.obs-compare` reste le tableau comparatif, jamais un bouton', () => {
+    const page = read('app/pages/migrations/index.vue');
+    const uses = [...page.matchAll(/<(\w+)[^>]*class="obs-compare[ "]/g)].map((m) => m[1]);
+    expect(uses).toEqual(['table']);
+    expect(styles(join(root, 'app/pages/migrations/index.vue'))).not.toMatch(
+      /\.obs-compare\s*\{[^}]*border-radius/,
+    );
+  });
+
+  it('l’en-tête des pages ne porte pas la classe du bandeau photo des sections', () => {
+    expect(read('app/components/Migrations/PageBand.vue')).not.toMatch(/obs-band[ "]/);
+    expect(styles(join(root, 'app/components/Migrations/Section.vue'))).toMatch(/\.obs-band\s*\{/);
+  });
+});

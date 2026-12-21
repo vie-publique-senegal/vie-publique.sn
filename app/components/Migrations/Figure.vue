@@ -87,8 +87,23 @@ const organismes = computed(() => [
   ),
 ]);
 
-/** Statuts présents, dits en toutes lettres (pas de pastille de couleur seule). */
-const statuts = computed(() => [...new Set(props.rows.map((r) => r.statut))]);
+/**
+ * Statuts présents, dits en toutes lettres (pas de pastille de couleur seule). Quand la figure
+ * réunit plusieurs organismes ET plusieurs statuts, chaque statut nomme les organismes qu'il
+ * concerne : « Vérifié » ne doit jamais sembler couvrir une source qui ne l'est pas.
+ */
+const statuts = computed(() => {
+  const byStatus = new Map<string, Set<string>>();
+  for (const row of props.rows) {
+    if (!byStatus.has(row.statut)) byStatus.set(row.statut, new Set());
+    const group = sourceById.get(row.idSource)?.groupe;
+    if (group) byStatus.get(row.statut)!.add(group);
+  }
+  const attribute = byStatus.size > 1 && organismes.value.length > 1;
+  return [...byStatus.entries()].map(([statut, groups]) =>
+    attribute && groups.size ? `${statut} (${[...groups].join(', ')})` : statut,
+  );
+});
 
 const formatValue = (row: MigrationsDataRow) =>
   row.valeur === null ? '—' : `${formatNumber(row.valeur)}${row.unite ? ` ${row.unite}` : ''}`;

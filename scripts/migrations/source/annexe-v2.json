@@ -336,6 +336,27 @@
    "Décision de transparence 001-086453 – arrivées irrégulières",
    "https://www.interior.gob.es/opencms/documentacion/Portal-de-Transparencia/ResolucionesDenegatorias_2024/1TRIM/001-086453.pdf#page=1",
    "https://www.interior.gob.es/opencms/documentacion/Portal-de-Transparencia/ResolucionesDenegatorias_2024/1TRIM/001-086453.pdf"
+  ],
+  [
+   "OIM-ND20",
+   "OIM Sénégal / DTM-DAMT",
+   "Suivi des lieux de départ — mouvements vers les îles Canaries",
+   "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Novembre%20-%20Decembre%202020-VF_0.pdf#page=2",
+   "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Novembre%20-%20Decembre%202020-VF_0.pdf"
+  ],
+  [
+   "OIM-MA21",
+   "OIM Sénégal / DTM-DAMT",
+   "Suivi des lieux de départ — mouvements vers les îles Canaries",
+   "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_MAR-%20AVRIL%202021_cms_wac_cms_dj_cms_wac_LA_cms.pdf?iframe=true#page=2",
+   "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_MAR-%20AVRIL%202021_cms_wac_cms_dj_cms_wac_LA_cms.pdf?iframe=true"
+  ],
+  [
+   "OIM-ND21",
+   "OIM Sénégal / DTM-DAMT",
+   "Suivi des lieux de départ — mouvements vers les îles Canaries",
+   "https://displacement.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Nov-%20Dec%202021_FINAL_0.pdf#page=2",
+   "https://displacement.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Nov-%20Dec%202021_FINAL_0.pdf"
   ]
  ],
  "colonnesObservations": [
@@ -4286,13 +4307,13 @@
     "2020-11-01",
     "2020-12-31",
     "Nov.–déc. 2020",
-    null,
+    1725,
     23,
-    "OIM-JF21",
+    "OIM-ND20",
     "p. PDF 2",
-    "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/ENG%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_JAN-%20FEV%202020%20VF_2.pdf#page=2",
-    false,
-    "Comparaison rétrospective ; personnes non renseignées dans le passage consulté."
+    "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Novembre%20-%20Decembre%202020-VF_0.pdf#page=2",
+    true,
+    "Bilan d’origine retrouvé : 1 725 personnes et 23 embarcations, p. 2. OIM-JF21 ne rappelait que les 23 départs."
    ],
    [
     "2021-01-01",
@@ -4303,7 +4324,7 @@
     "OIM-JF21",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/ENG%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_JAN-%20FEV%202020%20VF_2.pdf#page=2",
-    false,
+    true,
     "Période 2021 confirmée dans le document malgré le nom du fichier 2020."
    ],
    [
@@ -4312,11 +4333,11 @@
     "Mars–avr. 2021",
     16,
     2,
-    "OIM-SO21",
+    "OIM-MA21",
     "p. PDF 2",
-    "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Sept-%20Oct%202021_FINAL_v2_0.pdf#page=2",
-    false,
-    "Comparaison rétrospective dans le rapport sept.–oct. 2021."
+    "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_MAR-%20AVRIL%202021_cms_wac_cms_dj_cms_wac_LA_cms.pdf?iframe=true#page=2",
+    true,
+    "Bilan d’origine retrouvé : 16 personnes, 2 embarcations. Ancienne référence rétrospective OIM-SO21."
    ],
    [
     "2021-09-01",
@@ -4327,7 +4348,7 @@
     "OIM-SO21",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Sept-%20Oct%202021_FINAL_v2_0.pdf#page=2",
-    false,
+    true,
     "Période principale."
    ],
    [
@@ -4336,11 +4357,11 @@
     "Nov.–déc. 2021",
     454,
     11,
-    "OIM-JF22",
+    "OIM-ND21",
     "p. PDF 2",
-    "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Janv-Fev%202022_v5.pdf#page=2",
-    false,
-    "Comparaison rétrospective dans le rapport janv.–fév. 2022."
+    "https://displacement.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Nov-%20Dec%202021_FINAL_0.pdf#page=2",
+    true,
+    "Bilan d’origine retrouvé : 454 personnes, 11 embarcations. Ancienne référence rétrospective OIM-JF22."
    ],
    [
     "2022-01-01",
@@ -4351,7 +4372,7 @@
     "OIM-JF22",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Janv-Fev%202022_v5.pdf#page=2",
-    false,
+    true,
     "Période principale."
    ],
    [
@@ -4363,7 +4384,7 @@
     "OIM-MA22",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Mar-Avr%202022_FINAL.pdf#page=2",
-    false,
+    true,
     "Période principale ; le texte comparatif comporte une coquille 2021 pour janv.–fév. 2022."
    ],
    [
@@ -4375,7 +4396,7 @@
     "OIM-MJ22",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Mai-Juin%202022%20FINALpptx.pdf#page=2",
-    false,
+    true,
     "Valeur exacte p. 2 (p. 3 arrondit) ; confirmée dans le rapport juil.–août 2022."
    ],
    [
@@ -4387,7 +4408,7 @@
     "OIM-JA22",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Juillet%20-%20Aout%202022%20v0.pdf#page=2",
-    false,
+    true,
     "Période principale."
    ],
    [
@@ -4399,7 +4420,7 @@
     "OIM-SO22",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_septembre-octobre%202022.pdf#page=2",
-    false,
+    true,
     "Période principale."
    ],
    [
@@ -4411,7 +4432,7 @@
     "OIM-ND22",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Novembre-Decembre2022%202022_0.pdf#page=2",
-    false,
+    true,
     "Période principale."
    ],
    [
@@ -4423,7 +4444,7 @@
     "OIM-JF23",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20Janvier-Fevrier_2023.pdf#page=2",
-    false,
+    true,
     "Période principale."
    ],
    [
@@ -4435,7 +4456,7 @@
     "OIM-MA23",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20mars-avril_2023.pdf#page=2",
-    false,
+    true,
     "Période principale."
    ],
    [
@@ -4459,7 +4480,7 @@
     "OIM-JA23",
     "p. PDF 2",
     "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20juillet-aout_2023.pdf#page=2",
-    false,
+    true,
     "Période principale."
    ]
   ],

@@ -270,6 +270,24 @@ html.obs-presenting .is-presented .obs-sr-tip {
   left: var(--tip-wide);
 }
 
+/* Textes pour lecteur d'écran : calés en haut de leur bloc. Laissés à leur place naturelle,
+   WebKit les compte sous le pied de la figure et lui prête un défilement qui n'existe pas. */
+html.obs-presenting .is-presented .sr-only {
+  top: 0;
+  left: 0;
+}
+
+/* Courbes et colonnes mensuelles : même règle, la hauteur suit celle de l'écran, sinon les
+   mois de l'axe passent sous le pied de la figure en 16:9. */
+html.obs-presenting .is-presented .obs-fx-wrap {
+  max-width: calc(38vh / var(--obs-present-zoom, 1) * 720 / 300);
+  margin-inline: auto;
+}
+
+html.obs-presenting .is-presented .obs-mc-pair {
+  height: calc(32vh / var(--obs-present-zoom, 1));
+}
+
 /* Le choix des séries se fait avant la projection : la légende dit celles qui sont tracées. */
 html.obs-presenting .is-presented .obs-picks {
   display: none;

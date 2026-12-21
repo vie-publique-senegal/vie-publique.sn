@@ -421,7 +421,7 @@ export function buildMigrationsExplanations(
         'Certaines années, une part importante des détections n’a pas de nationalité identifiée : les valeurs par pays y sont minorées. Un zéro du fichier n’est pas la preuve d’une absence.',
         ...(partial?.excluded.length
           ? [
-              `${cap(list(partial.excluded.map(monthLabel)))} n’est pas retenu : le fichier donne zéro pour toute la route, une valeur à confirmer.`,
+              `${cap(list(partial.excluded.map(monthLabel)))} n’est pas retenu : le fichier donne zéro pour toute la route, une valeur que les communiqués de Frontex contredisent. Aucune valeur par nationalité n’est estimée à sa place.`,
             ]
           : []),
         'Ces détections ne se comparent ni aux arrivées du ministère espagnol de l’Intérieur, ni aux chiffres du CILMI.',

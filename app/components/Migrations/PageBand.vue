@@ -14,7 +14,7 @@ defineProps<{
 </script>
 
 <template>
-  <header class="obs-dark obs-band">
+  <header class="obs-dark obs-page-band">
     <div class="obs-wrap">
       <nav aria-label="Fil d’Ariane" class="text-[13px]">
         <ol class="obs-t3 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -43,12 +43,12 @@ defineProps<{
 </template>
 
 <style scoped>
-.obs-band {
+.obs-page-band {
   padding-block: 1.5rem 2.25rem;
 }
 
 @media (min-width: 640px) {
-  .obs-band {
+  .obs-page-band {
     padding-block: 2rem 3rem;
   }
 }

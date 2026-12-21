@@ -356,6 +356,12 @@ Sources et méthodologie.
   à chaque nouveau fichier Frontex, relire le mois concerné, puis retirer la décision si la
   valeur est corrigée ou confirmée. Ne jamais déduire une valeur par nationalité d'un total de
   communiqué.
+- **Octobre 2026 (état au 21/12/2026)** : deux communiqués de Frontex (`FRONTEX-CP` du 13/11,
+  `FRONTEX-CP11` du 11/12) donnent environ 5 100 détections toutes nationalités sur la route ce
+  mois-là : le zéro du fichier détaillé est **inexploitable**. Le statut reste `a_confirmer`
+  (valeur brute conservée, ni tracée, ni additionnée, ni exportée) ; les séries par
+  nationalité s'arrêtent à **septembre 2026** ; aucune valeur sénégalaise n'est estimée.
+  Les deux communiqués sont des documents de contrôle : aucun indicateur ne leur est rattaché.
 - L'explication destinée au public est dans la méthodologie (page Ressources, « données
   manquantes »), générée depuis `statuts` — pas de paragraphe ajouté au tableau de bord.
 
@@ -610,8 +616,9 @@ lectures de plus dans des figures existantes. Logique pure et contrôles dans
   périodes ne sont pas répétées) ; deux colonnes à partir de 640 px. Les bulletins récents
   restent la vue d'ouverture.
 - Périodes de deux mois telles que publiées ; une période sans bulletin est une ligne
-  « aucun bulletin intégré » (mai – août 2021), jamais une estimation ni un zéro ; nov.–déc.
-  2020 a des embarcations mais pas de personnes publiées (« n. d. »).
+  « aucun bulletin intégré » (mai – août 2021), jamais une estimation ni un zéro. Une valeur
+  non publiée resterait « n. d. » (cas de nov.–déc. 2020 jusqu'au 21/12/2026, complété depuis
+  par son bulletin d'origine).
 - **Série à part** : elle n'entre pas dans `model.departures` (sélecteur de période, profils,
   carte, cumul) et aucune évolution n'est calculée entre elle et les bulletins récents.
   L'import refuse une période en double, un chevauchement, ou un recouvrement avec un bulletin
@@ -619,15 +626,19 @@ lectures de plus dans des figures existantes. Logique pure et contrôles dans
   mai – juin 2023 (`OIM-MJ23`) n'est intégré qu'une fois.
 - Seuls les **départs signalés** sont repris : passages en haute mer, recrutements,
   interceptions et arrivées cités par ces bulletins ne sont pas importés.
-- **Réserve à conserver** : 14 des 15 périodes ont été lues dans l'index de l'éditeur, leurs PDF
-  ne sont **pas encore archivés** par la rédaction (`archive: false`, source `recupere: false`,
-  mention dans les limites de chaque source et dans la colonne `lecture` du CSV). Seul
-  `OIM-MJ23` est archivé. Les sept références dont le lien désignait un autre bulletin
-  (`OIM-JF21`, `-MA22`, `-MJ22`, `-JA22`, `-SO22`, `-ND22`, `-JF23`) ont été corrigées dans
-  le classeur et réimportées le 21/12/2026 : 22 adresses, aucune valeur modifiée.
+- **Vérification documentaire (21/12/2026)** : les 15 périodes renvoient chacune à **son propre
+  bulletin**, dont la rédaction a archivé et relu le PDF d'origine (`archive: true`, source
+  `recupere: true`, statut « Vérifié dans le document d'origine » ligne par ligne au tableau
+  et au CSV). Trois bulletins d'origine remplacent les rappels rétrospectifs : `OIM-ND20`
+  (nov.–déc. 2020), `OIM-MA21` (mars–avril 2021), `OIM-ND21` (nov.–déc. 2021). Aucune valeur
+  n'a changé, sauf nov.–déc. 2020, complété (1 725 personnes, 23 embarcations inchangées).
+  L'adresse de l'archive et la note de travail restent dans `annexe-v2.json` : elles ne sont
+  ni dans l'instantané, ni dans les exports (un test l'impose). **Le mécanisme de réserve
+  est conservé** : une ligne remise à `archive: false` retrouve sa mention au tableau et la
+  phrase de réserve dans « Méthode ».
 
 **Références.** `CF24-JM` et `CF25-JM` (bilans janvier – mai, `typePublication: intermediaire`) ;
-douze bulletins OIM historiques (onze non archivés) ; `ES-NAT24` = **référence méthodologique** (`typePublication:
+quinze bulletins OIM historiques, un par période (tous archivés) ; `ES-NAT24` = **référence méthodologique** (`typePublication:
 null`, aucune observation chiffrée, un test l'impose). **Jappandal est un partenaire du projet,
 pas une source statistique** : il n'entre pas dans le catalogue. `MINT26` et les interceptions
 nationales sont inchangés (aucun doublon).
@@ -2241,3 +2252,5 @@ Une page techniquement indexable n'est pas une page indexée : seul l'outil du m
 | 21/12/2026 | **Simplification avant publication** : lecture « Par route » masquée (données conservées) ; présélection Sénégal, Mali, Guinée (dernière année complète) ; rangée de boutons remplacée par les séries tracées + « + Comparer » ; notes visibles réduites à deux lignes, détail dans « Méthode » ; astérisque des zones expliqué en présentation ; historique OIM : un indicateur à la fois sur téléphone. Figure des nationalités confirmée en section 02 | Principe éditorial de la rédaction : une première lecture simple pour le grand public, l'approfondissement à la demande pour chercheurs et journalistes |
 | 21/12/2026 | **Adresses OIM corrigées et projection** : sept références historiques réimportées avec leur adresse primaire (22 adresses, aucune valeur modifiée ; réserve « PDF non archivés » maintenue) ; en mode présentation, tracé Frontex agrandi (tracé `wide`) et colonnes par zone plus hautes ; colonnes rendues strictement proportionnelles quelle que soit la hauteur du graphique | Correction du classeur par la rédaction ; lisibilité en salle. Le contrôle par mesure a montré que la plus haute colonne était comprimée par son étiquette quand le graphique était bas |
 | 21/12/2026 | **Bandeau de la section 02 « Arrivées »** : image de Vie Publique (pirogue à l'approche d'un port), sans crédit, légende ni mention ; l'écran « territoires » de la conférence garde la plage de Kayar | L'emplacement montrait provisoirement une plage de départ ; aucune photographie d'arrivée librement réutilisable n'a été trouvée |
+| 21/12/2026 | **Stabilisation P0** : historique OIM réimporté (15 périodes, 15 bulletins d'origine archivés ; `OIM-ND20`, `OIM-MA21`, `OIM-ND21` ajoutés ; nov.–déc. 2020 = 1 725 personnes) ; `FRONTEX-CP11` ajouté, octobre 2026 maintenu hors séries ; mention « Vérification » du pied des figures **rattachée à chaque organisme** quand une figure réunit plusieurs sources de statuts différents | Classeur actualisé par la rédaction. Dans `#fig-operations`, « Vérifié dans le document d'origine » (entretien du ministre) pouvait sembler couvrir les chiffres du CILMI et du CCADM, dont les rapports d'origine ne sont pas obtenus |
+| 21/12/2026 | **Corrections d'affichage relevées à l'audit** : (1) deux **collisions de noms de classes** — `.obs-compare` (tableau de `#fig-ecarts-senegalais` déformé par le style du bouton « + Comparer », renommé `.obs-add-series`) et `.obs-band` (bandeau des pages Ressources, Événements, Visages élargi de 20 px sur téléphone par le style du bandeau photo des sections ; l'en-tête de page devient `.obs-page-band`) ; (2) zone sensible de la dernière année de `SeriesChart` bornée au dessin ; (3) en présentation, hauteur des deux graphiques mensuels liée à celle de l'écran et textes pour lecteur d'écran calés en haut de leur bloc (défilement fantôme sous WebKit) ; (4) sommaire du menu : même section allumée au rendu serveur et à l'hydratation | Défilement horizontal réel sur téléphone (16 à 31 px), mois de l'axe masqués en 16:9. Une classe de la section est un nom **global** dès que son style n'est pas `scoped` : vérifier qu'elle n'existe pas déjà (`grep -rn "obs-<nom>" app/`) |

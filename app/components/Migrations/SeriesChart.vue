@@ -152,6 +152,12 @@ const move = (event: KeyboardEvent, delta: number) => {
   const svg = (event.currentTarget as SVGElement).ownerSVGElement;
   svg?.querySelectorAll<SVGRectElement>('.obs-sr-hit')[next]?.focus();
 };
+/** Zone sensible d'une année : une demi-graduation de part et d'autre, sans sortir du dessin. */
+const hitBox = (plot: (typeof plots.value)[number], index: number) => {
+  const half = plot.plotW / Math.max(props.years.length - 1, 1) / 2;
+  const from = Math.max(0, plot.x(index) - half);
+  return { x: from, width: Math.min(W, plot.x(index) + half) - from };
+};
 const dashOf = (s: SeriesChartLine, index: number) =>
   s.unknown ? (index % 2 ? '7 4' : '2 5') : undefined;
 </script>
@@ -294,9 +300,9 @@ const dashOf = (s: SeriesChartLine, index: number) =>
         <rect
           v-for="(year, i) in years"
           :key="year"
-          :x="plot.x(i) - plot.plotW / Math.max(years.length - 1, 1) / 2"
+          :x="hitBox(plot, i).x"
           :y="TOP"
-          :width="plot.plotW / Math.max(years.length - 1, 1)"
+          :width="hitBox(plot, i).width"
           :height="plot.plotH + plot.layout.bottom"
           class="obs-sr-hit"
           tabindex="0"

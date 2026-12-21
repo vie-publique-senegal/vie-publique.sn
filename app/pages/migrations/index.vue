@@ -1982,7 +1982,7 @@ useHead({
                     />
                   </button>
                   <!-- « + Comparer » : la liste native du navigateur, sous l'apparence d'un bouton -->
-                  <label class="obs-compare" :class="{ 'is-off': detectionFull }">
+                  <label class="obs-add-series" :class="{ 'is-off': detectionFull }">
                     <span aria-hidden="true">+ Comparer</span>
                     <select
                       :disabled="detectionFull"
@@ -2066,8 +2066,9 @@ useHead({
                   }}) : elle n’est pas comparée en pourcentage à une année entière.
                   <template v-if="detectionSet.partial.excluded.length">
                     {{ cap(detectionSet.partial.excluded.map(monthLabel).join(', ')) }} n’est pas
-                    retenu : le fichier donne zéro pour toute la route ce mois-là, une valeur à
-                    confirmer et non une absence de traversées.
+                    retenu : le fichier donne zéro pour toute la route ce mois-là, une valeur que
+                    les communiqués de Frontex contredisent, et non une absence de traversées.
+                    Aucune valeur par nationalité n’est estimée à sa place.
                   </template>
                 </p>
                 <p v-if="detectionUnknownAll.length">
@@ -2447,6 +2448,11 @@ useHead({
                     Les valeurs de {{ historyUnarchived }} des {{ historySources }} bulletins ont
                     été relues dans les documents en ligne de l’OIM ; la rédaction n’en a pas encore
                     archivé de copie. Le tableau des données le précise ligne par ligne.
+                  </p>
+                  <p v-else>
+                    Chaque valeur a été vérifiée dans le bulletin d’origine de sa période, dont la
+                    rédaction conserve une copie. Le tableau des données donne, ligne par ligne, le
+                    bulletin et la page.
                   </p>
                 </template>
                 <template v-else #method>
@@ -3285,7 +3291,7 @@ useHead({
 }
 
 /* La liste native recouvre le libellé : un toucher ouvre le sélecteur du système. */
-.theme-migrations .obs-compare {
+.theme-migrations .obs-add-series {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -3298,7 +3304,7 @@ useHead({
   line-height: 1.4;
 }
 
-.theme-migrations .obs-compare select {
+.theme-migrations .obs-add-series select {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -3308,16 +3314,16 @@ useHead({
   font-size: 1rem;
 }
 
-.theme-migrations .obs-compare:focus-within {
+.theme-migrations .obs-add-series:focus-within {
   outline: 2px solid var(--obs-accent);
   outline-offset: 2px;
 }
 
-.theme-migrations .obs-compare.is-off {
+.theme-migrations .obs-add-series.is-off {
   opacity: 0.45;
 }
 
-.theme-migrations .obs-compare.is-off select {
+.theme-migrations .obs-add-series.is-off select {
   cursor: not-allowed;
 }
 

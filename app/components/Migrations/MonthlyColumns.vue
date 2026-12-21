@@ -144,6 +144,9 @@ const ratio = (value: number) => (value / Math.max(props.max, 1)).toFixed(4);
 }
 
 .obs-mc-cell {
+  /* Ancre les textes pour lecteur d'écran : sans elle, WebKit les place hors de la figure
+     et lui prête un défilement fantôme en mode présentation. */
+  position: relative;
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-end;
@@ -217,7 +220,8 @@ const ratio = (value: number) => (value / Math.max(props.max, 1)).toFixed(4);
     width: 100%;
     /* 90 % : réserve la place de la valeur au-dessus de la plus haute colonne. */
     height: calc(var(--v) * 90%);
-    min-height: 2px;
+    /* Strictement proportionnel : un pixel au plus, pour qu'une petite valeur reste visible. */
+    min-height: 1px;
     border-radius: 2px 2px 0 0;
   }
 

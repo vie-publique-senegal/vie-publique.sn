@@ -70,6 +70,14 @@ const themeClass = computed(() =>
 const pageSections = computed(() =>
   onDashboard.value ? MIGRATIONS_SECTIONS : onResources.value ? MIGRATIONS_RESOURCE_SECTIONS : [],
 );
+/**
+ * Section allumée dans le sommaire du menu. Au rendu serveur, le layout est rendu avant que la
+ * page ait posé sa première section : on retombe alors sur la première de CETTE page, comme le
+ * fera le navigateur (sinon le HTML servi et l'hydratation ne concordent pas).
+ */
+const pageActive = computed(() =>
+  pageSections.value.some((s) => s.id === active.value) ? active.value : pageSections.value[0]?.id,
+);
 /** Section du tableau de bord en cours de lecture ; `null` ailleurs. */
 const dashboardSection = computed(() => (onDashboard.value ? active.value : null));
 const exploreIds = MIGRATIONS_EXPLORE.map((entry) => entry.id);
@@ -497,8 +505,8 @@ useHead({
                 <a
                   :href="`#${section.id}`"
                   class="flex items-baseline gap-3 py-2.5 text-[15px]"
-                  :class="section.id === active ? 'obs-t1 font-semibold' : 'obs-t2'"
-                  :aria-current="section.id === active ? 'location' : undefined"
+                  :class="section.id === pageActive ? 'obs-t1 font-semibold' : 'obs-t2'"
+                  :aria-current="section.id === pageActive ? 'location' : undefined"
                   @click="onPick(section.id)"
                 >
                   <span class="obs-t3 w-5 text-xs tabular-nums">{{ section.numero }}</span>

@@ -260,7 +260,7 @@
     },
     "FRONTEX": {
       "groupe": "Frontex",
-      "periode": "Détections mensuelles, janvier 2009 – octobre 2026 · édition du 2 décembre 2026",
+      "periode": "Détections mensuelles, janvier 2009 – septembre 2026 (octobre 2026 non retenu) · édition du 2 décembre 2026",
       "langue": "anglais",
       "categorie": "Jeu de données",
       "nature": "Détections aux frontières",
@@ -283,6 +283,23 @@
       "limites": "Données préliminaires, arrondies et toutes nationalités confondues : le communiqué ne donne pas le nombre de ressortissants sénégalais. Il sert à contrôler le jeu de données mensuel, pas à l’alimenter.",
       "publieLe": "13 novembre 2026",
       "tri": "2026-11",
+      "annees": [
+        2026
+      ],
+      "typePublication": "intermediaire",
+      "provisoire": true
+    },
+    "FRONTEX-CP11": {
+      "groupe": "Frontex",
+      "periode": "Janvier – novembre 2026",
+      "langue": "anglais",
+      "categorie": "Communiqué",
+      "nature": "Détections aux frontières",
+      "recupere": false,
+      "description": "Communiqué mensuel de l’agence. Il fait état de 5 100 détections sur la route ouest-africaine en octobre 2026, toutes nationalités confondues, et cite les Sénégalais parmi les nationalités les plus représentées lorsque la nationalité est établie.",
+      "limites": "Données préliminaires, arrondies et toutes nationalités confondues : le communiqué ne donne aucun nombre de ressortissants sénégalais. Il sert à contrôler le jeu de données mensuel, pas à l’alimenter ; aucune valeur par nationalité n’en est déduite.",
+      "publieLe": "11 décembre 2026",
+      "tri": "2026-12",
       "annees": [
         2026
       ],
@@ -670,19 +687,50 @@
       "typePublication": "intermediaire",
       "provisoire": true
     },
+    "OIM-ND20": {
+      "groupe": "OIM",
+      "periode": "Novembre–décembre 2020",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": true,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
+      "publieLe": null,
+      "tri": "2020-12",
+      "annees": [
+        2020
+      ],
+      "typePublication": "bulletin"
+    },
     "OIM-JF21": {
       "groupe": "OIM",
       "periode": "Janvier–février 2021",
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux. Il rappelle aussi le nombre d’embarcations signalées en novembre – décembre 2020.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2021-02",
       "annees": [
-        2020,
+        2021
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-MA21": {
+      "groupe": "OIM",
+      "periode": "Mars–avril 2021",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": true,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
+      "publieLe": null,
+      "tri": "2021-04",
+      "annees": [
         2021
       ],
       "typePublication": "bulletin"
@@ -693,11 +741,27 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux. Il rappelle aussi les départs signalés en mars – avril 2021.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2021-10",
+      "annees": [
+        2021
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-ND21": {
+      "groupe": "OIM",
+      "periode": "Novembre–décembre 2021",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": true,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
+      "publieLe": null,
+      "tri": "2021-12",
       "annees": [
         2021
       ],
@@ -709,13 +773,12 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux. Il rappelle aussi les départs signalés en novembre – décembre 2021.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2022-02",
       "annees": [
-        2021,
         2022
       ],
       "typePublication": "bulletin"
@@ -726,9 +789,9 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2022-04",
       "annees": [
@@ -742,9 +805,9 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2022-06",
       "annees": [
@@ -758,9 +821,9 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2022-08",
       "annees": [
@@ -774,9 +837,9 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2022-10",
       "annees": [
@@ -790,9 +853,9 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2022-12",
       "annees": [
@@ -806,9 +869,9 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2023-02",
       "annees": [
@@ -822,9 +885,9 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2023-04",
       "annees": [
@@ -854,9 +917,9 @@
       "langue": "français",
       "categorie": "Bulletin de suivi",
       "nature": "Départs signalés sur le littoral",
-      "recupere": false,
+      "recupere": true,
       "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
-      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
       "publieLe": null,
       "tri": "2023-08",
       "annees": [
@@ -888,18 +951,26 @@
       "publication": "Communiqué · franchissements irréguliers, dix premiers mois de 2026",
       "urlOrigine": "https://www.frontex.europa.eu/media-centre/news/news-release/frontex-irregular-border-crossings-into-the-eu-down-29-in-the-first-ten-months-of-2026-Yj3qp4",
       "urlControle": null
+    },
+    {
+      "id": "FRONTEX-CP11",
+      "organisme": "Frontex",
+      "publication": "Communiqué · franchissements irréguliers, onze premiers mois de 2026",
+      "urlOrigine": "https://www.frontex.europa.eu/media-centre/news/news-release/frontex-eu-irregular-crossings-down-19-but-canary-islands-see-record-month-HY6tGw",
+      "urlControle": null
     }
   ],
   "frontexStatutsMensuels": [
     {
       "mois": "2026-10",
       "statut": "a_confirmer",
-      "motif": "Dans l’édition du 2 décembre 2026 du fichier, octobre 2026 vaut zéro pour toutes les nationalités de la route ouest-africaine, alors que le communiqué de Frontex du 13 novembre 2026 fait état d’environ 5 100 détections sur cette route ce mois-là.",
+      "motif": "Dans l’édition du 2 décembre 2026 du fichier, octobre 2026 vaut zéro pour toutes les nationalités de la route ouest-africaine, alors que deux communiqués de Frontex, du 13 novembre et du 11 décembre 2026, font état d’environ 5 100 détections sur cette route ce mois-là, toutes nationalités confondues. Ce zéro n’est pas exploitable : les séries par nationalité s’arrêtent à septembre 2026.",
       "references": [
         "FRONTEX",
-        "FRONTEX-CP"
+        "FRONTEX-CP",
+        "FRONTEX-CP11"
       ],
-      "decideLe": "2026-12-13",
+      "decideLe": "2026-12-21",
       "reexamen": "Au prochain rafraîchissement du fichier Frontex"
     }
   ],

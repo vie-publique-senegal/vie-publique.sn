@@ -150,7 +150,7 @@ const move = (event: KeyboardEvent, delta: number) => {
 </script>
 
 <template>
-  <div class="relative" @pointerleave="onLeave">
+  <div class="obs-fx-wrap relative" @pointerleave="onLeave">
     <svg
       v-for="plot in plots"
       :key="plot.layout.key"

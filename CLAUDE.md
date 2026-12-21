@@ -169,7 +169,9 @@ Règles qui ne se devinent pas dans le code :
   de section nouvelle, des **sélecteurs dans les figures**. (1) `#fig-frontex-nationalites`
   (section 02) : toujours « **détections de franchissements irréguliers** » — ni personnes, ni
   arrivées, ni pays de départ ; « Unknown » et « Unspecified sub-Saharan nationals » conservées ;
-  octobre 2026 exclu (zéros bruts = à confirmer, jamais une absence) ; Sénégal annuel = somme
+  octobre 2026 exclu (zéro du fichier inexploitable, contredit par les communiqués
+  `FRONTEX-CP` et `FRONTEX-CP11` ; séries arrêtées à septembre 2026, **aucune valeur par
+  nationalité estimée**, jamais une absence) ; Sénégal annuel = somme
   de la série mensuelle (import refusé sinon) ; **lecture simple d'abord** : trois nationalités
   présélectionnées (dernière année complète, règle mécanique), séries tracées + « + Comparer »,
   jamais une rangée de boutons par nationalité, deux précautions visibles en une ligne (année
@@ -184,8 +186,10 @@ Règles qui ne se devinent pas dans le code :
   (3) Historique OIM 2020–2023 = lecture « Historique » de `#fig-departs-signales`, **série à
   part** (hors `model.departures`, carte, cumul ; aucune évolution vers les bulletins
   récents) ; bulletins récents = vue d'ouverture ; sur téléphone un indicateur à la fois
-  (Personnes / Embarcations) ; période sans bulletin = ligne nommée, jamais interpolée ; réserve « PDF non
-  archivés » à conserver tant que `archive: false`. `ES-NAT24` = référence méthodologique
+  (Personnes / Embarcations) ; période sans bulletin = ligne nommée, jamais interpolée ; 15 périodes
+  = 15 bulletins d'origine archivés et relus (21/12/2026 ; nov.–déc. 2020 = 1 725 personnes,
+  `OIM-ND20`) ; l'adresse de l'archive ne sort jamais du fichier source ; une ligne remise à
+  `archive: false` retrouve sa réserve. `ES-NAT24` = référence méthodologique
   sans chiffre ; **Jappandal = partenaire, jamais une source**.
 - **Bilan humain : deux séries, jamais mêlées.** Caminando Fronteras (`IND.toll`) et OIM /
   Missing Migrants Project (`IND.tollMmp`, `#fig-bilan-humain-oim`) ont des méthodes
@@ -285,7 +289,14 @@ Règles qui ne se devinent pas dans le code :
   longueurs explicites (sinon elle disparaît sous Safari) ; `svh` / `dvh` toujours avec un
   repli `vh`. `?compat=1` = rendu simplifié, `?compat=2` = carte de l'ouverture en image
   (`npm run migrations:carte-secours` après toute retouche de cette carte). Contrôle du rendu
-  **réellement visible** : `npm run migrations:carte-verifier`.
+  **réellement visible** : `npm run migrations:carte-verifier`. **Une classe `obs-*` dont le
+  style n'est pas `scoped` est un nom global** : avant d'en créer une, vérifier qu'elle
+  n'existe pas (`grep -rn "obs-<nom>" app/`) — deux collisions ont déformé un tableau et fait
+  défiler les pages sur téléphone (21/12/2026). Aucun défilement horizontal à 360 px.
+- **Pied des figures, mention « Vérification »** : quand une figure réunit plusieurs
+  organismes de statuts différents, chaque statut nomme son organisme (`Figure.vue`). Les
+  chiffres du **CILMI et du CCADM ne sont jamais dits « vérifiés »** : rapports d'origine non
+  obtenus (statuts `secondaire` et `officiel-incomplet`).
 - **Bandeau « Les visages du drame »** (après les chiffres clés, `FacesBand.vue`) : forme
   unique depuis le 16/12/2026 (prénom + âge, fond sable clair ; plus de `?bandeau` / `?fond`).
   Sélection dans `app/assets/data/migrations/visages-accueil.json` (tenu à la main, intégration

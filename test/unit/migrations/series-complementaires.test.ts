@@ -267,10 +267,29 @@ describe('Départs signalés — historique 2020–2023 (OIM)', () => {
     expect(history.periods.some((p) => p.debut.startsWith('2021-05'))).toBe(false);
   });
 
-  it('une valeur non publiée reste absente : jamais zéro', () => {
+  it('reprend novembre – décembre 2020 dans son bulletin d’origine : personnes et embarcations', () => {
     const first = history.periods[0]!;
-    expect(first).toMatchObject({ periode: 'Nov.–déc. 2020', personnes: null, embarcations: 23 });
-    const rows = departureHistoryRows(history);
+    expect(first).toMatchObject({
+      periode: 'Nov.–déc. 2020',
+      personnes: 1725,
+      embarcations: 23,
+      idSource: 'OIM-ND20',
+    });
+    expect(
+      departureHistoryRows(history).filter((r) => r.periode === 'Nov.–déc. 2020'),
+    ).toHaveLength(2);
+  });
+
+  it('chaque période renvoie à son propre bulletin : quinze périodes, quinze références', () => {
+    expect(new Set(history.periods.map((p) => p.idSource)).size).toBe(15);
+    expect(history.periods.find((p) => p.periode === 'Mars–avr. 2021')!.idSource).toBe('OIM-MA21');
+    expect(history.periods.find((p) => p.periode === 'Nov.–déc. 2021')!.idSource).toBe('OIM-ND21');
+  });
+
+  it('une valeur non publiée reste absente : jamais zéro', () => {
+    const partial = clone();
+    partial.departsHistoriqueOIM!.lignes[0]!.personnes = null;
+    const rows = departureHistoryRows(buildMigrationsModel(partial).departuresHistory!);
     expect(rows.filter((r) => r.periode === 'Nov.–déc. 2020')).toHaveLength(1);
     expect(rows.some((r) => r.valeur === 0)).toBe(false);
   });
@@ -285,14 +304,21 @@ describe('Départs signalés — historique 2020–2023 (OIM)', () => {
     expect(model.placesCumul.persons).toBe(2821);
   });
 
-  it('garde la réserve d’archivage, ligne par ligne, sans publier l’adresse de l’archive', () => {
+  it('dit l’état de vérification ligne par ligne, sans publier l’adresse de l’archive', () => {
     const rows = departureHistoryRows(history);
-    const archived = rows.filter((r) => r.statut === 'Vérifié dans le document d’origine');
-    expect([...new Set(archived.map((r) => r.periode))]).toEqual(['Mai–juin 2023']);
-    expect(rows.filter((r) => r.statut.includes('copie non archivée')).length).toBe(
-      rows.length - 2,
-    );
+    expect(rows).toHaveLength(30);
+    expect(rows.every((r) => r.statut === 'Vérifié dans le document d’origine')).toBe(true);
     expect(JSON.stringify(snapshot.departsHistoriqueOIM)).not.toMatch(/drive\.google|note/);
+    expect(toCsv(rows, snapshot.sources, snapshot.dateConsolidation)).not.toMatch(
+      /drive\.google|docs\.google/,
+    );
+  });
+
+  it('une copie non archivée garde sa réserve dans le tableau', () => {
+    const unarchived = clone();
+    unarchived.departsHistoriqueOIM!.lignes[1]!.archive = false;
+    const rows = departureHistoryRows(buildMigrationsModel(unarchived).departuresHistory!);
+    expect(rows.filter((r) => r.statut.includes('copie non archivée'))).toHaveLength(2);
   });
 
   it('refuse une période reprise deux fois ou déjà portée par un bulletin récent', () => {
@@ -322,10 +348,19 @@ describe('Catalogue — références du 21/12/2026', () => {
   const doc = (id: string) => docs.find((d) => d.id === id)!;
 
   it('ajoute les bilans janvier – mai et les bulletins historiques de l’OIM', () => {
-    for (const id of ['CF24-JM', 'CF25-JM', 'OIM-JF21', 'OIM-MJ23', 'OIM-JA23']) {
+    for (const id of ['CF24-JM', 'CF25-JM', 'OIM-ND20', 'OIM-MA21', 'OIM-ND21', 'OIM-MJ23']) {
       expect(doc(id).indicateurs.length).toBeGreaterThan(0);
     }
-    expect(doc('OIM-JA23').recupere).toBe(false);
+    expect(docs.filter((d) => /^OIM-[A-Z]{2}2\d$/.test(d.id))).toHaveLength(15);
+    expect(docs.filter((d) => /^OIM-[A-Z]{2}2\d$/.test(d.id)).every((d) => d.recupere)).toBe(true);
+  });
+
+  it('FRONTEX-CP11 contrôle le fichier détaillé sans l’alimenter', () => {
+    expect(doc('FRONTEX-CP11')).toMatchObject({ categorie: 'Communiqué', indicateurs: [] });
+    const flag = snapshot.frontex.statuts.find((f) => f.mois === '2026-10')!;
+    expect(flag.statut).toBe('a_confirmer');
+    expect(flag.references).toContain('FRONTEX-CP11');
+    expect(model.frontexNationalities!.partial!.end).toBe('2026-09-30');
   });
 
   it('ES-NAT24 est une référence de méthode : aucune donnée, aucun graphique', () => {
