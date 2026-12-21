@@ -259,6 +259,12 @@ avec la voix).
   ne sont pas toutes posées ; une panne du suivi n'arrête jamais l'assistant
   (`shared/migrations-assistant-trace.ts`, `server/utils/migrations-assistant-trace.ts`).
   Vérifié le 21/12/2026 : deux échanges relus dans Langfuse par son API.
+- **Ergonomie « micro d'abord » (21/12/2026)** : le panneau reprend l'interface vocale du
+  chat (`Chat/VocalShell.vue`) dans le thème de la section — gros micro au centre, ■ pour
+  envoyer et ✕ pour annuler, ligne d'état aux étapes réelles (écoute avec chrono,
+  transcription, recherche, rédaction, lecture), langue Français | Wolof dans l'en-tête,
+  mention d'usage du micro avant le premier enregistrement (celle du chat), clavier en
+  second. Exemples en wolof **non relus** (`starterQuestionsWolof` de la variante).
 - **Voix (21/12/2026)** : dans le panneau comme sur `/chat/observatoire`. Le panneau impose
   le moteur **serveur** du chat (API RAG) en français comme en wolof : dictée transcrite par
   Gemini (`/transcribe`), réponse lue par la voix Gemini (`/speak`, profil `alt2`) — jamais
@@ -430,13 +436,11 @@ fichiers et solutions de secours :
       du support). En développement les en-têtes sont désactivés : rien n'y est prouvé.
 - [ ] **R** — Intervenants et répartition (`CONFERENCE_SPEAKERS`) : nom complet d'« Omar »,
       partage des écrans 3 à 8 entre Ayoba Faye et Omar.
-- [ ] **R** — Textes des écrans rédigés (2, 11 à 17) ; garder ou retirer l'écran 13.
-- [ ] **R** — Écran 12 : qualification de chaque sujet (disponible, partiel, insuffisant,
-      absent du corpus), établie par le développement d'après l'audit du 20/12/2026.
-- [ ] **R + P** — Écran 9 : il montre l'annuaire public tel que le site le publie. Les
-      accords de diffusion ne sont pas dans le dépôt et **n'ont pas pu être vérifiés** par le
-      développement : toute fiche dont l'accord est incertain doit être retirée du site (elle
-      disparaît alors du support). Portraits floutés dans le PDF et la version hors connexion.
+- [x] **R** — Textes des écrans rédigés relus le 21/12/2026 ; l'écran 13 est conservé ;
+      matrice de l'écran 12 ramenée à trois niveaux à critère explicite.
+- [ ] **R + P** — Écran 9 : portraits et noms **floutés par défaut**, en ligne comme dans les
+      fichiers (la publication sur le site ne vaut pas autorisation de projection). Dès que
+      l'autorisation est confirmée : projeter avec `?portraits=1`.
 - [ ] **R** — Écran 15 : accord pour montrer l'image du prototype de La Traversée (sans son
       texte) ; écran 16 : accord pour montrer l'assistant « en essai ».
 - [ ] **D + R** — Essai dans la salle : vidéoprojecteur, télécommande, plein écran, débit du

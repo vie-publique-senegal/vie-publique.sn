@@ -224,13 +224,26 @@ export const CHAT_VARIANTS: ChatVariant[] = [
     status: 'active',
     icon: 'i-heroicons-chart-bar',
     available: true,
-    engines: { answer: 'Gemini Flash — fiches de faits de l’Observatoire' },
+    // Voix Gemini (profil `alt2` de l'API RAG), la même que `gemini-voix-gemini` : lue par
+    // le panneau de l'Observatoire et par `/chat/vocal/observatoire`.
+    voiceProfile: 'alt2',
+    engines: {
+      answer: 'Gemini Flash — fiches de faits de l’Observatoire',
+      dictation: 'Gemini',
+      voice: 'Gemini TTS',
+    },
     warning:
       'Version de démonstration. L’assistant ne connaît que les données du tableau de bord : il ne donne aucune information sur une personne et ne documente pas les causes.',
     starterQuestions: [
       'Combien de personnes sont arrivées aux Canaries cette année ?',
       'Quelle différence entre les chiffres de Caminando Fronteras et ceux de l’OIM ?',
       'D’où partent les pirogues signalées au Sénégal ?',
+    ],
+    // ⚠️ Exemples en wolof NON RELUS par un locuteur : à faire valider avec le reste du
+    // wolof de l'assistant (feuille de route des migrations, chantier 7).
+    starterQuestionsWolof: [
+      'Ñaata nit ñoo yegsi Canaries ci 2025\u00a0?',
+      'Ñaata nit ñoo dee ci géej gi ci 2025\u00a0?',
     ],
     loadAdapter: () =>
       import('~/lib/chat/adapters/observatoire').then((m) => m.createObservatoireAdapter),
