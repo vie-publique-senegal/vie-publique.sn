@@ -293,6 +293,9 @@ route répond 404).
 | Accès et conservation des traces | R + D | Une question peut contenir un nom : fixer qui lit le projet Langfuse et combien de temps les traces sont gardées |
 | Coût par question | D | Langfuse calcule environ 0,018 $ par question (contexte entier renvoyé à chaque fois) : à recouper avec la facture, mise en cache du contexte à étudier |
 | Recette de la voix sur appareils réels | R + D | iPhone et Android : micro, lecture, coupure ; écoute du wolof par un locuteur (voix Gemini et texte) |
+| Traces de production absentes de Langfuse | D | Constaté le 21/12/2026 : les échanges locaux arrivent, aucun échange de production. À vérifier dans l'ordre : nom des trois variables dans Coolify, projet Langfuse des clés de production, accès du serveur à Langfuse (erreur `migrations-assistant-trace` dans Sentry) |
+| Limites de débit de la voix | D | Réglées sur le service rag-platform (`RAG_RATE_LIMIT_TRANSCRIBE`, `_SESSION`, `_SPEAK`), relevées le 21/12/2026 pour un public sur une même adresse ; elles valent aussi pour le chat du site. À confirmer par un essai à plusieurs |
+| Contrôle du sitemap en échec | D | `npm run migrations:seo-verifier` du 21/12/2026 : « chaque entrée de la section a sa date de modification » échoue ; cause non cherchée (l'assistant n'ajoute aucune page) |
 | Coût de la voix | D | Chaque phrase lue et chaque dictée sont des appels payants à l'API RAG (budget du chat) ; limite de 10 requêtes/min par adresse partagée avec le chat |
 | Comparer les modèles | D | Gemini Flash n'a été comparé à aucun autre : rejouer la même batterie sur un second modèle |
 | Mesure d'audience | D | Ajouter les événements à la liste fermée de `useMigrationsAnalytics()` (jamais le texte des questions) |
