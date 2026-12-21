@@ -30,6 +30,7 @@
 | Le futur modèle Directus (rien n'est créé) | [`schema-directus-propose.md`](./schema-directus-propose.md) |
 | Le projet de récit interactif (non développé) | [`la-traversee.md`](./la-traversee.md) |
 | La page de la Conférence de Dakar | hors section : `docs/modules/evenements/evenements.md` |
+| Le support projeté à la Conférence de Dakar (`/migrations/conference-dakar-2026`) | [`presentation-conference-dakar.md`](./presentation-conference-dakar.md) |
 
 **Ordre de lecture selon la tâche** — toujours « Règles de lecture » ; puis : *chiffres* →
 « Mettre à jour les données » et la sous-section de la figure concernée ; *interface* →

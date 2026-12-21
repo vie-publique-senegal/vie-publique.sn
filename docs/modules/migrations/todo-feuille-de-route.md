@@ -76,6 +76,8 @@ dans l'instantané) — à relire avant d'ouvrir « Accords et politiques publiq
 La conférence a sa page dans la rubrique Événements (`/evenements/conference-dakar-2026`,
 doc : `docs/modules/evenements/evenements.md`). L'Observatoire, lui, n'en garde aucune trace :
 la ligne d'annonce du tableau de bord a été retirée le 20/12/2026.
+Seule exception : le support projeté le jour même (`/migrations/conference-dakar-2026`, voir « Présentation de la Conférence de Dakar »),
+hors navigation.
 
 À recueillir après la conférence, **avec le document ou l'enregistrement qui l'atteste** :
 recommandations adoptées, engagements annoncés et par qui, accords ou conventions signés,
@@ -109,7 +111,45 @@ Objet : les personnes ramenées ou revenues au Sénégal.
 - Avant tout affichage : périmètre (nationalité ou pays de départ), période, pays de
   provenance, et si la source compte des personnes ou des opérations.
 
-## 7. Plus tard
+## 7. Présentation de la Conférence de Dakar (ouvert le 21/12/2026)
+
+Support de conférence distinct du tableau de bord : `/migrations/conference-dakar-2026`,
+13 écrans, non indexé, hors navigation. Fonctionnement, fichiers, sources de chaque écran et
+solutions de secours : [`presentation-conference-dakar.md`](./presentation-conference-dakar.md).
+
+### À valider avant la séance
+
+- [ ] **R** — Intervenants et répartition (`CONFERENCE_SPEAKERS`) : nom complet d'« Omar »,
+      partage des écrans 3 à 8 entre Ayoba Faye et Omar.
+- [ ] **R** — Titres et textes des écrans sans données (2, 10, 11, 13), phrase de fin.
+- [ ] **R** — Écran 11 : qualification de chaque sujet (disponible, partiel, insuffisant,
+      absent du corpus), établie par le développement d'après l'audit du 20/12/2026.
+- [ ] **R + P** — Écran 9 : les quatre portraits sont ceux du bandeau du tableau de bord, dont
+      la validation par le journaliste partenaire est encore attendue (§ 1).
+- [ ] **R** — Titre de l'ouverture « Observatoire des migrations » (le nom officiel,
+      « Observatoire des migrations irrégulières », reste en tête des écrans).
+- [ ] **D + R** — Essai dans la salle : vidéoprojecteur, télécommande, plein écran, lecture du
+      QR code au téléphone depuis le fond ; PDF et version hors connexion sur une clé.
+- [ ] **D** — Déploiement (manuel) si la présentation doit être servie par le site ; sinon
+      projection depuis le poste local ou depuis la version hors connexion.
+
+### Données demandées à l'atelier du 20/12/2026 et non affichées
+
+- [ ] **Départs annuels selon Caminando Fronteras** : aucune série de départs par pays n'est
+      dans le corpus (les bilans intégrés portent sur les victimes). À rechercher dans les
+      rapports annuels, avec la page d'origine, avant tout affichage.
+- [ ] **Nationalités des personnes arrivées** : seule la nationalité sénégalaise de Frontex
+      est intégrée ; les autres nationalités de la route sont à importer du même fichier.
+      Octobre 2026 reste « à confirmer », novembre et décembre non publiés.
+
+### Après la conférence
+
+- [ ] Conserver la page comme archive (chiffres à figer) ou la retirer : procédure dans le
+      document du support.
+- [ ] P2 — Généraliser le format (`MigrationsDeckStage`) à d'autres présentations, parcours
+      éditoriaux personnalisés.
+
+## 8. Plus tard
 
 Chantiers documentés mais non décidés — formulaire de signalement, recherche de personnes,
 circuit de validation, automatisation, collections Directus, cartographie historique, wolof,

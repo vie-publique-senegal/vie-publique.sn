@@ -29,6 +29,7 @@
     "migrations:carte-verifier": "node scripts/migrations/check-hero-map.mjs",
     "migrations:vignettes": "node scripts/migrations/generate-event-thumbs.mjs",
     "migrations:seo-verifier": "node scripts/migrations/check-seo.mjs",
+    "migrations:presentation": "node scripts/migrations/presentation-conference.mjs",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage"
