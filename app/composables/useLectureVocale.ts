@@ -4,6 +4,7 @@ import { useLocalStorage } from '@vueuse/core';
 import {
   creerTamponPhrases,
   moteurLecture,
+  moteurServeur,
   nettoyerPourLecture,
   vautLaPeineDEtreLu,
 } from '../lib/voice';
@@ -45,10 +46,17 @@ export interface OptionsLectureVocale {
    * du chat classique, qui partage la même clé.
    */
   memoriser?: boolean;
+  /**
+   * Impose le moteur SERVEUR, même là où Web Speech a une voix : même voix dans toutes les
+   * langues (assistant de l'Observatoire). Absent = priorité habituelle.
+   */
+  serveur?: boolean;
 }
 
 export function useLectureVocale(options: OptionsLectureVocale) {
   const moteur = shallowRef<ReturnType<typeof moteurLecture>>(null);
+  const choisir = (langue: string) =>
+    options.serveur ? moteurServeur('lecture', langue) : moteurLecture(langue);
 
   /**
    * SILENCE PAR DÉFAUT — décision, pas un oubli. Un service public ne se met pas
@@ -79,7 +87,7 @@ export function useLectureVocale(options: OptionsLectureVocale) {
   let abandon: AbortController | null = null;
 
   onMounted(() => {
-    moteur.value = moteurLecture(options.lang.value);
+    moteur.value = choisir(options.lang.value);
   });
 
   // La langue peut changer (variante wolof) : le moteur capable n'est alors plus
@@ -87,7 +95,7 @@ export function useLectureVocale(options: OptionsLectureVocale) {
   watch(
     () => options.lang.value,
     (langue) => {
-      if (moteur.value) moteur.value = moteurLecture(langue);
+      if (moteur.value) moteur.value = choisir(langue);
     },
   );
 

@@ -1,4 +1,4 @@
-import { moteurEcoute } from '~/lib/voice';
+import { moteurEcoute, moteurServeur } from '~/lib/voice';
 import { ErreurVocale } from '~/lib/voice/types';
 
 /**
@@ -41,10 +41,17 @@ export interface OptionsDictee {
   onLangue?: (lang: string) => void;
   /** Profil vocal du serveur, fixé par la variante. Absent = voix par défaut. */
   profil?: string;
+  /**
+   * Impose le moteur SERVEUR, même là où Web Speech saurait dicter : même dictée dans
+   * toutes les langues (assistant de l'Observatoire). Absent = priorité habituelle.
+   */
+  serveur?: boolean;
 }
 
 export function useDicteeVocale(options: OptionsDictee) {
   const moteur = shallowRef<ReturnType<typeof moteurEcoute>>(null);
+  const choisir = (langue: string) =>
+    options.serveur ? moteurServeur('ecoute', langue) : moteurEcoute(langue);
   const etat = ref<EtatDictee>('repos');
   const textePartiel = ref('');
   const erreur = ref<string | null>(null);
@@ -61,7 +68,7 @@ export function useDicteeVocale(options: OptionsDictee) {
   // convient ici (contrairement à un état d'URL, rien n'a besoin d'être rendu
   // côté serveur — le bouton n'apparaît qu'une fois les capacités connues).
   onMounted(() => {
-    moteur.value = moteurEcoute(options.lang.value);
+    moteur.value = choisir(options.lang.value);
   });
 
   // La langue peut changer (variante wolof) : le moteur capable n'est alors plus
@@ -70,7 +77,7 @@ export function useDicteeVocale(options: OptionsDictee) {
   watch(
     () => options.lang.value,
     (langue) => {
-      if (moteur.value) moteur.value = moteurEcoute(langue);
+      if (moteur.value) moteur.value = choisir(langue);
     },
   );
 

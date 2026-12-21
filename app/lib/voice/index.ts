@@ -33,6 +33,20 @@ function moteurs(): MoteurVocal[] {
 }
 
 /**
+ * Le moteur SERVEUR, quelle que soit la langue — pour un appelant qui veut la même voix et
+ * la même dictée partout (l'assistant de l'Observatoire : dictée et voix Gemini, y compris en
+ * français, là où Web Speech aurait la priorité). `null` s'il ne peut rien faire ici.
+ */
+export function moteurServeur(capacite: 'ecoute' | 'lecture', lang?: string): MoteurVocal | null {
+  if (import.meta.server) return null;
+  const moteur = moteurs().find((candidat) => candidat.id === 'rag-serveur');
+  if (!moteur) return null;
+  return (capacite === 'ecoute' ? moteur.peutEcouter(lang) : moteur.peutParler(lang))
+    ? moteur
+    : null;
+}
+
+/**
  * Premier moteur capable de dicter DANS CETTE LANGUE, ou `null` → le bouton
  * micro ne s'affiche pas.
  *

@@ -234,8 +234,7 @@ avec la voix).
   l'assistant allumé (`GET /api/migrations/assistant`) — rien dans le HTML servi. Absent des
   fiches de portrait, du mode présentation et du plein écran. Panneau flottant sur
   ordinateur (la page défile derrière), plein écran sur téléphone ; les figures citées sont
-  des liens vers leur ancre (sur téléphone, le panneau se ferme). Texte seulement, pas de
-  voix ; aucune mesure d'audience. Vérifié dans le navigateur le 21/12/2026 (captures :
+  des liens vers leur ancre (sur téléphone, le panneau se ferme). Aucune mesure d'audience. Vérifié dans le navigateur le 21/12/2026 (captures :
   `tmp/captures-assistant-observatoire/`).
 
 - **Principe** : pas de RAG. La route `server/api/migrations/assistant.post.ts` envoie au
@@ -260,8 +259,17 @@ avec la voix).
   ne sont pas toutes posées ; une panne du suivi n'arrête jamais l'assistant
   (`shared/migrations-assistant-trace.ts`, `server/utils/migrations-assistant-trace.ts`).
   Vérifié le 21/12/2026 : deux échanges relus dans Langfuse par son API.
-- **Voix** : la dictée et la lecture du chat fonctionnent sur cette variante (français par
-  le navigateur, wolof par `/transcribe` et `/speak`).
+- **Voix (21/12/2026)** : dans le panneau comme sur `/chat/observatoire`. Le panneau impose
+  le moteur **serveur** du chat (API RAG) en français comme en wolof : dictée transcrite par
+  Gemini (`/transcribe`), réponse lue par la voix Gemini (`/speak`, profil `alt2`) — jamais
+  la voix du navigateur. Question dictée → réponse lue au fil du texte ; question tapée →
+  silence, avec un bouton « Écouter » sous la réponse. Sélecteur Français / Wolof ; en
+  wolof, une mention « à l'essai, non relu par la rédaction » reste affichée. Le micro
+  demande `Permissions-Policy: microphone=(self)` sur `/migrations/**` (`nuxt.config.ts`).
+  Vérifié en local dans le navigateur : question parlée injectée comme micro, transcrite
+  mot pour mot, réponse lue (`/transcribe` et `/speak` en 200). **Non vérifié** : le son réel
+  sur téléphone (iPhone surtout), et le micro en production tant que l'en-tête n'est pas
+  déployé (en développement les en-têtes sont désactivés).
 
 **Avant d'annoncer l'assistant au public — rien de ceci n'est fait.** Pour l'éteindre en
 production : retirer `NUXT_MIGRATIONS_ASSISTANT_KEY` et redémarrer (le bouton disparaît, la
@@ -275,7 +283,8 @@ route répond 404).
 | Clé et budget | D | Clé propre au site, plafond de dépense, si la clé posée est celle du projet RAG |
 | Accès et conservation des traces | R + D | Une question peut contenir un nom : fixer qui lit le projet Langfuse et combien de temps les traces sont gardées |
 | Coût par question | D | Langfuse calcule environ 0,018 $ par question (contexte entier renvoyé à chaque fois) : à recouper avec la facture, mise en cache du contexte à étudier |
-| Voix dans le panneau de l'Observatoire | D + R | Aujourd'hui seulement dans `/chat/observatoire` ; wolof à valider d'abord |
+| Recette de la voix sur appareils réels | R + D | iPhone et Android : micro, lecture, coupure ; écoute du wolof par un locuteur (voix Gemini et texte) |
+| Coût de la voix | D | Chaque phrase lue et chaque dictée sont des appels payants à l'API RAG (budget du chat) ; limite de 10 requêtes/min par adresse partagée avec le chat |
 | Comparer les modèles | D | Gemini Flash n'a été comparé à aucun autre : rejouer la même batterie sur un second modèle |
 | Mesure d'audience | D | Ajouter les événements à la liste fermée de `useMigrationsAnalytics()` (jamais le texte des questions) |
 | Événements et ressources | D + R | Hors contexte pour l'instant : l'assistant ne connaît que les figures |

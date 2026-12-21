@@ -15,6 +15,13 @@ import type { ChatAdapter, ChatSource } from '~~/types/chat';
  *   ni en mode présentation ou plein écran (masqué par le thème).
  * - Les réponses viennent de `/api/migrations/assistant` : faits calculés, pas de portraits.
  *   Le panneau est masqué à Clarity : une question peut contenir un nom.
+ * - Voix : dictée et lecture par le moteur SERVEUR du chat (API RAG : transcription Gemini,
+ *   voix Gemini du profil `alt2`), en français comme en wolof — jamais la voix du navigateur,
+ *   pour entendre la même chose partout. Une question DICTÉE reçoit une réponse LUE ; une
+ *   question tapée reste silencieuse, avec un bouton « Écouter ». Le wolof est proposé comme
+ *   ESSAI : les réponses ne sont pas relues par la rédaction, et c'est écrit dans le panneau.
+ *   La dictée demande `Permissions-Policy: microphone=(self)` sur `/migrations/**`
+ *   (nuxt.config.ts) : sans elle le micro marche en dev et reste mort en production.
  * - Aucune mesure d'audience ici tant que les événements ne sont pas ajoutés à la liste
  *   fermée de `useMigrationsAnalytics()`.
  */
@@ -43,6 +50,56 @@ const launcher = ref<HTMLButtonElement | null>(null);
 
 const visible = computed(() => enabled.value && !isPortraitSheetPath(route.path));
 
+// ─── Voix ────────────────────────────────────────────────────────────────────
+/** Profil vocal de l'API RAG : synthèse Gemini (cf. variante `gemini-voix-gemini`). */
+const VOICE_PROFILE = 'alt2';
+const LANGS = [
+  { code: 'fr-FR', label: 'Français' },
+  { code: 'wo-SN', label: 'Wolof' },
+] as const;
+const lang = ref<string>('fr-FR');
+const wolof = computed(() => lang.value.startsWith('wo'));
+/** Réponse en cours de lecture (identifiant du message), ou `null`. */
+const speakingId = ref<number | null>(null);
+
+const lecture = useLectureVocale({ lang, profil: VOICE_PROFILE, memoriser: false, serveur: true });
+const dictee = useDicteeVocale({
+  lang,
+  profil: VOICE_PROFILE,
+  serveur: true,
+  onTexte: (texte) => ask(texte, true),
+});
+watch(lecture.enLecture, (on) => {
+  if (!on && !busy.value) speakingId.value = null;
+});
+
+function toggleMic() {
+  // Dans le clic : c'est le seul moment où le navigateur accorde le droit de jouer du son,
+  // et la réponse à une question dictée sera lue.
+  if (!dictee.enEcoute.value) {
+    lecture.arreter();
+    speakingId.value = null;
+    lecture.activer();
+  }
+  dictee.basculer();
+}
+function toggleListen(message: Message) {
+  if (speakingId.value === message.id) {
+    lecture.arreter();
+    speakingId.value = null;
+    return;
+  }
+  speakingId.value = message.id;
+  lecture.lire(message.text);
+}
+function setLang(code: string) {
+  if (lang.value === code) return;
+  lecture.arreter();
+  dictee.arreter();
+  speakingId.value = null;
+  lang.value = code;
+}
+
 let adapter: ChatAdapter | null = null;
 let controller: AbortController | null = null;
 let nextId = 1;
@@ -67,6 +124,9 @@ function show() {
 }
 function hide(refocus = true) {
   open.value = false;
+  lecture.arreter();
+  dictee.arreter();
+  speakingId.value = null;
   if (refocus) nextTick(() => launcher.value?.focus());
 }
 
@@ -75,7 +135,7 @@ function onFigureLink() {
   if (window.matchMedia('(max-width: 639px)').matches) hide(false);
 }
 
-async function ask(question: string) {
+async function ask(question: string, spoken = false) {
   const text = question.trim();
   if (!text || busy.value || !variant?.loadAdapter) return;
   draft.value = '';
@@ -84,14 +144,21 @@ async function ask(question: string) {
   messages.value.push({ id: nextId++, role: 'assistant', text: '', sources: [], pending: true });
   const answer = messages.value.at(-1)!;
   scrollDown();
+  // Question dictée → réponse lue au fil du flux. Question tapée → silence.
+  lecture.arreter();
+  speakingId.value = spoken && lecture.disponible.value ? answer.id : null;
 
   controller = new AbortController();
   let finished = false;
   try {
     adapter ??= (await variant.loadAdapter())({});
-    for await (const event of adapter.send(text, { signal: controller.signal })) {
+    for await (const event of adapter.send(text, {
+      signal: controller.signal,
+      lang: lang.value,
+    })) {
       if (event.type === 'token') {
         answer.text += event.text;
+        if (speakingId.value === answer.id) lecture.pousser(event.text);
         scrollDown();
       } else if (event.type === 'sources') {
         answer.sources = event.sources;
@@ -112,6 +179,13 @@ async function ask(question: string) {
   } finally {
     answer.pending = false;
     busy.value = false;
+    if (speakingId.value === answer.id) {
+      lecture.terminer();
+      // Rien à lire (erreur, réponse vide) : ne pas laisser le bouton sur « Arrêter ».
+      nextTick(() => {
+        if (!lecture.enLecture.value && speakingId.value === answer.id) speakingId.value = null;
+      });
+    }
     controller = null;
     scrollDown();
     nextTick(() => field.value?.focus());
@@ -126,6 +200,8 @@ function onEnter(event: KeyboardEvent) {
 
 function reset() {
   controller?.abort();
+  lecture.arreter();
+  speakingId.value = null;
   messages.value = [];
   adapter = null;
   nextTick(() => field.value?.focus());
@@ -199,12 +275,21 @@ function reset() {
             information sur une personne et ne documente pas les causes. Une réponse générée peut
             contenir une erreur : la figure citée fait foi.
           </p>
+          <p v-if="dictee.supporte.value" class="obs-assistant-note">
+            Vous pouvez dicter votre question : votre voix est alors envoyée à notre serveur pour
+            être transcrite, et la réponse est lue à voix haute.
+          </p>
           <ul class="obs-assistant-starters">
             <li v-for="question in starters" :key="question">
               <button type="button" @click="ask(question)">{{ question }}</button>
             </li>
           </ul>
         </div>
+
+        <p v-if="wolof" class="obs-assistant-trial">
+          Wolof à l’essai : les réponses sont générées automatiquement et n’ont pas été relues par
+          la rédaction.
+        </p>
 
         <template v-for="message in messages" :key="message.id">
           <p v-if="message.role === 'user'" class="obs-assistant-q">{{ message.text }}</p>
@@ -220,6 +305,21 @@ function reset() {
               v-html="renderChatMarkdown(message.text)"
             />
             <p v-if="message.error" class="obs-assistant-error" role="alert">{{ message.error }}</p>
+            <button
+              v-if="lecture.disponible.value && message.text && !message.pending"
+              type="button"
+              class="obs-assistant-listen"
+              :aria-pressed="speakingId === message.id"
+              @click="toggleListen(message)"
+            >
+              <UIcon
+                :name="
+                  speakingId === message.id ? 'i-heroicons-stop-circle' : 'i-heroicons-speaker-wave'
+                "
+                class="h-4 w-4"
+              />
+              {{ speakingId === message.id ? 'Arrêter la lecture' : 'Écouter' }}
+            </button>
             <div v-if="message.sources.length" class="obs-assistant-figs">
               <p>À voir dans le tableau de bord</p>
               <ul>
@@ -238,6 +338,41 @@ function reset() {
         </template>
       </div>
 
+      <div class="obs-assistant-voice">
+        <div
+          class="obs-assistant-langs"
+          role="group"
+          aria-label="Langue des réponses et de la voix"
+        >
+          <button
+            v-for="choice in LANGS"
+            :key="choice.code"
+            type="button"
+            :aria-pressed="lang === choice.code"
+            @click="setLang(choice.code)"
+          >
+            {{ choice.label }}
+          </button>
+        </div>
+        <p v-if="dictee.etat.value === 'ecoute'" class="obs-assistant-status" role="status">
+          Je vous écoute… touchez le micro pour terminer.
+        </p>
+        <p
+          v-else-if="dictee.etat.value === 'transcription'"
+          class="obs-assistant-status"
+          role="status"
+        >
+          Transcription en cours…
+        </p>
+        <p
+          v-else-if="dictee.erreur.value || lecture.erreur.value"
+          class="obs-assistant-status"
+          role="alert"
+        >
+          {{ dictee.erreur.value || lecture.erreur.value }}
+        </p>
+      </div>
+
       <form class="obs-assistant-form" @submit.prevent="ask(draft)">
         <label for="obs-assistant-field" class="sr-only">Votre question</label>
         <textarea
@@ -250,6 +385,21 @@ function reset() {
           enterkeyhint="send"
           @keydown.enter="onEnter"
         />
+        <button
+          v-if="dictee.disponible.value"
+          type="button"
+          class="obs-assistant-mic"
+          :class="{ 'is-on': dictee.enEcoute.value }"
+          :aria-pressed="dictee.enEcoute.value"
+          :aria-label="dictee.enEcoute.value ? 'Terminer la dictée' : 'Dicter la question'"
+          :disabled="busy || dictee.etat.value === 'transcription'"
+          @click="toggleMic"
+        >
+          <UIcon
+            :name="dictee.enEcoute.value ? 'i-heroicons-stop' : 'i-heroicons-microphone'"
+            class="h-5 w-5"
+          />
+        </button>
         <button
           v-if="busy"
           type="button"
@@ -460,12 +610,92 @@ function reset() {
   text-underline-offset: 2px;
 }
 
+.obs-assistant-trial {
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--obs-sand-soft);
+  color: var(--obs-ink);
+  font-size: 0.8125rem;
+}
+.obs-assistant-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--obs-rule);
+  border-radius: 999px;
+  background: var(--obs-surface);
+  color: var(--obs-ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.obs-assistant-listen[aria-pressed='true'] {
+  border-color: var(--obs-accent);
+  color: var(--obs-accent);
+}
+.obs-assistant-voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.5rem 0.75rem 0;
+  border-top: 1px solid var(--obs-rule);
+  background: var(--obs-surface);
+}
+.obs-assistant-langs {
+  display: inline-flex;
+  border: 1px solid var(--obs-rule);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.obs-assistant-langs button {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8125rem;
+  color: var(--obs-ink-2);
+}
+.obs-assistant-langs button[aria-pressed='true'] {
+  background: var(--obs-navy);
+  color: #fff;
+  font-weight: 600;
+}
+.obs-assistant-status {
+  flex: 1;
+  min-width: 10rem;
+  font-size: 0.8125rem;
+  color: var(--obs-ink-2);
+}
+.obs-assistant-mic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--obs-rule);
+  border-radius: 10px;
+  background: var(--obs-surface);
+  color: var(--obs-ink);
+}
+.obs-assistant-mic.is-on {
+  border-color: transparent;
+  background: #a4372c;
+  color: #fff;
+}
+.obs-assistant-mic:disabled {
+  opacity: 0.45;
+}
+.obs-assistant-mic:focus-visible,
+.obs-assistant-listen:focus-visible,
+.obs-assistant-langs button:focus-visible {
+  outline: 2px solid var(--obs-accent);
+  outline-offset: 2px;
+}
+
 .obs-assistant-form {
   display: flex;
   align-items: flex-end;
   gap: 0.5rem;
-  padding: 0.75rem;
-  border-top: 1px solid var(--obs-rule);
+  padding: 0.5rem 0.75rem 0.75rem;
   background: var(--obs-surface);
 }
 .obs-assistant-form textarea {

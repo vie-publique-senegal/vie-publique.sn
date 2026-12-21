@@ -298,7 +298,9 @@ Règles qui ne se devinent pas dans le code :
   **pas de RAG** — le modèle ne reçoit que les fiches de faits calculées depuis l'instantané
   (`shared/migrations-assistant.ts`) ; **jamais de portrait, de nom ni d'événement nominatif
   dans ce contexte** ; aucun chiffre écrit dans les règles ; bouton absent des fiches de
-  portrait et du mode présentation. Éteint sans `NUXT_MIGRATIONS_ASSISTANT_KEY`. Toute
+  portrait et du mode présentation. Éteint sans `NUXT_MIGRATIONS_ASSISTANT_KEY`. Voix :
+  moteur **serveur** du chat (dictée et voix Gemini, profil `alt2`), jamais la voix du
+  navigateur ; le wolof garde sa mention « à l'essai » tant que la rédaction ne l'a pas validé. Toute
   nouvelle règle de lecture se reporte dans ses règles ; avant de l'annoncer au public :
   feuille de route, chantier 7.
 - **Photos de la section** : après tout ajout dans `public/migrations-media/evenements/` ou

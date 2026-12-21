@@ -320,6 +320,9 @@ export default defineNuxtConfig({
         headers: {
           xFrameOptions: 'SAMEORIGIN',
           contentSecurityPolicy: { 'frame-ancestors': ["'self'"] },
+          // Dictée de l'assistant de l'Observatoire (bouton « Poser une question ») : même
+          // exception que `/chat/**`. `(self)` n'accorde rien, il rend la demande possible.
+          permissionsPolicy: { microphone: ['self'] },
         },
       },
     },
