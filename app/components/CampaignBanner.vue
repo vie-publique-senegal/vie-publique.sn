@@ -113,6 +113,12 @@ const onCtaClick = () => {
         </template>
 
         <div>
+          <p
+            v-if="campaign.badge"
+            class="mb-2 inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-sky-800 dark:bg-sky-900 dark:text-sky-100"
+          >
+            {{ campaign.badge }}
+          </p>
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white sm:text-xl">
             {{ campaign.title }}
           </h2>
@@ -136,7 +142,7 @@ const onCtaClick = () => {
         </ul>
 
         <!-- La date garde sa propre ligne, au-dessus des boutons, dans le style de l'accroche -->
-        <p class="text-sm text-gray-600 dark:text-gray-300">
+        <p v-if="campaign.deadlineLabel" class="text-sm text-gray-600 dark:text-gray-300">
           <template v-if="campaign.showCountdown">
             <span class="font-semibold tabular-nums">{{ countdown }}</span>
             &middot;
@@ -177,9 +183,15 @@ const onCtaClick = () => {
           <NuxtLink
             v-if="campaign.secondary"
             :to="campaign.secondary.to"
+            :target="campaign.secondary.to.startsWith('/') ? undefined : '_blank'"
+            :rel="campaign.secondary.to.startsWith('/') ? undefined : 'noopener'"
             class="relative z-10 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-medium text-gray-900 ring-1 ring-inset ring-gray-300 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#012274] dark:text-white dark:ring-gray-600 dark:hover:bg-gray-700 dark:focus-visible:outline-white"
           >
-            <UIcon name="i-heroicons-chart-bar" class="h-5 w-5" aria-hidden="true" />
+            <UIcon
+              :name="campaign.secondary.icon ?? 'i-heroicons-chart-bar'"
+              class="h-5 w-5"
+              aria-hidden="true"
+            />
             {{ campaign.secondary.label }}
           </NuxtLink>
         </div>

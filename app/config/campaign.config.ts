@@ -14,6 +14,9 @@
  * La bannière n'est pas fermable : pas de croix, pas de mémorisation par
  * visiteur. C'est le flag Directus qui fait office d'interrupteur.
  */
+import { MIGRATIONS_NAME } from '#shared/migrations-seo';
+import { MIGRATIONS_PATHS } from './migrations';
+
 export interface CampaignBanner {
   /** Identifiant de campagne, aussi utilisé comme valeur `utm_campaign` */
   id: string;
@@ -26,6 +29,8 @@ export interface CampaignBanner {
   enabled: boolean;
   /** Nature de l'annonce, lue par les lecteurs d'écran avant le titre (« Conférence », « Consultation citoyenne ») */
   kind: string;
+  /** Pastille visible au-dessus du titre (« Nouveau »). Facultative. */
+  badge?: string;
   /** Titre de la campagne, très court */
   title: string;
   /** Une phrase, l'accroche */
@@ -35,7 +40,7 @@ export interface CampaignBanner {
    * courtes : le texte ne répète pas ce que l'affiche dit déjà.
    */
   reassurances: string[];
-  /** Échéance telle qu'elle est lue par le citoyen */
+  /** Échéance telle qu'elle est lue par le citoyen ; vide = ligne absente */
   deadlineLabel: string;
   /** Fin réelle (ISO) : sert au compte à rebours ET à l'extinction automatique */
   endsAt: string;
@@ -59,10 +64,10 @@ export interface CampaignBanner {
    */
   url: string;
   /**
-   * Second bouton, discret, vers une page du site liée à la campagne (ici le
-   * tableau de bord dont la conférence présente les données). Facultatif.
+   * Second bouton, discret, lié à la campagne (ici le replay de la conférence).
+   * Facultatif. Adresse externe : nouvel onglet. `icon` : graphique par défaut.
    */
-  secondary?: { label: string; to: string };
+  secondary?: { label: string; to: string; icon?: string };
   /**
    * Visuel de campagne, servi depuis `public/` pour ne pas dépendre d'un autre
    * domaine. Le cadre prend les proportions déclarées ici (`imageWidth` /
@@ -86,24 +91,32 @@ export interface CampaignBanner {
 }
 
 export const CAMPAIGN_BANNER: CampaignBanner = {
+  // Depuis le 21/12/2026 au soir, la conférence est passée : même carte, même affiche, mais
+  // le texte présente l'Observatoire, la date a disparu et le direct devient le replay.
+  // (Avant : annonce de la conférence, bouton « Voir le live », éteinte à 18 h le jour même.)
+  // Provisoire : une carte propre au tableau de bord la remplacera.
   id: 'conference-dakar-2026-12',
   featureKey: 'campaign_conference_dakar',
   enabled: true,
-  kind: 'Conférence',
-  title: 'Conférence de Dakar sur le drame migratoire',
+  kind: 'Nouveau',
+  badge: 'Nouveau',
+  title: MIGRATIONS_NAME,
+  // Aucun chiffre ici : ils vivent dans le tableau de bord, avec leur source et leur période.
   question:
-    'Pourquoi tant de jeunes partent-ils encore ? Données, témoignages et solutions pour les faire rester.',
+    'Arrivées aux Canaries, départs signalés, vies perdues en mer : les données présentées à la Conférence de Dakar, réunies et expliquées.',
   reassurances: [],
-  deadlineLabel: 'Lundi 21 décembre 2026 · UCAD 2, Dakar',
-  // Le Sénégal est à UTC+0 : la bannière s'éteint à la fin de la journée de conférence.
-  endsAt: '2026-12-21T18:00:00Z',
+  deadlineLabel: '',
+  // À prolonger ou à éteindre ici (ou par le flag Directus).
+  endsAt: '2027-01-31T23:59:59Z',
   showCountdown: false,
-  ctaLabel: 'Voir le live',
-  ctaVariant: 'youtube',
-  // Jour de la conférence (21/12/2026) : les directs de la chaîne YouTube de Vie Publique.
-  // Avant : la page de l'événement (`/evenements/conference-dakar-2026`) et son inscription.
-  url: 'https://www.youtube.com/@ViePubliqueSenegal/streams',
-  secondary: { label: "Consulter l'Observatoire", to: '/migrations' },
+  // Le clic sur la carte mène au tableau de bord ; le replay est le second bouton.
+  ctaLabel: 'Consulter l’Observatoire',
+  url: MIGRATIONS_PATHS.dashboard,
+  secondary: {
+    label: 'Voir le replay',
+    to: 'https://www.youtube.com/@ViePubliqueSenegal/streams',
+    icon: 'i-simple-icons-youtube',
+  },
   image: '/img/conference-dakar-2026.webp',
   imageWidth: 1880,
   imageHeight: 940,
