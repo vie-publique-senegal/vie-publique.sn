@@ -1581,6 +1581,23 @@ Variantes servies par `srcset` (`Photo.vue`) : `-800`, `-900` et `-1600` pour `p
 (`-900` est historique, `npm run migrations:vignettes` produit `-480`, `-800`, `-1600`) ;
 `-360` pour chaque portrait, produite hors dépôt avec le lot et contrôlée par un test. Les sept photos d'événement portent `photo_illustration = oui`.
 
+**Images générées, en réserve (21/12/2026)** — `public/migrations-media/illustrations/`,
+dossier distinct de `photos/` pour qu'une image générée ne soit jamais rangée avec une
+photographie. Fournies par Vie Publique : pas de crédit d'auteur à afficher. **Aucune n'est
+encore affichée** (ni `photos.json`, ni support de conférence). 1 536 × 1 024, variantes
+`-800` et `-900` déjà produites (pas de `-1600` : l'original est plus petit).
+
+| Fichier | Ce que l'image montre |
+| --- | --- |
+| `pirogue-approche-port-canaries.jpg` | Pirogue chargée de passagers vus de dos, à l'approche d'un port aux maisons blanches, relief volcanique |
+| `pirogue-plage-crepuscule.jpg` | Proue d'une pirogue vide sur une plage, ciel couvert au crépuscule |
+| `secours-en-mer-pirogue.jpg` | Pirogue chargée de passagers face à une vedette de sauvetage orange, mer formée |
+
+Avant d'en afficher une : la règle de `MigrationsPhoto` s'applique (« une image générée n'est
+jamais présentée comme un fait réel ») — ni lieu, ni date, ni événement en légende ;
+`Photo.vue` ne construit le jeu de variantes que pour `photos/` (`LOCAL`), à étendre à
+`illustrations/`.
+
 **À régulariser** : les photos de Fass Boye (EVT-001, EVT-003) et de l'événement de Bargny
 (EVT-006) viennent d'articles de presse (Ouest-France, BBC) — auteur, licence et lien de
 l'article à établir, ou photo à remplacer. **À fournir** : logos de l'OIM, du CILMI, du HCR, de
