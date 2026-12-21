@@ -39,11 +39,11 @@ const src = computed(() =>
   props.photo ? (isCms.value ? useCmsImage(props.photo.src, 75) : props.photo.src) : '',
 );
 /**
- * Photos locales de la section : des variantes accompagnent chaque fichier (`<nom>-800.jpg`,
+ * Photos locales de la section (et images de Vie Publique, `illustrations/`) : des variantes accompagnent chaque fichier (`<nom>-800.jpg`,
  * `<nom>-900.jpg`, `<nom>-1600.jpg`, produites par `npm run migrations:vignettes`), pour ne pas servir
  * l'original à un écran qui n'en a pas besoin.
  */
-const LOCAL = /^\/migrations-media\/photos\/(.+)\.jpg$/;
+const LOCAL = /^\/migrations-media\/(photos|illustrations)\/(.+)\.jpg$/;
 /**
  * Portraits : chaque photographie a sa vignette de 360 px (`<slug>-360.jpg`, contrôlée par un
  * test). Les grilles (annuaire, section 06) n'ont pas besoin de l'original, haut de 1 000 px
@@ -67,11 +67,16 @@ const srcset = computed(() => {
     : undefined;
 });
 const full = computed(() => (props.photo && 'legende' in props.photo ? props.photo : null));
+/**
+ * Image de Vie Publique (`illustrations/`) : ni crédit ni légende à donner, donc ni bouton
+ * « Crédit photo » ni ligne de légende. Une photographie d'un tiers a toujours son crédit.
+ */
+const silent = computed(() => props.bare || (!props.photo?.credit && !full.value?.legende));
 const showPlaceholder = import.meta.dev && !!props.placeholder;
 </script>
 
 <template>
-  <figure v-if="photo" class="obs-photo" :class="{ 'is-folded': fold && !bare }">
+  <figure v-if="photo" class="obs-photo" :class="{ 'is-folded': fold && !silent }">
     <div class="obs-photo-frame" :style="{ aspectRatio: ratio }">
       <img
         :src="src"
@@ -86,7 +91,7 @@ const showPlaceholder = import.meta.dev && !!props.placeholder;
       />
     </div>
     <!-- Replié : un élément natif, qui s'ouvre sans JavaScript et au clavier -->
-    <div v-if="fold && !bare" class="obs-photo-fold">
+    <div v-if="fold && !silent" class="obs-photo-fold">
       <details>
         <summary>Crédit photo</summary>
         <p>
@@ -108,7 +113,7 @@ const showPlaceholder = import.meta.dev && !!props.placeholder;
         </p>
       </details>
     </div>
-    <figcaption v-else-if="!bare" class="obs-t3 mt-2 text-xs leading-relaxed">
+    <figcaption v-else-if="!silent" class="obs-t3 mt-2 text-xs leading-relaxed">
       <span v-if="full?.legende" class="obs-t2 mr-1">{{ full.legende }}</span>
       <span>Photo : {{ photo.credit }}</span>
       <template v-if="full?.source">

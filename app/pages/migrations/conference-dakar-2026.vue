@@ -119,8 +119,9 @@ const mmpRef = model.tollMmp.years.find((y) => y.year === tollRef.year)?.value ?
 const lastProfile = [...model.departures].reverse().find((d) => d.nationalities.length) ?? null;
 const unknownNationality = lastProfile?.nationalities.find((n) => n.unknown) ?? null;
 
-// ─── Photographie de l'écran « territoires » : celle de la section Arrivées, avec son crédit ───
-const coastPhoto = photosJson.emplacements.arrivees;
+// ─── Photographie de l'écran « territoires » : la plage de Kayar (emplacement `chronologie`),
+// avec son crédit — un lieu de départ, jamais l'image d'arrivée de la section 02 ───
+const coastPhoto = photosJson.emplacements.chronologie;
 
 // ─── Assistant : montré en direct seulement là où il est allumé ───
 const assistantOn = ref(false);

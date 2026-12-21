@@ -382,7 +382,7 @@ describe('référencement : personnes privées et mesure d’audience', () => {
     const photos = JSON.parse(read('app/assets/data/migrations/photos.json'))
       .emplacements as Record<string, { src: string; width?: number } | null>;
     for (const photo of Object.values(photos)) {
-      if (!photo?.src.startsWith('/migrations-media/photos/')) continue;
+      if (!photo || !/^\/migrations-media\/(photos|illustrations)\//.test(photo.src)) continue;
       for (const width of [800, 900])
         expect(existsSync(join(root, 'public', photo.src.replace(/\.jpg$/, `-${width}.jpg`)))).toBe(
           true,

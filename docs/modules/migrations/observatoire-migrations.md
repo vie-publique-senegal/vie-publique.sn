@@ -1565,7 +1565,7 @@ licence et lien vers la page d'origine :
 | Emplacement | Fichier (`public/migrations-media/…`) | Sujet | Auteur, licence |
 | --- | --- | --- | --- |
 | `photos.json` → `bilan-humain` | `photos/lompoul-pirogues-ocean.jpg` | Pirogues face à l'Atlantique, Lompoul, 2019 | Kateryna Serdiuk, CC BY-SA 4.0 |
-| `photos.json` → `arrivees` (provisoire, bandeau de la section 02) | `photos/kayar-vue-aerienne.jpg` | La plage et le quai de pêche de Kayar, 2024 — même image que `chronologie`, à remplacer par une photo d'arrivée aux Canaries | Ibrahima khalilpro diop, CC BY-SA 4.0 |
+| `photos.json` → `arrivees` (bandeau de la section 02) | `illustrations/pirogue-approche-port-canaries.jpg` | Pirogue à l'approche d'un port — image de Vie Publique, ni lieu ni date | Vie Publique, sans crédit affiché |
 | `photos.json` → `profils` | `photos/kayar-pirogues-mouillage.jpg` | Pirogues au mouillage devant Kayar, 2022 | Sahm.diop, CC BY-SA 4.0 |
 | `photos.json` → `visages` (repli : **non affichée** tant que des portraits sont publiés) | `photos/saint-louis-guet-ndar.jpg` | Guet Ndar, Saint-Louis, 2022 | Ibfal, CC BY-SA 4.0 |
 | `photos.json` → `chronologie` (`/migrations/evenements`) | `photos/kayar-vue-aerienne.jpg` | Plage et quai de pêche de Kayar, 2024 | Ibrahima khalilpro diop, CC BY-SA 4.0 |
@@ -1581,22 +1581,21 @@ Variantes servies par `srcset` (`Photo.vue`) : `-800`, `-900` et `-1600` pour `p
 (`-900` est historique, `npm run migrations:vignettes` produit `-480`, `-800`, `-1600`) ;
 `-360` pour chaque portrait, produite hors dépôt avec le lot et contrôlée par un test. Les sept photos d'événement portent `photo_illustration = oui`.
 
-**Images générées, en réserve (21/12/2026)** — `public/migrations-media/illustrations/`,
-dossier distinct de `photos/` pour qu'une image générée ne soit jamais rangée avec une
-photographie. Fournies par Vie Publique : pas de crédit d'auteur à afficher. **Aucune n'est
-encore affichée** (ni `photos.json`, ni support de conférence). 1 536 × 1 024, variantes
-`-800` et `-900` déjà produites (pas de `-1600` : l'original est plus petit).
+**Images de Vie Publique (21/12/2026)** — `public/migrations-media/illustrations/`, dossier
+distinct de `photos/` : images générées, fournies par Vie Publique. **Ni crédit, ni légende,
+ni mention** (décision du 21/12/2026) : `credit` vide dans `photos.json`, et `Photo.vue`
+n'affiche alors ni bouton « Crédit photo » ni ligne de légende. Jamais de lieu, de date ni
+d'événement associés à une de ces images. 1 536 × 1 024, variantes `-800` et `-900` (pas de
+`-1600` : l'original est plus petit), contrôlées par le même test que `photos/`.
 
-| Fichier | Ce que l'image montre |
-| --- | --- |
-| `pirogue-approche-port-canaries.jpg` | Pirogue chargée de passagers vus de dos, à l'approche d'un port aux maisons blanches, relief volcanique |
-| `pirogue-plage-crepuscule.jpg` | Proue d'une pirogue vide sur une plage, ciel couvert au crépuscule |
-| `secours-en-mer-pirogue.jpg` | Pirogue chargée de passagers face à une vedette de sauvetage orange, mer formée |
+| Fichier | Ce que l'image montre | Emploi |
+| --- | --- | --- |
+| `pirogue-approche-port-canaries.jpg` | Pirogue chargée de passagers vus de dos, à l'approche d'un port aux maisons blanches, relief volcanique | Bandeau de la section 02 |
+| `pirogue-plage-crepuscule.jpg` | Proue d'une pirogue vide sur une plage, ciel couvert au crépuscule | En réserve |
+| `secours-en-mer-pirogue.jpg` | Pirogue chargée de passagers face à une vedette de sauvetage orange, mer formée | En réserve |
 
-Avant d'en afficher une : la règle de `MigrationsPhoto` s'applique (« une image générée n'est
-jamais présentée comme un fait réel ») — ni lieu, ni date, ni événement en légende ;
-`Photo.vue` ne construit le jeu de variantes que pour `photos/` (`LOCAL`), à étendre à
-`illustrations/`.
+L'écran « territoires » du support de conférence garde la plage de Kayar (emplacement
+`chronologie`) : il parle des lieux de départ, pas des arrivées.
 
 **À régulariser** : les photos de Fass Boye (EVT-001, EVT-003) et de l'événement de Bargny
 (EVT-006) viennent d'articles de presse (Ouest-France, BBC) — auteur, licence et lien de
@@ -2241,3 +2240,4 @@ Une page techniquement indexable n'est pas une page indexée : seul l'outil du m
 | 21/12/2026 | **Séries complémentaires « focus Sénégal »** : détections Frontex par nationalité (61 catégories, 2009–2026) et par route (13) dans une nouvelle figure `#fig-frontex-nationalites` ; bilan humain par zone de départ (`#fig-bilan-humain-zones`, annuel et janvier – mai) ; historique 2020–2023 des départs signalés en seconde lecture de `#fig-departs-signales` ; 15 références de plus au catalogue. Figure des nationalités rangée en section 02 et non en section 03 | Renforcer le focus Sénégal sans alourdir la page : des sélecteurs dans les figures plutôt que des sections. Une détection par nationalité placée sous « Qui part du Sénégal ? » se lirait comme un pays de départ |
 | 21/12/2026 | **Simplification avant publication** : lecture « Par route » masquée (données conservées) ; présélection Sénégal, Mali, Guinée (dernière année complète) ; rangée de boutons remplacée par les séries tracées + « + Comparer » ; notes visibles réduites à deux lignes, détail dans « Méthode » ; astérisque des zones expliqué en présentation ; historique OIM : un indicateur à la fois sur téléphone. Figure des nationalités confirmée en section 02 | Principe éditorial de la rédaction : une première lecture simple pour le grand public, l'approfondissement à la demande pour chercheurs et journalistes |
 | 21/12/2026 | **Adresses OIM corrigées et projection** : sept références historiques réimportées avec leur adresse primaire (22 adresses, aucune valeur modifiée ; réserve « PDF non archivés » maintenue) ; en mode présentation, tracé Frontex agrandi (tracé `wide`) et colonnes par zone plus hautes ; colonnes rendues strictement proportionnelles quelle que soit la hauteur du graphique | Correction du classeur par la rédaction ; lisibilité en salle. Le contrôle par mesure a montré que la plus haute colonne était comprimée par son étiquette quand le graphique était bas |
+| 21/12/2026 | **Bandeau de la section 02 « Arrivées »** : image de Vie Publique (pirogue à l'approche d'un port), sans crédit, légende ni mention ; l'écran « territoires » de la conférence garde la plage de Kayar | L'emplacement montrait provisoirement une plage de départ ; aucune photographie d'arrivée librement réutilisable n'a été trouvée |
