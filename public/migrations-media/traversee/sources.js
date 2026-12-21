@@ -10,6 +10,7 @@ const docs={
  samou:['Samou et al., revue Atmosphere, 2023','https://www.mdpi.com/2073-4433/14/7/1142'],
  miami:['Université de Miami, courant des Canaries','https://web.archive.org/web/2022id_/https://oceancurrents.rsmas.miami.edu/atlantic/canary.html'],
  afp:['AFP, reprise par Le360 Afrique, 17 déc. 2026','https://afrique.le360.ma/societe/migration-au-senegal-un-survivant-raconte-sa-traversee-maudite-hante-par-219-morts-en-mer_V5OC36DJURFMVIQ3ACCHVYYWLE/'],
+ finfo:['France Info, reportage à Bargny, 15 déc. 2026','https://www.youtube.com/watch?v=UAH9O9dg9so'],
  obs:['Observatoire, fiche de l’événement','https://www.vie-publique.sn/migrations/evenements/pirogue-bargny-novembre-2026']
 };
 // [titre, repère de temps et de lieu, texte, source]
@@ -54,10 +55,10 @@ const baChapters=[
 const baFacts=[
 ref('obs','Observatoire · Fiche de l’événement','Un bilan non confirmé','Les chiffres de la mairie ne sont pas confirmés par les autres autorités : l’OIM évoque 176 personnes à bord à l’arrivée en Mauritanie, les garde-côtes mauritaniens 177.'),
 ref('afp','AFP · 17 décembre 2026','600 euros','Le rescapé dit avoir payé 600 euros pour cette traversée.'),
-ref('afp','Mairie de Bargny · via l’AFP','395 silhouettes','C’est le nombre du recensement municipal. La taille de la pirogue n’a pas été publiée : celle de la scène est schématique.'),
+ref('finfo','France Info · 15 décembre 2026','23 mètres, 395 personnes','Sur la plage de Bargny, un habitant montre des pirogues de 23 mètres de long et 2 mètres de profondeur, « les mêmes » que celles des départs. On y met 100, 150, voire 200 personnes, dit-il. La mairie en a recensé 395 dans celle-ci, dont la taille n’a pas été publiée.'),
 ref('afp','AFP · 17 décembre 2026','Les vagues','Le rescapé parle de vagues hautes, sans les chiffrer. La mer de cette scène est simulée.'),
 ref('reue','Hôpital d’El Hierro · 2024','1 400 à 1 800 km','Des médecins urgentistes de l’île d’El Hierro décrivent des traversées de 1 400 à 1 800 km, en 8 à 15 jours, sur de petites embarcations en bois ou en fibre.'),
-null,
+ref('finfo','France Info · 15 décembre 2026','Au fond, sur les bancs','« Les enfants et les femmes, on les met en bas. Et les hommes, assis sur les bancs », explique un habitant de Bargny. « À trois jours, tu n’as plus rien à manger ou à boire. Tu peux même mourir de faim ou de soif. »'),
 ref('afp','AFP · 17 décembre 2026','Sans demi-tour possible','La vitesse de la pirogue, les vagues hautes et le risque de chavirement empêchent de secourir ceux qui tombent à l’eau, explique le rescapé.'),
 null,
 ref('afp','AFP · 17 décembre 2026','Une deuxième tentative','En 2023, il avait survécu au naufrage d’une première pirogue. Il dit qu’il repartira si sa situation ne change pas.'),
@@ -84,8 +85,8 @@ const stories=[
  lieu:[567,1239,'Bargny'],
  reperes:[{p:[575,952],t:'Nouadhibou · Mauritanie',dx:-12,dy:5,a:'end',dot:1}],
  fin:{large:[.6/420,575,1085],etroit:[1.15,545,1239,.78]},
- boat:{half:15,beam:2.4,pitch:.55,seat:.4,rows:[10,10,10,10,10,10,10,10,10,10,10,9,9,9,9,8,8,8,7,6,5,4,3,2],total:395},
- note:['395 silhouettes','Recensement de la mairie · Pirogue schématique'],
+ boat:{half:11.5,beam:2.4,pitch:.41,seat:.4,rows:[10,10,10,10,10,10,10,10,10,10,10,9,9,9,9,8,8,8,7,6,5,4,3,2],total:395},
+ note:['395 silhouettes','Recensement de la mairie · Pirogue de 23 m, schématique'],
  pal:[6,1,2,5,3,4,1,7],storm:[0,0,.7,0,0,0,0,0],night:[0,0,0,0,1,.4,0,0],swell:[.6,.8,1,1,1,1,.8,.5],
  cargo:null,navire:6,coque:'#7d8b94',terre:6.35}
 ];

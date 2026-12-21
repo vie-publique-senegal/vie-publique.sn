@@ -3,6 +3,7 @@
 let overview=false;
 // La pirogue est reconstruite pour chaque récit : nombre de silhouettes = nombre de personnes à bord publié.
 // Les dimensions des pirogues ne sont pas publiées : coques schématiques (voir sources.js).
+// Bargny : 23 m, ordre de grandeur des pirogues de la plage (France Info), pas une mesure de cette pirogue.
 let HALF=9,BEAM=1.75,PITCH=.66,rows=[],benches=[],passengers=[];
 const breadth=y=>BEAM*(1-(abs(y)/HALF)**4);
 function buildBoat(b){

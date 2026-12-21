@@ -483,9 +483,11 @@ Page `/migrations/traversee` en place, entrées fermées. État, règles et sour
 - [ ] Décision de la rédaction : récit de Bargny un mois après le drame ; passages sur les
       décès à bord et sur les personnes qui se jettent à l'eau.
 - [ ] Droits : photographies de l'accueil, fond de carte et son du prototype.
-- [ ] Pirogue de Bargny : étudier la disposition décrite par le reportage de France Info
-      (femmes et enfants au fond) et l'ordre de grandeur de 23 m ; enrichir le récit avec les
-      éléments non utilisés de la dépêche AFP.
+- [x] Pirogue de Bargny ramenée à 23 m (ordre de grandeur des pirogues de la plage, France
+      Info) et deux repères ajoutés (disposition à bord, faim et soif) — 21/12/2026.
+- [ ] Montrer les deux niveaux à bord (femmes et enfants au fond, hommes sur les bancs) : la
+      scène n'a qu'un niveau de silhouettes. Enrichir le récit avec les éléments non utilisés
+      de la dépêche AFP.
 - [ ] Mer plus physique (houle, écume, pluie), passage du jour à la nuit, compteur de jours.
 - [ ] Version légère rendue côté serveur, puis décision d'indexation.
 - [ ] Pousser ou non les branches du dépôt du prototype ; version à installer sur les bornes.
