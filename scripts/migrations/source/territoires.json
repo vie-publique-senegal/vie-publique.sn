@@ -1,0 +1,696 @@
+{
+  "_lisezMoi": "Zones documentées HORS des cartes chiffrées des bulletins OIM. Contenu PUBLIC. Une observation = une source lue, une date, une nature (zone-citee, depart, preparatifs, secours, naufrage, residence, terrain), ses limites. Les chiffres restent dans le texte : jamais de valeur additionnable, rien n’entre dans les cumuls de l’OIM. Un secours, un naufrage ou une localité de résidence ne font pas une zone de départ. « cle » = clé d’un lieu PLACÉ de lieux.json. Ordre : du nord au sud. Après modification : node scripts/migrations/build-map.mjs (si lieu nouveau) puis npm run migrations:import.",
+  "controleLe": "2026-12-20",
+  "territoires": [
+    {
+      "cle": "saint-louis",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-05",
+          "dateLibelle": "Février – mai 2026",
+          "texte": "Citée par l’OIM parmi les zones de départ suivies par ses points focaux (bulletins de février – mars et d’avril – mai 2026).",
+          "limites": "Citée dans le texte, sans effectif ni repère sur la carte du bulletin.",
+          "source": {
+            "type": "organisation",
+            "idSource": "OIM-AM",
+            "repere": "p. 1, risques identifiés"
+          }
+        },
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-12-15",
+          "dateLibelle": "15 décembre 2026",
+          "texte": "Une pirogue de 74 personnes arrivée à El Hierro avait passé cinq jours en mer après avoir quitté Saint-Louis.",
+          "limites": "« Selon les informations communiquées » : aucune source nommée pour le lieu de départ.",
+          "source": {
+            "type": "presse",
+            "organisme": "Seneweb",
+            "titre": "Cinq jours dans l’Atlantique : une pirogue partie de Saint-Louis débarque avec 74 migrants aux Canaries",
+            "url": "https://www.seneweb.com/fr/news/Societe/cinq-jours-dans-latlantique-une-pirogue-partie-de-saint-louis-debarque-avec-74-migrants-aux-canaries_n_999006576.html",
+            "publieLe": "2026-12-15"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-12-05",
+          "dateLibelle": "5 décembre 2026",
+          "texte": "Une pirogue de 102 personnes arrivée à El Hierro avait quitté Saint-Louis six jours plus tôt, selon le relevé des arrivées de la journée.",
+          "limites": "Relevé publié par le quotidien, sans source nommée pour le lieu de départ.",
+          "source": {
+            "type": "presse",
+            "organisme": "Diario de Avisos",
+            "titre": "Presión migratoria en Canarias: 681 personas en un solo día en El Hierro",
+            "url": "https://diariodeavisos.elespanol.com/canariasenred/presion-migratoria-de-hoy/",
+            "publieLe": "2026-12-06"
+          }
+        },
+        {
+          "nature": "secours",
+          "date": "2026-12-04",
+          "dateLibelle": "4 et 5 décembre 2026",
+          "texte": "La Marine nationale secourt deux pirogues et 310 personnes au large de la Langue de Barbarie.",
+          "limites": "Le communiqué ne donne aucun lieu de départ : un secours au large ne dit pas d’où l’embarcation est partie.",
+          "source": {
+            "type": "agence",
+            "organisme": "APS",
+            "titre": "Saint-Louis : deux pirogues transportant 310 migrants irréguliers secourus (Marine nationale)",
+            "url": "https://aps.sn/saint-louis-deux-pirogues-transportant-310-migrants-irreguliers-secourus-marine-nationale/",
+            "publieLe": "2026-12-06"
+          }
+        },
+        {
+          "nature": "preparatifs",
+          "date": "2026-11-17",
+          "dateLibelle": "Novembre 2026",
+          "texte": "La Station navale de Saint-Louis empêche le départ de 104 personnes rassemblées par des passeurs dans le parc national de la Langue de Barbarie.",
+          "limites": "Communiqué de la Marine nationale rapporté par la presse.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le360 Afrique (avec MAP)",
+            "titre": "Sénégal : plus de 1 400 migrants secourus par la Marine nationale en deux jours",
+            "url": "https://afrique.le360.ma/societe/senegal-plus-de-1400-migrants-secourus-par-la-marine-nationale-en-deux-jours_7NDRGLOZOVDKXKOPBOU3YCEQXE/",
+            "publieLe": "2026-11-18"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-11-12",
+          "dateLibelle": "12 novembre 2026",
+          "texte": "Une pirogue de 51 Sénégalais arrivée à El Hierro était partie de Saint-Louis, selon les équipes d’urgence et de secours.",
+          "limites": "Lieu de départ rapporté à l’arrivée.",
+          "source": {
+            "type": "agence",
+            "organisme": "RTVC / EFE",
+            "titre": "Tres cayucos llegan a El Hierro con 183 migrantes a bordo",
+            "url": "https://rtvc.es/cayuco-restinga-12-noviembre-2026/",
+            "publieLe": "2026-11-12"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-11-11",
+          "dateLibelle": "11 novembre 2026",
+          "texte": "137 Sénégalais secourus au large de Nouadhibou « étaient en provenance de Saint-Louis », selon les garde-côtes mauritaniens.",
+          "limites": "Communiqué des garde-côtes mauritaniens cité par l’agence.",
+          "source": {
+            "type": "agence",
+            "organisme": "AFP (Belga, publiée par La DH)",
+            "titre": "Plus de 130 migrants sénégalais dont des femmes secourus au large de la Mauritanie",
+            "url": "https://www.dhnet.be/dernieres-depeches/2026/11/11/asile-et-migration-plus-de-130-migrants-senegalais-dont-des-femmes-secourus-au-large-de-la-mauritanie-Z5TXHAA5LJGI3ALOKX6HBYHPFA/",
+            "publieLe": "2026-11-11"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-10-04",
+          "dateLibelle": "2 au 4 octobre 2026",
+          "texte": "Trois pirogues arrivées au Maroc avec 190 Sénégalais avaient pris le départ de la Gambie et de Saint-Louis, d’après les témoignages des personnes secourues.",
+          "limites": "Aucune répartition entre la Gambie et Saint-Louis : les 190 personnes ne sont pas attribuables à Saint-Louis.",
+          "source": {
+            "type": "agence",
+            "organisme": "APS",
+            "titre": "190 migrants sénégalais à bord de trois pirogues sont arrivés au Maroc entre vendredi et dimanche",
+            "url": "https://aps.sn/190-migrants-senegalais-a-bord-de-trois-pirogues-sont-arrives-au-maroc-entre-vendredi-et-dimanche/",
+            "publieLe": "2026-10-04"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "lompoul",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        },
+        {
+          "nature": "naufrage",
+          "date": "2026-11-07",
+          "dateLibelle": "7 novembre 2026",
+          "texte": "Une pirogue s’échoue sur le littoral du département de Kébémer, à hauteur de Thiéppe, un naufrage que l’agence situe « à Lompoul » : 42 corps et un rescapé au 11 novembre, selon les sapeurs-pompiers.",
+          "limites": "Lieu du naufrage : la dépêche ne donne pas le lieu de départ de l’embarcation.",
+          "source": {
+            "type": "agence",
+            "organisme": "APS",
+            "titre": "Naufrage à Lompoul : le bilan grimpe à 42 morts, un rescapé et des recherches toujours en cours",
+            "url": "https://aps.sn/naufrage-a-lompoul-le-bilan-grimpe-a-42-morts-un-rescape-et-des-recherches-toujours-en-cours-officiel/",
+            "publieLe": "2026-11-11"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "fass-boye",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        },
+        {
+          "nature": "residence",
+          "date": "2025-12-05",
+          "dateLibelle": "Décembre 2025",
+          "texte": "Des familles de Fass Boye sont sans nouvelles d’une pirogue partie des côtes gambiennes le 5 décembre.",
+          "limites": "Localité des passagers : la pirogue est partie de Gambie, pas de Fass Boye.",
+          "source": {
+            "type": "agence",
+            "organisme": "APS",
+            "titre": "À Fass Boye, l’angoisse monte autour du sort d’une pirogue de migrants",
+            "url": "https://aps.sn/a-fass-boye-langoisse-monte-autour-du-sort-dune-pirogue-de-migrants/",
+            "publieLe": "2026-01-05"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "kayar",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-05",
+          "dateLibelle": "Février – mai 2026",
+          "texte": "Citée par l’OIM parmi les zones de départ suivies par ses points focaux (bulletins de février – mars et d’avril – mai 2026).",
+          "limites": "Citée dans le texte, sans effectif ni repère sur la carte du bulletin.",
+          "source": {
+            "type": "organisation",
+            "idSource": "OIM-AM",
+            "repere": "p. 1, risques identifiés"
+          }
+        },
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-11-14",
+          "dateLibelle": "14 novembre 2026",
+          "texte": "Une pirogue de 148 personnes secourue près d’El Hierro était partie de Kayar six jours plus tôt.",
+          "limites": "Lieu de départ rapporté à l’arrivée ; dépêche d’agence.",
+          "source": {
+            "type": "agence",
+            "organisme": "EFE (publiée par CNN en Español)",
+            "titre": "Llegan 1.580 migrantes a Canarias en un solo día tras travesías de hasta una semana",
+            "url": "https://cnnespanol.cnn.com/2026/11/15/espana/migrantes-canarias-record-efe",
+            "publieLe": "2026-11-15"
+          }
+        },
+        {
+          "nature": "secours",
+          "date": "2025-06-20",
+          "dateLibelle": "20 juin 2025",
+          "texte": "La Marine nationale secourt 84 personnes à bord d’une pirogue au large de Kayar.",
+          "limites": "Lieu de départ non précisé.",
+          "source": {
+            "type": "agence",
+            "organisme": "APS",
+            "titre": "Quatre-vingt-quatre migrants interceptés au large de Kayar (Marine nationale)",
+            "url": "https://aps.sn/quatre-vingt-quatre-migrants-interceptes-au-large-de-kayar-marine-nationale/",
+            "publieLe": "2025-06-20"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "ngor",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "yoff",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        },
+        {
+          "nature": "residence",
+          "date": "2026-11-09",
+          "dateLibelle": "Novembre 2026",
+          "texte": "Des familles de Cambérène, Ngor, Ouakam et Yoff sont sans nouvelles de 172 jeunes embarqués à bord d’une pirogue le 9 novembre.",
+          "limites": "La dépêche donne la localité des passagers et la date, pas le lieu d’embarquement ; le chiffre vient d’un parent.",
+          "source": {
+            "type": "agence",
+            "organisme": "APS (reprise par allAfrica)",
+            "titre": "Yoff : des représentants du gouvernement au chevet de familles restées sans nouvelles de 172 jeunes",
+            "url": "https://fr.allafrica.com/stories/202611240530.html",
+            "publieLe": "2026-11-24"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-10-15",
+          "dateLibelle": "15 octobre 2026",
+          "texte": "Après le secours de 53 personnes au large de Mboro-sur-Mer, l’enquête porte sur les points d’embarquement de Yoff et de Mboro, d’où seraient partis certains candidats.",
+          "limites": "Piste d’enquête, au conditionnel.",
+          "source": {
+            "type": "agence",
+            "organisme": "APS",
+            "titre": "53 migrants en détresse secourus au large de Mboro-sur-Mer",
+            "url": "https://aps.sn/53-migrants-en-detresse-secourus-au-large-de-mboro-sur-mer/",
+            "publieLe": "2026-10-15"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "Dakar",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-05",
+          "dateLibelle": "Février – mai 2026",
+          "texte": "Citée par l’OIM parmi les zones de départ suivies par ses points focaux (bulletins de février – mars et d’avril – mai 2026).",
+          "limites": "Citée dans le texte, sans effectif ni repère sur la carte du bulletin.",
+          "source": {
+            "type": "organisation",
+            "idSource": "OIM-AM",
+            "repere": "p. 1, risques identifiés"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "thiaroye-sur-mer",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "rufisque",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "bargny",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-11-19",
+          "dateLibelle": "19 novembre 2026",
+          "texte": "Une pirogue est partie de Bargny le 19 novembre à destination des Canaries ; la mairie a recensé les passagers et les personnes sans nouvelles.",
+          "limites": "Bilans : voir la fiche de l’événement, où chaque chiffre garde sa source et son statut.",
+          "source": {
+            "type": "agence",
+            "organisme": "AFP (vidéo publiée par Boursorama)",
+            "titre": "Traversée meurtrière : un survivant sénégalais témoigne",
+            "url": "https://www.boursorama.com/videos/actualites/traversee-meurtriere-un-survivant-senegalais-temoigne-08b932a1db8d5b9fc5f98b4c1701e702",
+            "publieLe": "2026-12-18"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "yenne",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-11-18",
+          "dateLibelle": "18 novembre 2026",
+          "texte": "Après le chavirement d’une pirogue au large de Yenne, un élu local décrit la localité comme devenue un point d’embarquement.",
+          "limites": "Propos d’un élu non nommé ; le lieu de départ de la pirogue chavirée n’est pas établi.",
+          "source": {
+            "type": "agence",
+            "organisme": "AFP, AP et Reuters (publiées par Al Jazeera)",
+            "titre": "Migrant boat capsizes off Senegal, leaving at least one dead",
+            "url": "https://www.aljazeera.com/news/2026/11/18/migrant-boat-capsizes-off-senegal-leaving-at-least-one-dead",
+            "publieLe": "2026-11-18"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "mbour",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-12-05",
+          "dateLibelle": "5 décembre 2026",
+          "texte": "Une pirogue de 55 personnes arrivée à El Hierro était partie de Mbour six jours plus tôt, selon le relevé des arrivées de la journée.",
+          "limites": "Relevé publié par le quotidien, sans source nommée pour le lieu de départ.",
+          "source": {
+            "type": "presse",
+            "organisme": "Diario de Avisos",
+            "titre": "Presión migratoria en Canarias: 681 personas en un solo día en El Hierro",
+            "url": "https://diariodeavisos.elespanol.com/canariasenred/presion-migratoria-de-hoy/",
+            "publieLe": "2026-12-06"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-11-29",
+          "dateLibelle": "29 novembre 2026",
+          "texte": "Une pirogue secourue à El Hierro avec 87 survivants et un mort avait navigué sept jours depuis Mbour, rapporte l’agence EFE.",
+          "limites": "Dépêche d’agence lue dans une reprise.",
+          "source": {
+            "type": "presse",
+            "organisme": "Ndarinfo (d’après EFE)",
+            "titre": "Partie de Mbour il y a sept jours, une pirogue arrive à El Hierro avec un mort à bord",
+            "url": "https://www.ndarinfo.com/Partie-de-Mbour-il-y-a-sept-jours-une-pirogue-arrive-a-El-Hierro-avec-un-mort-a-bord_a47369.html",
+            "publieLe": "2026-11-29"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "Joal Fadiouth",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "Foundiougne",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-05",
+          "dateLibelle": "Février – mai 2026",
+          "texte": "Citée par l’OIM parmi les zones de départ suivies par ses points focaux (bulletins de février – mars et d’avril – mai 2026).",
+          "limites": "Citée dans le texte, sans effectif ni repère sur la carte du bulletin.",
+          "source": {
+            "type": "organisation",
+            "idSource": "OIM-AM",
+            "repere": "p. 1, risques identifiés"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "dionewar",
+      "observations": [
+        {
+          "nature": "secours",
+          "date": "2026-11",
+          "dateLibelle": "Novembre 2026",
+          "texte": "217 personnes à bord de deux pirogues sont interceptées par la Marine nationale au large de Dionewar.",
+          "limites": "Lieu de départ non précisé.",
+          "source": {
+            "type": "agence",
+            "organisme": "APS",
+            "titre": "Migration irrégulière : deux pirogues interceptées à Dionewar, avec à bord 217 personnes",
+            "url": "https://aps.sn/migration-irreguliere-deux-pirogues-interceptees-a-dionewar-avec-a-bord-217-personnes/",
+            "publieLe": "2026-11-18"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-11",
+          "dateLibelle": "Novembre 2026",
+          "texte": "« Les informations disponibles » évoquent une pirogue partie de Dionewar avec plus de 150 passagers, sans nouvelles depuis plus de deux semaines.",
+          "limites": "Aucune autorité ni source nommée ; date de départ non précisée.",
+          "source": {
+            "type": "presse",
+            "organisme": "Seneweb",
+            "titre": "Émigration irrégulière : l’attente insoutenable des familles après la disparition de trois embarcations",
+            "url": "https://www.seneweb.com/fr/news/Immigration/emigration-irreguliere-lattente-insoutenable-des-familles-apres-la-disparition-de-trois-embarcations_n_999005753.html",
+            "publieLe": "2026-12-07"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "niodior",
+      "observations": [
+        {
+          "nature": "preparatifs",
+          "date": "2026-12-06",
+          "dateLibelle": "6 et 7 décembre 2026",
+          "texte": "La gendarmerie interpelle 31 personnes regroupées dans la forêt de Niodior en vue d’un éventuel départ.",
+          "limites": null,
+          "source": {
+            "type": "presse",
+            "organisme": "Seneweb",
+            "titre": "Émigration irrégulière : 38 candidats interceptés par la gendarmerie dans les bolongs de Niodior et de Sokone",
+            "url": "https://www.seneweb.com/fr/news/Immigration/emigration-irreguliere-38-candidats-interceptes-par-la-gendarmerie-dans-les-bolongs-de-niodior-et-de-sokone_n_999005811.html",
+            "publieLe": "2026-12-07"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2025-11-27",
+          "dateLibelle": "27 novembre 2025",
+          "texte": "71 personnes interpellées à Joal ont affirmé que leur pirogue avait quitté l’île de Niodior la veille.",
+          "limites": "Lieu de départ déclaré par les personnes interpellées.",
+          "source": {
+            "type": "presse",
+            "organisme": "Actusen",
+            "titre": "Double coup de filet à Joal et Foundiougne : plus de 100 candidats interpellés en moins de 24 heures",
+            "url": "https://actusen.sn/double-coup-de-filet-a-joal-et-foundiougne-plus-de-100-candidats-interpelles-en-moins-de-24-heures/",
+            "publieLe": "2025-11-29"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "karang",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-05",
+          "dateLibelle": "Février – mai 2026",
+          "texte": "Citée par l’OIM parmi les zones de départ suivies par ses points focaux (bulletins de février – mars et d’avril – mai 2026).",
+          "limites": "Citée dans le texte, sans effectif ni repère sur la carte du bulletin.",
+          "source": {
+            "type": "organisation",
+            "idSource": "OIM-AM",
+            "repere": "p. 1, risques identifiés"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "abene",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        },
+        {
+          "nature": "preparatifs",
+          "date": "2026-04-27",
+          "dateLibelle": "27 avril 2026",
+          "texte": "La gendarmerie met en échec une tentative d’émigration irrégulière au quai de pêche d’Abéné : seize personnes interpellées.",
+          "limites": "Source sécuritaire.",
+          "source": {
+            "type": "agence",
+            "organisme": "APS",
+            "titre": "Abéné : une tentative d’émigration irrégulière déjouée, 16 candidats interpellés",
+            "url": "https://aps.sn/abene-une-tentative-demigration-irreguliere-dejouee-16-candidats-interpelles/",
+            "publieLe": "2026-04-27"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "kafountine",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-12-11",
+          "dateLibelle": "11 décembre 2026",
+          "texte": "Retenue parmi les localités côtières où le plan national d’urgence, présenté au Conseil interministériel du 11 décembre, veut renforcer la surveillance des « zones de départ ».",
+          "limites": "Liste rapportée par le quotidien, introduite par « notamment » ; le plan n’est pas publié.",
+          "source": {
+            "type": "presse",
+            "organisme": "Le Soleil",
+            "titre": "Plan national d’urgence de lutte contre l’émigration irrégulière : l’État se donne 12 mois pour freiner les départs",
+            "url": "https://lesoleil.sn/actualites/politique/plan-national-durgence-de-lutte-contre-lemigration-irreguliere-letat-se-donne-12-mois-pour-freiner-les-departs/",
+            "publieLe": "2026-12-12"
+          }
+        },
+        {
+          "nature": "preparatifs",
+          "date": "2026-12-07",
+          "dateLibelle": "Nuit du 6 au 7 décembre 2026",
+          "texte": "41 personnes soupçonnées de s’apprêter à prendre la mer sont interpellées ; un départ se serait préparé au quai de pêche de Kafountine.",
+          "limites": "Au conditionnel, sans communication officielle.",
+          "source": {
+            "type": "presse",
+            "organisme": "Sunugal24",
+            "titre": "Kafountine : 41 candidats au départ interpellés, 3 mineurs",
+            "url": "https://www.sunugal24.net/kafountine-gendarmerie-41-personnes-interpellees-depart-pirogue-trois-mineurs/",
+            "publieLe": "2026-12-08"
+          }
+        },
+        {
+          "nature": "depart",
+          "date": "2026-11",
+          "dateLibelle": "Novembre 2026",
+          "texte": "Une pirogue partie de Kafountine avec plus de 120 personnes reste sans nouvelles dix-neuf jours après son départ, selon un responsable de la pêche artisanale cité par L’Observateur.",
+          "limites": "Aucune autorité citée ; date de départ non précisée.",
+          "source": {
+            "type": "presse",
+            "organisme": "Dakaractu (d’après L’Observateur)",
+            "titre": "Partie de Kafountine, une pirogue avec plus de 120 personnes reste sans nouvelles depuis dix-neuf jours",
+            "url": "https://www.dakaractu.com/Partie-de-Kafountine-une-pirogue-avec-plus-de-120-personnes-reste-sans-nouvelles-depuis-dix-neuf-jours_a278855.html",
+            "publieLe": "2026-12-04"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "Ziguinchor",
+      "observations": [
+        {
+          "nature": "zone-citee",
+          "date": "2026-05",
+          "dateLibelle": "Février – mai 2026",
+          "texte": "Citée par l’OIM parmi les zones de départ suivies par ses points focaux (bulletins de février – mars et d’avril – mai 2026).",
+          "limites": "Citée dans le texte, sans effectif ni repère sur la carte du bulletin.",
+          "source": {
+            "type": "organisation",
+            "idSource": "OIM-AM",
+            "repere": "p. 1, risques identifiés"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -446,7 +446,7 @@ const exportPng = async () => {
                 {{ formatValue(row) }}
               </td>
               <td class="obs-t3 block sm:table-cell sm:py-2">
-                {{ sourceById.get(row.idSource)?.groupe }}
+                {{ sourceById.get(row.idSource)?.groupe ?? row.organisme }}
               </td>
             </tr>
           </tbody>

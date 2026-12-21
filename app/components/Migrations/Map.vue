@@ -33,8 +33,17 @@ export interface MapPoint {
   label: string;
   /** Rayon en unités de la carte. */
   r: number;
-  /** Forme du repère : cercle proportionnel, ou symbole d'événement. */
-  shape?: 'circle' | 'diamond' | 'square' | 'triangle';
+  /**
+   * Forme du repère : cercle proportionnel, symbole d'événement, ou anneau de taille
+   * fixe (`ring` : zone documentée sans effectif — sa taille ne mesure rien).
+   */
+  shape?: 'circle' | 'diamond' | 'square' | 'triangle' | 'ring';
+  /**
+   * Libellé discret : écrit seulement s'il trouve une place libre près du repère
+   * (jamais reporté au loin, jamais superposé). Le nom reste dans l'infobulle, la
+   * liste et le nom accessible du repère.
+   */
+  quiet?: boolean;
   /** Décalage en unités de carte, quand deux repères partagent la même localité. */
   dx?: number;
   /** Phrase complète lue au clavier / lecteur d'écran. */
@@ -514,10 +523,11 @@ const labels = computed(() => {
     /** Trait de rappel quand l'étiquette est écartée de son repère (amas). */
     leader?: { x1: number; y1: number; x2: number; y2: number };
   }[] = [];
-  // Du nord au sud : ordre stable, indépendant de la taille des cercles.
+  // Du nord au sud : ordre stable, indépendant de la taille des cercles. Les libellés
+  // discrets passent après les autres : ils ne prennent que la place qui reste.
   const queue = placed.value
     .filter((p) => p.label && p.x > -20 && p.x < width + 20 && p.y > -20 && p.y < height + 20)
-    .sort((a, b) => a.y - b.y || a.x - b.x);
+    .sort((a, b) => Number(!!a.quiet) - Number(!!b.quiet) || a.y - b.y || a.x - b.x);
   for (const p of queue) {
     const w = labelWidth(p.label);
     const gap = p.r + 5;
@@ -542,16 +552,19 @@ const labels = computed(() => {
       'far-right-down': { x: p.x + diag + FAR, y: p.y + diag + 18, anchor: 'start' },
     };
     const first = PREFERRED[p.place ?? p.id] ?? 'right';
-    const order = [first, ...Object.keys(options).filter((key) => key !== first)];
-    let best: { cost: number; key: string; box: Box } | null = null;
+    const order = [first, ...Object.keys(options).filter((key) => key !== first)].filter(
+      (key) => !p.quiet || !key.startsWith('far'),
+    );
+    let best: { cost: number; key: string; box: Box; clash: number } | null = null;
     order.forEach((key, rank) => {
       const o = options[key]!;
       const x0 = o.anchor === 'start' ? o.x : o.anchor === 'end' ? o.x - w : o.x - w / 2;
       const box = { x0, y0: o.y - LABEL_HEIGHT + 3, x1: x0 + w, y1: o.y + 3 };
       // Une position écartée coûte plus qu'un léger chevauchement de cercle.
-      let cost = rank * 0.5 + (key.startsWith('far') ? FAR_COST : 0);
-      for (const c of circles) if (c.id !== p.id) cost += overlap(box, c);
-      for (const d of done) cost += overlap(box, d) * 3;
+      let clash = 0;
+      for (const c of circles) if (c.id !== p.id) clash += overlap(box, c);
+      for (const d of done) clash += overlap(box, d) * 3;
+      let cost = rank * 0.5 + (key.startsWith('far') ? FAR_COST : 0) + clash;
       // Hors du cadre : fortement pénalisé (un nom coupé ne se lit pas).
       const outside =
         Math.max(0, -box.x0) +
@@ -559,10 +572,13 @@ const labels = computed(() => {
         Math.max(0, -box.y0) +
         Math.max(0, box.y1 - height);
       cost += outside * 40;
-      if (!best || cost < best.cost) best = { cost, key, box };
+      clash += outside;
+      if (!best || cost < best.cost) best = { cost, key, box, clash };
     });
-    const chosen = best as { cost: number; key: string; box: Box } | null;
+    const chosen = best as { cost: number; key: string; box: Box; clash: number } | null;
     if (!chosen) continue;
+    // Libellé discret sans place libre : il n'est pas écrit (le repère reste, avec son infobulle).
+    if (p.quiet && chosen.clash > 0 && p.id !== props.selected) continue;
     done.push(chosen.box);
     const o = options[chosen.key]!;
     let leader;
@@ -873,7 +889,11 @@ const hover = (id: string | null, event?: PointerEvent | FocusEvent) => {
           :cy="point.y"
           :r="point.r"
           class="obs-map-point"
-          :class="{ 'is-selected': selected === point.id, 'is-probable': point.probable }"
+          :class="{
+            'is-selected': selected === point.id,
+            'is-probable': point.probable,
+            'is-ring': point.shape === 'ring',
+          }"
         />
         <!-- Zone de contact plus large que le repère, focalisable -->
         <circle
@@ -1089,6 +1109,18 @@ const hover = (id: string | null, event?: PointerEvent | FocusEvent) => {
   stroke: var(--obs-ink);
   stroke-width: 1.4;
   stroke-dasharray: 3 2.5;
+}
+
+/* Zone documentée sans effectif : anneau de taille fixe, jamais un cercle proportionnel. */
+.obs-map-point.is-ring {
+  fill: var(--obs-surface);
+  fill-opacity: 1;
+  stroke: var(--obs-ink);
+  stroke-width: 1.6;
+}
+
+.obs-map-point.is-ring.is-probable {
+  stroke-dasharray: 2 2;
 }
 
 .obs-map:not(.is-passive) .obs-map-land.is-cited:hover,

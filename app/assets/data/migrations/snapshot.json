@@ -2095,7 +2095,7 @@
   },
   "cartesOIM": {
     "repere": "Carte 1, page 1 de chaque bulletin",
-    "attribution": "Positions des localités : © contributeurs OpenStreetMap (ODbL), recoupées avec Wikidata et GeoNames, consultés le 12/12/2026",
+    "attribution": "Positions des localités : © contributeurs OpenStreetMap (ODbL), recoupées avec Wikidata et GeoNames, consultés les 12 et 20/12/2026",
     "periodes": [
       {
         "idSource": "OIM-DJ",

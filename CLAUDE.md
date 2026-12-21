@@ -217,6 +217,14 @@ Règles qui ne se devinent pas dans le code :
   de la section 04, lien partagé `periode=` / `cumul=`) ; cadrage initial resserré (`home`,
   ≤ ×1,6) et zoom automatique sur les repères qui se chevauchent (`clearScale`) — jamais de
   coordonnée modifiée. `d3-zoom` / `d3-selection` sont déclarés dans `package.json`.
+- **Zones de départ hors cartes de l'OIM** (20/12/2026, `source/territoires.json`,
+  `shared/migrations-territories.ts`) : **anneau de taille fixe, jamais d'effectif**, jamais
+  additionné ni classé ; les chiffres de presse restent dans le texte d'une observation. Une
+  observation = une source lue, sa date, sa nature, ses limites. Seules `zone-citee`, `depart`
+  et `preparatifs` font une zone de départ : **un secours, un naufrage ou la localité des
+  passagers ne prouvent pas un départ**. Une localité n'a jamais deux repères (cercle OIM
+  prioritaire). Repère au centre de la localité, jamais une plage ni un quai, aucune
+  coordonnée dans le fichier public. Mention « Carte partielle » à conserver.
 - **Lieux** : aucun repère sans position référencée (`scripts/migrations/source/lieux.json`),
   chacun avec un niveau de confiance : `elevee` = repère plein, `moyenne` = repère en pointillé
   « localisation probable », `faible` = non placé (« suspendu », classement seulement). Repère =

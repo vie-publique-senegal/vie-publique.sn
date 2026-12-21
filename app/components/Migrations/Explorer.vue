@@ -8,7 +8,15 @@ import {
   placeRows,
   placesCoverage,
 } from '#shared/migrations';
+import {
+  departureZones,
+  isDepartureObservation,
+  TERRITORY_NATURES,
+  territoryReliability,
+  territorySummary,
+} from '#shared/migrations-territories';
 import mapJson from '~/assets/data/migrations/map.json';
+import territoriesJson from '~/assets/data/migrations/territoires.json';
 import {
   MIGRATIONS_MAP_VIEWS,
   MIGRATIONS_PATHS,
@@ -21,6 +29,8 @@ import type {
   MigrationsEvent,
   MigrationsPlace,
   MigrationsPortraitCard,
+  MigrationsTerritories,
+  MigrationsTerritory,
 } from '~~/types/migrations';
 
 /**
@@ -28,7 +38,10 @@ import type {
  *
  *   - « Route atlantique » : pays d'embarquement cités et destination ;
  *   - « Départs au Sénégal » : lieux des cartes des bulletins OIM, par période ou
- *     cumulés sur les bulletins compatibles (périodes disjointes, même méthode) ;
+ *     cumulés sur les bulletins compatibles (périodes disjointes, même méthode), en
+ *     cercles proportionnels ; et, en anneaux de taille fixe, les autres zones de
+ *     départ documentées (OIM hors carte, autorités, agences), SANS effectif : elles
+ *     n'entrent dans aucun total ;
  *   - « Événements » : faits validés par la rédaction, placés sur une localité
  *     de référence.
  *
@@ -128,6 +141,13 @@ const selectFromList = async (id: string) => {
   mobileMode.value = 'carte';
   await nextTick();
   mapRef.value?.centerOn(id);
+};
+/** Calque des zones documentées : affiché par défaut, la carte chiffrée seule à la demande. */
+const showZones = ref(true);
+/** Choix d'une zone documentée dans la liste : le calque revient s'il était masqué. */
+const selectZone = (id: string) => {
+  showZones.value = true;
+  return selectFromList(id);
 };
 /** Ferme la fiche : la position de la carte et les filtres ne bougent pas. */
 const closeSheet = () => {
@@ -301,14 +321,55 @@ const departurePoints = computed<MapPoint[]>(() =>
       description: `${p.nom} : ${formatNumber(p.personnes)} personnes estimées, ${formatNumber(p.pirogues)} embarcation${p.pirogues > 1 ? 's' : ''}, ${scope.value.label.toLowerCase()}. ${GEO_STATUS[p.confiance]}`,
     })),
 );
+
+// ─── Autres zones de départ documentées : hors des cartes chiffrées de l'OIM ───
+const territories = territoriesJson as MigrationsTerritories;
+const zones = departureZones(territories);
+/** Rayon fixe : un anneau ne mesure rien. */
+const ZONE_R = 5;
+/** Zones sans cercle chiffré dans la période affichée (une localité n'a jamais deux repères). */
+const zonesOutside = computed(() => {
+  const circled = new Set(
+    scope.value.places.filter((p) => p.placement === 'place').map((p) => p.nom),
+  );
+  return zones.filter((z) => !circled.has(z.nom));
+});
+const zonePoints = computed<MapPoint[]>(() =>
+  showZones.value
+    ? zonesOutside.value.map((z) => ({
+        id: z.cle,
+        label: z.nom,
+        r: ZONE_R,
+        shape: 'ring' as const,
+        quiet: true,
+        description: `${z.nom} : zone de départ documentée par d’autres sources que la carte de l’OIM, sans effectif. ${territoryReliability(z)}.`,
+      }))
+    : [],
+);
+const mapPoints = computed(() => [...departurePoints.value, ...zonePoints.value]);
+/** Ce que les autres sources disent d'une localité, qu'elle ait ou non un cercle chiffré. */
+const territoryOf = (name: string): MigrationsTerritory | null =>
+  territories.territoires.find((t) => t.nom === name) ?? null;
 /**
  * Delta du Saloum : plusieurs repères voisins s'y recouvrent à l'échelle du pays.
  * Un bouton rapproche la vue sur eux (région de Fatick) ; les positions ne bougent pas.
  */
 const saloumIds = computed(() =>
-  departurePoints.value.filter((p) => mapPlaces[p.id]?.region === 'Fatick').map((p) => p.id),
+  mapPoints.value.filter((p) => mapPlaces[p.id]?.region === 'Fatick').map((p) => p.id),
+);
+/** Presqu'île de Dakar et Rufisque : même besoin, quand plusieurs zones y sont documentées. */
+const dakarIds = computed(() =>
+  mapPoints.value.filter((p) => mapPlaces[p.id]?.region === 'Dakar').map((p) => p.id),
 );
 const placeShown = computed(() => scope.value.places.find((p) => p.lieu === shown.value) ?? null);
+/** Zone documentée présentée (jamais en même temps qu'un lieu chiffré). */
+const zoneShown = computed(() =>
+  placeShown.value ? null : (zonesOutside.value.find((z) => z.cle === shown.value) ?? null),
+);
+/** Bulletins OIM qui chiffrent la zone à une autre période que celle affichée. */
+const zoneHistory = computed(
+  () => placesCumul.places.find((p) => p.nom === zoneShown.value?.nom)?.parPeriode ?? [],
+);
 /** Toutes les périodes où le lieu est cité (quelle que soit la graphie du bulletin). */
 const placeHistory = computed(
   () => placesCumul.places.find((p) => p.nom === placeShown.value?.nom)?.parPeriode ?? [],
@@ -324,9 +385,9 @@ const legendValues = computed(() => {
   return low >= max ? [max] : [low, max];
 });
 /** Contenus validés rattachés au lieu — jamais déduits d'un rapprochement de dates. */
-const eventsAt = (place: MigrationsPlace) =>
+const eventsAt = (place: { lieu: string; nom: string }) =>
   props.events.filter((e) => e.lieu.cle === place.lieu || e.lieu.nom === place.nom);
-const portraitsAt = (place: MigrationsPlace) =>
+const portraitsAt = (place: { nom: string }) =>
   props.portraits.filter((p) => p.departLieu === place.nom);
 
 // ─── Vue « Événements » ───
@@ -376,13 +437,38 @@ const otherEvents = computed(() =>
 );
 const naturesUsed = computed(() => [...new Set(props.events.map((e) => e.lieu.nature))]);
 
+/**
+ * De la fiche d'un événement à ce que l'on sait de sa localité : la vue des départs,
+ * sur toute la période, avec la localité choisie. Rien si aucune source n'y situe un départ.
+ */
+const localityOf = (event: MigrationsEvent): string | null => {
+  const zone = zones.find((z) => z.cle === event.lieu.cle || z.nom === event.lieu.nom);
+  const place = placesCumul.places.find(
+    (p) => p.placement === 'place' && (p.nom === zone?.nom || p.nom === event.lieu.nom),
+  );
+  return place?.lieu ?? zone?.cle ?? null;
+};
+const openLocality = async (id: string) => {
+  cumul.value = true;
+  showZones.value = true;
+  view.value = 'departs';
+  hovered.value = null;
+  tip.value = null;
+  selected.value = id;
+  sheetOpen.value = false;
+  await nextTick();
+  mapRef.value?.centerOn(id);
+};
+
 /** Région du fond de carte qui porte le lieu sélectionné. */
 const regionShown = computed(() =>
-  view.value === 'departs' && placeShown.value
-    ? (mapPlaces[placeShown.value.lieu]?.region ?? null)
-    : view.value === 'evenements' && eventShown.value?.lieu.cle
-      ? (mapPlaces[eventShown.value.lieu.cle]?.region ?? null)
-      : null,
+  view.value === 'departs' && zoneShown.value
+    ? (mapPlaces[zoneShown.value.cle]?.region ?? null)
+    : view.value === 'departs' && placeShown.value
+      ? (mapPlaces[placeShown.value.lieu]?.region ?? null)
+      : view.value === 'evenements' && eventShown.value?.lieu.cle
+        ? (mapPlaces[eventShown.value.lieu.cle]?.region ?? null)
+        : null,
 );
 
 // ─── Infobulle : nom, valeurs et période, selon ce que la vue connaît ───
@@ -392,6 +478,14 @@ const tipContent = computed(() => {
   if (!id) return null;
   if (view.value === 'departs') {
     const place = scope.value.places.find((p) => p.lieu === id);
+    const zone = place ? null : zonesOutside.value.find((z) => z.cle === id);
+    if (zone) {
+      return {
+        title: zone.nom,
+        lines: ['Zone de départ documentée', territorySummary(zone)],
+        foot: 'Hors carte de l’OIM · sans effectif',
+      };
+    }
     if (!place) return null;
     return {
       title: place.nom,
@@ -428,6 +522,27 @@ const listLabel = computed(() =>
   view.value === 'departs' ? 'Classement' : view.value === 'evenements' ? 'Liste' : 'Pays',
 );
 
+/**
+ * Zones documentées dans le tableau et le CSV : une ligne par source, SANS valeur. Elles
+ * n'entrent dans aucun total ; la colonne « statut » le dit sur chaque ligne.
+ */
+const zoneRows: MigrationsDataRow[] = zones.flatMap((z) =>
+  z.observations.filter(isDepartureObservation).map((o) => ({
+    indicateur: 'Zone de départ documentée (sans effectif)',
+    segment: z.nom,
+    periode: o.dateLibelle,
+    valeur: null,
+    unite: null,
+    perimetre: TERRITORY_NATURES[o.nature],
+    idSource: '',
+    repere: o.texte,
+    statut: 'Hors carte de l’OIM : aucun effectif, ne s’ajoute à aucun total',
+    url: o.source.url,
+    organisme: o.source.organisme,
+    publication: o.source.titre,
+  })),
+);
+
 // ─── Figure : titre, période, lignes (tableau, CSV, sources) ───
 const figure = computed(() => {
   if (view.value === 'route') {
@@ -451,7 +566,7 @@ const figure = computed(() => {
         : `Départs signalés par lieu, ${scope.value.label.toLowerCase()}`,
       periode: scope.value.label,
       unite: 'personnes estimées ; embarcations',
-      rows: maps.flatMap((map) => placeRows(map, snapshot.cartesOIM.repere)),
+      rows: [...maps.flatMap((map) => placeRows(map, snapshot.cartesOIM.repere)), ...zoneRows],
       csv: `observatoire-migrations-departs-par-lieu-${cumul.value ? 'cumul' : departure.value.key}`,
     };
   }
@@ -654,10 +769,10 @@ const figure = computed(() => {
               "
               :description="
                 view === 'departs'
-                  ? `${departurePoints.length} lieux placés pour ${scope.label.toLowerCase()}. Le classement à côté de la carte liste tous les lieux, y compris ceux qui ne sont pas placés.`
+                  ? `${departurePoints.length} lieux chiffrés par l’OIM pour ${scope.label.toLowerCase()}, en cercles proportionnels${zonePoints.length ? ` ; ${zonePoints.length} autres zones de départ documentées par d’autres sources, en anneaux, sans effectif` : ''}. Le classement à côté de la carte liste tous les lieux, y compris ceux qui ne sont pas placés.`
                   : `${eventPoints.length} événement(s) placé(s). La liste à côté de la carte donne les mêmes informations.`
               "
-              :points="view === 'departs' ? departurePoints : eventPoints"
+              :points="view === 'departs' ? mapPoints : eventPoints"
               :selected="
                 selected || (view === 'evenements' ? (eventShown?.id ?? null) : null) || null
               "
@@ -734,6 +849,12 @@ const figure = computed(() => {
                 </svg>
                 Position probable, à confirmer
               </span>
+              <span v-if="zonePoints.length" class="flex items-center gap-1.5">
+                <svg width="16" height="16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="5" class="obs-legend-circle is-zone" />
+                </svg>
+                Autre zone de départ documentée, sans effectif
+              </span>
             </template>
             <template v-else>
               <span v-for="key in naturesUsed" :key="key" class="flex items-center gap-1.5">
@@ -743,12 +864,29 @@ const figure = computed(() => {
             </template>
             <span class="obs-export-hide ml-auto flex flex-wrap items-center gap-x-4">
               <button
+                v-if="view === 'departs' && zones.length"
+                type="button"
+                class="obs-accent obs-touch font-medium"
+                :aria-pressed="showZones"
+                @click="showZones = !showZones"
+              >
+                {{ showZones ? 'Masquer les anneaux' : 'Afficher les anneaux' }}
+              </button>
+              <button
+                v-if="view === 'departs' && dakarIds.length > 2"
+                type="button"
+                class="obs-accent obs-touch font-medium"
+                @click="mapRef?.focusOn(dakarIds)"
+              >
+                Agrandir Dakar
+              </button>
+              <button
                 v-if="view === 'departs' && saloumIds.length > 1"
                 type="button"
                 class="obs-accent obs-touch font-medium"
                 @click="mapRef?.focusOn(saloumIds)"
               >
-                Agrandir le delta du Saloum
+                Agrandir le Saloum
               </button>
               <button
                 type="button"
@@ -759,7 +897,18 @@ const figure = computed(() => {
                 Réinitialiser
               </button>
             </span>
-            <span v-if="view === 'departs'" class="obs-t3 basis-full text-xs">
+            <span
+              v-if="view === 'departs'"
+              class="obs-map-note obs-t2 basis-full text-xs leading-relaxed"
+            >
+              <strong class="obs-t1 font-semibold">Carte partielle.</strong>
+              Les cercles reprennent les seuls départs signalés aux points focaux de l’OIM.
+              <template v-if="zones.length">
+                Les anneaux situent d’autres zones de départ documentées, sans effectif.
+              </template>
+              Une localité absente de la carte n’est pas une localité sans départ.
+            </span>
+            <span v-if="view === 'departs'" class="obs-map-note obs-t3 basis-full text-xs">
               Localisations indicatives : chaque repère marque le centre d’une localité, jamais un
               point d’embarquement.
             </span>
@@ -832,7 +981,10 @@ const figure = computed(() => {
             <!-- Synthèse de la période : trois valeurs, sans commentaire -->
             <div
               class="obs-detail"
-              :class="{ 'lg:hidden': placeShown, 'max-lg:hidden': mobileMode === 'liste' }"
+              :class="{
+                'lg:hidden': placeShown || zoneShown,
+                'max-lg:hidden': mobileMode === 'liste',
+              }"
             >
               <p class="obs-t3 text-xs font-semibold uppercase tracking-wider">
                 {{ scope.label
@@ -862,6 +1014,107 @@ const figure = computed(() => {
                   </dt>
                 </div>
               </dl>
+              <p v-if="zones.length" class="obs-t2 mt-3 text-sm leading-snug">
+                Ces chiffres ne couvrent que les départs signalés à l’OIM.
+                <span class="obs-num">{{ zonesOutside.length }}</span>
+                autre{{ zonesOutside.length > 1 ? 's' : '' }} zone{{
+                  zonesOutside.length > 1 ? 's' : ''
+                }}
+                de départ {{ zonesOutside.length > 1 ? 'sont documentées' : 'est documentée' }} par
+                d’autres sources, sans effectif.
+              </p>
+            </div>
+
+            <!-- Zone documentée hors carte de l'OIM : ce que disent les sources, sans effectif -->
+            <div
+              v-if="zoneShown"
+              class="obs-detail"
+              :class="{ 'is-sheet': Boolean(selected) && inView, 'is-open': sheetOpen }"
+              aria-live="polite"
+            >
+              <div v-if="selected" class="obs-sheet-tools">
+                <button type="button" :aria-expanded="sheetOpen" @click="sheetOpen = !sheetOpen">
+                  {{ sheetOpen ? 'Réduire' : 'Détails' }}
+                </button>
+                <button type="button" aria-label="Fermer la fiche" @click="closeSheet">
+                  <UIcon name="i-heroicons-x-mark-20-solid" class="h-5 w-5" />
+                </button>
+              </div>
+              <p class="obs-t3 text-xs font-semibold uppercase tracking-wider">
+                Zone de départ documentée · hors carte de l’OIM
+              </p>
+              <p class="obs-t1 mt-1 text-xl font-semibold">{{ zoneShown.nom }}</p>
+              <p v-if="zoneShown.region" class="obs-sheet-more obs-t2 text-sm">
+                Région de {{ zoneShown.region
+                }}<template v-if="zoneShown.departement">
+                  · département de {{ zoneShown.departement }}</template
+                >
+              </p>
+              <p class="obs-t1 mt-3 text-sm font-medium leading-snug">
+                {{ territoryReliability(zoneShown) }}.
+              </p>
+              <p class="obs-t2 mt-1 text-sm leading-snug">
+                <template v-if="zoneHistory.length">
+                  Aucun départ chiffré par l’OIM sur {{ scope.label.toLowerCase() }}.
+                </template>
+                <template v-else>
+                  Aucun effectif : cette localité ne figure sur aucune carte des bulletins de l’OIM.
+                </template>
+                Les chiffres cités ci-dessous ne s’ajoutent à aucun total.
+              </p>
+
+              <div class="obs-sheet-more">
+                <div v-if="zoneHistory.length" class="mt-3">
+                  <p class="obs-t3 text-xs font-semibold uppercase tracking-wider">
+                    Départs chiffrés par l’OIM, autres bulletins
+                  </p>
+                  <ul class="obs-t2 mt-1 space-y-0.5 text-sm">
+                    <li v-for="h in zoneHistory" :key="h.periode" class="obs-num">
+                      {{ expandMonths(h.periode) }} : {{ formatNumber(h.personnes) }} personnes,
+                      {{ formatNumber(h.pirogues) }} embarcation{{ h.pirogues > 1 ? 's' : '' }}
+                    </li>
+                  </ul>
+                </div>
+                <p class="obs-t3 mt-4 text-xs font-semibold uppercase tracking-wider">
+                  Ce que disent les sources
+                </p>
+                <MigrationsTerritorySources class="mt-2" :observations="zoneShown.observations" />
+                <div
+                  v-if="
+                    eventsAt({ lieu: zoneShown.cle, nom: zoneShown.nom }).length ||
+                    portraitsAt(zoneShown).length
+                  "
+                  class="obs-t2 mt-4 text-sm"
+                >
+                  <p class="obs-t1 font-medium">Contenus vérifiés liés à ce lieu</p>
+                  <ul class="mt-1 space-y-1">
+                    <li
+                      v-for="event in eventsAt({ lieu: zoneShown.cle, nom: zoneShown.nom })"
+                      :key="event.id"
+                    >
+                      <NuxtLink :to="eventLink(event.slug)" class="obs-link">
+                        {{ event.titre }}
+                      </NuxtLink>
+                      · {{ NATURE[event.lieu.nature].label.toLowerCase() }} ·
+                      {{ formatDate(event.dateFait) }}
+                    </li>
+                    <li
+                      v-for="portrait in portraitsAt(zoneShown)"
+                      :key="portrait.id"
+                      data-clarity-mask="true"
+                    >
+                      <NuxtLink :to="portraitLink(portrait.slug)" class="obs-link">
+                        {{ portrait.nomPublic }}
+                      </NuxtLink>
+                      · portrait
+                    </li>
+                  </ul>
+                </div>
+                <p class="obs-t3 mt-3 text-xs leading-relaxed">
+                  Repère au centre de la localité, jamais un point d’embarquement. Sources
+                  contrôlées le {{ formatDate(territories.controleLe) }}.
+                </p>
+              </div>
             </div>
 
             <!-- Fiche de la localité : panneau à l'écran large, fiche inférieure au téléphone -->
@@ -971,6 +1224,19 @@ const figure = computed(() => {
                     départ<span class="sr-only"> (nouvel onglet)</span>
                   </a>
                 </p>
+                <div v-if="territoryOf(placeShown.nom)" class="mt-4">
+                  <p class="obs-t3 text-xs font-semibold uppercase tracking-wider">
+                    Ce que disent les autres sources
+                  </p>
+                  <p class="obs-t2 mt-1 text-xs leading-snug">
+                    Hors bulletins de l’OIM : ces chiffres ne s’ajoutent pas à ceux du dessus.
+                  </p>
+                  <MigrationsTerritorySources
+                    class="mt-2"
+                    :first="2"
+                    :observations="territoryOf(placeShown.nom)!.observations"
+                  />
+                </div>
                 <div
                   v-if="eventsAt(placeShown).length || portraitsAt(placeShown).length"
                   class="obs-t2 mt-3 text-sm"
@@ -1116,6 +1382,34 @@ const figure = computed(() => {
                 </tr>
               </tfoot>
             </table>
+
+            <!-- Autres zones documentées : une liste, sans rang ni valeur -->
+            <div
+              v-if="zonesOutside.length"
+              class="mt-6"
+              :class="{ 'max-lg:hidden': mobileMode === 'carte' }"
+            >
+              <p class="obs-t3 text-xs font-semibold uppercase tracking-wider">
+                Autres zones de départ documentées · sans effectif
+              </p>
+              <p class="obs-t2 mt-1 text-xs leading-snug">
+                Citées par l’OIM hors de ses cartes, par les autorités ou par des agences de presse.
+                Liste non exhaustive, du nord au sud ; aucune n’entre dans les totaux.
+              </p>
+              <ul class="obs-zones mt-2">
+                <li v-for="zone in zonesOutside" :key="zone.cle">
+                  <button
+                    type="button"
+                    class="obs-chip is-small"
+                    :class="{ 'is-on': selected === zone.cle }"
+                    :aria-pressed="selected === zone.cle"
+                    @click="selectZone(zone.cle)"
+                  >
+                    {{ zone.nom }}
+                  </button>
+                </li>
+              </ul>
+            </div>
           </template>
 
           <!-- Événements -->
@@ -1157,10 +1451,18 @@ const figure = computed(() => {
                     <dt class="obs-t2 text-xs">{{ figureItem.libelle.toLowerCase() }}</dt>
                   </div>
                 </dl>
-                <p class="mt-4 text-sm">
+                <p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                   <NuxtLink :to="eventLink(eventShown.slug)" class="obs-link">
                     Lire la fiche de l’événement <span aria-hidden="true">→</span>
                   </NuxtLink>
+                  <button
+                    v-if="localityOf(eventShown)"
+                    type="button"
+                    class="obs-link"
+                    @click="openLocality(localityOf(eventShown)!)"
+                  >
+                    Les départs documentés à {{ eventShown.lieu.nom }}
+                  </button>
                 </p>
               </div>
               <div :class="{ 'max-lg:hidden': mobileMode === 'carte' }">
@@ -1220,6 +1522,13 @@ const figure = computed(() => {
           dont le départ a été signalé. La répartition par lieu détaille le total de la période :
           elle ne s’y ajoute pas. Un repère marque le centre d’une localité, pas un point
           d’embarquement ; en pointillé, la position reste à confirmer.
+        </p>
+        <p v-if="view === 'departs' && zones.length">
+          Les anneaux situent d’autres zones de départ : citées par l’OIM dans le texte de ses
+          bulletins sans figurer sur leur carte, par les autorités, ou par des dépêches qui
+          rapportent le lieu de départ déclaré d’une embarcation. Elles n’ont pas d’effectif et
+          n’entrent dans aucun total. Un secours, un naufrage ou la localité des victimes ne
+          suffisent jamais à désigner une zone de départ.
         </p>
         <p v-if="view === 'departs' && cumul">
           Le cumul additionne des bulletins aux périodes disjointes, établis avec la même méthode.
@@ -1695,6 +2004,10 @@ const figure = computed(() => {
   }
 }
 
+/* En salle, la couverture partielle est dite par l'encadré de droite : la note longue se coupe. */
+:global(html.obs-presenting .is-presented .obs-map-note) {
+  display: none;
+}
 :global(html.obs-presenting .is-presented .obs-explorer-map) {
   max-height: calc((100vh - 3.5rem) / var(--obs-present-zoom, 1) - 19rem);
   max-height: calc((100dvh - 3.5rem) / var(--obs-present-zoom, 1) - 19rem);
@@ -1768,6 +2081,18 @@ const figure = computed(() => {
   height: 7px;
   border-top: 1.5px solid var(--obs-map-arc);
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.obs-legend-circle.is-zone {
+  fill: var(--obs-surface);
+  stroke: var(--obs-ink);
+  stroke-width: 1.6;
+}
+
+.obs-zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
 .obs-legend-circle.is-probable {

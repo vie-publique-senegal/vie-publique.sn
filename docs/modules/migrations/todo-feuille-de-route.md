@@ -149,7 +149,73 @@ solutions de secours : [`presentation-conference-dakar.md`](./presentation-confe
 - [ ] P2 — Généraliser le format (`MigrationsDeckStage`) à d'autres présentations, parcours
       éditoriaux personnalisés.
 
-## 8. Plus tard
+## 8. Chantier « Départs et cartographie » (ouvert le 20/12/2026)
+
+Constat : la carte ne montrait que les lieux des cartes des bulletins de l'OIM (10 localités,
+quatre bulletins bimestriels). Saint-Louis, la Grande Côte, la presqu'île de Dakar, la Petite
+Côte au nord de Joal et le littoral de Kafountine en étaient absents. Détail des règles :
+[doc de référence, « Zones documentées »](./observatoire-migrations.md#zones-documentées-hors-des-cartes-chiffrées-de-loim).
+
+### P0 — fait le 20/12/2026 (avant la présentation du 21/12)
+
+- [x] **Audit des quatre bulletins** : totaux relus dans le texte (712 / 5, 336 / 2,
+      1 295 / 8, 478 / 5), cumul 2 821 personnes et 20 embarcations sans double compte
+      (périodes disjointes). Chiffres par localité relus sur les cartes agrandies de trois
+      bulletins (décembre – janvier, février – mars, avril – mai) : conformes.
+- [x] **Aucune donnée mensuelle** dans les bulletins (totaux bimestriels, l'OIM dit elle-même
+      que la date exacte manque souvent) : rien n'est réparti entre deux mois.
+- [x] **Aucun bulletin postérieur à juin – juillet 2026** trouvé (recherche du 20/12/2026).
+- [x] **Toponymes** : Bakous, Bossinkang, Thialane, Diamniadio (Saloum) et Ziguinchor
+      reconfirmés ; Wandié reste non placé (un seul indice, une école de l'île de Mar Lodj).
+- [x] **16 zones de départ documentées par d'autres sources**, en anneaux sans effectif :
+      Saint-Louis, Lompoul, Fass Boye, Kayar, Ngor, Yoff, Thiaroye-sur-Mer, Rufisque, Bargny,
+      Yenne, Mbour, Dionewar, Niodior, Karang, Abéné, Kafountine. Dakar, Joal-Fadiouth,
+      Foundiougne et Ziguinchor gardent leur cercle et reçoivent un bloc « autres sources ».
+- [x] **Couverture partielle dite en clair** sous la carte et dans l'encadré des totaux.
+- [x] **Liens carte ↔ événements** : la fiche d'une zone liste les événements et les portraits
+      rattachés ; la fiche d'un événement renvoie aux départs documentés de sa localité.
+- [x] Tableau « Données » et CSV : les zones sont listées sans valeur, avec leur statut.
+
+### À confirmer par la rédaction
+
+- [ ] **Bulletin juin – juillet 2026** : ouvrir le PDF dans un navigateur pour relire la carte
+      (Dakar 2 / 173, Wandié 1 / 150, Ziguinchor 2 / 155) et la graphie « Wandié » ; le site
+      de l'OIM refuse les lectures automatiques.
+- [ ] **Liste du plan national d'urgence** : elle n'est connue que par Le Soleil (12/12/2026).
+      Obtenir le document du Conseil interministériel pour passer la source en « officielle ».
+- [ ] **Ndayane / Ndangane** : un départ du 6 décembre 2025 est rapporté de « Ndayane », mais
+      le secours a eu lieu au large de Palmarin. Non placé tant que la localité n'est pas
+      confirmée (gendarmerie ou parquet).
+- [ ] **Yoff** : départ du 9 novembre 2026 rapporté par des reprises de presse seulement
+      (mairie citée par Libération) ; la dépêche APS ne donne que la localité des passagers.
+- [ ] Relire les 20 fiches avant la présentation : chaque texte est une paraphrase de la
+      source, lien à l'appui.
+
+### P1
+
+- [ ] Demander à l'OIM la série par localité et par mois (ou par quinzaine) et la liste des
+      zones couvertes par les points focaux ; d'ici là, pas de mensuel.
+- [ ] Fiches territoriales enrichies : articles du site rattachés par localité (collection
+      Directus à définir), documents, reportages de terrain (Yoff, Bargny, Yène) avec la
+      nature `terrain`, déjà prévue dans le modèle.
+- [ ] Localités documentées seulement par des secours, des naufrages ou la résidence des
+      passagers (Ouakam, Hann, Saly, Djiffer, Bassoul, Mboro…) : décider d'un affichage
+      propre, distinct des zones de départ. Aujourd'hui elles ne sont pas sur la vue Départs.
+- [ ] Ajouter au catalogue des sources les dépêches et articles cités par les zones, si la
+      rédaction veut les voir dans la page Ressources.
+- [ ] Renommer « Mboro-sur-Mer » / « Lompoul-sur-Mer » si la rédaction préfère la graphie
+      courte des sources.
+
+### P2
+
+- [ ] Historique territorial : bulletins OIM de 2020 à 2023 (carte par région seulement ;
+      mai – juin 2023 : 21 départs, 2 213 personnes), aucun bulletin retrouvé entre
+      septembre 2023 et novembre 2025.
+- [ ] Mise à jour régulière : à chaque bulletin OIM, relire `territoires.json` (une zone qui
+      reçoit un cercle garde ses autres sources dans sa fiche) et la date de contrôle.
+- [ ] Enrichissement progressif des localités, une source lue à la fois.
+
+## 9. Plus tard
 
 Chantiers documentés mais non décidés — formulaire de signalement, recherche de personnes,
 circuit de validation, automatisation, collections Directus, cartographie historique, wolof,

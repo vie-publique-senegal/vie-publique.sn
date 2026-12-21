@@ -639,6 +639,12 @@ export interface MigrationsDataRow {
   /** Lien propre à la ligne (bulletin du mois) : remplace celui de la source dans le CSV. */
   url?: string;
   /**
+   * Organisme et publication d'une ligne dont la source n'est pas au catalogue
+   * (zone documentée par une dépêche, par exemple) : lus à défaut de `idSource`.
+   */
+  organisme?: string;
+  publication?: string;
+  /**
    * Place de la ligne quand plusieurs se recoupent : valeur retenue, confirmation d'une
    * autre source, sous-ensemble d'une autre ligne. Sert à ne rien compter deux fois.
    */
@@ -898,4 +904,73 @@ export interface MigrationsFeaturedPortrait {
   /** Vignette allégée (`<slug>-360.jpg`), pour les photographies de la section. */
   mini: string | null;
   cadrage: string;
+}
+
+// ─── Territoires : zones documentées hors des cartes chiffrées de l'OIM ───
+
+/**
+ * Ce qu'une source dit d'une localité. Sept natures, jamais confondues : un lieu de
+ * secours ne prouve pas un lieu de départ, une localité de résidence non plus.
+ */
+export type MigrationsTerritoryNature =
+  /** Citée comme zone de départ par une institution, sans fait daté précis. */
+  | 'zone-citee'
+  /** Départ d'une embarcation, dit explicitement par la source. */
+  | 'depart'
+  /** Tentative déjouée à terre : interpellation de candidats avant l'embarquement. */
+  | 'preparatifs'
+  /** Interception ou secours en mer au large de la localité (ne dit rien du lieu de départ). */
+  | 'secours'
+  /** Naufrage ou chavirement au large de la localité. */
+  | 'naufrage'
+  /** Localité de résidence des personnes concernées. */
+  | 'residence'
+  /** Constat d'un reportage de terrain. */
+  | 'terrain';
+
+/** Qui parle : sert à dire le niveau de fiabilité, jamais à hiérarchiser les localités. */
+export type MigrationsTerritorySourceType =
+  | 'organisation'
+  | 'officielle'
+  | 'agence'
+  | 'presse'
+  | 'terrain';
+
+export interface MigrationsTerritoryObservation {
+  nature: MigrationsTerritoryNature;
+  /** Date du fait ou de la période (`AAAA`, `AAAA-MM` ou `AAAA-MM-JJ`), pour le tri. */
+  date: string;
+  /** Date telle qu'on l'affiche (« 15 décembre 2026 », « Février – mai 2026 »). */
+  dateLibelle: string;
+  /** Ce que dit la source, chiffres compris : du texte, jamais une valeur additionnable. */
+  texte: string;
+  /** Ce que la source ne dit pas, ou ce qui interdit d'aller plus loin. */
+  limites: string | null;
+  source: {
+    type: MigrationsTerritorySourceType;
+    organisme: string;
+    titre: string;
+    url: string;
+    /** Date de publication (`AAAA-MM-JJ`), `null` si elle n'est pas attestée. */
+    publieLe: string | null;
+  };
+}
+
+/** Une localité documentée par d'autres sources que la carte chiffrée d'un bulletin OIM. */
+export interface MigrationsTerritory {
+  /** Clé du repère dans le référentiel des lieux (`lieux.json`), donc sur le fond de carte. */
+  cle: string;
+  nom: string;
+  region: string | null;
+  departement: string | null;
+  commune: string | null;
+  confiance: MigrationsGeoConfidence;
+  /** Du plus récent au plus ancien. */
+  observations: MigrationsTerritoryObservation[];
+}
+
+export interface MigrationsTerritories {
+  /** Date du dernier contrôle des sources (`AAAA-MM-JJ`). */
+  controleLe: string;
+  territoires: MigrationsTerritory[];
 }

@@ -805,7 +805,7 @@ frontières) :
 - **Libellé du cumul : « Toute la période »** (pastille et liste déroulante) ; le récapitulatif
   garde les dates et le nombre de bulletins (« Décembre 2025 – juillet 2026 · cumul de 4
   bulletins »).
-- **Delta du Saloum** : bouton « Agrandir le delta du Saloum » (`focusOn` dans `Map.vue`,
+- **Delta du Saloum** : bouton « Agrandir le Saloum » (`focusOn` dans `Map.vue`,
   repères de la région de Fatick) qui rapproche la vue autant que le cadre le permet, dans la
   limite de `MAX_ZOOM`. Dans un amas, une étiquette sans place libre peut être reportée un peu
   plus loin avec un **trait de rappel** (positions `far-*` de `labels`). Aucun repère ne bouge ;
@@ -1003,6 +1003,64 @@ somme des bulletins aux périodes disjointes et de même méthode (4 bulletins, 
 Relations préparées : la fiche d'une localité liste les événements dont `lieu.cle` ou
 `lieu.nom` correspond, et les portraits dont `departLieu` correspond (aucun rapprochement par
 date). Les articles se rattacheront par une étiquette de localité quand la rédaction en posera.
+
+### Zones documentées hors des cartes chiffrées de l'OIM
+
+Depuis le 20/12/2026, la vue « Départs au Sénégal » porte deux familles de repères :
+
+| Repère | Ce qu'il dit | Source | Entre dans un total ? |
+| --- | --- | --- | --- |
+| **Cercle** proportionnel | départs signalés aux points focaux de l'OIM, par période | cartes des bulletins (`annexe-v2.json`) | oui, dans ceux de l'OIM seulement |
+| **Anneau** de taille fixe | zone de départ documentée par une autre source | `source/territoires.json` | **jamais** |
+
+Fichiers : `scripts/migrations/source/territoires.json` (saisie) → `npm run migrations:import`
+→ `app/assets/data/migrations/territoires.json` (public) ; règles et contrôles dans
+`shared/migrations-territories.ts` ; rendu dans `Explorer.vue`, `Map.vue` (`shape: 'ring'`) et
+`TerritorySources.vue` ; tests dans `test/unit/migrations/territoires.test.ts`.
+
+Règles :
+
+- **Une observation = une source lue**, avec sa date, sa nature, son texte et ses limites.
+  Natures : `zone-citee` (une liste ou une déclaration nomme la localité comme zone de
+  départ), `depart` (un départ daté est rapporté), `preparatifs` (départ empêché, candidats
+  regroupés), `secours`, `naufrage`, `residence`, `terrain`.
+- **Seules `zone-citee`, `depart` et `preparatifs` font une zone de départ**
+  (`DEPARTURE_NATURES`). Un secours, un naufrage ou la localité des passagers sont gardés
+  dans la fiche, avec leur limite, mais ne posent jamais un anneau à eux seuls.
+- **Aucun effectif** : pas de champ numérique dans le modèle. Les chiffres d'une dépêche
+  restent dans le texte ; rien ne s'ajoute aux 2 821 personnes de l'OIM, rien ne se classe.
+- **Une localité n'a jamais deux repères** : si l'OIM la chiffre dans la période affichée,
+  elle garde son cercle et ses autres sources passent dans le bloc « Ce que disent les autres
+  sources » de sa fiche.
+- **Repère = centre de la localité**, pris dans `lieux.json` (`reperes`), jamais une plage, un
+  quai ni un quartier, même quand la source en nomme un. Aucune coordonnée dans le fichier
+  public. Confiance `moyenne` = anneau en pointillé ; `faible` = refusé par l'import.
+- **Niveau de documentation** dit en une phrase (`territoryReliability`) : il décrit les
+  sources, pas l'ampleur des départs. Pas de classement des localités entre elles.
+- **Attribution toujours visible** : type de source, organisme, titre avec lien, limites.
+  Liens `https` seulement, jamais de lien Drive ni d'adresse électronique (refus à l'import).
+- **Étiquettes** : celle d'un anneau ne s'écrit que si une place libre existe près du repère
+  (`quiet`), sinon la liste des zones sous le classement la donne. Bouton « Masquer les
+  anneaux » pour revenir à la carte chiffrée seule ; « Agrandir Dakar » pour la presqu'île.
+- **Mention de couverture** : « Carte partielle » sous la légende et phrase dans l'encadré des
+  totaux. En présentation, seule la phrase de l'encadré reste (la note longue se coupait).
+- **Mise à jour** : changer `controleLe`, relire chaque lien, `node scripts/migrations/build-map.mjs`
+  si une localité est nouvelle, puis `npm run migrations:import`.
+
+Décisions de saisie du 20/12/2026 :
+
+- La **liste du plan national d'urgence** (Conseil interministériel du 11/12/2026) est saisie
+  comme rapportée par Le Soleil (`presse`), avec la limite « notamment » : le communiqué de la
+  Primature ne nomme aucune localité.
+- **Saint-Louis, secours des 4 et 5 décembre 2026 (310 personnes)** : nature `secours`, limite
+  explicite ; le communiqué ne dit pas d'où les pirogues sont parties.
+- **Dakhla, octobre 2026 (190 Sénégalais)** : départ « de la Gambie et de Saint-Louis » selon
+  les personnes secourues, sans répartition : les 190 ne sont pas attribués à Saint-Louis.
+- **Lompoul et Fass Boye** : anneau pour la seule mention dans la liste du plan ; le naufrage
+  de novembre 2026 et la pirogue partie de Gambie figurent en `naufrage` et `residence`.
+- **Non retenus**, faute de source qui les situe comme zone de départ : Ouakam, Hann, Mbao,
+  Saly, Nianing, Pointe-Sarène, Toubab Dialaw, Djiffer, Bassoul, Djirnda, Ndangane, Ndayane.
+- **Wandié** reste non placé.
 
 ## Les visages du drame (portraits)
 
@@ -2018,3 +2076,4 @@ Une page techniquement indexable n'est pas une page indexée : seul l'outil du m
 | 20/12/2026 | (1) Bouton « Partager » retiré des en-têtes de section du tableau de bord (`Section.vue` : rendu seulement avec `share`, gardé sur la page Ressources, où il porte les filtres de la bibliothèque) ; chaque figure garde le sien. (2) Titre des arrivées annuelles raccourci : « Arrivées aux Canaries : +73 % en 2026, après −62 % en 2025 » (calculé ; la variation de l'année en cours reste établie à période égale, base dite dans le sous-titre). En vue « Historique », le titre « depuis 1994 » ne porte pas la variation : le sous-titre la garde. (3) Valeurs écrites au-dessus des colonnes sur un fond de la couleur de la page : un trait de l'axe gradué ne les barre plus | Deux boutons « Partager » dans le même écran (section et premier graphique) ; titre et sous-titre trop longs sur téléphone ; « 46 843 » barré par le trait des 50 000 |
 | 20/12/2026 | Séries longues : ouverture sur **5 ans sur téléphone**, 10 ans ailleurs (`compactHistorySpan`, appliqué après le montage) | Dix colonnes sur 390 px cachent presque toutes les valeurs ; cinq se lisent d'un coup d'œil, l'historique reste à un geste |
 | 20/12/2026 | Fiches d'événement mises à jour après relecture des articles : **Yenne** 4 → 13 corps retrouvés au 22 novembre (L'Observateur, repris par Ndarinfo et Senego ; aucun bilan officiel), départ de Saint-Louis laissé au conditionnel dans le résumé, nombre à bord et disparus toujours « inconnu » ; **Bargny** 171 → 176 survivants et 224 → 219 personnes sans nouvelles (recensement de la mairie rapporté par l'AFP le 17 décembre), décès toujours « inconnu », anciens chiffres gardés en révisions | Bilans publiés depuis la dernière mise à jour des fiches ; « 219 morts en mer » est une formulation de l'AFP, la fiche garde « personnes sans nouvelles » (jamais un décès déduit d'une disparition) ; les « dizaines de disparus » de Yenne ne sont chiffrés par aucune autorité |
+| 20/12/2026 | **Zones de départ documentées hors des cartes de l'OIM** : 16 localités en anneaux sans effectif (Saint-Louis, Kayar, Mbour, Yoff, Kafountine…), fiche par localité avec sources, dates et limites ; mention « Carte partielle » ; audit des quatre bulletins (totaux et cumul confirmés, aucune donnée mensuelle, aucun bulletin plus récent) ; `territoires.json`, `shared/migrations-territories.ts` | La carte laissait croire que les départs se limitaient aux dix localités chiffrées par l'OIM ; un chiffre de presse ne doit jamais entrer dans un cumul statistique |

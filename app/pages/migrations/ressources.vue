@@ -960,6 +960,14 @@ useHead({
                   </li>
                 </ul>
                 <p>
+                  La carte des départs montre aussi, en anneaux de taille fixe, des zones de départ
+                  documentées par d’autres sources : l’OIM dans le texte de ses bulletins, les
+                  autorités, les agences de presse. Ces zones n’ont pas d’effectif et ne s’ajoutent
+                  à aucun total. Un secours, un naufrage ou la localité des passagers ne suffisent
+                  pas à en faire une zone de départ. La carte reste partielle : une localité absente
+                  n’est pas une localité sans départ.
+                </p>
+                <p>
                   Le repère marque le centre de la localité, à usage statistique : jamais une plage
                   ni un point d’embarquement. Les courbes de la carte de la route atlantique sont
                   schématiques : elles ne figurent ni itinéraire, ni volume.

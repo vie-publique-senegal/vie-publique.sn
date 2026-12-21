@@ -9,9 +9,11 @@
  *   scripts/migrations/source/lieux.json      placement vérifié des toponymes des cartes OIM
  *   scripts/migrations/source/editorial.json  compléments publics (période, sigles) et contenu
  *                                             de la bibliothèque (documents, organismes, glossaire)
+ *   scripts/migrations/source/territoires.json zones de départ documentées hors cartes OIM
  * Sorties :
  *   app/assets/data/migrations/snapshot.json      chiffres + références des sources (tableau de bord)
  *   app/assets/data/migrations/bibliotheque.json  bibliothèque documentaire (/migrations/ressources)
+ *   app/assets/data/migrations/territoires.json   zones documentées, sans effectif (carte)
  *
  * Seuls les champs publics sont repris. Le site ne contacte jamais Google Sheets.
  * Exécuté par Node directement (≥ 23.6, types TypeScript retirés à la volée).
@@ -25,6 +27,7 @@ import {
   validateMigrationsLibrary,
   validateMigrationsSnapshot,
 } from '../../shared/migrations.ts';
+import { buildTerritories, isDepartureZone } from '../../shared/migrations-territories.ts';
 import type {
   MigrationsLibrary,
   MigrationsLibraryDocument,
@@ -43,6 +46,8 @@ const COVERS = path('../../public/migrations-media/couvertures/');
 const OUTPUT = path('../../app/assets/data/migrations/snapshot.json');
 const LIBRARY = path('../../app/assets/data/migrations/bibliotheque.json');
 const DASHBOARD = path('../../app/pages/migrations/index.vue');
+const TERRITORIES_SOURCE = path('./source/territoires.json');
+const TERRITORIES = path('../../app/assets/data/migrations/territoires.json');
 
 const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
 
@@ -327,7 +332,25 @@ if (libraryErrors.length) {
   process.exit(1);
 }
 
+// Territoires : toujours reconstruits depuis la saisie (positions du référentiel des lieux,
+// sources du catalogue). En contrôle, le fichier public doit être celui que la saisie produit.
+const territories = buildTerritories(
+  readJson(TERRITORIES_SOURCE),
+  readJson(LIEUX),
+  snapshot.sources,
+);
+const territoriesJson = `${JSON.stringify(territories.data, null, 2)}\n`;
+if (checkOnly && existsSync(TERRITORIES) && readFileSync(TERRITORIES, 'utf8') !== territoriesJson) {
+  territories.errors.push('Territoires : fichier public périmé (relancer npm run migrations:import)');
+}
+if (territories.errors.length) {
+  console.error(`✖ Territoires refusés — ${territories.errors.length} anomalie(s) :`);
+  for (const error of territories.errors) console.error(`  - ${error}`);
+  process.exit(1);
+}
+
 if (!checkOnly) {
+  writeFileSync(TERRITORIES, territoriesJson);
   writeFileSync(OUTPUT, `${JSON.stringify(snapshot, null, 2)}\n`);
   writeFileSync(LIBRARY, `${JSON.stringify(library, null, 2)}\n`);
 }
@@ -338,4 +361,8 @@ console.log(
 console.log(
   `✔ Bibliothèque ${checkOnly ? 'valide' : 'écrite'} — ${library.documents.length} documents, ` +
     `${library.organismes.length} organismes, ${library.glossaire.length} entrées de glossaire.`,
+);
+console.log(
+  `✔ Territoires ${checkOnly ? 'valides' : 'écrits'} — ${territories.data.territoires.length} localités documentées, ` +
+    `dont ${territories.data.territoires.filter(isDepartureZone).length} zones de départ, sources contrôlées le ${territories.data.controleLe}.`,
 );
