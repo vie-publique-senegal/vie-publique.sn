@@ -111,12 +111,13 @@ Règles qui ne se devinent pas dans le code :
   immersif montré dans un cadre, **sans layout**, non indexé, hors sitemap. Le récit est une
   **copie** du dépôt `migration-la-traversee` dans `public/migrations-media/traversee/`
   (`npm run migrations:traversee`) : **ne jamais le retoucher dans ce dépôt**. Entrées (bloc
-  du tableau de bord, lien de l'en-tête, menu du téléphone) commandées par
+  du tableau de bord, menu « Voir autrement » de l'en-tête, menu du téléphone) commandées par
   `MIGRATIONS_CROSSING_LIVE` (`app/config/migrations.ts`) : `false` = visibles en
   développement seulement ; **ne pas le passer à `true`** sans les validations listées dans
   `docs/modules/migrations/la-traversee.md` (« Avant d'ouvrir les entrées »). Liens vers la
-  page en `<a href>` (chargement complet). Quand le lien est dans l'en-tête, « Mode présentation »
-  y est réduit à son icône (pas la place pour les deux libellés).
+  page en `<a href>` (chargement complet). Dans l'en-tête, « Mode présentation » et La Traversée
+  partagent le menu « Voir autrement » (pas la place pour deux libellés) ; entrées fermées =
+  bouton « Mode présentation » d'origine.
 - **Événements** : `validation = publie` dans `evenements.csv` → `evenements.json` (public) ;
   `brouillon` → `evenements-brouillons.json`, chargé **uniquement** en développement
   (`useMigrationsEvents`). Fiche en JSON-LD `Article`, jamais `Event`. Une photo qui montre le

@@ -137,8 +137,21 @@ const onExploreFocusOut = (event: FocusEvent) => {
   const next = event.relatedTarget as Node | null;
   if (next && !exploreRoot.value?.contains(next)) exploreOpen.value = false;
 };
+// ─── Menu « Voir autrement » (ordinateur) : mode présentation et La Traversée ───
+const formatsOpen = ref(false);
+const formatsRoot = ref<HTMLElement | null>(null);
+const formatsButton = ref<HTMLButtonElement | null>(null);
+const closeFormats = (restoreFocus = false) => {
+  formatsOpen.value = false;
+  if (restoreFocus) formatsButton.value?.focus();
+};
+const onFormatsFocusOut = (event: FocusEvent) => {
+  const next = event.relatedTarget as Node | null;
+  if (next && !formatsRoot.value?.contains(next)) formatsOpen.value = false;
+};
 const onDocumentClick = (event: MouseEvent) => {
   if (exploreOpen.value && !exploreRoot.value?.contains(event.target as Node)) closeExplore();
+  if (formatsOpen.value && !formatsRoot.value?.contains(event.target as Node)) closeFormats();
 };
 onMounted(() => document.addEventListener('click', onDocumentClick));
 onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
@@ -352,39 +365,87 @@ useHead({
                 Ressources
               </MigrationsNavLink>
             </li>
-            <!-- Récit immersif (à l'essai) : chargement complet, la page n'a pas de layout -->
-            <li v-if="crossingVisible">
-              <a :href="MIGRATIONS_CROSSING.path" class="obs-mainlink">
-                {{ MIGRATIONS_CROSSING.label }}
-              </a>
-            </li>
           </ul>
         </nav>
 
         <div class="hidden shrink-0 items-center gap-5 min-[1100px]:flex">
-          <button
-            v-if="onDashboard"
-            type="button"
-            class="obs-headlink"
-            :title="crossingVisible ? 'Mode présentation' : undefined"
-            @click="presenting = true"
+          <!-- Deux façons de voir autrement l'Observatoire : un seul menu, la barre n'a pas la
+               place de deux libellés. Entrées de La Traversée fermées = bouton d'origine. -->
+          <div
+            v-if="crossingVisible"
+            ref="formatsRoot"
+            class="relative"
+            @focusout="onFormatsFocusOut"
+            @keydown.esc="closeFormats(true)"
           >
-            <UIcon name="i-heroicons-presentation-chart-bar" class="h-4 w-4" />
-            <!-- Avec le lien du récit dans la barre, il ne reste que la place de l'icône -->
-            <span :class="{ 'sr-only': crossingVisible }">Mode présentation</span>
-          </button>
-          <!-- Depuis une autre page : le tableau de bord s'ouvre en présentation -->
-          <NuxtLink
-            v-else
-            :to="{ path: MIGRATIONS_PATHS.dashboard, query: { presentation: '1' } }"
-            prefetch-on="interaction"
-            class="obs-headlink"
-            :title="crossingVisible ? 'Mode présentation' : undefined"
-          >
-            <UIcon name="i-heroicons-presentation-chart-bar" class="h-4 w-4" />
-            <!-- Avec le lien du récit dans la barre, il ne reste que la place de l'icône -->
-            <span :class="{ 'sr-only': crossingVisible }">Mode présentation</span>
-          </NuxtLink>
+            <button
+              ref="formatsButton"
+              type="button"
+              class="obs-headlink"
+              :aria-expanded="formatsOpen"
+              aria-controls="obs-menu-formats"
+              @click="formatsOpen = !formatsOpen"
+            >
+              Voir autrement
+              <UIcon
+                name="i-heroicons-chevron-down-20-solid"
+                class="h-4 w-4"
+                :class="{ 'rotate-180': formatsOpen }"
+              />
+            </button>
+            <ul v-show="formatsOpen" id="obs-menu-formats" class="obs-submenu obs-submenu-end">
+              <li>
+                <button
+                  v-if="onDashboard"
+                  type="button"
+                  class="obs-submenu-link w-full text-left"
+                  @click="((formatsOpen = false), (presenting = true))"
+                >
+                  <span class="obs-t1 block text-sm font-medium">Mode présentation</span>
+                  <span class="obs-t3 block text-xs">Le tableau de bord, écran par écran</span>
+                </button>
+                <NuxtLink
+                  v-else
+                  :to="{ path: MIGRATIONS_PATHS.dashboard, query: { presentation: '1' } }"
+                  prefetch-on="interaction"
+                  class="obs-submenu-link"
+                >
+                  <span class="obs-t1 block text-sm font-medium">Mode présentation</span>
+                  <span class="obs-t3 block text-xs">Le tableau de bord, écran par écran</span>
+                </NuxtLink>
+              </li>
+              <li>
+                <!-- Chargement complet : la page du récit n'a pas de layout -->
+                <a :href="MIGRATIONS_CROSSING.path" class="obs-submenu-link">
+                  <span class="obs-t1 block text-sm font-medium">
+                    {{ MIGRATIONS_CROSSING.label }}
+                  </span>
+                  <span class="obs-t3 block text-xs">Récit immersif</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <template v-else>
+            <button
+              v-if="onDashboard"
+              type="button"
+              class="obs-headlink"
+              @click="presenting = true"
+            >
+              <UIcon name="i-heroicons-presentation-chart-bar" class="h-4 w-4" />
+              Mode présentation
+            </button>
+            <!-- Depuis une autre page : le tableau de bord s'ouvre en présentation -->
+            <NuxtLink
+              v-else
+              :to="{ path: MIGRATIONS_PATHS.dashboard, query: { presentation: '1' } }"
+              prefetch-on="interaction"
+              class="obs-headlink"
+            >
+              <UIcon name="i-heroicons-presentation-chart-bar" class="h-4 w-4" />
+              Mode présentation
+            </NuxtLink>
+          </template>
           <NuxtLink to="/" class="obs-headlink">Vie-Publique.sn</NuxtLink>
         </div>
 
@@ -808,6 +869,13 @@ html.theme-migrations body,
   text-transform: none;
 }
 
+/* Menu ouvert depuis le bord droit de la barre : aligné à droite, il ne sort pas de l'écran */
+.theme-migrations .obs-submenu-end {
+  right: 0;
+  left: auto;
+  width: 17rem;
+  transform: none;
+}
 .theme-migrations .obs-submenu-link {
   display: block;
   padding: 0.6rem 0.75rem;

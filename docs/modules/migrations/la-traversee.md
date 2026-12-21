@@ -399,7 +399,7 @@ est retenu.
 | Récit | `public/migrations-media/traversee/` | **Copie** du dossier `dist/` du dépôt `migration-la-traversee` — ne rien y retoucher |
 | Copie | `npm run migrations:traversee` (`scripts/migrations/traversee-sync.mjs`) | Recopie le récit depuis le dépôt voisin (ou le dossier donné en argument) |
 | Réglages | `MIGRATIONS_CROSSING`, `MIGRATIONS_CROSSING_LIVE` (`app/config/migrations.ts`) | Adresse, intitulé, ouverture des entrées |
-| Entrées | `MigrationsCrossingTeaser` (sous le bandeau des visages), lien « La Traversée » dans la barre de l'en-tête (après « Ressources »), menu du téléphone | Visibles si `MIGRATIONS_CROSSING_LIVE`, ou en développement |
+| Entrées | `MigrationsCrossingTeaser` (sous le bandeau des visages), menu « Voir autrement » de l'en-tête (avec « Mode présentation »), menu du téléphone | Visibles si `MIGRATIONS_CROSSING_LIVE`, ou en développement |
 | En-têtes | `nuxt.config.ts` (`routeRules`, `sitemap.exclude`) | Le récit accepte d'être encadré par le site lui-même ; page et récit hors sitemap et hors moteurs |
 
 Règles :
@@ -408,10 +408,11 @@ Règles :
   `npm run migrations:traversee`. Le mode site (`?site=1`) ajoute le lien « ← Tableau de bord ».
 - **Liens vers la page = chargement complet** (`<a href>`, pas `NuxtLink`) : la page n'a pas de
   layout et rien n'est préchargé depuis le tableau de bord.
-- **Lien dans la barre de l'en-tête** (demandé le 21/12/2026, à la place de la ligne du menu
-  « Explorer ») : la barre n'a pas la place d'un libellé de plus (contenu plafonné), donc
-  « Mode présentation » y est réduit à son icône **tant que le lien est affiché** (libellé
-  conservé pour les lecteurs d'écran et en infobulle). Entrées fermées = en-tête inchangé.
+- **Menu « Voir autrement » dans l'en-tête** (21/12/2026) : la barre n'a pas la place d'un
+  libellé de plus (contenu plafonné). Sur ordinateur, « Mode présentation » et « La Traversée »
+  sont donc deux lignes d'un même menu, à droite de la barre ; sur téléphone, chacun garde son
+  libellé dans le menu. Entrées fermées = bouton « Mode présentation » d'origine, en-tête
+  inchangé.
 - Le bloc d'entrée ne s'affiche **ni dans un cadre, ni en mode présentation** : le support de
   conférence n'est pas modifié.
 - Aucun outil de mesure ne s'exécute dans le récit ; aucun événement `migrations_*` n'est
@@ -419,7 +420,7 @@ Règles :
 - Le récit pèse 2,4 Mo (carte 1,4 Mo, son 0,8 Mo chargé seulement si on l'active).
 
 Contrôles du 21/12/2026 (serveur de développement) : page et retour au tableau de bord sur
-quatre largeurs (1 440, 1 100, 390, 320 px), lien de l'en-tête (1 100 à 1 920 px, sans chevauchement) et menu du téléphone, lecture
+quatre largeurs (1 440, 1 100, 390, 320 px), menu « Voir autrement » (1 100, 1 280, 1 440 px, sans chevauchement ni débordement) et menu du téléphone, lecture
 guidée complète dans le cadre sans erreur de script, sitemap sans la page, 291 tests de la
 section passés. **Non vérifié : le cadre en production.** Les en-têtes de sécurité sont
 désactivés en développement ; seul `npm run build && npm run preview` ou la préproduction le

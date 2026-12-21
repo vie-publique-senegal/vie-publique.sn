@@ -33,7 +33,7 @@ export const MIGRATIONS_PATHS = {
  * La page montre, dans un cadre, le récit copié du dépôt `migration-la-traversee`
  * (`npm run migrations:traversee`). Non indexée, hors sitemap.
  *
- * `MIGRATIONS_CROSSING_LIVE` commande les ENTRÉES (en-tête, menu du téléphone, bloc du
+ * `MIGRATIONS_CROSSING_LIVE` commande les ENTRÉES (menu « Voir autrement », menu du téléphone, bloc du
  * tableau de bord) : tant qu'il vaut `false`, elles n'apparaissent qu'en développement et
  * la page n'est atteignable en production que par son adresse. Ne le passer à `true`
  * qu'après la validation éditoriale décrite dans `docs/modules/migrations/la-traversee.md`
