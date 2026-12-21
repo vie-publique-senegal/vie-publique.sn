@@ -515,6 +515,9 @@ useHead({
       </div>
       <p class="obs-wrap obs-t3 pb-10 text-xs">© {{ currentYear }} Vie Publique Sénégal</p>
     </footer>
+
+    <!-- Assistant : bouton flottant, affiché après le montage et seulement s'il est allumé. -->
+    <MigrationsAssistant />
   </div>
 </template>
 

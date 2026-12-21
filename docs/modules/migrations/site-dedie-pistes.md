@@ -54,7 +54,7 @@ et modéré.
 | Automatisation n8n | Veille d'articles → brouillons d'événements ; **jamais** de publication automatique | Format `evenements.csv` |
 | Collections Directus | `migration_event`, `migration_portrait` (famille « module métier »), droits de lecture sur les jonctions | [`schema-directus-propose.md`](./schema-directus-propose.md) ; aucune collection créée à ce jour |
 | Cartographie historique | Bulletins OIM antérieurs à décembre 2025, mêmes règles de confiance | `lieux.json`, `buildPlacesCumul` |
-| Langues (wolof) | Textes d'interface externalisés ; données inchangées | — |
+| Langues (wolof) | Explications écrites et audio, puis assistant : voir « Comprendre les données » dans [`todo-feuille-de-route.md`](./todo-feuille-de-route.md) | Vocal du chat (`docs/modules/chat/voix.md`) |
 | Site indépendant | Voir « Domaine autonome » | Layout isolé |
 | Thèmes alternatifs | Écartés : l'identité bleu océan + blanc est validée | Variables `--obs-*` |
 

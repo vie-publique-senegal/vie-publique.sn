@@ -1319,6 +1319,26 @@ portraits sur le tableau de bord, la galerie sur `/migrations/visages`, les fich
   éditoriale propre requise).
 - `?demo=1` reprend la main sur ce mode (données fictives).
 
+## Assistant (démonstration, 21/12/2026)
+
+Le bouton « Poser une question » de la section (et `/chat/observatoire`) répond **à partir des seules fiches de faits calculées
+depuis l'instantané** — pas de recherche documentaire, pas de portraits, aucune valeur écrite
+à la main. Éteint sans `NUXT_MIGRATIONS_ASSISTANT_KEY` (bouton absent, route en 404) ; **en essai, pas
+annoncé au public**.
+
+| Fichier | Rôle |
+| --- | --- |
+| `shared/migrations-explain.ts` | Fiches de faits par figure (résumé, chiffres, lecture, limites, questions), calculées depuis le modèle |
+| `shared/migrations-assistant.ts` | Règles données au modèle, contexte, retrait de la ligne `FIGURES:`, bornes de l'historique |
+| `server/api/migrations/assistant.post.ts` | Appel du modèle, flux SSE (`token`, `sources`, `done`, `error`), limite de débit |
+| `app/components/Migrations/Assistant.vue` | Bouton « Poser une question » et panneau, posés dans le layout (absents des fiches de portrait et du mode présentation) |
+| `server/api/migrations/assistant.get.ts` | Dit seulement si l'assistant est allumé ; lu après le montage |
+| `app/lib/chat/adapters/observatoire.ts` | Adaptateur partagé par le panneau et par `/chat/observatoire` |
+
+Toute règle de lecture ajoutée à ce document doit l'être aussi dans les règles de
+`shared/migrations-assistant.ts`. État, vérifications et reste à faire avant une mise en
+ligne : `todo-feuille-de-route.md`, chantier 7.
+
 ## Layout, navigation, thème
 
 - `definePageMeta({ layout: 'migrations', colorMode: 'light' })` : habillage propre, page

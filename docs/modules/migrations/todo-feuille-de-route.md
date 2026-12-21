@@ -111,43 +111,228 @@ Objet : les personnes ramenées ou revenues au Sénégal.
 - Avant tout affichage : périmètre (nationalité ou pays de départ), période, pays de
   provenance, et si la source compte des personnes ou des opérations.
 
-## 7. Présentation de la Conférence de Dakar (ouvert le 21/12/2026)
+## 7. Chantier « Comprendre les données » (ouvert le 20/12/2026)
 
-Support de conférence distinct du tableau de bord : `/migrations/conference-dakar-2026`,
-13 écrans, non indexé, hors navigation. Fonctionnement, fichiers, sources de chaque écran et
-solutions de secours : [`presentation-conference-dakar.md`](./presentation-conference-dakar.md).
+> **État au 21/12/2026.** « Comprendre ces chiffres » et « Écouter » : cadrage seulement
+> (prototype du 20/12/2026 retiré avant validation, gardé hors versionnement dans
+> `tmp/comprendre-ces-chiffres/`, jamais vérifié à l'écran jusqu'au bout). **Assistant : une
+> version de démonstration est livrée le 21/12/2026** (voir « Assistant : version de
+> démonstration » plus bas), mise en ligne pour essai à la demande de la rédaction : elle
+> n'apparaît que si la clé est posée sur le serveur, et les protections d'une ouverture au
+> public ne sont pas encore en place.
 
-### À valider avant la séance
+### Ambition
 
-- [ ] **R** — Intervenants et répartition (`CONFERENCE_SPEAKERS`) : nom complet d'« Omar »,
-      partage des écrans 3 à 8 entre Ayoba Faye et Omar.
-- [ ] **R** — Titres et textes des écrans sans données (2, 10, 11, 13), phrase de fin.
-- [ ] **R** — Écran 11 : qualification de chaque sujet (disponible, partiel, insuffisant,
-      absent du corpus), établie par le développement d'après l'audit du 20/12/2026.
-- [ ] **R + P** — Écran 9 : les quatre portraits sont ceux du bandeau du tableau de bord, dont
-      la validation par le journaliste partenaire est encore attendue (§ 1).
-- [ ] **R** — Titre de l'ouverture « Observatoire des migrations » (le nom officiel,
-      « Observatoire des migrations irrégulières », reste en tête des écrans).
-- [ ] **D + R** — Essai dans la salle : vidéoprojecteur, télécommande, plein écran, lecture du
-      QR code au téléphone depuis le fond ; PDF et version hors connexion sur une clé.
-- [ ] **D** — Déploiement (manuel) si la présentation doit être servie par le site ; sinon
-      projection depuis le poste local ou depuis la version hors connexion.
+Rendre l'information publique compréhensible par tous est une mission de Vie Publique.
+L'Observatoire donne des chiffres, des graphiques, des cartes et des documents ; un citoyen
+peu familier des statistiques doit pouvoir comprendre **ce que signifient les chiffres,
+comment lire un graphique, les principales évolutions, ce qu'on peut en tirer, les limites
+des données et les différences entre sources** — en français et en wolof, à l'écrit comme à
+l'oral, puis en posant ses propres questions à un assistant spécialisé.
 
-### Données demandées à l'atelier du 20/12/2026 et non affichées
+Trois fonctionnalités, dans cet ordre de dépendance :
 
-- [ ] **Départs annuels selon Caminando Fronteras** : aucune série de départs par pays n'est
-      dans le corpus (les bilans intégrés portent sur les victimes). À rechercher dans les
-      rapports annuels, avec la page d'origine, avant tout affichage.
-- [ ] **Nationalités des personnes arrivées** : seule la nationalité sénégalaise de Frontex
-      est intégrée ; les autres nationalités de la route sont à importer du même fichier.
-      Octobre 2026 reste « à confirmer », novembre et décembre non publiés.
+1. **Comprendre ces chiffres** — une explication contextualisée par figure.
+2. **Écouter en français et en wolof** — la même explication, dite.
+3. **Assistant de l'Observatoire** — des questions libres, sur les mêmes faits.
 
-### Après la conférence
+La 2 lit les textes de la 1 ; la 3 répond à partir des faits de la 1. **Tout repose donc sur
+la qualité et la vérifiabilité des explications** : c'est le premier livrable, quel que soit
+le calendrier.
 
-- [ ] Conserver la page comme archive (chiffres à figer) ou la retirer : procédure dans le
-      document du support.
-- [ ] P2 — Généraliser le format (`MigrationsDeckStage`) à d'autres présentations, parcours
-      éditoriaux personnalisés.
+### Constats de l'analyse (20/12/2026)
+
+- **Le socle existe déjà.** Chaque figure a un identifiant stable (`fig-…`), un cadre commun
+  (`Figure.vue` : titre, source, période, panneau « Méthode », tableau « Données ») et le
+  mode présentation les parcourt une à une (`Presenter.vue`). Treize figures sont
+  concernées : douze graphiques et la carte.
+- **« Méthode » ne répond pas au besoin** : il dit comment le chiffre est établi (unité,
+  source, calcul), pas ce qu'il veut dire. Il est masqué en mode présentation.
+- **Les textes peuvent être calculés, pas rédigés à la main.** Toutes les valeurs utiles sont
+  dans le modèle (`buildMigrationsModel`) : dernières valeurs, variations à période égale,
+  parts, dates d'arrêt, répartitions, classement des lieux. Une explication écrite à la main
+  serait fausse au premier import de données ; une explication calculée suit l'instantané et
+  les filtres de la page (période des départs, vue de la carte).
+- **Vocal : des briques existent dans le module du chat** (`docs/modules/chat/voix.md`,
+  `app/lib/voice/`) : lecture en français par la voix du navigateur (Web Speech), et, en
+  wolof, synthèse et transcription par notre API (`POST /speak`, `/transcribe`, voix Kiriku)
+  — aucune voix wolof n'existe côté navigateur. La politique de sécurité autorise déjà la
+  lecture de fichiers audio du site (`media-src 'self'`).
+- **Assistant : l'API de questions-réponses du chat existe** (`POST /ask`, variantes dans
+  `app/config/chat-variants.ts`), mais elle interroge un corpus documentaire : rien ne lui
+  donne aujourd'hui les chiffres de l'Observatoire, ni la figure consultée.
+- **`rag-platform` lu et testé le 20/12/2026** (API en production interrogée) :
+  - l'assistant du chat **ne sait rien des migrations** (question réelle : « les documents
+    n'en parlent pas ») ;
+  - **pas de second assistant sur le même site sans modifier l'API** : le tenant est déduit
+    de l'en-tête `Origin`, et `/migrations` vit à la même adresse que `/chat` (piste déjà
+    écartée dans la décision `rag-platform` du 11/10/2026) ;
+  - `/ingest` n'accepte que des **PDF de la collection Directus `documents`**, vers le seul
+    corpus général ; les sources de l'Observatoire sont hébergées chez des tiers ;
+  - `/ask` n'accepte ni contexte ni consigne propre ;
+  - **`/transcribe` (dictée) et `/speak` (voix wolof Kiriku) ne dépendent pas du corpus** :
+    ils servent tels quels à l'Observatoire. Il n'existe **pas de route de traduction** : le
+    wolof est produit par le modèle qui répond.
+- **Un RAG n'est pas l'outil ici** : les données vérifiées tiennent dans une seule requête
+  (`snapshot.json` : 87 Ko). Un RAG sur les rapports sources irait rechercher des chiffres
+  que l'Observatoire a déjà arbitrés et pourrait contredire le tableau de bord.
+- **Ce qui n'a pas pu être examiné** : le prototype vocal présenté au SALTIS (seules des
+  vidéos sont accessibles depuis ce poste).
+
+### Propositions de conception (à valider par la rédaction)
+
+**1 · Comprendre ces chiffres**
+
+- **Libellé** : « Comprendre ces chiffres » (le plus direct ; « Aide à la lecture » en nom
+  accessible). Un bouton discret à droite du titre de chaque figure, icône d'ampoule ; il
+  passe sous le titre quand la place manque.
+- **Découverte** : un halo sur le premier bouton vu, deux fois, une seule fois par session ;
+  rien ne clignote ensuite ; coupé par « réduire les animations » et par `?compat`.
+- **Ouverture** : volet à droite sur ordinateur, feuille basse sur téléphone ; la page ne
+  bouge pas dessous, le focus revient au bouton à la fermeture. **Mode présentation** :
+  bouton dans la barre (et une touche du clavier), volet plus large et texte agrandi, sans
+  voile sur le graphique ; le volet suit la figure quand on passe à la suivante.
+- **Contenu, toujours dans le même ordre** : l'essentiel en une phrase · ce que disent les
+  chiffres · comment lire ce graphique · à garder en tête · questions fréquentes · sources.
+- **Textes calculés** par un module pur (même modèle que `shared/migrations-seo.ts`),
+  contrôlé par des tests : aucune valeur écrite dans le code, valeurs de référence
+  retrouvées, règles de lecture respectées.
+- **Pas d'apparence de chatbot**, pas de bouton ajouté dans le pied des figures.
+
+**2 · Écouter**
+
+- **Règle absolue : ne jamais proposer un son qui n'existe pas.** Un bouton n'apparaît que si
+  la piste est réellement disponible.
+- **Wolof : enregistrements de l'équipe d'abord**, à partir d'un texte court par figure,
+  traduit et **validé par une personne** avant diffusion. La synthèse wolof (`/speak`) ne
+  vient qu'ensuite, et de préférence pour **produire des fichiers à l'avance**, relus, plutôt
+  que pour lire en direct un texte non validé.
+- **Français** : enregistrement quand il existe ; sinon la voix de synthèse de l'appareil,
+  annoncée comme telle (qualité variable selon le navigateur).
+- **Un enregistrement ne doit jamais annoncer un chiffre périmé** : il est lié au texte exact
+  qu'il dit ; si un chiffre ou la période affichée change, il cesse d'être proposé.
+- Toujours avec : pause et reprise, transcription lisible.
+
+**3 · Assistant**
+
+- Il répond **à partir des faits calculés pour les figures** (valeur, période, source,
+  limite), pas à partir d'un texte libre : c'est ce qui rend chaque réponse vérifiable.
+- Il connaît la figure consultée et ses filtres ; il renvoie vers la figure, la section ou
+  le document ; il dit « non disponible » quand la donnée n'existe pas.
+- **Exclus de son périmètre** : les portraits et toute donnée individuelle.
+- Étape intermédiaire sans risque : les **questions fréquentes** de chaque figure, à
+  réponses calculées — elles serviront ensuite de jeu d'essai à l'assistant.
+
+### Assistant : version de démonstration (21/12/2026)
+
+Deux entrées, même moteur : le **bouton « Poser une question »** de l'Observatoire (panneau
+ouvrable sur toutes les pages de la section, `app/components/Migrations/Assistant.vue`, posé
+dans le layout) et la variante `observatoire` du banc d'essai du chat (`/chat/observatoire`,
+avec la voix).
+
+- **Bouton dans l'Observatoire** : affiché après le montage et seulement si le serveur dit
+  l'assistant allumé (`GET /api/migrations/assistant`) — rien dans le HTML servi. Absent des
+  fiches de portrait, du mode présentation et du plein écran. Panneau flottant sur
+  ordinateur (la page défile derrière), plein écran sur téléphone ; les figures citées sont
+  des liens vers leur ancre (sur téléphone, le panneau se ferme). Texte seulement, pas de
+  voix ; aucune mesure d'audience. Vérifié dans le navigateur le 21/12/2026 (captures :
+  `tmp/captures-assistant-observatoire/`).
+
+- **Principe** : pas de RAG. La route `server/api/migrations/assistant.post.ts` envoie au
+  modèle (Gemini Flash, nom en variable) les règles de lecture et les **fiches de faits
+  calculées depuis l'instantané** (`shared/migrations-assistant.ts`, qui lit
+  `shared/migrations-explain.ts`) ; aucune valeur n'est écrite à la main. La réponse se
+  termine par les figures utilisées, rendues en liens `/migrations#fig-…`.
+- **Jamais dans le contexte** : les portraits, les événements, toute donnée nominative (un
+  test le vérifie). Une question sur une personne reçoit un renvoi vers l'annuaire et le CICR.
+- **Interrupteur** : `NUXT_MIGRATIONS_ASSISTANT_KEY` (clé Gemini). Absente = route en 404.
+  Modèle : `NUXT_MIGRATIONS_ASSISTANT_MODEL` (défaut `gemini-3.6-flash`).
+- **Vérifié** : 36 questions posées au modèle réel le 21/12/2026, dont les pièges (taux de
+  mortalité, addition Caminando Fronteras + OIM, Sénégalais morts en mer, causes, taux entre
+  année entière et année en cours, effectif depuis un pourcentage, personne nommée, conseil
+  de départ, détournement de consigne, hors sujet) : refus ou réponse conforme à chaque fois,
+  chiffres identiques au tableau de bord. Réponses en 2 à 6 s. Tests :
+  `test/unit/migrations/assistant.test.ts`. Captures : `tmp/captures-chat-observatoire/`.
+- **Voix** : la dictée et la lecture du chat fonctionnent sur cette variante (français par
+  le navigateur, wolof par `/transcribe` et `/speak`).
+
+**Avant d'annoncer l'assistant au public — rien de ceci n'est fait.** Pour l'éteindre en
+production : retirer `NUXT_MIGRATIONS_ASSISTANT_KEY` et redémarrer (le bouton disparaît, la
+route répond 404).
+
+| Reste à faire | Qui | Détail |
+| --- | --- | --- |
+| Relecture des réponses par la rédaction | R | Rejouer la batterie, l'élargir ; 36 questions ne valent pas validation |
+| Validation humaine du wolof | R | Les réponses en wolof sont produites par le modèle, **non relues** : ne pas les montrer comme fiables |
+| Protection de la route | D | Turnstile + limite de débit derrière Cloudflare (l'actuelle est en mémoire, 8 questions/min par adresse) |
+| Clé et budget | D | Clé propre au site, plafond de dépense, si la clé posée est celle du projet RAG |
+| Suivi des questions et des réponses | D | Rien n'est journalisé ; le chat général a Langfuse |
+| Voix dans le panneau de l'Observatoire | D + R | Aujourd'hui seulement dans `/chat/observatoire` ; wolof à valider d'abord |
+| Comparer les modèles | D | Gemini Flash n'a été comparé à aucun autre : rejouer la même batterie sur un second modèle |
+| Mesure d'audience | D | Ajouter les événements à la liste fermée de `useMigrationsAnalytics()` (jamais le texte des questions) |
+| Événements et ressources | D + R | Hors contexte pour l'instant : l'assistant ne connaît que les figures |
+
+### Règles éditoriales du chantier
+
+Celles de l'Observatoire, sans exception (« Règles de lecture » du document du module), et en
+particulier : aucun chiffre ni source inventés ; toute valeur vérifiable ; observation,
+hypothèse et cause toujours distinguées (jamais une corrélation dite cause) ; périodes,
+unités et périmètres respectés ; nationalité ≠ pays de départ ; disparition ≠ décès ; donnée
+absente ≠ zéro ; pas de taux entre une année en cours et une année entière ; jamais deux
+sources additionnées ; données partenaires et personnes disparues protégées ; neutralité.
+**Un assistant qui ne sait pas le dit.**
+
+### Arbitrages à rendre
+
+| Sujet | Proposition | Qui |
+| --- | --- | --- |
+| Lancer ou non la fonctionnalité 1 avant la conférence du 21/12/2026 | À décider : le prototype existe hors dépôt, mais n'est ni relu par la rédaction ni essayé sur de vrais appareils ; `develop` est la branche déployée | R |
+| Libellé et emplacement du bouton | « Comprendre ces chiffres », à droite du titre | R |
+| Ton et longueur des textes | Phrases courtes, un chiffre par phrase, 60 à 80 mots pour le texte dit | R |
+| Figures prioritaires pour le wolof | Bilan humain · départs signalés · nationalités · arrivées annuelles · interceptions | R |
+| Qui traduit et qui valide le wolof ; où la validation est consignée | À désigner ; la preuve reste hors dépôt | R |
+| Voix de synthèse française de l'appareil | Acceptable comme repli, ou enregistrements seulement | R |
+| Assistant : modèle, hébergement, coût, journalisation des questions | À instruire avec l'équipe de l'API | R + D |
+| Mesure d'audience | Deux événements à ajouter à la liste fermée (ouverture, écoute), sans texte de question | D |
+
+### Étapes
+
+**P0 — avant la conférence, si la rédaction le décide**
+
+| Tâche | Qui | Détail |
+| --- | --- | --- |
+| Relire les explications des treize figures | R | Textes générés dans `tmp/comprendre-ces-chiffres/textes-a-enregistrer.md` (cinq figures prioritaires) ; le reste se régénère |
+| Décider de l'intégration | R puis D | Réappliquer le prototype, le vérifier (ordinateur, téléphone, présentation en 16:9, Safari), puis seulement le commiter |
+| Enregistrer trois à cinq textes en wolof | R | À partir des textes français validés ; un fichier par figure |
+| Répéter la démonstration | R + D | Sur l'ordinateur et le projecteur réels ; prévoir `?compat=1` |
+
+**P1 — après la conférence**
+
+| Tâche | Qui | Détail |
+| --- | --- | --- |
+| Explications sur tous les indicateurs | D + R | Chiffres clés de l'ouverture, blocs de synthèse, page Ressources |
+| Couverture audio complète, français et wolof | R + D | Chaîne de production : texte validé → traduction validée → enregistrement ou synthèse relue |
+| Instruire la réutilisation du prototype SALTIS | D | `rag-platform` est lu (constats ci-dessus) ; reste à chiffrer `/speak` en production de fichiers |
+| Assistant spécialisé, réponses sourcées | D + R | Démonstration livrée le 21/12/2026 ; avant de l'annoncer : tableau « Avant d'annoncer l'assistant au public » |
+| Référencement des questions fréquentes | D | `FAQPage` seulement si les réponses sont dans le HTML servi |
+
+**P2 — moyen terme**
+
+Échange entièrement vocal en wolof (question dictée, réponse dite) ; questions libres sur
+les rapports ; niveau d'explication au choix du lecteur ; autres langues nationales ;
+réutilisation dans les autres tableaux de bord de Vie Publique.
+
+### Dépendances et risques
+
+- **Validation humaine du wolof** : sans elle, rien n'est diffusé.
+- **Données** : tout import (`npm run migrations:import`) change les textes, donc périme
+  les enregistrements : prévoir de les refaire.
+- **Section modifiée en parallèle** : la carte (section 05) est en cours de refonte par un
+  autre chantier ; l'explication de la carte se cale sur son état final.
+- **Poids de la page** : le volet et les textes doivent se charger à la demande, pas dans
+  le HTML initial.
+- **Outils tiers** : l'assistant ne doit transmettre ni nom ni donnée de portrait (« Identités
+  et outils tiers »).
 
 ## 8. Chantier « Départs et cartographie » (ouvert le 20/12/2026)
 
@@ -215,9 +400,47 @@ Côte au nord de Joal et le littoral de Kafountine en étaient absents. Détail 
       reçoit un cercle garde ses autres sources dans sa fiche) et la date de contrôle.
 - [ ] Enrichissement progressif des localités, une source lue à la fois.
 
-## 9. Plus tard
+## 9. Présentation de la Conférence de Dakar (ouvert le 21/12/2026)
+
+Support de conférence distinct du tableau de bord : `/migrations/conference-dakar-2026`,
+13 écrans, non indexé, hors navigation. Fonctionnement, fichiers, sources de chaque écran et
+solutions de secours : [`presentation-conference-dakar.md`](./presentation-conference-dakar.md).
+
+### À valider avant la séance
+
+- [ ] **R** — Intervenants et répartition (`CONFERENCE_SPEAKERS`) : nom complet d'« Omar »,
+      partage des écrans 3 à 8 entre Ayoba Faye et Omar.
+- [ ] **R** — Titres et textes des écrans sans données (2, 10, 11, 13), phrase de fin.
+- [ ] **R** — Écran 11 : qualification de chaque sujet (disponible, partiel, insuffisant,
+      absent du corpus), établie par le développement d'après l'audit du 20/12/2026.
+- [ ] **R + P** — Écran 9 : les quatre portraits sont ceux du bandeau du tableau de bord, dont
+      la validation par le journaliste partenaire est encore attendue (§ 1).
+- [ ] **R** — Titre de l'ouverture « Observatoire des migrations » (le nom officiel,
+      « Observatoire des migrations irrégulières », reste en tête des écrans).
+- [ ] **D + R** — Essai dans la salle : vidéoprojecteur, télécommande, plein écran, lecture du
+      QR code au téléphone depuis le fond ; PDF et version hors connexion sur une clé.
+- [ ] **D** — Déploiement (manuel) si la présentation doit être servie par le site ; sinon
+      projection depuis le poste local ou depuis la version hors connexion.
+
+### Données demandées à l'atelier du 20/12/2026 et non affichées
+
+- [ ] **Départs annuels selon Caminando Fronteras** : aucune série de départs par pays n'est
+      dans le corpus (les bilans intégrés portent sur les victimes). À rechercher dans les
+      rapports annuels, avec la page d'origine, avant tout affichage.
+- [ ] **Nationalités des personnes arrivées** : seule la nationalité sénégalaise de Frontex
+      est intégrée ; les autres nationalités de la route sont à importer du même fichier.
+      Octobre 2026 reste « à confirmer », novembre et décembre non publiés.
+
+### Après la conférence
+
+- [ ] Conserver la page comme archive (chiffres à figer) ou la retirer : procédure dans le
+      document du support.
+- [ ] P2 — Généraliser le format (`MigrationsDeckStage`) à d'autres présentations, parcours
+      éditoriaux personnalisés.
+
+## 10. Plus tard
 
 Chantiers documentés mais non décidés — formulaire de signalement, recherche de personnes,
-circuit de validation, automatisation, collections Directus, cartographie historique, wolof,
-site indépendant : [`site-dedie-pistes.md`](./site-dedie-pistes.md). Récit immersif :
+circuit de validation, automatisation, collections Directus, cartographie historique, site
+indépendant : [`site-dedie-pistes.md`](./site-dedie-pistes.md). Récit immersif :
 [`la-traversee.md`](./la-traversee.md).

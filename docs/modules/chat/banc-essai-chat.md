@@ -313,6 +313,7 @@ SSE.
 | 6 bis — retrait de `/chatbot` et de `ChatBot.vue` | **bloqué par la brique 3** : `/chatbot` est aujourd'hui le seul chat Azure qui fonctionne |
 | 7 — vocal (dictée + lecture au fil du flux), derrière le flag `chat_voice` | ✅ **dictée ET lecture sur web, Android et iOS** — les deux vérifiées sur iPhone le 04/08/2026 (dictée débloquée par l'app 1.1 (5), lecture par l'amorce d'activation, cf. [`voix.md`](./voix.md) §4 et §4 bis) |
 | 8 — rendu du LaTeX dans les réponses | ✅ `normaliserLatex()` au rendu et avant lecture, 14 tests — vérifié en prod le 04/08/2026, voir § Mise en page |
+| 9 — variante `observatoire` (assistant de l'Observatoire des migrations, sans RAG, par une route du site) | démonstration du 21/12/2026, éteinte sans `NUXT_MIGRATIONS_ASSISTANT_KEY` — détail : `docs/modules/migrations/todo-feuille-de-route.md`, chantier 7 |
 
 ## Recette
 

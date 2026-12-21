@@ -211,6 +211,30 @@ export const CHAT_VARIANTS: ChatVariant[] = [
     starterQuestionsWolof: QUESTIONS_RAG_WOLOF,
     loadAdapter: chargerAdaptateurRag,
   },
+  {
+    // Assistant de l'Observatoire des migrations irrégulières. Pas de RAG : le
+    // modèle ne reçoit que les fiches de faits calculées depuis l'instantané
+    // (`shared/migrations-assistant.ts`), par la route `/api/migrations/assistant`.
+    // Éteinte tant que `NUXT_MIGRATIONS_ASSISTANT_KEY` n'est pas posée (404).
+    // Français par défaut : une réponse en wolof n'a pas été validée par la rédaction.
+    id: 'observatoire',
+    label: 'Observatoire des migrations',
+    description:
+      'Répond uniquement à partir des chiffres vérifiés de l’Observatoire, avec la figure à consulter.',
+    status: 'active',
+    icon: 'i-heroicons-chart-bar',
+    available: true,
+    engines: { answer: 'Gemini Flash — fiches de faits de l’Observatoire' },
+    warning:
+      'Version de démonstration. L’assistant ne connaît que les données du tableau de bord : il ne donne aucune information sur une personne et ne documente pas les causes.',
+    starterQuestions: [
+      'Combien de personnes sont arrivées aux Canaries cette année ?',
+      'Quelle différence entre les chiffres de Caminando Fronteras et ceux de l’OIM ?',
+      'D’où partent les pirogues signalées au Sénégal ?',
+    ],
+    loadAdapter: () =>
+      import('~/lib/chat/adapters/observatoire').then((m) => m.createObservatoireAdapter),
+  },
 ];
 
 export function findChatVariant(id: string | undefined): ChatVariant | undefined {

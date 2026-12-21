@@ -290,6 +290,13 @@ Règles qui ne se devinent pas dans le code :
 - **Contrôles du référencement** : `test/unit/migrations/seo.test.ts` (règle, sitemap, JSON-LD)
   et `npm run migrations:seo-verifier` (HTML réellement servi ; à lancer après chaque
   déploiement). Indexable ≠ indexée : seul l'outil du moteur le dit.
+- **Assistant de l'Observatoire** (bouton « Poser une question », démonstration du 21/12/2026) :
+  **pas de RAG** — le modèle ne reçoit que les fiches de faits calculées depuis l'instantané
+  (`shared/migrations-assistant.ts`) ; **jamais de portrait, de nom ni d'événement nominatif
+  dans ce contexte** ; aucun chiffre écrit dans les règles ; bouton absent des fiches de
+  portrait et du mode présentation. Éteint sans `NUXT_MIGRATIONS_ASSISTANT_KEY`. Toute
+  nouvelle règle de lecture se reporte dans ses règles ; avant de l'annoncer au public :
+  feuille de route, chantier 7.
 - **Photos de la section** : après tout ajout dans `public/migrations-media/evenements/` ou
   `photos/`, lancer `npm run migrations:vignettes` (variantes `-480`, `-800`, `-1600`).
 
