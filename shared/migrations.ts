@@ -38,6 +38,9 @@ import type {
 // prettier-ignore
 // @ts-expect-error TS5097 : extension `.ts` imposée par l'exécution directe sous Node
 import { annualReportLabel, coverageEnd, formatStatPeriod, parseStatPeriod } from './migrations-periods.ts';
+// prettier-ignore
+// @ts-expect-error TS5097 : extension `.ts` imposée par l'exécution directe sous Node
+import { buildDepartureHistory, buildFrontexNationalities, buildFrontexRoutes, buildTollZoneYears, validateSeries } from './migrations-series.ts';
 
 // ─── Intitulés du classeur (un seul endroit) ─────────────────────────────────
 
@@ -929,6 +932,11 @@ export function buildMigrationsModel(snapshot: MigrationsSnapshot): MigrationsMo
     ...observations.map((o) => o.idSource),
     ...snapshot.cartesOIM.periodes.map((p) => p.idSource),
     snapshot.frontex.idSource,
+    ...[
+      ...(snapshot.bilanZonesDepart?.annuel ?? []),
+      ...(snapshot.bilanZonesDepart?.janvierMai ?? []),
+      ...(snapshot.departsHistoriqueOIM?.lignes ?? []),
+    ].map((row) => row.idSource),
   ]);
 
   const arrivals = buildArrivals(observations);
@@ -943,6 +951,15 @@ export function buildMigrationsModel(snapshot: MigrationsSnapshot): MigrationsMo
     toll,
     tollMmp: buildTollMmp(observations),
     departures,
+    frontexNationalities: buildFrontexNationalities(snapshot),
+    frontexRoutes: buildFrontexRoutes(snapshot),
+    tollZones: snapshot.bilanZonesDepart
+      ? {
+          annual: buildTollZoneYears(snapshot.bilanZonesDepart.annuel),
+          janMay: buildTollZoneYears(snapshot.bilanZonesDepart.janvierMai),
+        }
+      : null,
+    departuresHistory: buildDepartureHistory(snapshot),
     headlines: buildHeadlines(arrivals, toll, snapshot.sources),
     placesCumul: buildPlacesCumul(departures),
     sexAge: buildSexAge(observations),
@@ -1201,6 +1218,25 @@ export function validateMigrationsSnapshot(snapshot: MigrationsSnapshot): string
 
   errors.push(...validateOimComplements(snapshot, ids));
   errors.push(...validateMonthlyArrivals(snapshot, ids));
+  // Séries du 21/12/2026 : chacune doit retrouver ce que le tableau de bord publie déjà.
+  errors.push(
+    ...validateSeries(snapshot, {
+      ids,
+      frontexMonths: snapshot.frontex.mois,
+      frontexHeld: new Set(
+        (snapshot.frontex.statuts ?? []).filter((f) => !isRetained(f.statut)).map((f) => f.mois),
+      ),
+      tollAtlantic: buildToll(snapshot.observations, snapshot.sources).flatMap((t) =>
+        t.atlantic
+          ? [{ year: t.year, end: t.period.end, annual: !t.partial, value: t.atlantic.value }]
+          : [],
+      ),
+      departures: buildDepartures(snapshot).map((d) => {
+        const period = parseStatPeriod(d.periode);
+        return { periode: d.periode, start: period.start, end: period.end };
+      }),
+    }),
+  );
 
   // Cartes OIM : les lieux VENTILENT le total du bulletin, ils doivent le retrouver.
   for (const period of snapshot.cartesOIM.periodes) {

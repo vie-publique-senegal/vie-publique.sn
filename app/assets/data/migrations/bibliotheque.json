@@ -1,5 +1,5 @@
 {
-  "dateConsolidation": "2026-12-20",
+  "dateConsolidation": "2026-12-21",
   "documents": [
     {
       "id": "ES23-24",
@@ -394,7 +394,8 @@
         2023
       ],
       "indicateurs": [
-        "Victimes documentées"
+        "Victimes documentées",
+        "Décès et disparitions par zone de départ · route atlantique"
       ],
       "recupere": true,
       "alternatives": [],
@@ -425,7 +426,8 @@
         2024
       ],
       "indicateurs": [
-        "Victimes documentées"
+        "Victimes documentées",
+        "Décès et disparitions par zone de départ · route atlantique"
       ],
       "recupere": true,
       "alternatives": [],
@@ -456,7 +458,8 @@
         2025
       ],
       "indicateurs": [
-        "Victimes documentées"
+        "Victimes documentées",
+        "Décès et disparitions par zone de départ · route atlantique"
       ],
       "recupere": true,
       "alternatives": [],
@@ -535,7 +538,9 @@
         2026
       ],
       "indicateurs": [
-        "Détections mensuelles · nationalité : Senegal"
+        "Détections mensuelles · nationalité : Senegal",
+        "Détections annuelles par nationalité · route ouest-africaine",
+        "Détections annuelles par route"
       ],
       "recupere": true,
       "alternatives": [],
@@ -1112,6 +1117,471 @@
       "couverture": null
     },
     {
+      "id": "CF24-JM",
+      "organisme": "Caminando Fronteras",
+      "groupe": "Caminando Fronteras",
+      "publication": "Suivi du droit à la vie — janvier–mai",
+      "periode": "1er janvier – 31 mai 2024",
+      "typePublication": "intermediaire",
+      "anneeReference": null,
+      "provisoire": true,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://caminandofronteras.org/wp-content/uploads/2024/09/Informe-DALV-5-meses-2024-ESP.pdf#page=5",
+      "urlDocument": null,
+      "langue": "espagnol",
+      "categorie": "Rapport associatif",
+      "nature": "Décès et disparitions documentés",
+      "description": "Bilan des cinq premiers mois de 2024 : personnes mortes ou disparues sur les routes migratoires vers l’Espagne, avec la répartition de la route atlantique par zone de départ des embarcations.",
+      "limites": "Cinq mois seulement : ne s’ajoute pas au bilan annuel et ne s’y compare pas. Zone de départ des embarcations, toutes nationalités : ce n’est pas la nationalité des victimes. Le découpage des zones change d’une édition à l’autre.",
+      "publieLe": null,
+      "tri": "2024-05",
+      "annees": [
+        2024
+      ],
+      "indicateurs": [
+        "Décès et disparitions par zone de départ · route atlantique"
+      ],
+      "recupere": true,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "CF25-JM",
+      "organisme": "Caminando Fronteras",
+      "groupe": "Caminando Fronteras",
+      "publication": "Suivi du droit à la vie — janvier–mai",
+      "periode": "1er janvier – 31 mai 2025",
+      "typePublication": "intermediaire",
+      "anneeReference": null,
+      "provisoire": true,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://caminandofronteras.org/wp-content/uploads/2025/06/Rapport-DALV-5-mois-2025-FR-ok.pdf#page=5",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Rapport associatif",
+      "nature": "Décès et disparitions documentés",
+      "description": "Bilan des cinq premiers mois de 2025 : personnes mortes ou disparues sur les routes migratoires vers l’Espagne, avec la répartition de la route atlantique par zone de départ des embarcations.",
+      "limites": "Cinq mois seulement : ne s’ajoute pas au bilan annuel et ne s’y compare pas. Zone de départ des embarcations, toutes nationalités : ce n’est pas la nationalité des victimes. Le découpage des zones change d’une édition à l’autre.",
+      "publieLe": null,
+      "tri": "2025-05",
+      "annees": [
+        2025
+      ],
+      "indicateurs": [
+        "Décès et disparitions par zone de départ · route atlantique"
+      ],
+      "recupere": true,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-JF21",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Janvier–février 2021",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20juillet-aout_2023.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux. Il rappelle aussi le nombre d’embarcations signalées en novembre – décembre 2020.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2021-02",
+      "annees": [
+        2020,
+        2021
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-SO21",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Septembre–octobre 2021",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Sept-%20Oct%202021_FINAL_v2_0.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux. Il rappelle aussi les départs signalés en mars – avril 2021.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2021-10",
+      "annees": [
+        2021
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-JF22",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Janvier–février 2022",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Janv-Fev%202022_v5.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux. Il rappelle aussi les départs signalés en novembre – décembre 2021.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-02",
+      "annees": [
+        2021,
+        2022
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-MA22",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Mars–avril 2022",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20juillet-aout_2023.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-04",
+      "annees": [
+        2022
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-MJ22",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Mai–juin 2022",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20juillet-aout_2023.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-06",
+      "annees": [
+        2022
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-JA22",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Juillet–août 2022",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20mars-avril_2023.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-08",
+      "annees": [
+        2022
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-SO22",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Septembre–octobre 2022",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20mars-avril_2023.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-10",
+      "annees": [
+        2022
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-ND22",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Novembre–décembre 2022",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20mars-avril_2023.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-12",
+      "annees": [
+        2022
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-JF23",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Janvier–février 2023",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal_Janv-Fev%202022_v5.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2023-02",
+      "annees": [
+        2023
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-MA23",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Mars–avril 2023",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20mars-avril_2023.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2023-04",
+      "annees": [
+        2023
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-MJ23",
+      "organisme": "OIM Sénégal",
+      "groupe": "OIM",
+      "publication": "Mouvements vers les îles Canaries",
+      "periode": "Mai–juin 2023",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20mai-juin_2023.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
+      "publieLe": null,
+      "tri": "2023-06",
+      "annees": [
+        2023
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": true,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "OIM-JA23",
+      "organisme": "OIM Sénégal / DTM-DAMT",
+      "groupe": "OIM",
+      "publication": "Suivi des lieux de départ — mouvements vers les îles Canaries",
+      "periode": "Juillet–août 2023",
+      "typePublication": "bulletin",
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/FR%20-%20Suivi%20des%20flux%20migratoires%20Cotes%20du%20Senegal%20juillet-aout_2023.pdf#page=2",
+      "urlDocument": null,
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2023-08",
+      "annees": [
+        2023
+      ],
+      "indicateurs": [
+        "Départs signalés au Sénégal · personnes et embarcations"
+      ],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
+      "id": "ES-NAT24",
+      "organisme": "Ministère espagnol de l’Intérieur",
+      "groupe": "Ministère espagnol de l’Intérieur",
+      "publication": "Décision de transparence 001-086453 – arrivées irrégulières",
+      "periode": "Demande du 7 février 2024",
+      "typePublication": null,
+      "anneeReference": null,
+      "provisoire": false,
+      "note": null,
+      "noteDetail": null,
+      "url": "https://www.interior.gob.es/opencms/documentacion/Portal-de-Transparencia/ResolucionesDenegatorias_2024/1TRIM/001-086453.pdf#page=1",
+      "urlDocument": null,
+      "langue": "espagnol",
+      "categorie": "Référence méthodologique",
+      "nature": "Décision administrative",
+      "description": "Décision du portail de transparence espagnol (dossier 001-086453) en réponse à une demande de ventilation des arrivées irrégulières par nationalité. Elle explique pourquoi l’Observatoire s’appuie sur les détections de Frontex pour les nationalités.",
+      "limites": "Référence de méthode : ce document ne contient aucune donnée chiffrée et n’alimente aucun graphique. Décision propre à cette demande de 2024 : elle ne prouve ni l’absence de toute statistique par nationalité, ni l’absence de communication ultérieure.",
+      "publieLe": null,
+      "tri": "2024-03",
+      "annees": [
+        2024
+      ],
+      "indicateurs": [],
+      "recupere": false,
+      "alternatives": [],
+      "citation": null,
+      "couverture": null
+    },
+    {
       "id": "FRONTEX-CP",
       "organisme": "Frontex",
       "groupe": "Frontex",
@@ -1183,7 +1653,8 @@
         "ES-HIST16",
         "ES-HIST18",
         "ES-HIST20",
-        "ES-HIST22"
+        "ES-HIST22",
+        "ES-NAT24"
       ]
     },
     {
@@ -1315,7 +1786,8 @@
         "Sexe / âge selon catégories OIM",
         "Nationalité des personnes observées",
         "Pays d’embarquement comparés",
-        "Décès et disparitions documentés"
+        "Décès et disparitions documentés",
+        "Départs signalés au Sénégal · personnes et embarcations"
       ],
       "documents": [
         "OIM-JJ",
@@ -1324,7 +1796,19 @@
         "OIM-DJ",
         "OIM-WA",
         "OIM-MMP-Q3",
-        "OIM-MMP-HIST24"
+        "OIM-MMP-HIST24",
+        "OIM-JF21",
+        "OIM-SO21",
+        "OIM-JF22",
+        "OIM-MA22",
+        "OIM-MJ22",
+        "OIM-JA22",
+        "OIM-SO22",
+        "OIM-ND22",
+        "OIM-JF23",
+        "OIM-MA23",
+        "OIM-MJ23",
+        "OIM-JA23"
       ]
     },
     {
@@ -1345,10 +1829,15 @@
         {
           "ancre": "fig-bilan-humain",
           "libelle": "Décès et disparitions : route atlantique et autres routes vers l’Espagne"
+        },
+        {
+          "ancre": "fig-bilan-humain-zones",
+          "libelle": "Bilan humain par zone de départ"
         }
       ],
       "indicateurs": [
-        "Victimes documentées"
+        "Victimes documentées",
+        "Décès et disparitions par zone de départ · route atlantique"
       ],
       "documents": [
         "CF23",
@@ -1359,7 +1848,9 @@
         "CF19",
         "CF20",
         "CF21",
-        "CF22"
+        "CF22",
+        "CF24-JM",
+        "CF25-JM"
       ]
     },
     {
@@ -1382,12 +1873,18 @@
           "libelle": "Détections mensuelles"
         },
         {
+          "ancre": "fig-frontex-nationalites",
+          "libelle": "Détections par nationalité et par route"
+        },
+        {
           "ancre": "fig-ecarts-senegalais",
           "libelle": "Ressortissants sénégalais : deux mesures"
         }
       ],
       "indicateurs": [
-        "Détections mensuelles · nationalité : Senegal"
+        "Détections mensuelles · nationalité : Senegal",
+        "Détections annuelles par nationalité · route ouest-africaine",
+        "Détections annuelles par route"
       ],
       "documents": [
         "FRONTEX",

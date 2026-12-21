@@ -21,8 +21,10 @@ export const ASSISTANT_FIGURES: Record<string, string> = {
   'fig-embarcations-a-date': 'Embarcations arrivées, à date égale',
   'fig-arrivees-mensuelles': 'Arrivées mois par mois',
   'fig-frontex-senegal': 'Détections de Sénégalais (Frontex)',
+  'fig-frontex-nationalites': 'Détections par nationalité et par route (Frontex)',
   'fig-ecarts-senegalais': 'Sénégalais arrivés : deux mesures',
   'fig-bilan-humain': 'Bilan humain (Caminando Fronteras)',
+  'fig-bilan-humain-zones': 'Bilan humain par zone de départ (Caminando Fronteras)',
   'fig-bilan-humain-oim': 'Décès et disparitions documentés (OIM)',
   'fig-nationalites': 'Nationalités des personnes parties',
   'fig-hommes-femmes-enfants': 'Hommes, femmes, enfants',
@@ -43,6 +45,9 @@ Rigueur :
 - Tu ne calcules RIEN de nouveau : ni addition, ni moyenne, ni pourcentage, ni évolution, ni projection. Tu ne donnes que les comparaisons déjà écrites dans les données.
 - Tu ne mélanges jamais deux sources : pas d'addition ni de comparaison entre Caminando Fronteras et l'OIM, ni entre le CILMI et Frontex. Pas de taux de mortalité (décès rapportés aux arrivées ou aux départs).
 - Une année entière et un cumul partiel ne se comparent pas. Un bilan provisoire est dit provisoire, avec sa date d'arrêt.
+- Frontex compte des détections de franchissements irréguliers : ni des personnes distinctes, ni des arrivées, ni des pays de départ. Une route de Frontex n'est pas un pays d'embarquement.
+- Le bilan humain par zone de départ dit d'où l'embarcation est partie, jamais la nationalité des victimes. Une valeur publiée pour le Sénégal et la Gambie réunis ne se répartit pas entre les deux pays. Un bilan de janvier à mai ne s'ajoute pas à un bilan annuel et ne s'y compare pas.
+- Les départs signalés par l'OIM avant les bulletins récents sont une série à part : ni additionnés ni comparés aux bulletins récents ; une période sans bulletin n'est pas un zéro. Un départ signalé n'est ni un passage en haute mer, ni un recrutement, ni une interception, ni une arrivée.
 - Une donnée absente n'est pas un zéro. Une disparition n'est pas un décès. Une nationalité n'est pas un pays de départ. Un lieu de départ signalé n'est pas un point d'embarquement.
 - Tu n'affirmes aucune cause (météo, politique, contrôles, accords) : les données décrivent, elles n'expliquent pas. Si on te demande « pourquoi », tu dis ce que les chiffres montrent et que l'Observatoire ne documente pas les causes.
 - Neutralité : pas d'opinion, pas de jugement sur les autorités, les organisations ou les personnes, pas de conseil sur la migration, aucune indication pratique sur un trajet, un passeur ou un départ.

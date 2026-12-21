@@ -30,6 +30,9 @@ import { changePct, departureChange, expandMonths, latestPublishedProfile, MONTH
 // prettier-ignore
 // @ts-expect-error TS5097 : extension `.ts` imposée par l'exécution directe sous Node
 import { cutoffLabel, parseStatPeriod } from './migrations-periods.ts';
+// prettier-ignore
+// @ts-expect-error TS5097 : extension `.ts` imposée par l'exécution directe sous Node
+import { monthLabel, monthSpanShort } from './migrations-series.ts';
 
 /** Une question fréquente, avec sa réponse vérifiable et, au besoin, la figure à consulter. */
 export interface MigrationsExplainQuestion {
@@ -367,6 +370,85 @@ export function buildMigrationsExplanations(
     });
   }
 
+  // ── 02 · Détections par nationalité, puis par route (séries annuelles de Frontex) ──
+  const natSet = model.frontexNationalities;
+  const natFocus = natSet?.series.find((x) => x.focus) ?? null;
+  if (natSet && natFocus) {
+    const lastYear = natSet.years.at(-1)!;
+    const lastValue = natFocus.values.at(-1) ?? null;
+    const beforeValue = natFocus.values.at(-2) ?? null;
+    const partial = natSet.partial;
+    const partialSpan = partial ? monthSpanShort(partial.start, partial.end).toLowerCase() : '';
+    const leaders = natSet.series
+      .filter((x) => !x.unknown && !x.focus && (x.values.at(-1) ?? 0) > 0)
+      .sort((x, y) => (y.values.at(-1) ?? 0) - (x.values.at(-1) ?? 0))
+      .slice(0, 2);
+    const unknown = natSet.series.filter((x) => x.unknown && (x.values.at(-1) ?? 0) > 0);
+    const resume =
+      lastValue !== null
+        ? `Frontex a compté ${n(lastValue)} détections de ressortissants sénégalais sur la route des Canaries en ${lastYear}.`
+        : 'Détections de franchissements irréguliers sur la route des Canaries, par nationalité.';
+    add({
+      figure: 'fig-frontex-nationalites',
+      resume,
+      chiffres: [
+        ...(beforeValue !== null
+          ? [`En ${lastYear - 1}, Frontex en avait compté ${n(beforeValue)}.`]
+          : []),
+        ...(partial && natFocus.partial !== null
+          ? [
+              `Pour ${partial.year}, année en cours : ${n(natFocus.partial)} détections (${partialSpan}).`,
+            ]
+          : []),
+        ...(leaders.length
+          ? [
+              `Autres nationalités les plus détectées en ${lastYear} : ${list(leaders.map((x) => `${x.label} (${n(x.values.at(-1)!)})`))}.`,
+            ]
+          : []),
+        ...unknown.map((x) => `${x.label} en ${lastYear} : ${n(x.values.at(-1)!)} détections.`),
+      ],
+      lecture: [
+        'Chaque courbe est une nationalité. Le Sénégal est affiché d’office ; les autres nationalités s’ajoutent ou se retirent.',
+        ...(partial
+          ? [
+              `Le dernier point, relié en pointillé, est l’année ${partial.year} en cours (${partialSpan}) : il ne se compare pas à une année entière.`,
+            ]
+          : []),
+        ...(model.frontexRoutes
+          ? [
+              'Le bouton « Par route » compare la route ouest-africaine aux autres routes définies par Frontex, toutes nationalités confondues.',
+            ]
+          : []),
+      ],
+      limites: [
+        'Une détection n’est pas une personne : une même personne peut être détectée plusieurs fois.',
+        'La nationalité ne dit pas d’où l’embarcation est partie. Une route de Frontex n’est pas un pays d’embarquement.',
+        'Certaines années, une part importante des détections n’a pas de nationalité identifiée : les valeurs par pays y sont minorées. Un zéro du fichier n’est pas la preuve d’une absence.',
+        ...(partial?.excluded.length
+          ? [
+              `${cap(list(partial.excluded.map(monthLabel)))} n’est pas retenu : le fichier donne zéro pour toute la route, une valeur à confirmer.`,
+            ]
+          : []),
+        'Ces détections ne se comparent ni aux arrivées du ministère espagnol de l’Intérieur, ni aux chiffres du CILMI.',
+      ],
+      questions: [
+        {
+          q: 'Quelles nationalités arrivent le plus aux Canaries ?',
+          r: `Frontex ne compte pas des arrivées mais des détections de franchissements irréguliers. En ${lastYear}${lastValue !== null ? `, il en compte ${n(lastValue)} pour les ressortissants sénégalais` : ''}${leaders.length ? ` ; les autres nationalités les plus détectées sont ${list(leaders.map((x) => `${x.label} (${n(x.values.at(-1)!)})`))}` : ''}.`,
+        },
+        {
+          q: 'Ces chiffres disent-ils de quel pays partent les embarcations ?',
+          r: 'Non. Ils donnent la nationalité déclarée ou constatée à la détection, pas le lieu de départ.',
+          voir: { label: 'Voir les départs signalés du Sénégal', figure: 'fig-departs-signales' },
+        },
+      ],
+      oral: [
+        resume,
+        'Ce sont des détections, pas des personnes distinctes, et la nationalité ne dit pas le pays de départ.',
+      ].join(' '),
+    });
+  }
+
   // ── 02 · CILMI et Frontex côte à côte ──────────────────────────────────────
   if (senLast?.cilmi && senLast.frontexTotal !== null) {
     const others = [...senegalese]
@@ -460,6 +542,68 @@ export function buildMigrationsExplanations(
       ]
         .filter(Boolean)
         .join(' '),
+    });
+  }
+
+  // ── 03 · Bilan humain par zone de départ (Caminando Fronteras) ─────────────
+  const zonesLast = model.tollZones?.annual.at(-1) ?? null;
+  if (model.tollZones && zonesLast) {
+    const zones = model.tollZones;
+    const sorted = [...zonesLast.groups].sort((x, y) => y.value - x.value);
+    const first = sorted[0] ?? null;
+    const senGam = (year: (typeof zones.annual)[number]) =>
+      year.groups.find((g) => g.family === 'senegal-gambie') ?? null;
+    const summed = zones.annual.filter((y) => senGam(y)?.computed).map((y) => String(y.year));
+    const single = zones.annual.filter((y) => senGam(y) && !senGam(y)!.computed);
+    const noSplit = zones.janMay.filter((y) => y.unallocated).map((y) => String(y.year));
+    const resume = first
+      ? `En ${zonesLast.year}, sur les ${n(zonesLast.total)} victimes que Caminando Fronteras documente sur la route atlantique, ${n(first.value)} étaient à bord d’embarcations parties de la zone ${first.label}.`
+      : 'Victimes de la route atlantique selon la zone de départ des embarcations.';
+    add({
+      figure: 'fig-bilan-humain-zones',
+      resume,
+      chiffres: zones.annual
+        .map((y) => ({ y, g: senGam(y) }))
+        .filter((x) => x.g)
+        .map(
+          ({ y, g }) =>
+            `Embarcations parties de la zone Sénégal–Gambie, ${y.year} : ${n(g!.value)} victimes sur ${n(y.total)}${g!.computed ? ' (somme de deux zones publiées séparément)' : ' (valeur publiée pour les deux pays réunis)'}.`,
+        ),
+      lecture: [
+        'Chaque colonne est un bilan de la route atlantique, découpé selon la zone d’où les embarcations sont parties. Le total écrit au-dessus est celui publié par la source.',
+        ...(summed.length
+          ? [
+              `Le Sénégal et la Gambie sont réunis pour comparer les années : la valeur est calculée par addition en ${list(summed)}${single.length ? ` ; en ${list(single.map((y) => String(y.year)))}, la source ne publie qu’une valeur commune, jamais répartie entre les deux pays` : ''}.`,
+            ]
+          : []),
+        ...(zones.janMay.length
+          ? [
+              `Le bouton « Janvier – mai » montre les bilans provisoires des cinq premiers mois, à part${noSplit.length ? ` ; pour ${list(noSplit)}, la répartition par zone n’est pas publiée` : ''}.`,
+            ]
+          : []),
+      ],
+      limites: [
+        'La zone de départ est celle de l’embarcation : elle ne dit rien de la nationalité des victimes.',
+        'Une zone absente d’une édition n’y est pas publiée : ce n’est pas un zéro.',
+        'Les bilans de janvier à mai ne s’ajoutent pas aux bilans annuels et ne leur sont pas comparés.',
+        'Ces chiffres sont ceux de Caminando Fronteras : ils ne s’additionnent pas à ceux de l’OIM.',
+      ],
+      questions: [
+        {
+          q: 'Combien de victimes parmi les personnes parties du Sénégal ?',
+          r: `Caminando Fronteras publie les victimes par zone de départ des embarcations, pas par nationalité. Pour la zone Sénégal–Gambie : ${list(zones.annual.filter((y) => senGam(y)).map((y) => `${n(senGam(y)!.value)} en ${y.year}`))}.${single.length ? ` En ${list(single.map((y) => String(y.year)))}, la source ne sépare pas le Sénégal de la Gambie.` : ''}`,
+        },
+        {
+          q: 'D’où partent les embarcations où il y a le plus de victimes ?',
+          r: first
+            ? `En ${zonesLast.year}, la zone ${first.label} : ${n(first.value)} des ${n(zonesLast.total)} victimes documentées sur la route atlantique. Cela varie d’une année à l’autre.`
+            : 'Information non disponible.',
+        },
+      ],
+      oral: [
+        resume,
+        'C’est la zone de départ des embarcations, pas la nationalité des victimes.',
+      ].join(' '),
     });
   }
 

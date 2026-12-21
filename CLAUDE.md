@@ -164,6 +164,22 @@ Règles qui ne se devinent pas dans le code :
   proportionnelles** (pas de hauteur minimale au-delà d'un pixel) ; axe gradué (`ColumnAxis.vue`)
   là où les valeurs ne sont pas écrites ; en présentation, source, période et date d'arrêt
   visibles sans défilement en 16:9 (règles dans `Presenter.vue`).
+- **Séries complémentaires « focus Sénégal » (21/12/2026, `shared/migrations-series.ts`)** : pas
+  de section nouvelle, des **sélecteurs dans les figures**. (1) `#fig-frontex-nationalites`
+  (section 02) : toujours « **détections de franchissements irréguliers** » — ni personnes, ni
+  arrivées, ni pays de départ ; « Unknown » et « Unspecified sub-Saharan nationals » conservées ;
+  octobre 2026 exclu (zéros bruts = à confirmer, jamais une absence) ; Sénégal annuel = somme
+  de la série mensuelle (import refusé sinon) ; lecture « Par route » = seule entrée d'autres
+  routes, jamais vue d'ouverture, **une route Frontex n'est pas un pays d'embarquement**.
+  (2) `#fig-bilan-humain-zones` : zone de départ **des embarcations**, jamais nationalité des
+  victimes ; Sénégal–Gambie calculé (2023, 2025) ou publié réuni (2024 = 2 127, **jamais
+  réparti**) ; ventilation d'origine au tableau et au CSV ; janvier – mai dans une lecture à
+  part, jamais additionné à l'annuel ; 2026 sans répartition = hachuré, jamais zéro.
+  (3) Historique OIM 2020–2023 = lecture « Historique » de `#fig-departs-signales`, **série à
+  part** (hors `model.departures`, carte, cumul ; aucune évolution vers les bulletins
+  récents) ; période sans bulletin = ligne nommée, jamais interpolée ; réserve « PDF non
+  archivés » à conserver tant que `archive: false`. `ES-NAT24` = référence méthodologique
+  sans chiffre ; **Jappandal = partenaire, jamais une source**.
 - **Bilan humain : deux séries, jamais mêlées.** Caminando Fronteras (`IND.toll`) et OIM /
   Missing Migrants Project (`IND.tollMmp`, `#fig-bilan-humain-oim`) ont des méthodes
   différentes : **jamais additionnées, jamais substituées** (ouverture et chiffres clés restent

@@ -431,7 +431,7 @@ describe('export CSV', () => {
     expect(lines[0]).toMatch(/^indicateur;segment;periode;valeur;unite/);
     expect(lines[1]).toContain(';39910;personnes;');
     expect(lines[1]).toContain(snapshot.dateConsolidation);
-    expect(snapshot.dateConsolidation).toBe('2026-12-20');
+    expect(snapshot.dateConsolidation).toBe('2026-12-21');
     expect(csv).not.toMatch(/drive\.google/);
   });
 

@@ -635,6 +635,250 @@
       "description": "Rapport du Défenseur du peuple espagnol sur la migration aux Canaries. Son graphique des arrivées par la mer de 1994 à 2020 reprend les chiffres du ministère espagnol de l’Intérieur (page 19 du fichier). Il a servi à recouper la série annuelle.",
       "limites": "Source de contrôle : elle reprend les chiffres du ministère, ce n’est pas une série indépendante. Elle n’alimente aucun graphique.",
       "typePublication": "annuel"
+    },
+    "CF24-JM": {
+      "groupe": "Caminando Fronteras",
+      "periode": "1er janvier – 31 mai 2024",
+      "langue": "espagnol",
+      "categorie": "Rapport associatif",
+      "nature": "Décès et disparitions documentés",
+      "recupere": true,
+      "description": "Bilan des cinq premiers mois de 2024 : personnes mortes ou disparues sur les routes migratoires vers l’Espagne, avec la répartition de la route atlantique par zone de départ des embarcations.",
+      "limites": "Cinq mois seulement : ne s’ajoute pas au bilan annuel et ne s’y compare pas. Zone de départ des embarcations, toutes nationalités : ce n’est pas la nationalité des victimes. Le découpage des zones change d’une édition à l’autre.",
+      "publieLe": null,
+      "tri": "2024-05",
+      "annees": [
+        2024
+      ],
+      "typePublication": "intermediaire",
+      "provisoire": true
+    },
+    "CF25-JM": {
+      "groupe": "Caminando Fronteras",
+      "periode": "1er janvier – 31 mai 2025",
+      "langue": "français",
+      "categorie": "Rapport associatif",
+      "nature": "Décès et disparitions documentés",
+      "recupere": true,
+      "description": "Bilan des cinq premiers mois de 2025 : personnes mortes ou disparues sur les routes migratoires vers l’Espagne, avec la répartition de la route atlantique par zone de départ des embarcations.",
+      "limites": "Cinq mois seulement : ne s’ajoute pas au bilan annuel et ne s’y compare pas. Zone de départ des embarcations, toutes nationalités : ce n’est pas la nationalité des victimes. Le découpage des zones change d’une édition à l’autre.",
+      "publieLe": null,
+      "tri": "2025-05",
+      "annees": [
+        2025
+      ],
+      "typePublication": "intermediaire",
+      "provisoire": true
+    },
+    "OIM-JF21": {
+      "groupe": "OIM",
+      "periode": "Janvier–février 2021",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux. Il rappelle aussi le nombre d’embarcations signalées en novembre – décembre 2020.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2021-02",
+      "annees": [
+        2020,
+        2021
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-SO21": {
+      "groupe": "OIM",
+      "periode": "Septembre–octobre 2021",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux. Il rappelle aussi les départs signalés en mars – avril 2021.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2021-10",
+      "annees": [
+        2021
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-JF22": {
+      "groupe": "OIM",
+      "periode": "Janvier–février 2022",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux. Il rappelle aussi les départs signalés en novembre – décembre 2021.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-02",
+      "annees": [
+        2021,
+        2022
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-MA22": {
+      "groupe": "OIM",
+      "periode": "Mars–avril 2022",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-04",
+      "annees": [
+        2022
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-MJ22": {
+      "groupe": "OIM",
+      "periode": "Mai–juin 2022",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-06",
+      "annees": [
+        2022
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-JA22": {
+      "groupe": "OIM",
+      "periode": "Juillet–août 2022",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-08",
+      "annees": [
+        2022
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-SO22": {
+      "groupe": "OIM",
+      "periode": "Septembre–octobre 2022",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-10",
+      "annees": [
+        2022
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-ND22": {
+      "groupe": "OIM",
+      "periode": "Novembre–décembre 2022",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2022-12",
+      "annees": [
+        2022
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-JF23": {
+      "groupe": "OIM",
+      "periode": "Janvier–février 2023",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2023-02",
+      "annees": [
+        2023
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-MA23": {
+      "groupe": "OIM",
+      "periode": "Mars–avril 2023",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2023-04",
+      "annees": [
+        2023
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-MJ23": {
+      "groupe": "OIM",
+      "periode": "Mai–juin 2023",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": true,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries.",
+      "publieLe": null,
+      "tri": "2023-06",
+      "annees": [
+        2023
+      ],
+      "typePublication": "bulletin"
+    },
+    "OIM-JA23": {
+      "groupe": "OIM",
+      "periode": "Juillet–août 2023",
+      "langue": "français",
+      "categorie": "Bulletin de suivi",
+      "nature": "Départs signalés sur le littoral",
+      "recupere": false,
+      "description": "Bulletin du suivi des mouvements vers les îles Canaries depuis les côtes sénégalaises : personnes et embarcations dont le départ a été signalé par les points focaux.",
+      "limites": "Signalements de points focaux communautaires : ce n’est pas un recensement, la couverture du littoral est partielle. Départs du Sénégal, pas des arrivées aux Canaries. Valeurs relues dans le document en ligne de l’éditeur ; la rédaction n’en a pas encore archivé de copie.",
+      "publieLe": null,
+      "tri": "2023-08",
+      "annees": [
+        2023
+      ],
+      "typePublication": "bulletin"
+    },
+    "ES-NAT24": {
+      "groupe": "Ministère espagnol de l’Intérieur",
+      "periode": "Demande du 7 février 2024",
+      "langue": "espagnol",
+      "categorie": "Référence méthodologique",
+      "nature": "Décision administrative",
+      "recupere": false,
+      "description": "Décision du portail de transparence espagnol (dossier 001-086453) en réponse à une demande de ventilation des arrivées irrégulières par nationalité. Elle explique pourquoi l’Observatoire s’appuie sur les détections de Frontex pour les nationalités.",
+      "limites": "Référence de méthode : ce document ne contient aucune donnée chiffrée et n’alimente aucun graphique. Décision propre à cette demande de 2024 : elle ne prouve ni l’absence de toute statistique par nationalité, ni l’absence de communication ultérieure.",
+      "publieLe": null,
+      "tri": "2024-03",
+      "annees": [
+        2024
+      ],
+      "typePublication": null
     }
   },
   "sourcesComplementaires": [
@@ -872,6 +1116,10 @@
         {
           "ancre": "fig-bilan-humain",
           "libelle": "Décès et disparitions : route atlantique et autres routes vers l’Espagne"
+        },
+        {
+          "ancre": "fig-bilan-humain-zones",
+          "libelle": "Bilan humain par zone de départ"
         }
       ]
     },
@@ -893,6 +1141,10 @@
         {
           "ancre": "fig-frontex-senegal",
           "libelle": "Détections mensuelles"
+        },
+        {
+          "ancre": "fig-frontex-nationalites",
+          "libelle": "Détections par nationalité et par route"
         },
         {
           "ancre": "fig-ecarts-senegalais",

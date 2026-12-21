@@ -362,6 +362,14 @@ export interface MigrationsSnapshot {
   complementsOIM: MigrationsOimComplement[];
   /** Cumuls officiels de fin de mois des arrivées aux Canaries (toutes nationalités). */
   arriveesMensuelles?: MigrationsMonthlyCumuls;
+  /** Détections annuelles par nationalité, route ouest-africaine (Frontex). */
+  frontexNationalites?: MigrationsDetectionTable;
+  /** Détections annuelles par route et type de frontière (Frontex) : comparaison, hors parcours principal. */
+  frontexRoutes?: MigrationsDetectionTable;
+  /** Décès et disparitions par zone de départ sur la route atlantique (Caminando Fronteras). */
+  bilanZonesDepart?: MigrationsTollZoneTable;
+  /** Départs signalés au Sénégal, bulletins OIM de 2020 à 2023 : série à part des bulletins récents. */
+  departsHistoriqueOIM?: MigrationsDepartureHistoryTable;
   sigles: MigrationsSigle[];
 }
 
@@ -612,6 +620,14 @@ export interface MigrationsModel {
     /** Dernier mois dont la valeur est RETENUE, en clair (« septembre 2026 »). */
     lastMonthLabel: string;
   };
+  /** Détections annuelles par nationalité sur la route ouest-africaine (`null` si non importées). */
+  frontexNationalities: MigrationsDetectionSet | null;
+  /** Détections annuelles par route Frontex : jamais des pays d'embarquement. */
+  frontexRoutes: MigrationsDetectionSet | null;
+  /** Bilan humain par zone de départ : bilans annuels et bilans janvier – mai, jamais mêlés. */
+  tollZones: { annual: MigrationsTollZoneYear[]; janMay: MigrationsTollZoneYear[] } | null;
+  /** Départs signalés de 2020 à 2023 : jamais versés dans `departures` (carte, profils, cumul). */
+  departuresHistory: MigrationsDepartureHistory | null;
   /** Chiffres clés de l'ouverture, de la période la plus récente à la plus ancienne. */
   headlines: MigrationsHeadline[];
   /** Cumul des lieux de départ sur les bulletins compatibles, et périodes retenues. */
@@ -973,4 +989,152 @@ export interface MigrationsTerritories {
   /** Date du dernier contrôle des sources (`AAAA-MM-JJ`). */
   controleLe: string;
   territoires: MigrationsTerritory[];
+}
+
+// ─── Séries intégrées le 21/12/2026 ──────────────────────────────────────────
+
+/** Année en cours d'un tableau annuel de détections : cumul sur les seuls mois retenus. */
+export interface MigrationsDetectionPartial {
+  annee: number;
+  /** Libellé de la colonne dans le classeur (« 2026 janv.–sept. »). */
+  libelle: string;
+  debut: string;
+  fin: string;
+  /** Mois publiés par le fichier mais EXCLUS du cumul (AAAA-MM) : jamais lus comme des zéros. */
+  moisExclus: string[];
+}
+
+export interface MigrationsDetectionRow {
+  /** Libellé de la source, intact (« Senegal », « Unknown », « Western African Route »). */
+  libelle: string;
+  /** Type de frontière (tableau des routes seulement). */
+  frontiere: string | null;
+  /** Ligne du fichier d'origine (nationalités) ou nombre de catégories sommées (routes). */
+  ligne: number | null;
+  categories: number | null;
+  /** Une valeur par année de `annees`. Un zéro est la valeur brute du fichier. */
+  valeurs: number[];
+  partiel: number | null;
+}
+
+export interface MigrationsDetectionTable {
+  idSource: string;
+  edition: string;
+  onglet: string;
+  /** Route et frontière communes à toutes les lignes (tableau des nationalités). */
+  route: string | null;
+  frontiere: string | null;
+  unite: string;
+  annees: number[];
+  partiel: MigrationsDetectionPartial | null;
+  lignes: MigrationsDetectionRow[];
+}
+
+/** Une série du comparateur : une nationalité, ou une route et son type de frontière. */
+export interface MigrationsDetectionSeries {
+  key: string;
+  /** Libellé affiché, en français. */
+  label: string;
+  /** Libellé de la source, gardé au tableau et au CSV. */
+  sourceLabel: string;
+  /** Catégorie sans nationalité identifiée (« Unknown », « Unspecified… ») : tracée en gris. */
+  unknown: boolean;
+  /** Série mise en avant et présélectionnée (Sénégal ; route ouest-africaine). */
+  focus: boolean;
+  values: number[];
+  partial: number | null;
+  repere: string;
+}
+
+export interface MigrationsDetectionSet {
+  idSource: string;
+  unite: string;
+  perimetre: string;
+  years: number[];
+  partial: { year: number; start: string; end: string; excluded: string[] } | null;
+  series: MigrationsDetectionSeries[];
+}
+
+export interface MigrationsTollZoneRow {
+  annee: number;
+  debut: string;
+  /** Date d'arrêt du bilan ; `null` si l'édition ne la précise pas. */
+  fin: string | null;
+  /** Zone telle que publiée ; `null` = ventilation non publiée (seul le total existe). */
+  zone: string | null;
+  /** Regroupement de lecture (jamais une valeur) : voir `TOLL_ZONE_FAMILIES`. */
+  famille: string | null;
+  valeur: number | null;
+  idSource: string;
+  repere: string;
+  url: string;
+  /** Total publié de la route atlantique pour ce bilan : repère de contrôle, jamais additionné. */
+  totalAtlantique: number;
+}
+
+export interface MigrationsTollZoneTable {
+  indicateur: string;
+  unite: string;
+  perimetre: string;
+  annuel: MigrationsTollZoneRow[];
+  janvierMai: MigrationsTollZoneRow[];
+}
+
+export interface MigrationsTollZoneGroup {
+  family: string;
+  /** Libellé publié, ou libellé du regroupement quand la valeur est calculée. */
+  label: string;
+  value: number;
+  /** Vrai si la valeur est la somme de plusieurs zones publiées (Sénégal + Gambie). */
+  computed: boolean;
+  parts: MigrationsTollZoneRow[];
+}
+
+export interface MigrationsTollZoneYear {
+  year: number;
+  start: string;
+  end: string | null;
+  /** Total publié de la route atlantique pour ce bilan. */
+  total: number;
+  groups: MigrationsTollZoneGroup[];
+  /** Vrai si l'édition ne publie aucune ventilation : le total n'est imputé à aucune zone. */
+  unallocated: boolean;
+  idSource: string;
+  repere: string;
+  url: string;
+}
+
+export interface MigrationsDepartureHistoryRow {
+  debut: string;
+  fin: string;
+  /** Libellé du classeur, intact (« Sept.–oct. 2021 »). */
+  periode: string;
+  /** `null` = non publié dans le passage relu : jamais zéro. */
+  personnes: number | null;
+  embarcations: number | null;
+  idSource: string;
+  repere: string;
+  url: string;
+  /** Une copie du document est archivée par la rédaction. */
+  archive: boolean;
+}
+
+export interface MigrationsDepartureHistoryTable {
+  perimetre: string;
+  lignes: MigrationsDepartureHistoryRow[];
+  /** Totaux de contrôle saisis à part : l'import refuse une série qui ne les retrouve pas. */
+  controles: {
+    libelle: string;
+    debut: string;
+    fin: string;
+    personnes: number;
+    embarcations: number;
+  }[];
+}
+
+export interface MigrationsDepartureHistory {
+  perimetre: string;
+  periods: (MigrationsDepartureHistoryRow & { key: string })[];
+  /** Intervalles sans bulletin intégré entre deux périodes (rien n'y est estimé). */
+  gaps: { after: string; start: string; end: string; months: number }[];
 }

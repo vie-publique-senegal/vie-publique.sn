@@ -574,6 +574,8 @@ html.theme-migrations {
   --obs-data-1-soft: #a5d8d1;
   --obs-data-2: #c2761c;
   --obs-data-3: #3b6fb6;
+  --obs-data-4: #b4457c; /* 4e et 5e séries d'une comparaison : palette contrôlée (daltonisme) */
+  --obs-data-5: #6b7f1e;
   --obs-data-unknown: #a7b1b7; /* gris : donnée inconnue, et rien d'autre */
 
   /* ── Carte ── */

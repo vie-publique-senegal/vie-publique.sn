@@ -20,12 +20,25 @@ import {
   compactHistorySpan,
   defaultHistorySpan,
   filterHistorySpan,
+  type HistorySpanId,
   historySpanOptions,
   inHistorySpan,
   notablePeaks,
   usesLine,
 } from '#shared/migrations-columns';
 import { countryCodeOf } from '#shared/migrations-countries';
+import {
+  collectRangeLabel,
+  departureHistoryRows,
+  detectionRows,
+  detectionValue,
+  detectionYears,
+  gapLabel,
+  monthLabel,
+  rankDetectionSeries,
+  tollZoneLegend,
+  tollZoneRows,
+} from '#shared/migrations-series';
 import { buildDashboardDataset, buildMigrationsBreadcrumb } from '#shared/migrations-seo';
 import {
   cutoffLabel,
@@ -56,6 +69,8 @@ import photosJson from '~/assets/data/migrations/photos.json';
 import type { BarRow } from '~/components/Migrations/BarRows.vue';
 import type {
   MigrationsDataRow,
+  MigrationsDetectionSeries,
+  MigrationsDetectionSet,
   MigrationsPhoto,
   MigrationsRelatedContent,
   MigrationsRelatedItem,
@@ -541,6 +556,240 @@ const leadTollKicker = leadToll
   : '';
 const sourceGroup = (id: string) => snapshot.sources.find((s) => s.id === id)?.groupe ?? '';
 
+// ─── 01 · Bilan humain par zone de départ (Caminando Fronteras) ──────────────
+
+// Même série que le graphique principal, détaillée par zone de départ des embarcations. Les
+// bilans annuels et les bilans janvier – mai sont deux lectures : jamais dans la même vue,
+// jamais additionnés.
+const joinYears = (years: number[]) =>
+  years.length > 1 ? `${years.slice(0, -1).join(', ')} et ${years.at(-1)}` : `${years[0] ?? ''}`;
+const tollZones = model.tollZones;
+const ZONES_VIEWS = [
+  { id: 'annuel', label: 'Bilans annuels' },
+  { id: 'janvier-mai', label: 'Janvier – mai' },
+] as const;
+type ZonesView = (typeof ZONES_VIEWS)[number]['id'];
+const zonesView = ref<ZonesView>(queryValue('zones') === 'janvier-mai' ? 'janvier-mai' : 'annuel');
+const zonesShown = computed(
+  () => (zonesView.value === 'annuel' ? tollZones?.annual : tollZones?.janMay) ?? [],
+);
+const zonesLegend = computed(() => tollZoneLegend(zonesShown.value));
+const zonesItems = computed(() =>
+  zonesShown.value.map((y) => ({
+    label: String(y.year),
+    // Bilan annuel arrêté avant le 31 décembre : sa date d'arrêt est dite sous l'année.
+    note: zonesView.value === 'annuel' && y.end ? `au ${cutoffLabel(y.end, true)}` : undefined,
+    total: y.total,
+    unallocated: y.unallocated,
+    segments: y.groups.map((g) => ({
+      family: g.family,
+      label: g.label,
+      value: g.value,
+      computed: g.computed,
+    })),
+    hint: `Période de collecte : ${collectRangeLabel(y.start, y.end)}`,
+  })),
+);
+/** Années où Sénégal–Gambie est une somme calculée, et années où la source publie une seule valeur. */
+const zonesMerged = computed(() => {
+  const yearsWhere = (computed: boolean) =>
+    zonesShown.value
+      .filter((y) => y.groups.some((g) => g.family === 'senegal-gambie' && g.computed === computed))
+      .map((y) => y.year);
+  return { summed: yearsWhere(true), single: yearsWhere(false) };
+});
+const zonesUnallocated = computed(() =>
+  zonesShown.value.filter((y) => y.unallocated).map((y) => y.year),
+);
+const zonesRows = computed(() =>
+  snapshot.bilanZonesDepart ? tollZoneRows(zonesShown.value, snapshot.bilanZonesDepart) : [],
+);
+
+// ─── 02 · Détections par nationalité, puis par route (Frontex, séries annuelles) ───
+
+// Comparateur : la nationalité sénégalaise est présélectionnée, les autres s'ajoutent au choix
+// (cinq séries au plus). Les routes sont une seconde lecture de la même figure, jamais la
+// vue d'ouverture : le parcours principal reste la route atlantique.
+const DETECTION_MODES = [
+  { id: 'nationalites', label: 'Par nationalité' },
+  { id: 'routes', label: 'Par route' },
+] as const;
+type DetectionMode = (typeof DETECTION_MODES)[number]['id'];
+const detectionSets: Record<DetectionMode, MigrationsDetectionSet | null> = {
+  nationalites: model.frontexNationalities,
+  routes: model.frontexRoutes,
+};
+const detectionModes = DETECTION_MODES.filter((m) => detectionSets[m.id]);
+const detectionMode = ref<DetectionMode>(
+  queryValue('detections') === 'routes' && detectionSets.routes ? 'routes' : 'nationalites',
+);
+const detectionSet = computed(() => detectionSets[detectionMode.value]);
+const detectionAllYears = computed(() =>
+  detectionSet.value ? detectionYears(detectionSet.value) : [],
+);
+const detectionSpanOptions = computed(() => historySpanOptions(detectionAllYears.value));
+// Ouverture sur les cinq dernières années, sur tous les écrans.
+const detectionSpan = ref<HistorySpanId>('5');
+const detectionShownYears = computed(() =>
+  filterHistorySpan(detectionAllYears.value, (y) => y, detectionSpan.value),
+);
+/** Séries au plus dans le graphique ; nationalités proposées d'emblée, les autres dans la liste. */
+const DETECTION_MAX = 5;
+const DETECTION_SUGGESTED = 8;
+// Couleur attachée à la série tant qu'elle est choisie : en retirer une ne repeint pas les autres.
+const DETECTION_COLORS = [
+  'var(--obs-data-1)',
+  'var(--obs-data-2)',
+  'var(--obs-data-3)',
+  'var(--obs-data-4)',
+  'var(--obs-data-5)',
+];
+const placeDetection = (set: MigrationsDetectionSet, slots: (string | null)[], key: string) => {
+  const series = set.series.find((s) => s.key === key);
+  if (!series || slots.includes(key)) return false;
+  // La première place est réservée à la série mise en avant (Sénégal ; route ouest-africaine).
+  const at = series.focus ? 0 : slots.findIndex((v, i) => i > 0 && v === null);
+  if (at < 0 || slots[at] !== null) return false;
+  slots[at] = key;
+  return true;
+};
+/** Ouverture : la série mise en avant et les deux plus fortes des cinq dernières années (règle mécanique). */
+const defaultDetectionKeys = (set: MigrationsDetectionSet | null) =>
+  set
+    ? rankDetectionSeries(
+        set,
+        filterHistorySpan(detectionYears(set), (y) => y, '5'),
+      )
+        .filter((s) => !s.unknown)
+        .slice(0, 3)
+        .map((s) => s.key)
+    : [];
+const detectionSlotsOf = (set: MigrationsDetectionSet | null, keys: string[]) => {
+  const slots: (string | null)[] = Array.from({ length: DETECTION_MAX }, () => null);
+  if (set) for (const key of keys) placeDetection(set, slots, key);
+  return slots;
+};
+const sharedNationalities = (queryValue('nationalites') ?? '').split(',').filter(Boolean);
+const detectionSlots = reactive<Record<DetectionMode, (string | null)[]>>({
+  nationalites: detectionSlotsOf(detectionSets.nationalites, sharedNationalities),
+  routes: detectionSlotsOf(detectionSets.routes, defaultDetectionKeys(detectionSets.routes)),
+});
+if (!detectionSlots.nationalites.some(Boolean)) {
+  detectionSlots.nationalites = detectionSlotsOf(
+    detectionSets.nationalites,
+    defaultDetectionKeys(detectionSets.nationalites),
+  );
+}
+const detectionPicked = computed(() =>
+  detectionSlots[detectionMode.value].flatMap((key, slot) => {
+    const series = detectionSet.value?.series.find((s) => s.key === key);
+    return series ? [{ series, slot }] : [];
+  }),
+);
+const detectionLines = computed(() =>
+  detectionPicked.value.map(({ series, slot }) => ({
+    key: series.key,
+    label: series.label,
+    color: series.unknown ? 'var(--obs-data-unknown)' : DETECTION_COLORS[slot]!,
+    unknown: series.unknown,
+    focus: series.focus,
+    values: detectionShownYears.value.map((y) => detectionValue(detectionSet.value!, series, y)),
+  })),
+);
+const isDetectionPicked = (key: string) => detectionSlots[detectionMode.value].includes(key);
+const canAddDetection = (series: MigrationsDetectionSeries) => {
+  const slots = detectionSlots[detectionMode.value];
+  return series.focus ? slots[0] === null : slots.slice(1).includes(null);
+};
+const toggleDetection = (key: string) => {
+  const slots = detectionSlots[detectionMode.value];
+  const at = slots.indexOf(key);
+  // La dernière série ne se retire pas : le graphique ne reste jamais vide.
+  if (at >= 0) {
+    if (slots.filter(Boolean).length > 1) slots[at] = null;
+  } else if (detectionSet.value) placeDetection(detectionSet.value, slots, key);
+};
+/** Séries proposées en boutons : les plus fortes de la fenêtre, les catégories sans nationalité
+ *  identifiée qui y comptent, et celles déjà choisies. Les autres sont dans la liste. */
+const detectionRanked = computed(() =>
+  detectionSet.value ? rankDetectionSeries(detectionSet.value, detectionShownYears.value) : [],
+);
+const detectionChips = computed(() => {
+  const set = detectionSet.value;
+  if (!set) return [];
+  const known = detectionRanked.value.filter((s) => !s.unknown).slice(0, DETECTION_SUGGESTED);
+  const unknown = detectionRanked.value.filter(
+    (s) => s.unknown && detectionShownYears.value.some((y) => (detectionValue(set, s, y) ?? 0) > 0),
+  );
+  const picked = detectionPicked.value.map((p) => p.series);
+  return [...new Set([...known, ...unknown, ...picked])];
+});
+const detectionSuggested = computed(() =>
+  detectionChips.value.filter((s) => !isDetectionPicked(s.key) && canAddDetection(s)),
+);
+const detectionOthers = computed(() =>
+  detectionRanked.value
+    .filter((s) => !detectionChips.value.includes(s))
+    .sort((a, b) => a.label.localeCompare(b.label, 'fr')),
+);
+const addDetection = (event: Event) => {
+  const select = event.target as HTMLSelectElement;
+  if (select.value) toggleDetection(select.value);
+  select.value = '';
+};
+const detectionFull = computed(() => !detectionSlots[detectionMode.value].slice(1).includes(null));
+const detectionPartial = computed(() => {
+  const partial = detectionSet.value?.partial;
+  if (!partial || !detectionShownYears.value.includes(partial.year)) return null;
+  const from = MONTH_NAMES[Number(partial.start.slice(5, 7)) - 1]!;
+  const to = MONTH_NAMES[Number(partial.end.slice(5, 7)) - 1]!;
+  return { ...partial, span: `${from} – ${to}`, to };
+});
+const detectionPeriod = computed(() => {
+  const years = detectionShownYears.value;
+  return detectionPartial.value
+    ? `${years[0]} – ${detectionPartial.value.to} ${detectionPartial.value.year}`
+    : `${years[0]}–${years.at(-1)}`;
+});
+/**
+ * Années de la fenêtre où au moins un cinquième des détections de la route n'a pas de
+ * nationalité identifiée : les valeurs par nationalité y sont minorées d'autant. Règle
+ * mécanique, calculée sur toutes les catégories de la source.
+ */
+const detectionUnknownYears = computed(() => {
+  const set = detectionSets.nationalites;
+  if (!set || detectionMode.value !== 'nationalites') return [];
+  return detectionShownYears.value.filter((year) => {
+    const total = (unknown: boolean | null) =>
+      set.series
+        .filter((s) => unknown === null || s.unknown === unknown)
+        .reduce((acc, s) => acc + (detectionValue(set, s, year) ?? 0), 0);
+    return total(null) > 0 && total(true) / total(null) >= 0.2;
+  });
+});
+/** « de 2019 à 2022 » pour des années qui se suivent, sinon la liste. */
+const yearsPhrase = (years: number[]) =>
+  years.length > 2 && years.at(-1)! - years[0]! === years.length - 1
+    ? `de ${years[0]} à ${years.at(-1)}`
+    : `en ${joinYears(years)}`;
+const detectionTableRows = computed(() =>
+  detectionSet.value
+    ? detectionRows(
+        detectionSet.value,
+        detectionPicked.value.map((p) => p.series),
+        detectionShownYears.value,
+      )
+    : [],
+);
+/** Les nationalités choisies ne voyagent dans le lien partagé que si elles diffèrent de l'ouverture. */
+const detectionShareKeys = computed(() => {
+  const keys = detectionSlots.nationalites.filter((k): k is string => Boolean(k));
+  const initial = defaultDetectionKeys(detectionSets.nationalites);
+  return detectionMode.value === 'nationalites' && keys.join() !== initial.join()
+    ? keys.join(',')
+    : '';
+});
+
 // ─── 03 · Qui part du Sénégal ? — sélecteur LOCAL de période ─────────────────
 
 // Une seule période choisie pour toute la page : elle pilote aussi la carte des départs.
@@ -615,6 +864,68 @@ const departureBars = (pick: 'persons' | 'boats'): BarRow[] =>
       value: d[pick]!,
       tone: d.key === periodKeySelected.value ? 'strong' : 'soft',
     }));
+
+// Départs signalés de 2020 à 2023 : seconde lecture de la même figure. Série à part — elle
+// n'alimente ni le sélecteur de période, ni les profils, ni la carte, ni le cumul.
+const departuresHistory = model.departuresHistory;
+type DeparturesView = 'recents' | 'historique';
+const departuresView = ref<DeparturesView>(
+  queryValue('departs') === 'historique' && departuresHistory ? 'historique' : 'recents',
+);
+const yearSpan = (from: string, to: string) =>
+  from.slice(0, 4) === to.slice(0, 4) ? from.slice(0, 4) : `${from.slice(0, 4)}–${to.slice(0, 4)}`;
+const departuresViews = departuresHistory
+  ? ([
+      {
+        id: 'recents',
+        label: `Bulletins ${yearSpan(
+          parseStatPeriod(departures[0]?.periode ?? '').start ?? '',
+          parseStatPeriod(departures.at(-1)?.periode ?? '').end ?? '',
+        )}`,
+      },
+      {
+        id: 'historique',
+        label: `Historique ${yearSpan(departuresHistory.periods[0]!.debut, departuresHistory.periods.at(-1)!.fin)}`,
+      },
+    ] as const)
+  : [];
+const historyBars = (pick: 'personnes' | 'embarcations'): BarRow[] =>
+  (departuresHistory?.periods ?? []).flatMap((p) => {
+    const gap = departuresHistory!.gaps.find((g) => g.after === p.key);
+    return [
+      { label: p.periode, value: p[pick] },
+      // Intervalle sans bulletin : nommé, jamais estimé.
+      ...(gap
+        ? [
+            {
+              label: `${gapLabel(gap.start, gap.end)} : aucun bulletin intégré`,
+              value: null,
+              gap: true,
+            },
+          ]
+        : []),
+    ];
+  });
+const historyRows = departuresHistory ? departureHistoryRows(departuresHistory) : [];
+const historyUnarchived = departuresHistory
+  ? new Set(departuresHistory.periods.filter((p) => !p.archive).map((p) => p.idSource)).size
+  : 0;
+const historySources = departuresHistory
+  ? new Set(departuresHistory.periods.map((p) => p.idSource)).size
+  : 0;
+/** Mois sans aucun bulletin entre la fin de l'historique et le premier bulletin récent. */
+const historyToRecent = (() => {
+  const last = departuresHistory?.periods.at(-1)?.fin;
+  const next = parseStatPeriod(departures[0]?.periode ?? '').start;
+  if (!last || !next) return null;
+  const start = new Date(`${last}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() + 1);
+  const end = new Date(`${next}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() - 1);
+  return end > start
+    ? gapLabel(start.toISOString().slice(0, 10), end.toISOString().slice(0, 10))
+    : null;
+})();
 
 // ─── 04 · La carte des départs et des événements ───────────────────────────────────────────
 
@@ -1153,6 +1464,91 @@ useHead({
           </MigrationsFigure>
           <p v-else class="obs-empty mt-14">Le bilan humain n’est pas disponible.</p>
 
+          <!-- 2 bis · Le même bilan, par zone de départ des embarcations -->
+          <MigrationsFigure
+            v-if="tollZones && zonesItems.length"
+            id="fig-bilan-humain-zones"
+            method="bilan-humain"
+            class="mt-16"
+            title="Décès et disparitions sur la route atlantique, par zone de départ"
+            subtitle="Zone de départ des embarcations, toutes nationalités : ce n’est pas la nationalité des victimes"
+            :periode="
+              zonesView === 'annuel'
+                ? `${zonesShown[0]!.year}–${zonesShown.at(-1)!.year}`
+                : `Janvier – mai ${joinYears(zonesShown.map((y) => y.year))}`
+            "
+            unite="personnes (décès et disparitions réunis)"
+            :rows="zonesRows"
+            :csv-name="`observatoire-migrations-bilan-humain-zones${zonesView === 'annuel' ? '' : '-janvier-mai'}`"
+            :share-query="{ zones: zonesView === 'annuel' ? '' : zonesView }"
+          >
+            <div
+              class="obs-export-hide mb-5 flex flex-wrap gap-2"
+              role="group"
+              aria-label="Bilans affichés"
+            >
+              <button
+                v-for="v in ZONES_VIEWS"
+                :key="v.id"
+                type="button"
+                class="obs-chip is-small"
+                :class="{ 'is-on': zonesView === v.id }"
+                :aria-pressed="zonesView === v.id"
+                @click="zonesView = v.id"
+              >
+                {{ v.label }}
+              </button>
+            </div>
+            <MigrationsZoneColumns
+              :items="zonesItems"
+              :legend="zonesLegend"
+              :unallocated-label="
+                zonesUnallocated.length ? 'Répartition par zone non publiée' : undefined
+              "
+              total-label="total de la route atlantique"
+            />
+            <p class="obs-t3 obs-present-hide mt-4 text-[13px] leading-relaxed">
+              <template v-if="zonesView === 'annuel' && zonesMerged.summed.length">
+                * Sénégal–Gambie : somme des deux zones publiées séparément en
+                {{ joinYears(zonesMerged.summed)
+                }}<template v-if="zonesMerged.single.length">
+                  ; en {{ joinYears(zonesMerged.single) }}, la source ne publie qu’une valeur
+                  commune aux deux pays, reprise telle quelle</template
+                >.
+              </template>
+              <template v-if="zonesView === 'janvier-mai'">
+                Bilans provisoires des cinq premiers mois, à lire à part des bilans annuels. Les
+                zones publiées changent d’une édition à l’autre : leurs libellés d’origine sont
+                conservés.
+                <template v-if="zonesUnallocated.length">
+                  En {{ joinYears(zonesUnallocated) }}, la répartition par zone n’est pas publiée :
+                  le total n’est attribué à aucune zone.
+                </template>
+              </template>
+            </p>
+            <template #method>
+              <p>
+                Caminando Fronteras répartit les victimes de la route atlantique selon la zone d’où
+                l’embarcation est partie. Une personne partie du Sénégal n’est pas nécessairement
+                sénégalaise : ces chiffres ne disent rien des nationalités.
+              </p>
+              <p>
+                Le total écrit au-dessus de chaque colonne est celui du graphique précédent. Une
+                zone absente d’une édition n’est pas un zéro : elle n’y est pas publiée.
+              </p>
+              <p v-if="zonesMerged.summed.length">
+                Pour comparer les années, le Sénégal et la Gambie sont réunis. La valeur est
+                calculée par addition quand les deux zones sont publiées séparément ; quand la
+                source ne publie qu’une valeur commune, elle n’est jamais répartie entre les deux
+                pays. Le tableau des données garde la ventilation d’origine.
+              </p>
+              <p>
+                Les bilans de janvier à mai sont provisoires : ils ne s’ajoutent pas aux bilans
+                annuels et ne leur sont pas comparés.
+              </p>
+            </template>
+          </MigrationsFigure>
+
           <!-- 3 · Un autre décompte, à part : l'OIM (Missing Migrants Project) -->
           <div v-if="tollMmpItems.length" class="mt-16">
             <h3 class="obs-block-title">Un autre décompte : celui de l’OIM</h3>
@@ -1500,6 +1896,168 @@ useHead({
                 </p>
               </template>
             </MigrationsFigure>
+
+            <!-- Année par année : le Sénégal comparé aux autres nationalités, puis aux autres routes -->
+            <MigrationsFigure
+              v-if="detectionSet && detectionLines.length"
+              id="fig-frontex-nationalites"
+              method="detection"
+              class="mt-16"
+              :title="
+                detectionMode === 'nationalites'
+                  ? 'Détections par nationalité sur la route des Canaries'
+                  : 'Détections par route migratoire'
+              "
+              :subtitle="
+                detectionMode === 'nationalites'
+                  ? 'Détections de franchissements irréguliers sur la route ouest-africaine. Une détection n’est ni une personne unique, ni un pays de départ'
+                  : 'Détections de franchissements irréguliers aux frontières extérieures de l’Union européenne. Une route n’est pas un pays d’embarquement'
+              "
+              :periode="detectionPeriod"
+              :unite="`${detectionSet.unite} de franchissements irréguliers`"
+              :rows="detectionTableRows"
+              :csv-name="`observatoire-migrations-frontex-${detectionMode}`"
+              :share-query="{
+                detections: detectionMode === 'routes' ? 'routes' : '',
+                nationalites: detectionShareKeys,
+              }"
+            >
+              <div class="obs-export-hide">
+                <div class="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <div
+                    v-if="detectionModes.length > 1"
+                    class="flex gap-2"
+                    role="group"
+                    aria-label="Lecture du graphique"
+                  >
+                    <button
+                      v-for="m in detectionModes"
+                      :key="m.id"
+                      type="button"
+                      class="obs-chip is-small"
+                      :class="{ 'is-on': detectionMode === m.id }"
+                      :aria-pressed="detectionMode === m.id"
+                      @click="detectionMode = m.id"
+                    >
+                      {{ m.label }}
+                    </button>
+                  </div>
+                  <MigrationsHistorySpan
+                    v-model="detectionSpan"
+                    :options="detectionSpanOptions"
+                    label="Période des détections"
+                    class="!mb-0"
+                  />
+                </div>
+                <div
+                  class="obs-picks mb-5"
+                  role="group"
+                  :aria-label="
+                    detectionMode === 'nationalites' ? 'Nationalités comparées' : 'Routes comparées'
+                  "
+                >
+                  <button
+                    v-for="s in detectionChips"
+                    :key="s.key"
+                    type="button"
+                    class="obs-chip is-small"
+                    :class="{ 'is-on': isDetectionPicked(s.key) }"
+                    :aria-pressed="isDetectionPicked(s.key)"
+                    :disabled="!isDetectionPicked(s.key) && !canAddDetection(s)"
+                    @click="toggleDetection(s.key)"
+                  >
+                    {{ s.label }}
+                  </button>
+                  <label class="obs-picks-more">
+                    <span class="sr-only">
+                      {{
+                        detectionMode === 'nationalites'
+                          ? 'Ajouter une nationalité'
+                          : 'Ajouter une route'
+                      }}
+                    </span>
+                    <select :disabled="detectionFull" @change="addDetection">
+                      <option value="">
+                        {{
+                          detectionMode === 'nationalites'
+                            ? 'Ajouter une nationalité…'
+                            : 'Ajouter une route…'
+                        }}
+                      </option>
+                      <!-- Sur téléphone, les boutons non choisis sont masqués : la liste les reprend. -->
+                      <optgroup v-if="detectionSuggested.length" label="Les plus fréquentes">
+                        <option v-for="s in detectionSuggested" :key="s.key" :value="s.key">
+                          {{ s.label }}
+                        </option>
+                      </optgroup>
+                      <optgroup v-if="detectionOthers.length" label="Autres">
+                        <option v-for="s in detectionOthers" :key="s.key" :value="s.key">
+                          {{ s.label }}
+                        </option>
+                      </optgroup>
+                    </select>
+                  </label>
+                  <span v-if="detectionFull" class="obs-t3 text-xs">
+                    {{ DETECTION_MAX }} séries au plus : retirez-en une pour en ajouter une autre.
+                  </span>
+                </div>
+              </div>
+
+              <MigrationsSeriesChart
+                :years="detectionShownYears"
+                :series="detectionLines"
+                :unite="detectionSet.unite"
+                :partial-year="detectionPartial?.year"
+                :partial-note="detectionPartial?.span"
+              />
+
+              <p
+                v-if="detectionPartial || detectionUnknownYears.length"
+                class="obs-t3 obs-present-hide mt-4 text-[13px] leading-relaxed"
+              >
+                <template v-if="detectionPartial">
+                  {{ detectionPartial.year }} : {{ detectionPartial.span }} seulement<template
+                    v-if="detectionPartial.excluded.length"
+                    >. {{ cap(detectionPartial.excluded.map(monthLabel).join(', ')) }} n’est pas
+                    retenu : le fichier donne zéro pour
+                    {{
+                      detectionMode === 'nationalites'
+                        ? 'toute la route'
+                        : 'la route ouest-africaine'
+                    }}
+                    ce mois-là, une valeur à confirmer et non une absence de traversées</template
+                  >.
+                </template>
+                <template v-if="detectionUnknownYears.length">
+                  {{ cap(yearsPhrase(detectionUnknownYears)) }}, une part importante des détections
+                  n’a pas de nationalité identifiée : les valeurs par pays y sont minorées.
+                </template>
+              </p>
+
+              <template #method>
+                <p v-if="detectionMode === 'nationalites'">
+                  Chaque valeur annuelle est la somme des détections mensuelles du fichier de
+                  Frontex pour une nationalité, sur la route ouest-africaine. Une même personne peut
+                  être détectée plusieurs fois. La nationalité ne dit pas d’où l’embarcation est
+                  partie.
+                </p>
+                <p v-else>
+                  Chaque valeur annuelle est la somme des détections mensuelles d’une route, toutes
+                  nationalités confondues. Les routes sont celles que définit Frontex : elles ne
+                  désignent ni un pays d’embarquement, ni un pays d’arrivée précis. Le reste du
+                  tableau de bord porte sur la seule route ouest-africaine.
+                </p>
+                <p>
+                  Un zéro est la valeur du fichier, pas la preuve d’une absence. Les catégories «
+                  nationalité inconnue » et « subsahariens, nationalité non précisée » sont celles
+                  de la source : elles sont conservées et peuvent être ajoutées au graphique.
+                </p>
+                <p v-if="detectionSet.partial">
+                  L’année {{ detectionSet.partial.year }} est incomplète : elle n’est pas comparée
+                  en pourcentage à une année entière.
+                </p>
+              </template>
+            </MigrationsFigure>
           </div>
 
           <!-- CILMI et Frontex : un seul tableau -->
@@ -1761,23 +2319,89 @@ useHead({
                 method="arrivees-departs"
                 title="Départs signalés, par période"
                 :subtitle="MIGRATIONS_DEPARTURES_SCOPE"
-                :periode="`${expandMonths(departures[0]!.periode)} à ${expandMonths(departures.at(-1)!.periode).toLowerCase()}`"
+                :periode="
+                  departuresView === 'historique' && departuresHistory
+                    ? `${expandMonths(departuresHistory.periods[0]!.periode)} à ${expandMonths(departuresHistory.periods.at(-1)!.periode).toLowerCase()}`
+                    : `${expandMonths(departures[0]!.periode)} à ${expandMonths(departures.at(-1)!.periode).toLowerCase()}`
+                "
                 unite="personnes ; embarcations"
-                :rows="departures.flatMap((d) => d.rows)"
-                csv-name="observatoire-migrations-departs-signales"
-                :share-query="{ periode: periodKeySelected }"
+                :rows="
+                  departuresView === 'historique' ? historyRows : departures.flatMap((d) => d.rows)
+                "
+                :csv-name="`observatoire-migrations-departs-signales${departuresView === 'historique' ? '-historique' : ''}`"
+                :share-query="{
+                  periode: periodKeySelected,
+                  departs: departuresView === 'historique' ? 'historique' : '',
+                }"
               >
+                <div
+                  v-if="departuresViews.length"
+                  class="obs-export-hide mb-6 flex flex-wrap gap-2"
+                  role="group"
+                  aria-label="Bulletins affichés"
+                >
+                  <button
+                    v-for="v in departuresViews"
+                    :key="v.id"
+                    type="button"
+                    class="obs-chip is-small"
+                    :class="{ 'is-on': departuresView === v.id }"
+                    :aria-pressed="departuresView === v.id"
+                    @click="departuresView = v.id"
+                  >
+                    {{ v.label }}
+                  </button>
+                </div>
                 <div class="grid gap-8 sm:grid-cols-2">
                   <div>
                     <p class="obs-axis-title">Personnes à bord</p>
-                    <MigrationsBarRows :items="departureBars('persons')" />
+                    <MigrationsBarRows
+                      :items="
+                        departuresView === 'historique'
+                          ? historyBars('personnes')
+                          : departureBars('persons')
+                      "
+                    />
                   </div>
                   <div>
                     <p class="obs-axis-title">Embarcations</p>
-                    <MigrationsBarRows :items="departureBars('boats')" />
+                    <MigrationsBarRows
+                      :items="
+                        departuresView === 'historique'
+                          ? historyBars('embarcations')
+                          : departureBars('boats')
+                      "
+                    />
                   </div>
                 </div>
-                <template #method>
+                <p
+                  v-if="departuresView === 'historique'"
+                  class="obs-t3 obs-present-hide mt-5 text-[13px] leading-relaxed"
+                >
+                  Périodes de deux mois, telles que publiées. Une période sans bulletin n’est ni
+                  estimée ni remplacée par un zéro.
+                  <template v-if="historyToRecent">
+                    Aucun bulletin n’est intégré pour {{ lowerFirst(historyToRecent) }}.
+                  </template>
+                </p>
+                <template v-if="departuresView === 'historique'" #method>
+                  <p>
+                    Départs signalés par les points focaux de l’OIM sur le littoral sénégalais, par
+                    période de deux mois. Ce ne sont ni des passages en haute mer, ni des
+                    recrutements, ni des interceptions, ni des arrivées aux Canaries.
+                  </p>
+                  <p>
+                    Ces bulletins plus anciens forment une série à part : ils ne sont pas comparés
+                    en pourcentage aux bulletins récents, et ne sont ajoutés ni à la carte ni au
+                    cumul des départs.
+                  </p>
+                  <p v-if="historyUnarchived">
+                    Les valeurs de {{ historyUnarchived }} des {{ historySources }} bulletins ont
+                    été relues dans les documents en ligne de l’OIM ; la rédaction n’en a pas encore
+                    archivé de copie. Le tableau des données le précise ligne par ligne.
+                  </p>
+                </template>
+                <template v-else #method>
                   <p>
                     Embarcations dont le départ a été signalé aux points focaux de l’OIM (outil
                     <MigrationsSigle s="DAMT" />). Les départs empêchés ne sont pas comptés.
@@ -2592,6 +3216,46 @@ useHead({
   color: var(--obs-ink-2);
   font-size: 1rem;
   line-height: 1.6;
+}
+
+/* Comparateur de séries : boutons des nationalités proposées, puis la liste des autres. */
+.theme-migrations .obs-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theme-migrations .obs-picks .obs-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Téléphone : seules les séries choisies restent en boutons, les autres sont dans la liste. */
+@media (max-width: 639px) {
+  .theme-migrations .obs-picks .obs-chip:not(.is-on) {
+    display: none;
+  }
+}
+
+.theme-migrations .obs-picks-more select {
+  max-width: 13.5rem;
+  padding: 0.3rem 1.6rem 0.3rem 0.7rem;
+  border: 1px solid var(--obs-rule);
+  border-radius: 999px;
+  background-color: var(--obs-surface);
+  color: var(--obs-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.theme-migrations .obs-picks-more select:focus-visible {
+  outline: 2px solid var(--obs-accent);
+  outline-offset: 2px;
+}
+
+.theme-migrations .obs-picks-more select:disabled {
+  opacity: 0.45;
 }
 
 .theme-migrations .obs-axis-title {

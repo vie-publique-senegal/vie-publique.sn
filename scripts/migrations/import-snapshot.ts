@@ -30,12 +30,14 @@ import {
 import { buildTerritories, isDepartureZone } from '../../shared/migrations-territories.ts';
 import type {
   MigrationsLibrary,
+  MigrationsDetectionTable,
   MigrationsLibraryDocument,
   MigrationsObservation,
   MigrationsOimComplement,
   MigrationsOimEventCategory,
   MigrationsSnapshot,
   MigrationsSource,
+  MigrationsTollZoneRow,
 } from '../../types/migrations.ts';
 
 const path = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
@@ -214,6 +216,99 @@ function build(): MigrationsSnapshot {
       }
     : undefined;
 
+  // Détections annuelles de Frontex (nationalités, routes) : valeurs du classeur, telles quelles.
+  type RawDetections = {
+    idSource: string;
+    edition: string;
+    onglet: string;
+    route?: string;
+    frontiere?: string;
+    unite: string;
+    annees: number[];
+    partiel: MigrationsDetectionTable['partiel'];
+    lignes: unknown[][];
+  };
+  const detections = (
+    table: RawDetections | undefined,
+    row: (line: unknown[]) => MigrationsDetectionTable['lignes'][number],
+  ): MigrationsDetectionTable | undefined =>
+    table && {
+      idSource: table.idSource,
+      edition: table.edition,
+      onglet: table.onglet,
+      route: table.route ?? null,
+      frontiere: table.frontiere ?? null,
+      unite: table.unite,
+      annees: table.annees,
+      partiel: table.partiel ?? null,
+      lignes: table.lignes.map(row),
+    };
+  const frontexNationalites = detections(raw.frontexNationalites, (l) => ({
+    libelle: l[0] as string,
+    frontiere: null,
+    ligne: l[1] as number,
+    categories: null,
+    valeurs: l[2] as number[],
+    partiel: (l[3] as number | null) ?? null,
+  }));
+  const frontexRoutes = detections(raw.frontexRoutes, (l) => ({
+    libelle: l[0] as string,
+    frontiere: l[1] as string,
+    ligne: null,
+    categories: l[2] as number,
+    valeurs: l[3] as number[],
+    partiel: (l[4] as number | null) ?? null,
+  }));
+
+  // Bilan humain par zone de départ : la ventilation publiée, zone par zone. Le regroupement
+  // (« famille ») est une lecture, jamais une valeur ; une zone inconnue refuse l'import.
+  const bz = raw.bilanZonesDepart;
+  const zoneRows = (rows: unknown[][]): MigrationsTollZoneRow[] =>
+    toObjects(bz.colonnes, rows).map((r) => {
+      const zone = r.zone as string | null;
+      if (zone !== null && !bz.familles[zone]) {
+        throw new Error(`bilanZonesDepart : zone « ${zone} » sans regroupement de lecture`);
+      }
+      return {
+        annee: r.annee as number,
+        debut: r.debut as string,
+        fin: r.fin as string | null,
+        zone,
+        famille: zone === null ? null : (bz.familles[zone] as string),
+        valeur: r.valeur as number | null,
+        idSource: r.idSource as string,
+        repere: r.repere as string,
+        url: r.url as string,
+        totalAtlantique: r.totalAtlantique as number,
+      };
+    });
+  const bilanZonesDepart = bz && {
+    indicateur: bz.indicateur as string,
+    unite: bz.unite as string,
+    perimetre: bz.perimetre as string,
+    annuel: zoneRows(bz.annuel),
+    janvierMai: zoneRows(bz.janvierMai),
+  };
+
+  // Départs signalés de 2020 à 2023 : la note de travail et l'adresse de l'archive restent
+  // dans le fichier source ; seul le fait qu'une copie est archivée est publié.
+  const dh = raw.departsHistoriqueOIM;
+  const departsHistoriqueOIM = dh && {
+    perimetre: dh.perimetre as string,
+    lignes: toObjects(dh.colonnes, dh.lignes).map((r) => ({
+      debut: r.debut as string,
+      fin: r.fin as string,
+      periode: r.periode as string,
+      personnes: r.personnes as number | null,
+      embarcations: r.embarcations as number | null,
+      idSource: r.idSource as string,
+      repere: r.repere as string,
+      url: r.url as string,
+      archive: r.archive === true,
+    })),
+    controles: dh.controles,
+  };
+
   const fx = raw.complementFrontex;
   return {
     dateConsolidation: raw.dateConsolidation,
@@ -235,6 +330,10 @@ function build(): MigrationsSnapshot {
     cartesOIM,
     complementsOIM,
     ...(arriveesMensuelles && { arriveesMensuelles }),
+    ...(frontexNationalites && { frontexNationalites }),
+    ...(frontexRoutes && { frontexRoutes }),
+    ...(bilanZonesDepart && { bilanZonesDepart }),
+    ...(departsHistoriqueOIM && { departsHistoriqueOIM }),
     sigles: editorial.sigles,
   };
 }
@@ -258,6 +357,19 @@ function buildLibrary(snapshot: MigrationsSnapshot): MigrationsLibrary {
         : []),
       ...(snapshot.cartesOIM.periodes.some((p) => p.idSource === id)
         ? ['Lieux de départ (carte du bulletin)']
+        : []),
+      ...(snapshot.frontexNationalites?.idSource === id
+        ? ['Détections annuelles par nationalité · route ouest-africaine']
+        : []),
+      ...(snapshot.frontexRoutes?.idSource === id ? ['Détections annuelles par route'] : []),
+      ...([
+        ...(snapshot.bilanZonesDepart?.annuel ?? []),
+        ...(snapshot.bilanZonesDepart?.janvierMai ?? []),
+      ].some((r) => r.idSource === id && r.zone !== null)
+        ? ['Décès et disparitions par zone de départ · route atlantique']
+        : []),
+      ...(snapshot.departsHistoriqueOIM?.lignes.some((r) => r.idSource === id)
+        ? ['Départs signalés au Sénégal · personnes et embarcations']
         : []),
     ]);
 

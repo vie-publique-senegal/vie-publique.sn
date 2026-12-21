@@ -168,7 +168,13 @@ describe('périodes statistiques : données de l’Observatoire', () => {
   }[];
 
   it('déclare le type de publication de chaque source', () => {
+    // Une référence de méthode (décision administrative) ne porte aucune période statistique.
+    const methodOnly = ['ES-NAT24'];
     for (const source of sources) {
+      if (methodOnly.includes(source.id)) {
+        expect(source.typePublication).toBeNull();
+        continue;
+      }
       expect(['annuel', 'intermediaire', 'bulletin', 'mensuel']).toContain(source.typePublication);
       expect(typeof source.provisoire).toBe('boolean');
     }

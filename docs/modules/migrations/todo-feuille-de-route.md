@@ -29,6 +29,12 @@
 | --- | --- | --- |
 | Lien du rapport OIM T3 2026 (`OIM-MMP-Q3`) | R | Contenu confirmé (522, p. 15). Le serveur de l'OIM répond 403 aux clients automatisés : ouvrir le lien à la main ; s'il casse, prendre l'adresse de la page du rapport sur `dtm.iom.int/reports/…`. |
 | 13 références historiques non archivées | R + D | `recupere: false`, lien seul, sans couverture ; leurs adresses ne sont pas contrôlées par script. Les télécharger et passer `recupere` à `true`, ou décider de les laisser ainsi. |
+| Bulletins OIM historiques (2020–2023) : archiver les PDF | R | 14 des 15 périodes de l'historique des départs ont été lues dans l'index de l'éditeur ; les PDF ne sont pas archivés (le téléchargement direct répond 403). Une fois archivés et relus : `archive: true` dans `departsHistoriqueOIM`, `recupere: true` dans `editorial.json`, retirer la réserve des limites. |
+| Bulletins OIM historiques : liens à vérifier | R | Dans le classeur, plusieurs liens pointent vers un PDF dont le nom désigne une autre période (`OIM-JF23` → fichier « Janv-Fev 2022 » ; `OIM-JF21`, `OIM-MA22`, `OIM-MJ22` → « juillet-aout_2023 » ; `OIM-JA22`, `OIM-SO22`, `OIM-ND22` → « mars-avril_2023 »). Repris tels quels : à corriger dans le classeur, puis réimporter. |
+| Historique des départs : comparabilité avec les bulletins récents | R | Dispositif plus ancien, nombre de points focaux non repris. Tant que la rédaction ne l'a pas confirmée, aucune évolution n'est calculée entre les deux séries et l'historique reste hors carte et hors cumul. Nov.–déc. 2020 : personnes non publiées ; mai – août 2021 et sept. 2023 – nov. 2025 : aucun bulletin intégré. |
+| Emplacement de la figure des nationalités | R | Demandée « dans la section Profils » ; placée en section 02 avec les détections de Sénégalais, pour ne pas faire lire une nationalité détectée comme un pays de départ. À confirmer ou à déplacer (un bloc à déplacer dans `index.vue`). |
+| Lecture « Par route » (Frontex) | R | Seule entrée de données d'autres routes dans le tableau de bord, en seconde lecture. À valider, ou à retirer de l'affichage (les données restent dans le modèle). |
+| Couvertures de `CF24-JM` et `CF25-JM` | D | Pas de couverture générée pour les deux bilans janvier – mai. |
 | Frontex, octobre 2026 | R | Décision « à confirmer » à réexaminer avec le prochain fichier (`frontexStatutsMensuels`). |
 | CCADM et CILMI | R | Date d'arrêté du CCADM à confirmer ; rapport complet du CILMI à obtenir ; `cilmi.gouv.sn` inaccessible le 16/12/2026, à revérifier. |
 | Bulletin OIM juin – juillet 2026 | R | Localité visée par « Wandié » (graphie relue sur le PDF le 21/12/2026), Ziguinchor ville ou région, affichage éventuel des compléments (incidents, haute mer, recrutements). |
@@ -430,6 +436,9 @@ fichiers et solutions de secours :
 [`presentation-conference-dakar.md`](./presentation-conference-dakar.md).
 
 ### À valider avant la séance
+
+- **Captures de secours à refaire** (`npm run migrations:presentation`) : le tableau de bord a
+  deux figures de plus depuis le 21/12/2026 (zones de départ, nationalités).
 
 - [ ] **D** — **Après le déploiement, vérifier que les cadres s'affichent** (en-têtes
       `SAMEORIGIN` / `frame-ancestors 'self'` sur `/migrations/**` ; commande dans le document
