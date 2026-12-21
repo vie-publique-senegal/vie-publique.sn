@@ -15,7 +15,7 @@
  * ne dit pas : qui organise, la question posée, les freins levés, l'échéance.
  *
  * BOUTON — jaune des boutons du site (`#FFD400`), texte sombre : la seule action de la carte
- * doit se voir. C'est aussi le SEUL lien : il est étiré sur toute la carte, donc
+ * doit se voir. Variante `ctaVariant: 'youtube'` : rouge + logo YouTube, pour un direct. C'est aussi le SEUL lien : il est étiré sur toute la carte, donc
  * l'image, le titre et le texte sont cliquables sans lien en double.
  *
  * Le compte à rebours, facultatif (`showCountdown`), est volontairement NEUTRE.
@@ -54,6 +54,8 @@ const isInternal = campaign.url.startsWith('/');
 const ctaUrl = isInternal
   ? campaign.url
   : `${campaign.url}?utm_source=vie-publique.sn&utm_medium=banner&utm_campaign=${campaign.id}`;
+
+const isYoutube = campaign.ctaVariant === 'youtube';
 
 const { trackCampaignClick } = useAnalytics();
 
@@ -145,7 +147,7 @@ const onCtaClick = () => {
         <div class="flex flex-wrap items-center gap-3">
           <!--
             Seul lien de la carte, étiré sur toute sa surface (`after:inset-0`) :
-            un clic n'importe où mène à l'inscription, sans lien en double pour
+            un clic n'importe où mène à la destination, sans lien en double pour
             le clavier ni pour les lecteurs d'écran.
           -->
           <NuxtLink
@@ -153,10 +155,22 @@ const onCtaClick = () => {
             :target="isInternal ? undefined : '_blank'"
             :rel="isInternal ? undefined : 'noopener'"
             class="campaign-cta inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition after:absolute after:inset-0 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#012274] dark:focus-visible:outline-white"
+            :class="{ 'campaign-cta--youtube': isYoutube }"
             @click="onCtaClick"
           >
+            <UIcon
+              v-if="isYoutube"
+              name="i-simple-icons-youtube"
+              class="h-5 w-5"
+              aria-hidden="true"
+            />
             {{ campaign.ctaLabel }}
-            <UIcon name="i-heroicons-arrow-right" class="h-5 w-5" aria-hidden="true" />
+            <UIcon
+              v-if="!isYoutube"
+              name="i-heroicons-arrow-right"
+              class="h-5 w-5"
+              aria-hidden="true"
+            />
           </NuxtLink>
 
           <!-- Au-dessus du lien étiré (`relative z-10`), sinon il ne recevrait aucun clic -->
@@ -183,5 +197,15 @@ const onCtaClick = () => {
 
 .campaign-cta:hover {
   background-color: #facc15;
+}
+
+/* Rouge YouTube légèrement assombri : le blanc y garde un contraste de 5:1 (AA). */
+.campaign-cta--youtube {
+  background-color: #e00000;
+  color: #fff;
+}
+
+.campaign-cta--youtube:hover {
+  background-color: #c00000;
 }
 </style>

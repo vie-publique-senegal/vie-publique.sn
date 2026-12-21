@@ -48,6 +48,11 @@ export interface CampaignBanner {
   /** Libellé du bouton */
   ctaLabel: string;
   /**
+   * Habillage du bouton. `youtube` : rouge avec le logo YouTube, pour un lien
+   * vers une diffusion en direct. Absent : le jaune des boutons du site.
+   */
+  ctaVariant?: 'youtube';
+  /**
    * Destination. Chemin du site (`/…`) : même onglet, sans UTM (des UTM sur un lien
    * interne couperaient la session GA4). URL externe : nouvel onglet, UTM ajoutés
    * par le composant.
@@ -93,10 +98,11 @@ export const CAMPAIGN_BANNER: CampaignBanner = {
   // Le Sénégal est à UTC+0 : la bannière s'éteint à la fin de la journée de conférence.
   endsAt: '2026-12-21T18:00:00Z',
   showCountdown: false,
-  ctaLabel: "S'inscrire",
-  // Page de l'événement (module Événements) : présentation, programme et inscription
-  // Eventbrite intégrée. Avant le 20/12/2026 : lien direct vers Eventbrite.
-  url: '/evenements/conference-dakar-2026',
+  ctaLabel: 'Voir le live',
+  ctaVariant: 'youtube',
+  // Jour de la conférence (21/12/2026) : les directs de la chaîne YouTube de Vie Publique.
+  // Avant : la page de l'événement (`/evenements/conference-dakar-2026`) et son inscription.
+  url: 'https://www.youtube.com/@ViePubliqueSenegal/streams',
   secondary: { label: "Consulter l'Observatoire", to: '/migrations' },
   image: '/img/conference-dakar-2026.webp',
   imageWidth: 1880,
