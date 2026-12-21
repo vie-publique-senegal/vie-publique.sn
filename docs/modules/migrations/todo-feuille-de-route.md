@@ -15,9 +15,9 @@
 | Tâche | Qui | Détail |
 | --- | --- | --- |
 | Faire entrer les visiteurs dans l'Observatoire | D + R | Seules entrées : le pied de page (invisible sous 768 px) et, jusqu'au 21/12/2026, le lien secondaire de la bannière de campagne de l'accueil. À créer : carte sur l'accueil (`app/pages/index.vue`), entrée dans `/menu` (téléphone), liens depuis les articles. Premier frein au référencement. |
-| Contrôler le HTML de production après déploiement | D | `npm run migrations:seo-verifier`, `curl -A facebookexternalhit`, un seul `<h1>`, adresse canonique. |
+| Contrôler le HTML de production après déploiement | D | `npm run migrations:seo-verifier`, `curl -A facebookexternalhit`, un seul `<h1>`, adresse canonique. À refaire à chaque déploiement. Dernier passage : 21/12/2026 après la mise en ligne de la stabilisation P0 (commit `360474f0`), tous les contrôles passent. |
 | Image de partage | D | À refaire : elle date du 13/12/2026 et l'ouverture a changé depuis (version unique le 14/12, ordre des chiffres clés le 20/12). |
-| Essais sur de vrais appareils | D + R | iPhone, Android, navigateurs intégrés (WhatsApp, Facebook), lecteur d'écran, projecteur ; mode présentation sous Safari (vérifié sur deux vues seulement le 20/12/2026). |
+| Essais sur de vrais appareils | D + R | iPhone, Android, navigateurs intégrés (WhatsApp, Facebook), lecteur d'écran, projecteur ; mode présentation sous Safari. Le 21/12/2026, tableau de bord, pages générales et mode présentation ont été contrôlés avec le moteur WebKit seulement (aucun défilement horizontal de 360 à 1 440 px, 15 figures en 16:9) : **aucun essai sur un vrai iPhone ni un vrai Safari**. |
 | Droits et crédits des photographies | R | Chaque image, en particulier les deux photos de presse des événements et les portraits portant un filigrane tiers. |
 | Accord écrit du journaliste partenaire | R | La mention est déjà affichée (active depuis le 13/12/2026) ; seul l'écrit manque, sur la mention et sur chaque fiche, **consigné hors dépôt**. |
 | Bandeau des visages : sélection et prénoms | R + P | Les quatre portraits et leurs prénoms d'affichage (`visages-accueil.json`) attendent la validation du journaliste partenaire. |
@@ -27,6 +27,7 @@
 
 | Tâche | Qui | Détail |
 | --- | --- | --- |
+| Liens publics à ouvrir à la main | R | Contrôle du 21/12/2026 sur 105 adresses : 58 répondent ; 45 (toutes celles de l'OIM et du ministère espagnol de l'Intérieur) renvoient 403 aux lectures automatiques et ne peuvent être confirmées que dans un navigateur ; 2 (`cilmi.gouv.sn`) ne répondent pas, couvertes par `alternatives`. |
 | Lien du rapport OIM T3 2026 (`OIM-MMP-Q3`) | R | Contenu confirmé (522, p. 15). Le serveur de l'OIM répond 403 aux clients automatisés : ouvrir le lien à la main ; s'il casse, prendre l'adresse de la page du rapport sur `dtm.iom.int/reports/…`. |
 | 13 références historiques (séries longues) et `OIM-MMP-Q3` | R + D | Le classeur du 21/12/2026 les donne archivées par la rédaction, mais elles restent `recupere: false` dans `editorial.json` (lien seul, sans bouton de fichier ni couverture) : ce passage n'était pas demandé. À décider : passer `recupere` à `true` et générer les couvertures, ou les laisser ainsi. |
 | Historique des départs : comparabilité avec les bulletins récents | R | Dispositif plus ancien, nombre de points focaux non repris. Tant que la rédaction ne l'a pas confirmée, aucune évolution n'est calculée entre les deux séries et l'historique reste hors carte et hors cumul. Mai – août 2021 et sept. 2023 – nov. 2025 : aucun bulletin intégré. |
@@ -295,7 +296,7 @@ route répond 404).
 | Recette de la voix sur appareils réels | R + D | iPhone et Android : micro, lecture, coupure ; écoute du wolof par un locuteur (voix Gemini et texte) |
 | Traces de production absentes de Langfuse | D | Constaté le 21/12/2026 : les échanges locaux arrivent, aucun échange de production. À vérifier dans l'ordre : nom des trois variables dans Coolify, projet Langfuse des clés de production, accès du serveur à Langfuse (erreur `migrations-assistant-trace` dans Sentry) |
 | Limites de débit de la voix | D | Réglées sur le service rag-platform (`RAG_RATE_LIMIT_TRANSCRIBE`, `_SESSION`, `_SPEAK`), relevées le 21/12/2026 pour un public sur une même adresse ; elles valent aussi pour le chat du site. À confirmer par un essai à plusieurs |
-| Contrôle du sitemap en échec | D | `npm run migrations:seo-verifier` du 21/12/2026 : « chaque entrée de la section a sa date de modification » échoue ; cause non cherchée (l'assistant n'ajoute aucune page) |
+| Contrôle du sitemap | D | Un passage de `npm run migrations:seo-verifier` le 21/12/2026 a vu échouer « chaque entrée de la section a sa date de modification » ; le passage suivant, après le déploiement du même jour, passe en entier. Cause de l'échec non cherchée : à surveiller au prochain déploiement. |
 | Coût de la voix | D | Chaque phrase lue et chaque dictée sont des appels payants à l'API RAG (budget du chat) ; limite de 10 requêtes/min par adresse partagée avec le chat |
 | Comparer les modèles | D | Gemini Flash n'a été comparé à aucun autre : rejouer la même batterie sur un second modèle |
 | Mesure d'audience | D | Ajouter les événements à la liste fermée de `useMigrationsAnalytics()` (jamais le texte des questions) |
