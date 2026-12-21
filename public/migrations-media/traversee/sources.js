@@ -1,6 +1,6 @@
 // Deux récits : la pirogue partie de Fass Boye le 10 juillet 2023 et celle partie de Bargny le 19 novembre 2026.
 // Chaque phrase reprend un fait publié par la source citée ; rien n'est déduit ni complété.
-// Maquette de travail. Bargny : chiffres de la fiche de l'Observatoire. Fass Boye : pas encore de fiche.
+// Chiffres des deux récits : ceux des fiches d'événement de l'Observatoire (EVT-006 Bargny, EVT-008 Fass Boye).
 const docs={
  ap:['AP, 18 déc. 2023 (reprise)','https://www.tribuneindia.com/news/world/hallucinations-thirst-and-desperation-how-migrants-endured-36-days-at-sea-573145'],
  maese:['Ministère sénégalais, repris par Dakaractu, 15 août 2023','https://www.dakaractu.com/Immigration-irreguliere-Sur-une-embarcation-de-101-passagers-qui-a-quitte-Fass-Boye-Thies--38-ont-ete-secourus-MAESE_a237032.html'],
@@ -11,7 +11,8 @@ const docs={
  miami:['Université de Miami, courant des Canaries','https://web.archive.org/web/2022id_/https://oceancurrents.rsmas.miami.edu/atlantic/canary.html'],
  afp:['AFP, reprise par Le360 Afrique, 17 déc. 2026','https://afrique.le360.ma/societe/migration-au-senegal-un-survivant-raconte-sa-traversee-maudite-hante-par-219-morts-en-mer_V5OC36DJURFMVIQ3ACCHVYYWLE/'],
  finfo:['France Info, reportage à Bargny, 15 déc. 2026','https://www.youtube.com/watch?v=UAH9O9dg9so'],
- obs:['Observatoire, fiche de l’événement','https://www.vie-publique.sn/migrations/evenements/pirogue-bargny-novembre-2026']
+ obs:['Observatoire, fiche de l’événement','https://www.vie-publique.sn/migrations/evenements/pirogue-bargny-novembre-2026'],
+ obsfb:['Observatoire, fiche de l’événement','https://www.vie-publique.sn/migrations/evenements/pirogue-fass-boye-juillet-2023']
 };
 // [titre, repère de temps et de lieu, texte, source]
 const fbChapters=[
@@ -38,7 +39,7 @@ ref('miami','Océanographie','Le courant des Canaries','Ce courant large et lent
 null,
 ref('oim','Police du Cap-Vert · 16 août 2023','Une distance, deux mesures','La police cap-verdienne situe la pirogue à près de 320 km de l’île de Sal ; l’AP écrit 290 km. Les sources ne s’accordent pas au kilomètre près.'),
 ref('reuters','Reuters · 22 août 2023','Le retour','Certains rescapés ont été descendus de l’avion sur des civières, trop faibles pour se tenir debout.'),
-ref('oim','OIM · 16 août 2023','Disparus, pas « morts »','L’OIM compte sept dépouilles et 56 personnes portées disparues. L’AP additionne les deux et écrit 63 morts. Ce récit garde les deux catégories séparées.')
+ref('obsfb','Observatoire · Fiche de l’événement','Disparus, pas « morts »','L’OIM compte sept dépouilles et 56 personnes portées disparues. L’AP additionne les deux et écrit 63 morts. La fiche de l’Observatoire garde les deux catégories séparées.')
 ];
 const baChapters=[
 ['Bargny','Bargny · 19 novembre 2026','Une pirogue quitte Bargny, à 30 kilomètres de Dakar, pour les îles Canaries. Selon le recensement de la mairie, 395 personnes sont à bord.','afp'],

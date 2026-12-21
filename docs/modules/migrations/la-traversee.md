@@ -3,7 +3,8 @@
 > **Statut (21/12/2026) : à l'essai sur le site, entrées ouvertes.** La page
 > `/migrations/traversee` montre le récit dans un cadre ; elle n'est ni indexée, ni dans le
 > sitemap. Les liens qui y mènent sont ouverts depuis le 21/12/2026
-> (`MIGRATIONS_CROSSING_LIVE = true` ; `false` les referme) (voir [Intégration à l'essai](#intégration-à-lessai-21122026)). Le contenu n'est
+> (`MIGRATIONS_CROSSING_LIVE = true` ; `false` les referme). Le récit vit désormais dans ce
+> dépôt (`public/migrations-media/traversee/`), le prototype d'origine est archivé (voir [Intégration à l'essai](#intégration-à-lessai-21122026)). Le contenu n'est
 > **pas validé pour publication**. Ce document remplace l'onglet « La Traversée » du
 > cahier des charges partagé (Google Docs) depuis le 19/12/2026 : on itère désormais ici.
 > Le contenu repris du CDC est un **brainstorm** : chaque choix y est une proposition, à
@@ -198,8 +199,9 @@ documentaires**, avec quatre garde-fous :
 
 ### Version à deux récits (21/12/2026)
 
-Branche locale `recit-fass-boye` du dépôt `migration-la-traversee` (non poussée). C'est la
-version copiée dans le site ; la branche `conference-bornes` (récit de Djiby Sy) reste à part.
+Branche `recit-fass-boye` du dépôt `migration-la-traversee` (poussée le 21/12/2026, dernier
+commit `60a4e90` ; `main` inchangée). C'est la version reprise dans le site, où le récit se
+modifie désormais ; la branche locale `conference-bornes` (récit de Djiby Sy) reste à part.
 
 | Récit | Période | Sources du récit (pages relues en entier) | Fiche de l'Observatoire |
 | --- | --- | --- | --- |
@@ -396,16 +398,21 @@ est retenu.
 | Élément | Fichier | Rôle |
 | --- | --- | --- |
 | Page | `app/pages/migrations/traversee.vue` | Sans layout ; un cadre plein écran ; `noindex, nofollow` ; aucun chiffre écrit |
-| Récit | `public/migrations-media/traversee/` | **Copie** du dossier `dist/` du dépôt `migration-la-traversee` — ne rien y retoucher |
-| Copie | `npm run migrations:traversee` (`scripts/migrations/traversee-sync.mjs`) | Recopie le récit depuis le dépôt voisin (ou le dossier donné en argument) |
+| Récit | `public/migrations-media/traversee/` | **Seule version du récit** depuis le 21/12/2026 : HTML, CSS et scripts sans build, modifiés ici (`sources.js` = textes, sources et pirogue de chaque récit) |
 | Réglages | `MIGRATIONS_CROSSING`, `MIGRATIONS_CROSSING_LIVE` (`app/config/migrations.ts`) | Adresse, intitulé, ouverture des entrées |
 | Entrées | `MigrationsCrossingTeaser` (sous le bandeau des visages), menu « Voir autrement » de l'en-tête (avec « Mode présentation »), menu du téléphone | Visibles si `MIGRATIONS_CROSSING_LIVE`, ou en développement |
 | En-têtes | `nuxt.config.ts` (`routeRules`, `sitemap.exclude`) | Le récit accepte d'être encadré par le site lui-même ; page et récit hors sitemap et hors moteurs |
 
 Règles :
 
-- **Le dépôt du prototype reste la source.** Toute retouche s'y fait, puis
-  `npm run migrations:traversee`. Le mode site (`?site=1`) ajoute le lien « ← Tableau de bord ».
+- **Le récit se modifie ici, dans `public/migrations-media/traversee/`** (décision du
+  21/12/2026). Le dépôt `migration-la-traversee` était le prototype : il est archivé, on n'y
+  touche plus et on n'en recopie plus rien (la commande `migrations:traversee` est supprimée).
+  Dernier état repris : branche `recit-fass-boye`, commit `60a4e90`. Le dépôt archivé garde
+  les scripts de borne et l'outil de contrôle des écrans, non repris ici.
+  Le passage du dépôt en lecture seule sur GitHub reste à faire par un administrateur de
+  l'organisation (feuille de route, chantier 10).
+- Le mode site (`?site=1`) ajoute le lien « ← Tableau de bord ».
 - **Liens vers la page = chargement complet** (`<a href>`, pas `NuxtLink`) : la page n'a pas de
   layout et rien n'est préchargé depuis le tableau de bord.
 - **Menu « Voir autrement » dans l'en-tête** (21/12/2026) : la barre n'a pas la place d'un
@@ -435,7 +442,7 @@ préalables, **ne sont pas levés** et restent à traiter :
 1. ~~Chiffres de Fass Boye~~ — **levé le 21/12/2026** : fiche `EVT-008`
    (`/migrations/evenements/pirogue-fass-boye-juillet-2023`), chiffres relus le jour même
    dans les quatre articles cités (101 à bord, 38 rescapés, 7 dépouilles, 56 personnes
-   portées disparues). Reste à faire pointer le récit vers la fiche.
+   portées disparues). Le récit renvoie à la fiche (repère de la dernière étape).
 2. **Bargny** : le drame date d'un mois, le bilan n'est pas stabilisé et le deuil est en
    cours. Décision de la rédaction sur l'opportunité, et sur l'étape « Ceux qui meurent ».
 3. **Passages sur les personnes qui se jettent à l'eau** (étape 7 de Fass Boye) : décision de
@@ -550,3 +557,4 @@ la vidéo locale, **sans page publique ni lien dans l'en-tête**.
 | 21/12/2026 | **Intégration à l'essai** : page `/migrations/traversee` (cadre plein écran sur le récit copié du dépôt du prototype), non indexée, hors sitemap. Entrées commandées par `MIGRATIONS_CROSSING_LIVE` (`false` : visibles en développement seulement) | Tester le récit dans le site sans attendre la réécriture, et sans rien publier de non validé |
 | 21/12/2026 | Récit de Bargny : pirogue de la scène ramenée de 30 m (choix de dessin, sans source) à **23 m**, ordre de grandeur des pirogues de la plage de Bargny montrées par France Info (23 m × 2 m, « 100, 150, voire 200 personnes » selon un habitant) ; deux repères attribués à France Info (dimensions et capacité ; femmes et enfants au fond, hommes sur les bancs, faim et soif après trois jours) | La pirogue du 19 novembre n'a pas été mesurée : le repère l'écrit, la scène reste « schématique ». Le recensement de la mairie (395) est donné à côté de la capacité dite par l'habitant, sans les rapprocher |
 | 21/12/2026 | Fiche d'événement **Fass Boye, juillet 2023** (`EVT-008`, publiée) : les chiffres du premier récit entrent dans les données de l'Observatoire | Quatre pages relues le jour même (communiqué du ministère repris par Dakaractu, Al Jazeera avec les agences, Reuters, reconstitution de l'AP). Date de départ attribuée à Caminando Fronteras (le communiqué ne la donne pas) ; dépouilles et personnes portées disparues gardées séparées, comme l'OIM ; le « 63 morts » de l'AP n'est pas repris |
+| 21/12/2026 | **Le récit vit dans le site** : `public/migrations-media/traversee/` devient la seule version, modifiée ici ; le dépôt `migration-la-traversee` (prototype) est archivé ; commande de copie supprimée. Le récit de Fass Boye renvoie à sa fiche d'événement | Décision du responsable du site : le prototype a rempli son rôle, deux versions à tenir d'accord ne servent plus |

@@ -30,8 +30,9 @@ export const MIGRATIONS_PATHS = {
 
 /**
  * La Traversée — récit immersif (`/migrations/traversee`), À L'ESSAI depuis le 21/12/2026.
- * La page montre, dans un cadre, le récit copié du dépôt `migration-la-traversee`
- * (`npm run migrations:traversee`). Non indexée, hors sitemap.
+ * La page montre, dans un cadre, le récit de `public/migrations-media/traversee/` (seule
+ * version depuis le 21/12/2026 ; le dépôt `migration-la-traversee` est le prototype archivé).
+ * Non indexée, hors sitemap.
  *
  * `MIGRATIONS_CROSSING_LIVE` commande les ENTRÉES (menu « Voir autrement », menu du téléphone, bloc du
  * tableau de bord) : ouvertes le 21/12/2026. À `false`, elles n'apparaissent qu'en développement

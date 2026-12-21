@@ -480,8 +480,7 @@ Page `/migrations/traversee` en place, entrées ouvertes le 21/12/2026 (points c
 - [ ] Vérifier le cadre sur un build (`npm run build && npm run preview`) : les en-têtes de
       sécurité sont désactivés en développement.
 - [x] Fiche d'événement **Fass Boye, juillet 2023** créée (`EVT-008`) — 21/12/2026.
-- [ ] Faire pointer le récit de Fass Boye vers cette fiche (source « Observatoire », comme
-      pour Bargny), dans le dépôt du prototype.
+- [x] Le récit de Fass Boye renvoie à cette fiche (repère de la dernière étape) — 21/12/2026.
 - [ ] Décision de la rédaction : récit de Bargny un mois après le drame ; passages sur les
       décès à bord et sur les personnes qui se jettent à l'eau.
 - [ ] Droits : photographies de l'accueil, fond de carte et son du prototype.
@@ -492,7 +491,11 @@ Page `/migrations/traversee` en place, entrées ouvertes le 21/12/2026 (points c
       de la dépêche AFP.
 - [ ] Mer plus physique (houle, écume, pluie), passage du jour à la nuit, compteur de jours.
 - [ ] Version légère rendue côté serveur, puis décision d'indexation.
-- [ ] Pousser ou non les branches du dépôt du prototype ; version à installer sur les bornes.
+- [x] Le récit vit dans ce dépôt ; prototype `migration-la-traversee` archivé — 21/12/2026.
+- [ ] Passer le dépôt `migration-la-traversee` en lecture seule sur GitHub (administrateur de
+      l'organisation), après avoir vérifié que les bornes n'en dépendent plus.
+- [ ] Version à installer sur les bornes (les scripts de borne sont restés dans le dépôt
+      archivé).
 - [x] Entrées ouvertes (`MIGRATIONS_CROSSING_LIVE = true`) — 21/12/2026.
 - [ ] Retirer « Maquette de travail » une fois le contenu validé ; ajouter l'événement de
       mesure d'audience.

@@ -4,9 +4,8 @@ import { MIGRATIONS_CROSSING, MIGRATIONS_NAME } from '~/config/migrations';
 /**
  * La Traversée — récit immersif de l'Observatoire, À L'ESSAI (21/12/2026).
  *
- * La page ne dessine rien : elle montre, dans un cadre plein écran, le récit copié du dépôt
- * `migration-la-traversee` par `npm run migrations:traversee`
- * (`public/migrations-media/traversee/`). Sans layout : le récit porte son propre en-tête
+ * La page ne dessine rien : elle montre, dans un cadre plein écran, le récit de
+ * `public/migrations-media/traversee/` (seule version, modifiée ici). Sans layout : le récit porte son propre en-tête
  * (identité de l'Observatoire, lien de retour vers le tableau de bord).
  *
  * Non indexée, hors sitemap, sans chiffre écrit ici. Les entrées qui y mènent sont

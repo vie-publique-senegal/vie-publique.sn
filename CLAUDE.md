@@ -108,9 +108,10 @@ Règles qui ne se devinent pas dans le code :
   connexion : `npm run migrations:presentation`. Doc :
   `docs/modules/migrations/presentation-conference-dakar.md`.
 - **La Traversée** (`/migrations/traversee`, **à l'essai** depuis le 21/12/2026) : récit
-  immersif montré dans un cadre, **sans layout**, non indexé, hors sitemap. Le récit est une
-  **copie** du dépôt `migration-la-traversee` dans `public/migrations-media/traversee/`
-  (`npm run migrations:traversee`) : **ne jamais le retoucher dans ce dépôt**. Entrées (bloc
+  immersif montré dans un cadre, **sans layout**, non indexé, hors sitemap. Le récit vit dans
+  `public/migrations-media/traversee/` (HTML, CSS et scripts sans build) : **c'est la seule
+  version, on la modifie ici** depuis le 21/12/2026. Le dépôt `migration-la-traversee` est le
+  prototype d'origine, archivé : ne plus y toucher, ne plus rien en recopier. Entrées (bloc
   du tableau de bord, menu « Voir autrement » de l'en-tête, menu du téléphone) commandées par
   `MIGRATIONS_CROSSING_LIVE` (`app/config/migrations.ts`) : **ouvertes le
   21/12/2026** (`true`) sur décision du responsable du site, les points de
