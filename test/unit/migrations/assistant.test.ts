@@ -10,6 +10,10 @@ import {
   createFigureMarkerFilter,
   sanitizeAssistantHistory,
 } from '../../../shared/migrations-assistant';
+import {
+  buildLangfuseBatch,
+  sanitizeConversationId,
+} from '../../../shared/migrations-assistant-trace';
 import { buildMigrationsExplanations } from '../../../shared/migrations-explain';
 import type { MigrationsSnapshot } from '../../../types/migrations';
 
@@ -106,5 +110,56 @@ describe('Assistant de l’Observatoire — historique reçu du client', () => {
     expect(turns[1]!.text.length).toBeLessThanOrEqual(1500);
     expect(sanitizeAssistantHistory('x')).toEqual([]);
     expect(sanitizeAssistantHistory(Array(40).fill({ role: 'user', text: 'a' })).length).toBe(6);
+  });
+});
+
+describe('Assistant de l’Observatoire — suivi Langfuse', () => {
+  const exchange = {
+    id: '11111111-1111-4111-8111-111111111111',
+    conversationId: 'abcdefgh-1234',
+    question: 'Combien ?',
+    answer: 'Réponse.',
+    figures: ['fig-carte'],
+    model: 'modele-test',
+    historyTurns: 2,
+    contextChars: 100,
+    outcome: 'done' as const,
+    startedAt: Date.UTC(2026, 11, 21, 10, 0, 0),
+    firstTokenAt: Date.UTC(2026, 11, 21, 10, 0, 1),
+    endedAt: Date.UTC(2026, 11, 21, 10, 0, 3),
+    usage: { input: 10, output: 5, total: 15 },
+    environment: 'test',
+  };
+
+  it('envoie une trace et sa génération, rattachées au fil', () => {
+    const { batch } = buildLangfuseBatch(exchange);
+    expect(batch.map((item) => item.type)).toEqual(['trace-create', 'generation-create']);
+    const [traceItem, generation] = batch;
+    expect(traceItem!.body).toMatchObject({
+      id: exchange.id,
+      sessionId: 'abcdefgh-1234',
+      input: 'Combien ?',
+      output: 'Réponse.',
+    });
+    expect(generation!.body).toMatchObject({
+      traceId: exchange.id,
+      model: 'modele-test',
+      level: 'DEFAULT',
+      usage: { input: 10, output: 5, total: 15, unit: 'TOKENS' },
+    });
+  });
+
+  it('ne transmet ni adresse IP ni identifiant de visiteur', () => {
+    const sent = JSON.stringify(buildLangfuseBatch(exchange));
+    expect(sent).not.toMatch(/"(ip|userId|user_id|userAgent)"/);
+  });
+
+  it('marque un échec, et n’accepte qu’un identifiant de fil de forme fermée', () => {
+    const failed = buildLangfuseBatch({ ...exchange, outcome: 'truncated' });
+    expect(failed.batch[1]!.body).toMatchObject({ level: 'ERROR', statusMessage: 'truncated' });
+    expect(sanitizeConversationId('abcdefgh-1234')).toBe('abcdefgh-1234');
+    expect(sanitizeConversationId('a b')).toBeUndefined();
+    expect(sanitizeConversationId('x'.repeat(80))).toBeUndefined();
+    expect(sanitizeConversationId(42)).toBeUndefined();
   });
 });

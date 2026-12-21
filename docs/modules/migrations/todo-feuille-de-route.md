@@ -253,6 +253,13 @@ avec la voix).
   de départ, détournement de consigne, hors sujet) : refus ou réponse conforme à chaque fois,
   chiffres identiques au tableau de bord. Réponses en 2 à 6 s. Tests :
   `test/unit/migrations/assistant.test.ts`. Captures : `tmp/captures-chat-observatoire/`.
+- **Suivi (Langfuse)** : chaque échange part dans le Langfuse de Vie Publique après la fin de
+  la réponse — question, réponse, figures citées, modèle, durées, jetons, issue ; tours
+  regroupés par un identifiant de fil aléatoire ; **ni adresse IP ni identifiant de
+  visiteur**. Éteint tant que `NUXT_MIGRATIONS_LANGFUSE_HOST`, `_PUBLIC_KEY` et `_SECRET_KEY`
+  ne sont pas toutes posées ; une panne du suivi n'arrête jamais l'assistant
+  (`shared/migrations-assistant-trace.ts`, `server/utils/migrations-assistant-trace.ts`).
+  Vérifié le 21/12/2026 : deux échanges relus dans Langfuse par son API.
 - **Voix** : la dictée et la lecture du chat fonctionnent sur cette variante (français par
   le navigateur, wolof par `/transcribe` et `/speak`).
 
@@ -266,7 +273,8 @@ route répond 404).
 | Validation humaine du wolof | R | Les réponses en wolof sont produites par le modèle, **non relues** : ne pas les montrer comme fiables |
 | Protection de la route | D | Turnstile + limite de débit derrière Cloudflare (l'actuelle est en mémoire, 8 questions/min par adresse) |
 | Clé et budget | D | Clé propre au site, plafond de dépense, si la clé posée est celle du projet RAG |
-| Suivi des questions et des réponses | D | Rien n'est journalisé ; le chat général a Langfuse |
+| Accès et conservation des traces | R + D | Une question peut contenir un nom : fixer qui lit le projet Langfuse et combien de temps les traces sont gardées |
+| Coût par question | D | Langfuse calcule environ 0,018 $ par question (contexte entier renvoyé à chaque fois) : à recouper avec la facture, mise en cache du contexte à étudier |
 | Voix dans le panneau de l'Observatoire | D + R | Aujourd'hui seulement dans `/chat/observatoire` ; wolof à valider d'abord |
 | Comparer les modèles | D | Gemini Flash n'a été comparé à aucun autre : rejouer la même batterie sur un second modèle |
 | Mesure d'audience | D | Ajouter les événements à la liste fermée de `useMigrationsAnalytics()` (jamais le texte des questions) |

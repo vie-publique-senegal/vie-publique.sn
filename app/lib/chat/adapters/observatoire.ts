@@ -39,6 +39,9 @@ function codeDepuisStatut(statut: number): string {
 
 export const createObservatoireAdapter: ChatAdapterFactory = () => {
   const historique: Tour[] = [];
+  // Identifiant du fil, propre à cette page : il regroupe les tours dans le suivi du
+  // serveur et n'identifie personne (aléatoire, jamais conservé dans le navigateur).
+  const fil = crypto.randomUUID();
 
   return {
     id: 'observatoire',
@@ -50,7 +53,12 @@ export const createObservatoireAdapter: ChatAdapterFactory = () => {
           method: 'POST',
           signal: ctx.signal,
           headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-          body: JSON.stringify({ question, lang: ctx.lang, history: historique.slice(-6) }),
+          body: JSON.stringify({
+            question,
+            lang: ctx.lang,
+            history: historique.slice(-6),
+            conversation_id: fil,
+          }),
         });
       } catch (erreur) {
         if (ctx.signal.aborted) throw erreur;
@@ -96,7 +104,7 @@ export const createObservatoireAdapter: ChatAdapterFactory = () => {
           historique.push({ role: 'user', text: question }, { role: 'model', text: texte });
           yield {
             type: 'done',
-            conversationId: ctx.conversationId ?? `observatoire-${Date.now().toString(36)}`,
+            conversationId: fil,
             meta: { model: donnees.model, latency_ms: donnees.latency_ms },
           };
           return;

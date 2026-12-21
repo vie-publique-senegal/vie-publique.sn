@@ -1331,6 +1331,7 @@ annoncé au public**.
 | `shared/migrations-explain.ts` | Fiches de faits par figure (résumé, chiffres, lecture, limites, questions), calculées depuis le modèle |
 | `shared/migrations-assistant.ts` | Règles données au modèle, contexte, retrait de la ligne `FIGURES:`, bornes de l'historique |
 | `server/api/migrations/assistant.post.ts` | Appel du modèle, flux SSE (`token`, `sources`, `done`, `error`), limite de débit |
+| `shared/migrations-assistant-trace.ts`, `server/utils/migrations-assistant-trace.ts` | Suivi des échanges dans Langfuse (éteint sans ses trois variables ; ni IP ni identifiant) |
 | `app/components/Migrations/Assistant.vue` | Bouton « Poser une question » et panneau, posés dans le layout (absents des fiches de portrait et du mode présentation) |
 | `server/api/migrations/assistant.get.ts` | Dit seulement si l'assistant est allumé ; lu après le montage |
 | `app/lib/chat/adapters/observatoire.ts` | Adaptateur partagé par le panneau et par `/chat/observatoire` |

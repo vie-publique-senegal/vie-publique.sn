@@ -8,6 +8,7 @@ import {
   createFigureMarkerFilter,
   sanitizeAssistantHistory,
 } from '#shared/migrations-assistant';
+import { type AssistantOutcome, sanitizeConversationId } from '#shared/migrations-assistant-trace';
 import type { MigrationsSnapshot } from '~~/types/migrations';
 
 /**
@@ -20,6 +21,9 @@ import type { MigrationsSnapshot } from '~~/types/migrations';
  * l'interrupteur. Lu dans `process.env` et non dans `runtimeConfig`, pour qu'un déploiement
  * sans la variable n'expose rien. Avant toute mise en ligne publique : Turnstile et limite de
  * débit derrière Cloudflare (celle-ci est en mémoire, par instance) — feuille de route, § 7.
+ *
+ * Suivi : chaque échange part dans Langfuse après la fin du flux, si ses variables sont
+ * posées (`server/utils/migrations-assistant-trace.ts`). Ni adresse IP ni identifiant.
  *
  * Événements émis : `token` {text}, `sources` {figures:[{id,title}]}, `done` {model,
  * latency_ms}, `error` {code}. Jamais de message technique dans le flux.
@@ -50,6 +54,12 @@ function allow(ip: string): boolean {
 /** Ce qu'on lit d'un fragment du flux du modèle — rien d'autre n'est utilisé. */
 interface GeminiChunk {
   promptFeedback?: { blockReason?: string };
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
+    totalTokenCount?: number;
+  };
   candidates?: {
     finishReason?: string;
     content?: { parts?: { text?: string; thought?: boolean }[] };
@@ -70,6 +80,7 @@ export default defineEventHandler(async (event) => {
   }
   const lang = typeof body?.lang === 'string' ? body.lang.slice(0, 12) : undefined;
   const history = sanitizeAssistantHistory(body?.history);
+  const conversationId = sanitizeConversationId(body?.conversation_id);
 
   const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown';
   if (!allow(ip)) {
@@ -81,6 +92,42 @@ export default defineEventHandler(async (event) => {
   const started = Date.now();
   const controller = new AbortController();
   event.node.req.on('close', () => controller.abort());
+  const system = `${getSystemPrompt()}\n\n${assistantLanguageRule(lang)}`;
+
+  // Suivi de l'échange : envoyé une seule fois, quelle que soit l'issue.
+  let traced = false;
+  const trace = (
+    outcome: AssistantOutcome,
+    answer = '',
+    figures: string[] = [],
+    extra: { firstTokenAt?: number; usage?: GeminiChunk['usageMetadata'] } = {},
+  ) => {
+    if (traced) return;
+    traced = true;
+    const usage = extra.usage;
+    const sending = traceAssistantExchange({
+      id: crypto.randomUUID(),
+      conversationId,
+      question,
+      answer,
+      figures,
+      model,
+      lang,
+      historyTurns: history.length,
+      contextChars: system.length,
+      outcome,
+      startedAt: started,
+      firstTokenAt: extra.firstTokenAt,
+      endedAt: Date.now(),
+      usage: usage && {
+        input: usage.promptTokenCount,
+        output: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0),
+        total: usage.totalTokenCount,
+      },
+      environment: import.meta.dev ? 'development' : 'production',
+    });
+    event.waitUntil?.(sending);
+  };
   const timeout = setTimeout(() => controller.abort(), 60_000);
 
   let upstream: Response;
@@ -93,7 +140,7 @@ export default defineEventHandler(async (event) => {
         signal: controller.signal,
         body: JSON.stringify({
           system_instruction: {
-            parts: [{ text: `${getSystemPrompt()}\n\n${assistantLanguageRule(lang)}` }],
+            parts: [{ text: system }],
           },
           contents: [
             ...history.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
@@ -114,6 +161,7 @@ export default defineEventHandler(async (event) => {
   } catch (error) {
     clearTimeout(timeout);
     reportServerError(error, 'migrations-assistant');
+    trace('error');
     throw createError({ statusCode: 503, statusMessage: 'Service Unavailable' });
   }
 
@@ -124,6 +172,7 @@ export default defineEventHandler(async (event) => {
       'migrations-assistant',
       { status: upstream.status, detail: (await upstream.text().catch(() => '')).slice(0, 500) },
     );
+    trace('error');
     throw createError({ statusCode: 503, statusMessage: 'Service Unavailable' });
   }
 
@@ -146,6 +195,15 @@ export default defineEventHandler(async (event) => {
       let buffer = '';
       let blocked = false;
       let truncated = false;
+      let answer = '';
+      let firstTokenAt: number | undefined;
+      let usage: GeminiChunk['usageMetadata'];
+      const emit = (text: string) => {
+        if (!text) return;
+        firstTokenAt ??= Date.now();
+        answer += text;
+        send('token', { text });
+      };
       try {
         for (;;) {
           const { done, value } = await reader.read();
@@ -163,19 +221,23 @@ export default defineEventHandler(async (event) => {
               continue;
             }
             if (payload?.promptFeedback?.blockReason) blocked = true;
+            if (payload?.usageMetadata) usage = payload.usageMetadata;
             const finish = payload?.candidates?.[0]?.finishReason;
             if (finish === 'MAX_TOKENS') truncated = true;
             else if (finish && finish !== 'STOP') blocked = true;
             const parts = payload?.candidates?.[0]?.content?.parts ?? [];
             for (const part of parts) {
               if (typeof part?.text !== 'string' || part.thought) continue;
-              const text = filter.push(part.text);
-              if (text) send('token', { text });
+              emit(filter.push(part.text));
             }
           }
         }
         const { text, figures } = filter.end();
-        if (text) send('token', { text });
+        emit(text);
+        trace(blocked ? 'blocked' : truncated ? 'truncated' : 'done', answer, figures, {
+          firstTokenAt,
+          usage,
+        });
         if (blocked) {
           send('error', { code: 'blocked' });
         } else if (truncated) {
@@ -190,6 +252,7 @@ export default defineEventHandler(async (event) => {
         }
       } catch (error) {
         if (!controller.signal.aborted) reportServerError(error, 'migrations-assistant');
+        trace(controller.signal.aborted ? 'aborted' : 'error', answer, [], { firstTokenAt, usage });
         try {
           send('error', { code: 'backend_unavailable' });
         } catch {
