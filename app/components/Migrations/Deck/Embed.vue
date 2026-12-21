@@ -65,6 +65,8 @@ html.deck-inert::-webkit-scrollbar{display:none}
 let timer: ReturnType<typeof setInterval> | undefined;
 let failTimer: ReturnType<typeof setTimeout> | undefined;
 let anchored = '';
+let anchorUntil = 0;
+const ANCHOR_SETTLE_MS = 6000;
 let assistantOpened = false;
 
 function frameDocument(): Document | null {
@@ -120,13 +122,22 @@ function apply() {
     anchored = '';
   } else {
     html.classList.remove('obs-presenting');
-    if (props.anchor && anchored !== props.anchor) {
+    if (props.anchor) {
       const el = doc.getElementById(props.anchor);
       if (!el) return;
-      el.scrollIntoView({ block: 'start' });
-      // L'ancre est rejouée une fois : images et hydratation déplacent la page au chargement.
-      setTimeout(() => el.scrollIntoView({ block: 'start' }), 900);
-      anchored = props.anchor;
+      if (anchored !== props.anchor) {
+        anchored = props.anchor;
+        anchorUntil = Date.now() + ANCHOR_SETTLE_MS;
+      }
+      // Calée au bord haut du cadre, sans la marge prévue pour l'en-tête du site (masqué
+      // ici) : sinon le bloc précédent dépasse — au-dessus du bilan humain, c'est le bandeau
+      // des visages, avec des prénoms que le support ne projette pas. Rejouée quelques
+      // secondes : images et hydratation déplacent la page (et la ramènent en haut) au
+      // chargement ; ensuite la page reste où l'intervenant la laisse.
+      if (Date.now() < anchorUntil && Math.abs(el.getBoundingClientRect().top) > 1) {
+        el.scrollIntoView({ block: 'start' });
+        win.scrollBy(0, el.getBoundingClientRect().top);
+      }
     }
   }
   if (props.fullMap && !html.classList.contains('obs-fullscreen')) {
