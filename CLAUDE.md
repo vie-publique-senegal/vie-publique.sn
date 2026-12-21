@@ -98,7 +98,11 @@ Règles qui ne se devinent pas dans le code :
   (`MigrationsDeckEmbed`, classes du mode présentation ou plein écran de la carte) — **ne
   jamais y redessiner un graphique ni y copier un portrait**, et ne rien changer au tableau
   de bord pour elle. `/migrations/**` accepte donc d'être encadrée par le site lui-même
-  (`routeRules`, `frame-ancestors 'self'`). Ordre, titres et textes dans
+  (`routeRules`, `frame-ancestors 'self'`). **Annuaire flouté par défaut** (la publication
+  sur le site ne vaut pas autorisation de projection ; `?portraits=1` une fois l'accord
+  confirmé). Chaque page montrée a sa **capture de secours**
+  (`public/migrations-media/conference/secours/`, à refaire après toute mise à jour des
+  données) : un écran ne reste jamais blanc. Ordre, titres et textes dans
   `app/config/migrations-conference.ts` ; **aucun chiffre écrit**. PDF et version hors
   connexion : `npm run migrations:presentation`. Doc :
   `docs/modules/migrations/presentation-conference-dakar.md`.

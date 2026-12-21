@@ -17,8 +17,10 @@ diaporama redessiné. Premier critère d'acceptation : la fidélité à l'Observ
   bleu nuit là où le site est sombre ; serif réservé au titre d'ouverture, comme sur
   l'accueil). **Aucun chiffre écrit** : tout vient de l'instantané.
 - 17 écrans, trois parties (plan de l'atelier) : Pourquoi · Les données · Méthode et
-  perspectives. L'écran 13 « Ce que mesure chaque chiffre » est facultatif (retirer sa
-  ligne de `CONFERENCE_SLIDES`).
+  perspectives. L'écran 13 « Pourquoi les chiffres diffèrent-ils selon les sources ? » est
+  **conservé** (décision du 21/12/2026) : il porte la démarche scientifique.
+- **Un écran ne reste jamais blanc** : chaque page montrée a sa capture de secours, affichée
+  pendant le chargement et gardée si la page ne répond pas.
 
 ## Fichiers
 
@@ -73,15 +75,37 @@ prises : ce sont les touches des télécommandes).
 
 Téléphone tenu droit : les écrans s'empilent et les cadres deviennent des liens.
 
-## Portraits
+## Portraits : flous par défaut
 
-Le support **ne contient aucun portrait** : l'écran 9 montre `/migrations/visages`, donc
-exactement ce que la rédaction publie au moment de la projection (une fiche retirée du site
-disparaît du support). Les validations et accords ne sont pas dans le dépôt : **ils ne
-peuvent pas être vérifiés ici**, la publication sur le site en tient lieu. Dans les fichiers
-qui circulent (PDF, version hors connexion, conducteur), les portraits de l'annuaire sont
-**floutés** par défaut (`PORTRAITS=1` pour les garder nets). Un signalement n'est jamais
-présenté comme un décès.
+Le support **ne contient aucun portrait** : l'écran 9 montre `/migrations/visages`. Mais la
+publication sur le site **ne vaut pas autorisation de projection** (décision du 21/12/2026),
+et les accords ne sont pas dans le dépôt. Donc, par défaut, **en ligne comme dans les
+fichiers** : photographies et noms floutés dans le cadre, fiches non ouvrables, champ de
+recherche masqué (`anonymous` dans la configuration). Restent lisibles : le nombre de
+portraits, les filtres, la date du signalement.
+
+Quand la rédaction a confirmé l'autorisation : ouvrir le support avec `?portraits=1`
+(annuaire net, fiches ouvrables ; aucune capture de secours nette n'existe, le cadre attend
+alors la page). `PORTRAITS=1 npm run migrations:presentation` fait de même pour le PDF et la
+version hors connexion. La note sous le cadre crédite le journaliste Ayoba Faye et
+l'initiative #PortésDisparus, et donne le nombre de portraits et la période des
+signalements (lus dans `portraits-index.json`). Un signalement n'est jamais présenté comme
+un décès.
+
+## Décomptes affichés
+
+- Écran 2 : « N publications de N organismes » = **toutes** les sources de l'instantané
+  (`snapshot.sources`, soit la bibliothèque de la page Ressources : 33 publications, 8
+  organismes au 20/12/2026). Le modèle du tableau de bord (`model.sources`) n'en garde que
+  celles qu'il cite (30 et 6) : c'était l'écart relevé le 21/12/2026.
+- Écran 2, couvertures : premières pages de rapports de producteurs différents (OIM,
+  Caminando Fronteras, HCR, Défenseur du peuple espagnol). Les bilans du ministère espagnol
+  de l'Intérieur n'ont pas pu être téléchargés (site qui refuse les robots) ; le CILMI et
+  Frontex ne publient pas de rapport à couverture dans la bibliothèque.
+- Écran 12 : **trois niveaux à critère explicite** — « Disponible » (une série complète
+  intégrée), « Partiellement documenté » (des données intégrées qui ne couvrent qu'une
+  partie du sujet), « Non disponible dans l'Observatoire » (aucune série intégrée). L'ancien
+  niveau « Insuffisant », sans critère propre, est supprimé.
 
 ## Écrans de perspectives
 
@@ -92,19 +116,31 @@ présenté comme un décès.
   Décisions : `la-traversee.md`.
 - **Assistant** : en direct là où il est allumé (`NUXT_MIGRATIONS_ASSISTANT_KEY`), sinon une
   capture de sa vraie réponse à l'une des deux questions de l'écran. Français « en essai »,
-  wolof « à développer ». Jamais de réponse simulée. **La capture porte des chiffres** :
+  wolof « en développement, à valider ». Jamais de réponse simulée. **La capture porte des chiffres** :
   la refaire après toute mise à jour de l'instantané.
 
 ## Secours et contrôles
 
-`npm run migrations:presentation` (serveur sur le port 3000) produit dans
-`tmp/conference-dakar-2026/` (non versionné) : une capture par vue aux deux tailles
-(1 920 × 1 080, 1 366 × 768), `presentation-conference-dakar-2026.pdf`, `planche.png`,
-`presentation-hors-connexion.html` (captures fidèles, navigation au clavier, aucun réseau).
-Il échoue si un écran rédigé déborde, si un cadre ne s'affiche pas, si la page défile ou si
-le clavier ne répond pas — y compris depuis l'intérieur d'un cadre.
+Trois niveaux de secours :
 
-Sans réseau, les cadres n'existent pas : utiliser la version hors connexion.
+1. **Capture de secours par vue**, servie par le site
+   (`public/migrations-media/conference/secours/<id>[-n].jpg`, versionnée) : visible pendant
+   le chargement, et gardée avec la mention « Capture » si la page ne répond pas après 12 s.
+   La navigation continue normalement.
+2. **Version hors connexion** (`presentation-hors-connexion.html`) : toutes les vues en
+   images dans un seul fichier, navigation au clavier, aucun réseau.
+3. **PDF** (une vue par page).
+
+`npm run migrations:presentation` (serveur sur le port 3000, ou `BASE_URL=…`) refait les
+captures de secours et produit dans `tmp/conference-dakar-2026/` (non versionné) : captures
+aux deux tailles (1 920 × 1 080, 1 366 × 768), PDF, `planche.png`, version hors connexion.
+Il échoue si : un écran rédigé déborde, un cadre ne s'affiche pas, la page défile, le
+clavier ne répond pas (y compris depuis l'intérieur d'un cadre), la capture de secours ne
+s'affiche pas lors d'une **panne simulée**, ou la version hors connexion ne s'ouvre pas
+entièrement **réseau coupé**.
+
+⚠️ Les captures de secours et celle de l'assistant **portent des chiffres** : relancer le
+script après toute mise à jour de l'instantané.
 
 ## QR code
 

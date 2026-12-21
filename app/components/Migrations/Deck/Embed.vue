@@ -30,6 +30,15 @@ const props = defineProps<{
   inert?: boolean;
   /** Ouvre le panneau de l'assistant une fois la page prête. */
   assistant?: boolean;
+  /** Portraits floutés, fiches non ouvrables (autorisation de projection non confirmée). */
+  anonymous?: boolean;
+  /** Agrandissement de la page montrée (vue `anchor` : section lisible du fond de la salle). */
+  zoom?: number;
+  /**
+   * Capture fidèle de cette vue : affichée pendant le chargement, et gardée si la page ne
+   * s'affiche pas (réseau, en-tête de sécurité). Un écran ne reste jamais blanc.
+   */
+  fallback?: string;
   /** Change de valeur pour recharger la page (retour à l'état d'origine). */
   reload?: number;
 }>();
@@ -45,6 +54,10 @@ const EMBED_CSS = `
 html.obs-presenting .is-presented{inset:0 !important}
 .obs-demo,.obs-presenter,.obs-header,#nuxt-devtools-container,nuxt-devtools-frame,[id^="vue-inspector"],[data-sonner-toaster]{display:none !important}
 html.deck-no-assistant .obs-assistant{display:none !important}
+html.deck-anon a[href*="/migrations/visages/"]{pointer-events:none !important}
+html.deck-anon a[href*="/migrations/visages/"] img{filter:blur(22px) !important;clip-path:inset(0)}
+html.deck-anon a[href*="/migrations/visages/"] :is(.obs-serif,.obs-t2){filter:blur(7px) !important}
+html.deck-anon input[type="search"],html.deck-anon .obs-input:not(select){visibility:hidden}
 html.deck-inert{scrollbar-width:none}
 html.deck-inert::-webkit-scrollbar{display:none}
 `;
@@ -93,6 +106,8 @@ function apply() {
   const html = doc.documentElement;
   html.classList.toggle('deck-no-assistant', !props.assistant);
   html.classList.toggle('deck-inert', !!props.inert);
+  html.classList.toggle('deck-anon', !!props.anonymous);
+  doc.body.style.zoom = props.zoom && !props.figure ? String(props.zoom) : '';
 
   const target = props.figure ? doc.getElementById(props.figure) : null;
   doc.querySelectorAll('.is-presented').forEach((el) => {
@@ -170,6 +185,7 @@ onBeforeUnmount(stop);
 
 <template>
   <div class="deck-embed" :class="{ 'is-ready': ready, 'is-inert': inert }">
+    <img v-if="fallback && !ready" class="deck-embed-fallback" :src="fallback" alt="" />
     <iframe
       v-if="load"
       ref="frame"
@@ -180,11 +196,14 @@ onBeforeUnmount(stop);
       :aria-hidden="inert ? 'true' : undefined"
       @load="onLoad"
     />
-    <p v-if="load && failed" class="deck-embed-wait">
-      Cette page ne s’affiche pas dans la présentation.
-      <a :href="src" target="_blank" rel="noopener">L’ouvrir dans un nouvel onglet</a>
-    </p>
-    <p v-else-if="!ready && !inert" class="deck-embed-wait">Chargement de l’Observatoire…</p>
+    <template v-if="!inert">
+      <p v-if="load && failed" class="deck-embed-wait" :class="{ 'is-badge': fallback }">
+        <template v-if="fallback">Capture · la page en direct ne répond pas.</template>
+        <template v-else>Cette page ne s’affiche pas dans la présentation.</template>
+        <a :href="src" target="_blank" rel="noopener">L’ouvrir dans un nouvel onglet</a>
+      </p>
+      <p v-else-if="!ready && !fallback" class="deck-embed-wait">Chargement de l’Observatoire…</p>
+    </template>
   </div>
 </template>
 
@@ -201,6 +220,29 @@ onBeforeUnmount(stop);
   border: 0;
   opacity: 0;
   transition: opacity 0.25s ease;
+}
+.deck-embed-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.deck-embed iframe {
+  position: relative;
+}
+.deck-embed-wait.is-badge {
+  inset: auto 24px 20px auto;
+  display: flex;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(7, 29, 43, 0.9);
+  color: #fff;
+  font-size: 19px;
+}
+.deck-embed-wait.is-badge a {
+  color: #52d6c1;
 }
 .deck-embed.is-ready iframe {
   opacity: 1;

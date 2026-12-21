@@ -49,6 +49,13 @@ const root = ref<HTMLElement | null>(null);
 
 const total = computed(() => props.slides.length);
 const current = computed(() => props.slides[index.value]!);
+/** `?portraits=1` : annuaire net et fiches ouvrables — seulement quand la rédaction a confirmé l'autorisation de projection. */
+const clearPortraits = computed(() => route.query.portraits === '1');
+/** Capture de secours d'une vue (produite par `npm run migrations:presentation`). */
+const fallbackOf = (slide: ConferenceSlide, view: number) =>
+  slide.embed?.anonymous && clearPortraits.value
+    ? undefined // jamais de capture nette de portraits dans les fichiers du site
+    : `/migrations-media/conference/secours/${slide.id}${view ? `-${view + 1}` : ''}.jpg`;
 const reload = ref(0);
 const piled = computed(() => stacked.value);
 const viewsOf = (slide: ConferenceSlide) => slide.embed?.views ?? [];
@@ -290,6 +297,9 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
                 :figure="viewAt(i)?.figure"
                 :anchor="viewAt(i)?.anchor"
                 :full-map="viewAt(i)?.fullMap"
+                :zoom="viewAt(i)?.zoom"
+                :anonymous="slide.embed.anonymous && !clearPortraits"
+                :fallback="fallbackOf(slide, stepAt(i))"
                 :load="loads(i)"
                 :reload="i === index ? reload : 0"
               />

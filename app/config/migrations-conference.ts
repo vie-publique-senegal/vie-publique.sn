@@ -51,6 +51,8 @@ export interface ConferenceView {
   anchor?: string;
   /** La carte dans son propre mode plein écran (bouton « Plein écran » de la section 05). */
   fullMap?: boolean;
+  /** Agrandissement de la page (vue `anchor`). */
+  zoom?: number;
 }
 
 export interface ConferenceSlide {
@@ -67,7 +69,12 @@ export interface ConferenceSlide {
    * Écran qui montre une vraie page de l'Observatoire. `views` : une vue par étape
    * (→ passe à la suivante) ; sans `views`, la page est montrée telle quelle.
    */
-  embed?: { src: string; views?: ConferenceView[] };
+  embed?: {
+    src: string;
+    views?: ConferenceView[];
+    /** Portraits floutés et fiches non ouvrables, sauf `?portraits=1` sur l'adresse du support. */
+    anonymous?: boolean;
+  };
   /** Écran rédigé : nombre d'apparitions progressives après l'affichage. */
   steps?: number;
 }
@@ -86,7 +93,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
   {
     id: 'pourquoi',
     part: 1,
-    title: 'Pourquoi ce tableau de bord ?',
+    title: 'Pourquoi cet Observatoire ?',
     speakers: ['thierno'],
     tone: 'light',
   },
@@ -129,7 +136,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     embed: {
       src: DASHBOARD,
       views: [
-        { label: 'La section', anchor: 'bilan-humain' },
+        { label: 'La section', anchor: 'bilan-humain', zoom: 1.3 },
         { label: 'Caminando Fronteras', figure: 'fig-bilan-humain' },
         { label: 'OIM', figure: 'fig-bilan-humain-oim' },
       ],
@@ -166,7 +173,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     title: 'Les visages du drame',
     speakers: ['ayoba'],
     tone: 'light',
-    embed: { src: '/migrations/visages' },
+    embed: { src: '/migrations/visages', anonymous: true },
   },
   {
     id: 'sources',
@@ -193,7 +200,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
   {
     id: 'limites',
     part: 3,
-    title: 'Ce que mesure chaque chiffre',
+    title: 'Pourquoi les chiffres diffèrent-ils selon les sources ?',
     speakers: ['thierno'],
     tone: 'light',
   },
@@ -238,12 +245,19 @@ export const CONFERENCE_OPENING = {
 export const CONFERENCE_WHY = {
   questions: [
     'Combien de personnes quittent les côtes sénégalaises ?',
-    'Combien arrivent aux Canaries ?',
-    'Combien disparaissent en mer ?',
+    'Combien arrivent aux îles Canaries ?',
+    'Combien meurent ou disparaissent en mer ?',
   ],
   constat:
-    'Les réponses sont dispersées entre plusieurs organismes, rapports et publications, avec des méthodes et des périodes différentes.',
-  reponse: 'Vie Publique rassemble, vérifie et rend accessibles ces données.',
+    'Les données disponibles sont dispersées entre plusieurs institutions et organisations, avec des méthodes de collecte, des périmètres et des périodes différents.',
+  reponse:
+    'Vie Publique rassemble, recoupe et visualise ces données pour permettre à chacun de mieux comprendre le phénomène migratoire.',
+  /**
+   * Couvertures montrées : première page de rapports de la bibliothèque, de producteurs
+   * différents (fichiers de `public/migrations-media/couvertures/`, nommés par identifiant
+   * de source).
+   */
+  couvertures: ['oim-jj', 'cf26', 'hcr25', 'es-def20', 'cf24'],
 };
 
 /**
@@ -275,14 +289,18 @@ export const CONFERENCE_CHAIN = [
 ];
 
 /**
- * Écran « Quelles données nous manquent encore ? » : état du corpus DE L'OBSERVATOIRE (pas
- * « dans le monde »), établi le 20/12/2026 à partir des sources intégrées. Aucun score.
+ * Écran « Quelles données nous manquent encore ? » : état des séries INTÉGRÉES À
+ * L'OBSERVATOIRE (pas « dans le monde »), établi le 20/12/2026. Trois niveaux, à critère
+ * explicite — aucun score :
+ *   - `documente` : une série publiée par un organisme, intégrée, couvrant le sujet entier ;
+ *   - `partiel` : des données intégrées qui ne couvrent qu'une partie du sujet (périmètre,
+ *     période ou cas individuels) ;
+ *   - `absent` : aucune série intégrée.
  */
 export const CONFERENCE_GAP_LEVELS = [
   { id: 'documente', label: 'Disponible' },
-  { id: 'partiel', label: 'Partiel' },
-  { id: 'insuffisant', label: 'Insuffisant' },
-  { id: 'absent', label: 'Absent de notre corpus' },
+  { id: 'partiel', label: 'Partiellement documenté' },
+  { id: 'absent', label: 'Non disponible dans l’Observatoire' },
 ] as const;
 export type ConferenceGapLevel = (typeof CONFERENCE_GAP_LEVELS)[number]['id'];
 
@@ -293,7 +311,7 @@ export const CONFERENCE_GAPS: { sujet: string; niveau: ConferenceGapLevel; const
     constat: 'Série officielle du ministère espagnol de l’Intérieur',
   },
   {
-    sujet: 'Départs réels depuis le Sénégal',
+    sujet: 'Ensemble des départs depuis le Sénégal',
     niveau: 'partiel',
     constat: 'Seulement les départs signalés à l’OIM, sur certaines périodes',
   },
@@ -308,29 +326,29 @@ export const CONFERENCE_GAPS: { sujet: string; niveau: ConferenceGapLevel; const
     constat: 'Quelques localités chiffrées ; ailleurs, des zones citées sans effectif',
   },
   {
-    sujet: 'Décès et disparitions non documentés',
+    sujet: 'Décès et disparitions en mer',
     niveau: 'partiel',
     constat: 'Deux séries, deux méthodes : des bilans documentés, pas un recensement',
   },
   {
     sujet: 'Origine géographique des personnes',
-    niveau: 'insuffisant',
+    niveau: 'partiel',
     constat: 'Connue au cas par cas ; le lieu d’embarquement ne la dit pas',
   },
   {
     sujet: 'Situation des familles',
-    niveau: 'insuffisant',
+    niveau: 'partiel',
     constat: 'Des signalements individuels, aucun recensement',
   },
   {
     sujet: 'Profils socio-économiques',
     niveau: 'absent',
-    constat: 'Sexe et âge seulement, en parts',
+    constat: 'Profession, revenus, niveau d’instruction : absents des séries intégrées',
   },
   {
     sujet: 'Motivations du départ',
     niveau: 'absent',
-    constat: 'Aucune donnée chiffrée',
+    constat: 'Aucune série statistique intégrée à ce stade',
   },
 ];
 
@@ -369,7 +387,7 @@ export const CONFERENCE_ASSISTANT = {
     'L’assistant répond à partir des seules données du tableau de bord, et cite les figures d’où vient chaque réponse.',
   etats: [
     { langue: 'Français', etat: 'En essai', detail: 'pas encore ouvert au public' },
-    { langue: 'Wolof', etat: 'À développer', detail: 'à faire valider avant toute ouverture' },
+    { langue: 'Wolof', etat: 'En développement', detail: 'à valider avant toute ouverture' },
   ],
 };
 

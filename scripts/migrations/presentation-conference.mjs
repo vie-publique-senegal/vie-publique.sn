@@ -8,9 +8,12 @@
  * connexion elles n'existent pas, d'où ces captures fidèles (PDF et HTML autonome).
  *
  * Variables : BASE_URL, OUT (dossier de sortie, défaut `tmp/conference-dakar-2026`),
- * SIZES=1920x1080,1366x768 (la première sert au PDF et à la planche), PORTRAITS=1 (garde
- * l'annuaire net dans le PDF et la version hors connexion ; par défaut, les portraits y
- * sont floutés : un fichier circule et ne suit pas un retrait décidé sur le site).
+ * SIZES=1920x1080,1366x768 (la première sert au PDF, à la planche et aux captures de
+ * secours), PORTRAITS=1 (annuaire net : seulement quand la rédaction a confirmé
+ * l'autorisation de projection ; par défaut les portraits sont floutés, à l'écran comme
+ * dans les fichiers). Les captures de secours vont dans
+ * `public/migrations-media/conference/secours/` (versionnées : le site les affiche quand une
+ * page réelle ne se charge pas).
  * Sorties (non versionnées) : `presentation-conference-dakar-2026.pdf` (une vue par page),
  * `ecrans-<taille>/NN-<id>[-vue].png`, `planche.png`, `presentation-hors-connexion.html`.
  * Sortie non nulle si un écran rédigé déborde, si un cadre ne s'affiche pas ou si le clavier
@@ -26,9 +29,15 @@ const SIZES = (process.env.SIZES || '1920x1080,1366x768')
   .split(',')
   .map((s) => s.split('x').map(Number));
 
+/** PORTRAITS=1 : annuaire net (autorisation de projection confirmée par la rédaction). */
+const CLEAR = process.env.PORTRAITS === '1';
+/** Captures de secours servies par le site : affichées si une page réelle ne se charge pas. */
+const FALLBACK = 'public/migrations-media/conference/secours';
+
 const playwright = await import('playwright-core');
 const sharp = (await import('sharp')).default;
 await mkdir(OUT, { recursive: true });
+await mkdir(FALLBACK, { recursive: true });
 
 const browser = await playwright.chromium.launch({ channel: 'chrome' });
 let failures = 0;
@@ -43,7 +52,7 @@ for (const [index, [width, height]] of SIZES.entries()) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`${BASE}${PATH}?complet=1`, { waitUntil: 'load', timeout: 120000 });
+  await page.goto(`${BASE}${PATH}?complet=1${CLEAR ? '&portraits=1' : ''}`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForSelector('.deck.is-ready');
   // Les commandes qui suivent la souris n'ont pas leur place sur une capture.
   await page.addStyleTag({ content: '.deck-controls{display:none!important}' });
@@ -84,6 +93,16 @@ for (const [index, [width, height]] of SIZES.entries()) {
       const file = join(dir, `${name}.png`);
       await page.screenshot({ path: file });
       if (index === 0) shots.push({ file, id, name });
+      // Capture de secours de la page montrée (jamais de portraits nets dans les fichiers du site).
+      if (index === 0 && embedded && framed && !(CLEAR && id === 'visages')) {
+        const main = page.locator(`#ecran-${i + 1} .deck-body > .deck-embed`);
+        if (await main.count()) {
+          const png = await main.screenshot();
+          await sharp(png)
+            .jpeg({ quality: 82 })
+            .toFile(join(FALLBACK, `${id}${view ? `-${view + 1}` : ''}.jpg`));
+        }
+      }
 
       // Débordements des écrans rédigés : aucun texte ne sort de la toile. (Le contenu d'un
       // cadre est une page du site : elle a ses propres contrôles.)
@@ -156,21 +175,9 @@ for (const [index, [width, height]] of SIZES.entries()) {
 
 const { writeFile } = await import('node:fs/promises');
 
-// Fichiers qui circulent (PDF, HTML autonome) : les portraits de l'annuaire y sont floutés,
-// sauf PORTRAITS=1. La projection en direct, elle, montre l'annuaire tel que le site le publie.
-const published = await Promise.all(
-  shots.map(async ({ file, id }) => {
-    if (id !== 'visages' || process.env.PORTRAITS === '1') return file;
-    const top = 520;
-    const blurred = await sharp(file)
-      .extract({ left: 0, top, width: 1920, height: 1080 - top - 62 })
-      .blur(26)
-      .toBuffer();
-    const out = file.replace('.png', '-anonyme.png');
-    await sharp(file).composite([{ input: blurred, left: 0, top }]).toFile(out);
-    return out;
-  }),
-);
+// Fichiers qui circulent (PDF, HTML autonome) : l'annuaire y est celui de la projection,
+// donc flouté tant que PORTRAITS=1 n'est pas demandé.
+const published = shots.map(({ file }) => file);
 const images = await Promise.all(
   published.map(async (file) => {
     const jpeg = await sharp(file).jpeg({ quality: 88 }).toBuffer();
@@ -241,6 +248,56 @@ addEventListener('click',function(e){go(i+(e.clientX<innerWidth/3?-1:1))});</scr
   const file = join(OUT, 'presentation-hors-connexion.html');
   await writeFile(file, html);
   console.log(`✔ HTML autonome : ${file}`);
+}
+
+// Panne simulée : les pages du site refusées dans les cadres → la capture de secours
+// s'affiche, l'écran n'est jamais blanc et le clavier répond toujours.
+{
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await page.route('**/*', (route) => {
+    const request = route.request();
+    return request.isNavigationRequest() && request.frame().parentFrame() ? route.abort() : route.continue();
+  });
+  await page.goto(`${BASE}${PATH}#3`, { waitUntil: 'load', timeout: 120000 });
+  await page.waitForSelector('#ecran-3.is-current');
+  const shown = await page
+    .waitForFunction(
+      () => {
+        const img = document.querySelector('#ecran-3 .deck-embed-fallback');
+        return img && img.complete && img.naturalWidth > 0;
+      },
+      null,
+      { timeout: 30000 },
+    )
+    .then(() => true, () => false);
+  const badge = await page.waitForSelector('#ecran-3 .deck-embed-wait.is-badge', { timeout: 20000 }).catch(() => null);
+  await page.keyboard.press('PageDown');
+  const moved = await page.waitForSelector('#ecran-4.is-current', { timeout: 3000 }).catch(() => null);
+  await page.screenshot({ path: join(OUT, 'panne-simulee.png') });
+  const ok = shown && badge && moved;
+  if (!ok) failures += 1;
+  console.log(`${ok ? '✔' : '✖'} panne simulée : capture de secours affichée, mention visible, clavier actif`);
+  await context.close();
+}
+
+// Version hors connexion, ouverte SANS réseau : toutes les images présentes, clavier actif.
+{
+  const { resolve } = await import('node:path');
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, offline: true });
+  const page = await context.newPage();
+  await page.goto(`file://${resolve(OUT, 'presentation-hors-connexion.html')}`);
+  const count = await page.evaluate(() => document.images.length);
+  const loaded = await page.evaluate(() => [...document.images].every((img) => img.complete && img.naturalWidth > 0));
+  await page.keyboard.press('End');
+  const end = await page.evaluate(() => location.hash);
+  await page.keyboard.type('12');
+  await page.keyboard.press('Enter');
+  const twelve = await page.evaluate(() => location.hash);
+  const ok = loaded && count === shots.length && end === `#${count}` && twelve === '#12';
+  if (!ok) failures += 1;
+  console.log(`${ok ? '✔' : '✖'} hors connexion, réseau coupé : ${count} images chargées, Fin et « 12 + Entrée »`);
+  await context.close();
 }
 
 await browser.close();

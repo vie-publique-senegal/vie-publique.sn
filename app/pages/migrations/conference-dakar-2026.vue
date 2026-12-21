@@ -3,6 +3,7 @@ import { formatNumber } from '#shared/format';
 import { MONTH_NAMES } from '#shared/migrations';
 import { cutoffLabel, parseStatPeriod } from '#shared/migrations-periods';
 import photosJson from '~/assets/data/migrations/photos.json';
+import portraitsIndex from '~/assets/data/migrations/portraits-index.json';
 import { MIGRATIONS_NAME } from '~/config/migrations';
 import {
   CONFERENCE_ACCESS,
@@ -39,7 +40,7 @@ import {
  */
 definePageMeta({ layout: false });
 
-const { model } = useMigrationsData();
+const { snapshot, model } = useMigrationsData();
 const fmt = formatNumber;
 const share1 = (pct: number) =>
   `${pct.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
@@ -59,7 +60,24 @@ const bulletin = model.departures.at(-1)!;
 const bulletinSource = model.sources.find((s) => s.id === bulletin.idSource) ?? null;
 const bulletinPlaces = bulletin.places.length;
 const bulletinPlacesSum = bulletin.places.reduce((sum, p) => sum + p.personnes, 0);
-const organisations = new Set(model.sources.map((s) => s.groupe)).size;
+// Bibliothèque entière (toutes les publications référencées), pas seulement celles que
+// le tableau de bord cite : même décompte que la page Ressources.
+const publications = snapshot.sources.length;
+const organisations = new Set(snapshot.sources.map((s) => s.groupe)).size;
+
+// ─── Annuaire : nombre de portraits publiés et période des signalements ───
+const portraitCount = portraitsIndex.portraits.length;
+const portraitSpan = (() => {
+  const stamps = portraitsIndex.portraits
+    .map((p) => {
+      const [month, year] = (p.signalement ?? '').toLowerCase().split(' ');
+      const m = MONTH_NAMES.indexOf(month ?? '');
+      return m >= 0 && year ? { key: Number(year) * 12 + m, text: `${month} ${year}` } : null;
+    })
+    .filter((x): x is { key: number; text: string } => x !== null)
+    .sort((a, b) => a.key - b.key);
+  return stamps.length ? { from: stamps[0]!.text, to: stamps.at(-1)!.text } : null;
+})();
 
 // ─── « Quelles données nous manquent encore ? » ───
 const gapColumn = (id: string) => CONFERENCE_GAP_LEVELS.findIndex((l) => l.id === id);
@@ -150,15 +168,15 @@ useHead({
           <figure class="s-why-covers">
             <div>
               <img
-                v-for="cover in ['cf26', 'oim-jj', 'cf25', 'cf24', 'cf23']"
+                v-for="cover in CONFERENCE_WHY.couvertures"
                 :key="cover"
                 :src="`/migrations-media/couvertures/${cover}.jpg`"
                 alt=""
               />
             </div>
             <figcaption class="deck-source">
-              Quelques-uns des rapports lus pour l’Observatoire, qui réunit
-              <b>{{ model.sources.length }} sources de {{ organisations }} organismes</b>.
+              Quelques-uns des rapports de la bibliothèque documentaire, qui réunit
+              <b>{{ publications }} publications de {{ organisations }} organismes</b>.
             </figcaption>
           </figure>
         </div>
@@ -201,8 +219,10 @@ useHead({
       </template>
       <template #note-visages>
         <p>
-          Avec le travail de documentation du journaliste Ayoba Faye, initiative #PortésDisparus.
-          <b>Chaque portrait est un signalement daté, jamais un décès présumé.</b>
+          <b>Un travail de documentation du journaliste Ayoba Faye, initiative #PortésDisparus.</b>
+          {{ portraitCount }} portraits publiés<template v-if="portraitSpan"
+            >, signalements de {{ portraitSpan.from }} à {{ portraitSpan.to }}</template
+          >. Un signalement daté n’est jamais un décès présumé.
         </p>
       </template>
 
@@ -279,7 +299,7 @@ useHead({
                 <th v-for="level in CONFERENCE_GAP_LEVELS" :key="level.id" scope="col">
                   {{ level.label }}
                 </th>
-                <th scope="col">Ce que nous avons</th>
+                <th scope="col">État des connaissances</th>
               </tr>
             </thead>
             <tbody>
@@ -295,9 +315,9 @@ useHead({
             </tbody>
           </table>
           <p class="deck-source">
-            État du corpus de l’Observatoire au {{ cutoffLabel(model.dateConsolidation) }}. Une
-            donnée absente de notre corpus peut exister ailleurs : elle reste à produire, à partager
-            ou à réunir.
+            État des séries intégrées à l’Observatoire au
+            {{ cutoffLabel(model.dateConsolidation) }}. Une donnée non disponible ici peut exister
+            ailleurs : elle reste à produire, à partager ou à réunir.
           </p>
         </div>
       </template>
@@ -308,25 +328,26 @@ useHead({
           <h2 class="deck-title">{{ slide.title }}</h2>
           <div class="s-limits-grid">
             <section v-if="mmpRef !== null">
-              <h3>Route atlantique, {{ tollRef.shortLabel }} : deux décomptes</h3>
+              <h3>Route atlantique, {{ tollRef.shortLabel }} : deux méthodes, deux décomptes</h3>
               <div class="pair">
                 <p class="value">{{ fmt(tollRef.atlantic!.value) }}</p>
                 <p>
                   <b>Caminando Fronteras</b>
-                  Décès et disparitions documentés à partir des alertes reçues et des témoignages
-                  des familles.
+                  Décès et disparitions documentés à partir des alertes reçues en mer et des
+                  témoignages des familles. Chiffre de la route atlantique.
                 </p>
               </div>
               <div class="pair">
                 <p class="value">{{ fmt(mmpRef) }}</p>
                 <p>
                   <b>OIM, Missing Migrants Project</b>
-                  Un minimum documenté : seuls les cas que l’OIM a pu vérifier.
+                  Un minimum documenté, cas par cas : seuls les décès et disparitions que l’OIM a pu
+                  vérifier sur cette route.
                 </p>
               </div>
               <p class="rule">
-                Chaque organisme mesure autre chose. Les deux séries sont montrées séparément :
-                elles ne s’additionnent pas, et l’une ne remplace pas l’autre.
+                Aucun des deux chiffres n’est faux, et aucun ne corrige l’autre : ils ne mesurent
+                pas la même chose, ne s’additionnent pas et ne se remplacent pas.
               </p>
             </section>
             <section v-if="unknownNationality && lastProfile">
@@ -756,10 +777,10 @@ useHead({
   border-top: 1px solid var(--rule);
 }
 .s-gaps thead th:first-child {
-  width: 500px;
+  width: 520px;
 }
 .s-gaps thead th:not(:first-child):not(:last-child) {
-  width: 150px;
+  width: 215px;
   white-space: normal;
   vertical-align: bottom;
 }
@@ -1025,7 +1046,9 @@ useHead({
 .s-ask-view img {
   display: block;
   max-width: 100%;
-  max-height: 820px;
+  height: 800px;
+  max-width: 100%;
+  object-fit: contain;
   margin: 0 auto;
   border: 1px solid var(--rule);
   border-radius: 14px;
@@ -1035,9 +1058,18 @@ useHead({
   margin-top: 14px;
   text-align: center;
 }
+.s-ask-live iframe {
+  width: 600px;
+  height: 610px;
+  max-width: none;
+  transform: scale(1.35);
+  transform-origin: 0 0;
+}
 .s-ask-live {
   position: absolute;
-  inset: 0;
+  inset: 0 auto auto 0;
+  width: 810px;
+  height: 824px;
   overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: 14px;
