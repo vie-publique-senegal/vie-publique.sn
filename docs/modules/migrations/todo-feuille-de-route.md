@@ -290,7 +290,7 @@ route répond 404).
 | --- | --- | --- |
 | Relecture des réponses par la rédaction | R | Rejouer la batterie, l'élargir ; 36 questions ne valent pas validation |
 | Validation humaine du wolof | R | Les réponses en wolof sont produites par le modèle, **non relues** : ne pas les montrer comme fiables |
-| Protection de la route | D | Turnstile + limite de débit derrière Cloudflare (l'actuelle est en mémoire, 8 questions/min par adresse) |
+| Protection de la route | D | Turnstile + limite de débit derrière Cloudflare (l'actuelle est en mémoire : 60 questions/min par adresse — haute exprès, une adresse d'opérateur mobile ou de Wi-Fi de salle est partagée par beaucoup de visiteurs —, 200/min et 5 000/jour toutes adresses confondues ; `NUXT_MIGRATIONS_ASSISTANT_LIMIT_IP` / `_MINUTE` / `_DAY`). La voix passe par rag-platform, qui a ses propres limites par adresse (`RAG_RATE_LIMIT_TRANSCRIBE`, `_SESSION`, `_SPEAK`) |
 | Clé et budget | D | Clé propre au site, plafond de dépense, si la clé posée est celle du projet RAG |
 | Accès et conservation des traces | R + D | Une question peut contenir un nom : fixer qui lit le projet Langfuse et combien de temps les traces sont gardées |
 | Coût par question | D | Langfuse calcule environ 0,018 $ par question (contexte entier renvoyé à chaque fois) : à recouper avec la facture, mise en cache du contexte à étudier |

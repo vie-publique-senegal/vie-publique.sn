@@ -34,19 +34,37 @@ let systemPrompt: string | null = null;
 const getSystemPrompt = () =>
   (systemPrompt ??= buildAssistantSystemPrompt(buildMigrationsModel(snapshot), snapshot));
 
-// Limite de débit minimale : 8 questions par minute et par adresse.
+// Limites de débit, en mémoire et par instance. Trois garde-fous, du plus large au plus fin :
+// - par adresse : volontairement haute. Au Sénégal, les abonnés d'un même opérateur mobile
+//   (et tout le public d'une salle sur un même Wi-Fi) sortent par une seule adresse : une limite
+//   basse bloque des visiteurs sans rapport entre eux. Elle n'arrête qu'un emballement ;
+// - toutes adresses confondues, par minute et par jour : c'est elle qui protège le budget.
+// Réglables sans redéploiement de code : NUXT_MIGRATIONS_ASSISTANT_LIMIT_IP / _MINUTE / _DAY.
 const WINDOW_MS = 60_000;
-const MAX_PER_WINDOW = 8;
+const DAY_MS = 86_400_000;
+const limit = (name: string, fallback: number): number => {
+  const value = Number.parseInt(process.env[name] ?? '', 10);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+};
 const hits = new Map<string, number[]>();
+let minute: number[] = [];
+let day = { start: 0, count: 0 };
 function allow(ip: string): boolean {
   const now = Date.now();
+  if (now - day.start >= DAY_MS) day = { start: now, count: 0 };
+  minute = minute.filter((t) => now - t < WINDOW_MS);
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_PER_WINDOW) {
-    hits.set(ip, recent);
+  hits.set(ip, recent);
+  if (
+    recent.length >= limit('NUXT_MIGRATIONS_ASSISTANT_LIMIT_IP', 60) ||
+    minute.length >= limit('NUXT_MIGRATIONS_ASSISTANT_LIMIT_MINUTE', 200) ||
+    day.count >= limit('NUXT_MIGRATIONS_ASSISTANT_LIMIT_DAY', 5_000)
+  ) {
     return false;
   }
   recent.push(now);
-  hits.set(ip, recent);
+  minute.push(now);
+  day.count += 1;
   if (hits.size > 5_000) hits.clear();
   return true;
 }
