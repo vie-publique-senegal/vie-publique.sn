@@ -42,7 +42,7 @@ Une vue d'un écran (`views` dans la configuration) est l'une de ces trois chose
 | --- | --- | --- |
 | `figure` | La figure passe au premier plan avec les **classes du mode présentation du tableau de bord** (`obs-presenting` sur `<html>`, `is-presented` sur la figure), sans sa barre de commande | arrivées, mois par mois, Frontex, bilan humain, départs |
 | `anchor` | La page défile jusqu'à la section | section « Bilan humain » avec sa photo |
-| `fullMap` | La carte s'ouvre dans **son propre mode plein écran** (bouton « Plein écran » de la section 05) | zones de départ |
+| `fullMap` | La carte s'ouvre dans **son propre mode plein écran** (bouton « Plein écran » de la section 04) | zones de départ |
 | aucune | La page telle quelle | annuaire, bibliothèque |
 
 Le cadre n'ajoute au site qu'une feuille de style de quelques lignes (en-tête du site masqué,

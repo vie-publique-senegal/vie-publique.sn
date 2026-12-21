@@ -164,7 +164,7 @@ const setView = (id: MigrationsMapView) => {
   hovered.value = null;
   tip.value = null;
 };
-// Changement de vue venu d'ailleurs (lien de la section 04, carte d'ouverture) : idem.
+// Changement de vue venu d'ailleurs (lien de la section 03, carte d'ouverture) : idem.
 watch(view, () => {
   mapRef.value?.resetView();
   atHome.value = true;

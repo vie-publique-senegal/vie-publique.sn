@@ -49,7 +49,7 @@
 | Photo propre à la section 02 « Arrivées » | R | L'emplacement `arrivees` de `photos.json` reprend **provisoirement** la vue aérienne de Kayar (plage de départ, déjà utilisée sur la chronologie). À remplacer par une image d'arrivée aux Canaries (port, embarcation, sans visage reconnaissable), avec crédit et licence vérifiée. Recherche sur Wikimedia Commons le 20/12/2026 : rien d'exploitable. |
 | Photos d'événements à régulariser, logos à fournir | R | Deux photos d'événements viennent d'articles de presse (auteur et licence à établir, ou photo à remplacer) ; logos de l'OIM, du CILMI, du HCR, de Caminando Fronteras et du ministère espagnol de l'Intérieur à obtenir avec leur licence. Détail : « Photos » dans le document du module. |
 | Photographies plus humaines | R + P | La rédaction veut moins de graphiques à la suite et plus d'images de personnes. Aucune n'est disponible avec des droits vérifiés : à fournir (reportage, partenaire), accord des personnes photographiées compris. |
-| Bandeau photo sur d'autres sections | R puis D | `Section.vue` sait poser le titre sur une image (`photo`). Sections encore sans bandeau : 04, 05, 06, 07 — à décider selon les photos disponibles. |
+| Bandeau photo sur d'autres sections | R puis D | `Section.vue` sait poser le titre sur une image (`photo`). Sections encore sans bandeau : 03, 04, 05, 06 — à décider selon les photos disponibles. |
 
 ## 5. Mesure, technique, décisions en attente
 
@@ -68,7 +68,7 @@
 Aucune page ne traite ces trois sujets et aucune série n'est constituée. Chacun commence par
 un **recueil de sources par la rédaction** ; aucun développement avant. Point d'appui : des
 données sur la réponse des pouvoirs publics sont déjà **documentées mais non affichées**
-(« Section 04 : les interceptions au Sénégal » du document du module, et `complementsOIM`
+(« Section 03 : les interceptions au Sénégal » du document du module, et `complementsOIM`
 dans l'instantané) — à relire avant d'ouvrir « Accords et politiques publiques ».
 
 ### Suites de la Conférence de Dakar (21/12/2026)
@@ -350,7 +350,7 @@ réutilisation dans les autres tableaux de bord de Vie Publique.
 - **Validation humaine du wolof** : sans elle, rien n'est diffusé.
 - **Données** : tout import (`npm run migrations:import`) change les textes, donc périme
   les enregistrements : prévoir de les refaire.
-- **Section modifiée en parallèle** : la carte (section 05) est en cours de refonte par un
+- **Section modifiée en parallèle** : la carte (section 04) est en cours de refonte par un
   autre chantier ; l'explication de la carte se cale sur son état final.
 - **Poids de la page** : le volet et les textes doivent se charger à la demande, pas dans
   le HTML initial.

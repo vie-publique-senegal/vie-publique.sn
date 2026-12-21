@@ -49,7 +49,7 @@ export interface ConferenceView {
   figure?: string;
   /** Ancre d'une section : la page défile jusque-là, sans rien isoler. */
   anchor?: string;
-  /** La carte dans son propre mode plein écran (bouton « Plein écran » de la section 05). */
+  /** La carte dans son propre mode plein écran (bouton « Plein écran » de la section 04). */
   fullMap?: boolean;
   /** Agrandissement de la page (vue `anchor`). */
   zoom?: number;

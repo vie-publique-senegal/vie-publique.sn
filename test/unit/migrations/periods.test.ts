@@ -188,7 +188,7 @@ describe('périodes statistiques : données de l’Observatoire', () => {
   });
 });
 
-describe('bilan mis en avant (section 03)', () => {
+describe('bilan mis en avant (section 01)', () => {
   const annual = parseStatPeriod('1er janvier – 15 décembre 2025', {
     typePublication: 'annuel',
     anneeReference: 2025,

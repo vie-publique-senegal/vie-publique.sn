@@ -215,7 +215,7 @@ describe('départs et profils', () => {
   });
 });
 
-describe('interceptions des autorités sénégalaises (section 04)', () => {
+describe('interceptions des autorités sénégalaises (section 03)', () => {
   const { persons, boats, focus } = model.operations;
 
   it('donne une valeur par année, l’année en cours marquée incomplète avec sa date d’arrêt', () => {
@@ -1194,13 +1194,13 @@ describe('architecture des pages : chaque route ne charge que ses données', () 
     expect(directory).not.toMatch(/portraits\.json/);
   });
 
-  it('garde les sept sections du tableau de bord et les quatre de Ressources', () => {
+  it('garde l’ouverture et les six sections du tableau de bord et les quatre de Ressources', () => {
     const config = read('app/config/migrations.ts');
-    const ids = [...config.matchAll(/\{ id: '([a-z-]+)', numero: '(\d\d)'/g)].map((m) => m[1]);
+    const ids = [...config.matchAll(/\{ id: '([a-z-]+)', numero: '(\d*)'/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'vue-ensemble',
-      'arrivees',
       'bilan-humain',
+      'arrivees',
       'profils',
       'carte',
       'actualites',

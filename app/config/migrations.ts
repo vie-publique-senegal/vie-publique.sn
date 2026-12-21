@@ -4,7 +4,7 @@ import { MIGRATIONS_NAME } from '#shared/migrations-seo';
  * Navigation de l'Observatoire des migrations (`/migrations/**`).
  *
  * Trois pages générales, un même habillage :
- *   /migrations              tableau de bord (sept sections en défilement continu)
+ *   /migrations              tableau de bord (ouverture, puis six sections en défilement continu)
  *   /migrations/ressources   bibliothèque, catalogue des sources, méthodologie, glossaire
  *   /migrations/visages      annuaire des portraits (+ une fiche par portrait)
  *
@@ -14,6 +14,7 @@ import { MIGRATIONS_NAME } from '#shared/migrations-seo';
  */
 export interface MigrationsSectionDef {
   id: string;
+  /** Vide pour l'ouverture, qui n'est pas numérotée. */
   numero: string;
   label: string;
   /** Intitulé court, pour la barre du téléphone (jamais tronqué à 320 px). */
@@ -74,13 +75,14 @@ export const MIGRATIONS_SHARE_IMAGE = {
 
 /** Sommaire du tableau de bord. */
 export const MIGRATIONS_SECTIONS: MigrationsSectionDef[] = [
-  { id: 'vue-ensemble', numero: '01', label: 'Vue d’ensemble' },
+  // L'ouverture (titre, carte, chiffres clés) n'est pas une section numérotée.
+  { id: 'vue-ensemble', numero: '', label: 'Vue d’ensemble' },
+  { id: 'bilan-humain', numero: '01', label: 'Bilan humain' },
   { id: 'arrivees', numero: '02', label: 'Arrivées aux Canaries', short: 'Arrivées' },
-  { id: 'bilan-humain', numero: '03', label: 'Bilan humain' },
-  { id: 'profils', numero: '04', label: 'Qui part du Sénégal ?', short: 'Profils' },
-  { id: 'carte', numero: '05', label: 'Carte des départs et des événements', short: 'Carte' },
-  { id: 'actualites', numero: '06', label: 'Actualités et chronologie', short: 'Actualités' },
-  { id: 'visages', numero: '07', label: 'Les visages du drame', short: 'Portraits' },
+  { id: 'profils', numero: '03', label: 'Qui part du Sénégal ?', short: 'Profils' },
+  { id: 'carte', numero: '04', label: 'Carte des départs et des événements', short: 'Carte' },
+  { id: 'actualites', numero: '05', label: 'Actualités et chronologie', short: 'Actualités' },
+  { id: 'visages', numero: '06', label: 'Les visages du drame', short: 'Portraits' },
 ];
 
 /** Sommaire de la page « Sources et méthodologie ». */
@@ -93,12 +95,12 @@ export const MIGRATIONS_RESOURCE_SECTIONS: MigrationsSectionDef[] = [
 
 /** Menu « Explorer » : sections statistiques et cartographiques du tableau de bord. */
 export const MIGRATIONS_EXPLORE: { id: string; label: string; hint: string }[] = [
+  { id: 'bilan-humain', label: 'Bilan humain', hint: 'Décès et disparitions documentés' },
   {
     id: 'arrivees',
     label: 'Arrivées aux Canaries',
     hint: 'Évolution annuelle, Sénégalais sur la route',
   },
-  { id: 'bilan-humain', label: 'Bilan humain', hint: 'Décès et disparitions documentés' },
   {
     id: 'profils',
     label: 'Qui part du Sénégal ?',
@@ -144,7 +146,7 @@ export const MIGRATIONS_LEGACY_FIGURES: Record<string, string> = {
 export const MIGRATIONS_DEPARTURES_SCOPE =
   'Départs signalés par les points focaux communautaires de l’OIM sur le littoral sénégalais. Ces observations ne couvrent pas nécessairement l’ensemble des départs.';
 
-/** Mention courte sous les chiffres clés des départs signalés (section 04). */
+/** Mention courte sous les chiffres clés des départs signalés (section 03). */
 export const MIGRATIONS_DEPARTURES_NOTE = [
   'Départs signalés dans les zones suivies par l’OIM.',
   'Couverture partielle du littoral sénégalais.',

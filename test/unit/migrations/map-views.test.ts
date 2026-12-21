@@ -22,6 +22,6 @@ describe('vues de la carte', () => {
   });
 
   it('garde l’ancre publique de la section', () => {
-    expect(MIGRATIONS_SECTIONS.find((s) => s.numero === '05')?.id).toBe('carte');
+    expect(MIGRATIONS_SECTIONS.find((s) => s.numero === '04')?.id).toBe('carte');
   });
 });

@@ -59,7 +59,7 @@ export interface MigrationsExplanation {
 
 /** État de la page dont dépendent les explications. */
 export interface MigrationsExplainContext {
-  /** Période des départs signalés choisie (section 04 et carte). Défaut : la dernière. */
+  /** Période des départs signalés choisie (section 03 et carte). Défaut : la dernière. */
   departureKey?: string;
   /** Vue de la carte. Défaut : les départs. */
   mapView?: 'departs' | 'evenements' | 'route';

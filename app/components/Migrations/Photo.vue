@@ -46,7 +46,7 @@ const src = computed(() =>
 const LOCAL = /^\/migrations-media\/photos\/(.+)\.jpg$/;
 /**
  * Portraits : chaque photographie a sa vignette de 360 px (`<slug>-360.jpg`, contrôlée par un
- * test). Les grilles (annuaire, section 07) n'ont pas besoin de l'original, haut de 1 000 px
+ * test). Les grilles (annuaire, section 06) n'ont pas besoin de l'original, haut de 1 000 px
  * et large d'environ 700 px ; la fiche, elle, le reçoit toujours sur un écran dense.
  */
 const PORTRAIT = /^(\/migrations-media\/portraits\/[^/]+)\.jpg$/;

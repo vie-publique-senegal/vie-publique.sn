@@ -22,7 +22,7 @@ const props = defineProps<{
   title: string;
   figure?: string;
   anchor?: string;
-  /** Ouvre la carte dans SON mode plein écran (bouton « Plein écran » de la section 05). */
+  /** Ouvre la carte dans SON mode plein écran (bouton « Plein écran » de la section 04). */
   fullMap?: boolean;
   /** Le cadre n'est chargé que pour l'écran courant et ses voisins. */
   load: boolean;

@@ -316,7 +316,7 @@ texte ».
   c'est une visualisation de données placée **dans une reconstitution**, sans les garde-fous du
   tableau de bord. Elle devient aussi une seconde source du bilan à tenir à jour. *Proposition :*
   garder la nuit et les lumières **sans les compter**, puis renvoyer explicitement vers le bilan
-  humain (section 03), qui reste l'unique source du chiffre. Si on garde le chiffre : il faut
+  humain (section 01), qui reste l'unique source du chiffre. Si on garde le chiffre : il faut
   vérifier le nombre de points et afficher la période, la route et la distinction décès /
   disparitions, au même rythme que la phrase explicative.
 - **Deux points de vue dès la V1 ?** Le lien entre deux témoignages est rarement établi.
@@ -329,7 +329,7 @@ texte ».
 | --- | --- | --- | --- |
 | Page dédiée `/migrations/traversee` | — Bonne décision : adresse partageable, dépendances lourdes isolées, version texte indexable | Garder. Ajoute une cinquième page générale : `CLAUDE.md` et la doc du module seront à mettre à jour à la création | Proposé |
 | Lien dans le menu « Explorer » | Ce menu mène aux **sections** du tableau de bord ; y mettre une page de récit le brouille | Entrée à côté de « Les visages du drame » (même famille : le récit humain) | À arbitrer |
-| Aperçu fixe en fin de section 03 (« Découvrir La Traversée · 3 min ») | Juste après des chiffres sourcés, une reconstitution se lit comme leur illustration | Aperçu **après le bandeau « Les visages du drame »**, ou en fin de page | À arbitrer |
+| Aperçu fixe en fin de section 01 (« Découvrir La Traversée · 3 min ») | Juste après des chiffres sourcés, une reconstitution se lit comme leur illustration | Aperçu **après le bandeau « Les visages du drame »**, ou en fin de page | À arbitrer |
 | Lien discret dans la vue « Route atlantique » de la carte | — | Garder | Proposé |
 | Au retour, retrouver la section et les filtres | — | Garder (restauration de position native de Nuxt) | Proposé |
 | *(absent du CDC)* Mode présentation | Pour la salle, il faut un accès direct au récit en lecture automatique | Entrée « Présenter ▾ » à deux choix : « Le tableau de bord » / « La Traversée · 3 min » ; seulement une fois la page publiée | À arbitrer |

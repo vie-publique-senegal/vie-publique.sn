@@ -63,7 +63,7 @@ import type {
 } from '~~/types/migrations';
 
 /**
- * Tableau de bord de l'Observatoire des migrations : sept sections en défilement
+ * Tableau de bord de l'Observatoire des migrations : ouverture, puis six sections en défilement
  * continu, centrées sur les données. La bibliothèque documentaire, le catalogue
  * des sources, la méthodologie et le glossaire vivent sur `/migrations/ressources` ;
  * l'annuaire des portraits sur `/migrations/visages`.
@@ -88,7 +88,7 @@ const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1
 const absPct = (pct: number) => `${Math.abs(Math.round(pct))} %`;
 const rowsOf = (...values: (MigrationsValue | null | undefined)[]): MigrationsDataRow[] =>
   values.filter((v): v is MigrationsValue => Boolean(v)).map((v) => observationToRow(v.obs));
-// ─── Section 04 · interceptions des autorités sénégalaises ───
+// ─── Section 03 · interceptions des autorités sénégalaises ───
 // Tout vient du modèle : années, valeurs, date d'arrêt, part de la sous-période.
 const groupOfSource = (id: string) => snapshot.sources.find((s) => s.id === id)?.groupe ?? id;
 const detailedPeriod = (periode: string) => formatStatPeriod(parseStatPeriod(periode), 'detaille');
@@ -194,7 +194,7 @@ const { events, drafts, portraits, demo, priv } = await useMigrationsEditorial()
 /** Photographies éditoriales validées, par emplacement (`null` = rien n'est rendu). */
 const photos = photosJson.emplacements as Record<string, MigrationsPhoto | null>;
 
-// ─── 01 · Ouverture ──────────────────────────────────────────────────────────
+// ─── Ouverture ──────────────────────────────────────────────────────────
 
 const latestToll = toll.filter((t) => !t.partial && t.atlantic).at(-1) ?? null;
 const lastDeparture = departures.at(-1) ?? null;
@@ -407,7 +407,7 @@ const senegaleseRows: MigrationsDataRow[] = model.senegalese.flatMap((y) => [
 /** Années du tableau CILMI / Frontex, de la plus ancienne à la plus récente. */
 const senegaleseYears = [...model.senegalese].sort((a, b) => a.year - b.year);
 
-// ─── 03 · Bilan humain ───────────────────────────────────────────────────────
+// ─── 01 · Bilan humain ───────────────────────────────────────────────────────
 
 const tollAnnual = toll.filter((t) => !t.partial);
 /** Bilans annuels de la route atlantique : la seule série du graphique d'évolution. */
@@ -541,7 +541,7 @@ const leadTollKicker = leadToll
   : '';
 const sourceGroup = (id: string) => snapshot.sources.find((s) => s.id === id)?.groupe ?? '';
 
-// ─── 04 · Qui part du Sénégal ? — sélecteur LOCAL de période ─────────────────
+// ─── 03 · Qui part du Sénégal ? — sélecteur LOCAL de période ─────────────────
 
 // Une seule période choisie pour toute la page : elle pilote aussi la carte des départs.
 const initialPeriod = queryValue('periode');
@@ -616,7 +616,7 @@ const departureBars = (pick: 'persons' | 'boats'): BarRow[] =>
       tone: d.key === periodKeySelected.value ? 'strong' : 'soft',
     }));
 
-// ─── 05 · La carte des départs et des événements ───────────────────────────────────────────
+// ─── 04 · La carte des départs et des événements ───────────────────────────────────────────
 
 const initialView = queryValue('vue');
 const mapView = ref<MigrationsMapView>(
@@ -631,7 +631,7 @@ const mapSelected = ref(queryValue('lieu') ?? '');
 /**
  * Arrivée naturelle (défilement, menu) : le cumul des bulletins compatibles, qui
  * montre tous les territoires documentés. Un lien qui porte une période
- * (`periode=…`, lien partagé ou bouton de la section 04) ouvre cette période.
+ * (`periode=…`, lien partagé ou bouton de la section 03) ouvre cette période.
  */
 const mapCumul = ref(
   queryValue('cumul') === '1' ||
@@ -658,7 +658,7 @@ const openRoutePlace = (id: string) => {
   window.location.hash = 'carte';
 };
 
-// ─── 06 · Actualités et chronologie ──────────────────────────────────────────
+// ─── 05 · Actualités et chronologie ──────────────────────────────────────────
 
 // Directus en lecture seule. Un échec ne casse rien : le bloc est simplement omis.
 // Seuls les articles voyagent dans la page : les documents liés sont sur Ressources.
@@ -673,7 +673,7 @@ const leadArticles = computed(() => articles.value.slice(0, 3));
 const EVENTS_ON_DASHBOARD = 5;
 const latestEvents = events.slice(0, EVENTS_ON_DASHBOARD);
 
-// ─── 07 · Les visages du drame ───────────────────────────────────────────────
+// ─── 06 · Les visages du drame ───────────────────────────────────────────────
 
 // Ancien lien partagé `?fiche=<id>` (V2) : les portraits ont désormais leur page.
 if (queryValue('fiche')) {
@@ -834,7 +834,7 @@ useHead({
       </p>
     </DevOnly>
 
-    <!-- ══ 01 · Ouverture : bandeau bleu océan, pleine largeur ══ -->
+    <!-- ══ Ouverture : bandeau bleu océan, pleine largeur ══ -->
     <section id="vue-ensemble" class="obs-hero" aria-labelledby="vue-ensemble-titre">
       <div class="obs-dark obs-hero-band">
         <div class="obs-wrap obs-hero-inner">
@@ -1044,6 +1044,176 @@ useHead({
       </aside>
 
       <div class="min-w-0 pb-16">
+        <!-- ══ 01 · Bilan humain : un chiffre posé sur une image, puis le détail ══ -->
+        <MigrationsSection
+          id="bilan-humain"
+          numero="01"
+          kicker="Bilan humain"
+          title="Le bilan humain des traversées"
+        >
+          <!-- 1 · Le dernier bilan documenté, annuel ou intermédiaire : sa période d'abord -->
+          <div
+            v-if="leadToll?.atlantic"
+            class="obs-dark obs-sequence"
+            :class="{ 'has-photo': photos['bilan-humain'] }"
+          >
+            <div class="obs-sequence-text">
+              <p class="obs-sequence-kicker">{{ leadTollKicker }}</p>
+              <p class="obs-sequence-num obs-serif obs-num">
+                {{ formatNumber(leadToll.atlantic.value) }}
+              </p>
+              <p class="obs-t1 mt-4 max-w-md text-xl leading-snug sm:text-2xl">
+                Personnes mortes ou disparues sur la route atlantique vers les Canaries
+              </p>
+              <p class="obs-t2 mt-4 text-[15px] leading-relaxed">
+                Selon {{ sourceGroup(leadToll.atlantic.obs.idSource) }}
+              </p>
+              <p class="mt-7">
+                <a href="#visages" class="obs-cta">
+                  Découvrir les visages du drame <span aria-hidden="true">&nbsp;→</span>
+                </a>
+              </p>
+            </div>
+            <MigrationsPhoto
+              v-if="photos['bilan-humain']"
+              :photo="photos['bilan-humain']"
+              ratio="4/3"
+              sizes="(min-width: 1280px) 76rem, 100vw"
+              class="obs-sequence-photo"
+              fold
+            />
+          </div>
+
+          <!-- 2 · Le bilan de Caminando Fronteras : route atlantique + autres routes = total -->
+          <MigrationsFigure
+            v-if="tollStacked.length"
+            id="fig-bilan-humain"
+            method="bilan-humain"
+            class="mt-14"
+            title="Décès et disparitions sur les routes vers l’Espagne"
+            :subtitle="tollLeadSentence"
+            :periode="
+              tollCutoff
+                ? `${tollShown[0]!.year} – ${tollCutoff}`
+                : `${tollShown[0]!.year}–${tollShown.at(-1)!.year}`
+            "
+            unite="personnes (décès et disparitions réunis)"
+            :rows="tollRows(tollShown)"
+            csv-name="observatoire-migrations-bilan-humain"
+          >
+            <MigrationsHistorySpan
+              v-model="tollSpan"
+              :options="tollSpanOptions"
+              label="Période du bilan de Caminando Fronteras"
+            />
+            <MigrationsStackedColumns
+              :items="tollStackItems"
+              main-label="Route atlantique vers les Canaries"
+              other-label="Autres routes vers l’Espagne"
+              total-label="total toutes routes"
+              :partial-legend="
+                tollCutoff ? `Bilan provisoire : chiffres arrêtés au ${tollCutoff}.` : undefined
+              "
+            />
+            <!-- Ce qui change d'un bilan à l'autre, en bref ; le détail est dans « Méthode » -->
+            <p class="obs-t3 obs-present-hide mt-4 text-[13px] leading-relaxed">
+              Éditions annuelles d’origine, que le collectif a pu réviser depuis.
+              <template v-if="tollNotes.length">
+                <template v-for="(n, i) in tollNotes" :key="n.note">
+                  {{ n.years }}&nbsp;: {{ n.note }}{{ i < tollNotes.length - 1 ? ' ; ' : '.' }}
+                </template>
+              </template>
+              <template v-if="tollCaveat">{{ ' ' }}{{ tollCaveat }}</template>
+            </p>
+            <template #method>
+              <p>
+                Le total affiché au-dessus de chaque colonne est celui que publie Caminando
+                Fronteras. « Autres routes vers l’Espagne » est calculé par différence : total
+                publié moins route atlantique.
+              </p>
+              <p>
+                Les bilans ne sont pas révisés ici : chaque valeur est reprise de l’édition parue
+                pour son année, jamais d’une édition ultérieure. Ils ne s’additionnent pas à la
+                série de l’OIM.
+              </p>
+              <p v-if="tollEditionNotes.length">
+                Le périmètre varie d’une édition à l’autre.
+                <template v-for="n in tollEditionNotes" :key="n.year">
+                  {{ n.year }} : {{ n.detail }}.
+                </template>
+              </p>
+              <p v-if="tollCutoff">
+                Le bilan en cours s’arrête au {{ tollCutoff }} : il n’est pas comparé en pourcentage
+                à un bilan annuel.
+              </p>
+            </template>
+          </MigrationsFigure>
+          <p v-else class="obs-empty mt-14">Le bilan humain n’est pas disponible.</p>
+
+          <!-- 3 · Un autre décompte, à part : l'OIM (Missing Migrants Project) -->
+          <div v-if="tollMmpItems.length" class="mt-16">
+            <h3 class="obs-block-title">Un autre décompte : celui de l’OIM</h3>
+            <p class="obs-block-who">
+              Caminando Fronteras recense les victimes à partir des alertes reçues et des familles,
+              sur toutes les routes vers l’Espagne. L’<MigrationsSigle s="OIM" />, par son
+              <MigrationsSigle s="MMP">Missing Migrants Project</MigrationsSigle>, publie un minimum
+              documenté pour la seule route atlantique. Les méthodes diffèrent : les deux séries ne
+              s’additionnent pas et l’une ne remplace pas l’autre.
+            </p>
+            <MigrationsFigure
+              id="fig-bilan-humain-oim"
+              method="bilan-humain"
+              class="mt-8"
+              title="Décès et disparitions sur la route atlantique, selon l’OIM"
+              subtitle="Minimum documenté par le Missing Migrants Project, toutes nationalités"
+              :periode="
+                tollMmpCutoff
+                  ? `${tollMmpItems[0]!.label} – ${tollMmpCutoff}`
+                  : `${tollMmpItems[0]!.label}–${tollMmpItems.at(-1)!.label}`
+              "
+              unite="personnes (décès et disparitions réunis)"
+              :rows="tollMmpRows(tollMmpShown)"
+              csv-name="observatoire-migrations-bilan-humain-oim"
+            >
+              <MigrationsHistorySpan
+                v-model="tollMmpSpan"
+                :options="tollMmpSpanOptions"
+                label="Période de la série de l’OIM"
+              />
+              <MigrationsColumnChart
+                :items="tollMmpItems"
+                :partial-legend="
+                  tollMmpCutoff
+                    ? `Année en cours : chiffres arrêtés au ${tollMmpCutoff}.`
+                    : undefined
+                "
+                tall
+              />
+              <template #method>
+                <p>
+                  Chaque valeur est celle que publie l’OIM pour la période indiquée. L’année en
+                  cours s’arrête au {{ tollMmpCutoff }} : elle n’est pas comparée en pourcentage à
+                  une année entière.
+                </p>
+                <p v-if="tollMmpEditions.length > 1">
+                  La base du Missing Migrants Project est révisée en continu : une même année peut
+                  changer d’une édition à l’autre. Valeurs retenues, par édition :
+                  <template v-for="(e, i) in tollMmpEditions" :key="e.id">
+                    {{ e.from === e.to ? e.from : `${e.from}–${e.to}` }}, « {{ e.publication }} »{{
+                      i < tollMmpEditions.length - 1 ? ' ; ' : '.'
+                    }}
+                  </template>
+                  Aucune année n’est reprise de deux éditions.
+                </p>
+                <p v-if="tollMmp.history.length">
+                  Un cumul antérieur de la même année reste dans le tableau des données, pour
+                  mémoire ; il n’est ni tracé, ni soustrait du dernier cumul.
+                </p>
+              </template>
+            </MigrationsFigure>
+          </div>
+        </MigrationsSection>
+
         <!-- ══ 02 · Arrivées : de grands graphiques ══ -->
         <MigrationsSection
           id="arrivees"
@@ -1397,180 +1567,10 @@ useHead({
           </div>
         </MigrationsSection>
 
-        <!-- ══ 03 · Bilan humain : un chiffre posé sur une image, puis le détail ══ -->
-        <MigrationsSection
-          id="bilan-humain"
-          numero="03"
-          kicker="Bilan humain"
-          title="Le bilan humain des traversées"
-        >
-          <!-- 1 · Le dernier bilan documenté, annuel ou intermédiaire : sa période d'abord -->
-          <div
-            v-if="leadToll?.atlantic"
-            class="obs-dark obs-sequence"
-            :class="{ 'has-photo': photos['bilan-humain'] }"
-          >
-            <div class="obs-sequence-text">
-              <p class="obs-sequence-kicker">{{ leadTollKicker }}</p>
-              <p class="obs-sequence-num obs-serif obs-num">
-                {{ formatNumber(leadToll.atlantic.value) }}
-              </p>
-              <p class="obs-t1 mt-4 max-w-md text-xl leading-snug sm:text-2xl">
-                Personnes mortes ou disparues sur la route atlantique vers les Canaries
-              </p>
-              <p class="obs-t2 mt-4 text-[15px] leading-relaxed">
-                Selon {{ sourceGroup(leadToll.atlantic.obs.idSource) }}
-              </p>
-              <p class="mt-7">
-                <a href="#visages" class="obs-cta">
-                  Découvrir les visages du drame <span aria-hidden="true">&nbsp;→</span>
-                </a>
-              </p>
-            </div>
-            <MigrationsPhoto
-              v-if="photos['bilan-humain']"
-              :photo="photos['bilan-humain']"
-              ratio="4/3"
-              sizes="(min-width: 1280px) 76rem, 100vw"
-              class="obs-sequence-photo"
-              fold
-            />
-          </div>
-
-          <!-- 2 · Le bilan de Caminando Fronteras : route atlantique + autres routes = total -->
-          <MigrationsFigure
-            v-if="tollStacked.length"
-            id="fig-bilan-humain"
-            method="bilan-humain"
-            class="mt-14"
-            title="Décès et disparitions sur les routes vers l’Espagne"
-            :subtitle="tollLeadSentence"
-            :periode="
-              tollCutoff
-                ? `${tollShown[0]!.year} – ${tollCutoff}`
-                : `${tollShown[0]!.year}–${tollShown.at(-1)!.year}`
-            "
-            unite="personnes (décès et disparitions réunis)"
-            :rows="tollRows(tollShown)"
-            csv-name="observatoire-migrations-bilan-humain"
-          >
-            <MigrationsHistorySpan
-              v-model="tollSpan"
-              :options="tollSpanOptions"
-              label="Période du bilan de Caminando Fronteras"
-            />
-            <MigrationsStackedColumns
-              :items="tollStackItems"
-              main-label="Route atlantique vers les Canaries"
-              other-label="Autres routes vers l’Espagne"
-              total-label="total toutes routes"
-              :partial-legend="
-                tollCutoff ? `Bilan provisoire : chiffres arrêtés au ${tollCutoff}.` : undefined
-              "
-            />
-            <!-- Ce qui change d'un bilan à l'autre, en bref ; le détail est dans « Méthode » -->
-            <p class="obs-t3 obs-present-hide mt-4 text-[13px] leading-relaxed">
-              Éditions annuelles d’origine, que le collectif a pu réviser depuis.
-              <template v-if="tollNotes.length">
-                <template v-for="(n, i) in tollNotes" :key="n.note">
-                  {{ n.years }}&nbsp;: {{ n.note }}{{ i < tollNotes.length - 1 ? ' ; ' : '.' }}
-                </template>
-              </template>
-              <template v-if="tollCaveat">{{ ' ' }}{{ tollCaveat }}</template>
-            </p>
-            <template #method>
-              <p>
-                Le total affiché au-dessus de chaque colonne est celui que publie Caminando
-                Fronteras. « Autres routes vers l’Espagne » est calculé par différence : total
-                publié moins route atlantique.
-              </p>
-              <p>
-                Les bilans ne sont pas révisés ici : chaque valeur est reprise de l’édition parue
-                pour son année, jamais d’une édition ultérieure. Ils ne s’additionnent pas à la
-                série de l’OIM.
-              </p>
-              <p v-if="tollEditionNotes.length">
-                Le périmètre varie d’une édition à l’autre.
-                <template v-for="n in tollEditionNotes" :key="n.year">
-                  {{ n.year }} : {{ n.detail }}.
-                </template>
-              </p>
-              <p v-if="tollCutoff">
-                Le bilan en cours s’arrête au {{ tollCutoff }} : il n’est pas comparé en pourcentage
-                à un bilan annuel.
-              </p>
-            </template>
-          </MigrationsFigure>
-          <p v-else class="obs-empty mt-14">Le bilan humain n’est pas disponible.</p>
-
-          <!-- 3 · Un autre décompte, à part : l'OIM (Missing Migrants Project) -->
-          <div v-if="tollMmpItems.length" class="mt-16">
-            <h3 class="obs-block-title">Un autre décompte : celui de l’OIM</h3>
-            <p class="obs-block-who">
-              Caminando Fronteras recense les victimes à partir des alertes reçues et des familles,
-              sur toutes les routes vers l’Espagne. L’<MigrationsSigle s="OIM" />, par son
-              <MigrationsSigle s="MMP">Missing Migrants Project</MigrationsSigle>, publie un minimum
-              documenté pour la seule route atlantique. Les méthodes diffèrent : les deux séries ne
-              s’additionnent pas et l’une ne remplace pas l’autre.
-            </p>
-            <MigrationsFigure
-              id="fig-bilan-humain-oim"
-              method="bilan-humain"
-              class="mt-8"
-              title="Décès et disparitions sur la route atlantique, selon l’OIM"
-              subtitle="Minimum documenté par le Missing Migrants Project, toutes nationalités"
-              :periode="
-                tollMmpCutoff
-                  ? `${tollMmpItems[0]!.label} – ${tollMmpCutoff}`
-                  : `${tollMmpItems[0]!.label}–${tollMmpItems.at(-1)!.label}`
-              "
-              unite="personnes (décès et disparitions réunis)"
-              :rows="tollMmpRows(tollMmpShown)"
-              csv-name="observatoire-migrations-bilan-humain-oim"
-            >
-              <MigrationsHistorySpan
-                v-model="tollMmpSpan"
-                :options="tollMmpSpanOptions"
-                label="Période de la série de l’OIM"
-              />
-              <MigrationsColumnChart
-                :items="tollMmpItems"
-                :partial-legend="
-                  tollMmpCutoff
-                    ? `Année en cours : chiffres arrêtés au ${tollMmpCutoff}.`
-                    : undefined
-                "
-                tall
-              />
-              <template #method>
-                <p>
-                  Chaque valeur est celle que publie l’OIM pour la période indiquée. L’année en
-                  cours s’arrête au {{ tollMmpCutoff }} : elle n’est pas comparée en pourcentage à
-                  une année entière.
-                </p>
-                <p v-if="tollMmpEditions.length > 1">
-                  La base du Missing Migrants Project est révisée en continu : une même année peut
-                  changer d’une édition à l’autre. Valeurs retenues, par édition :
-                  <template v-for="(e, i) in tollMmpEditions" :key="e.id">
-                    {{ e.from === e.to ? e.from : `${e.from}–${e.to}` }}, « {{ e.publication }} »{{
-                      i < tollMmpEditions.length - 1 ? ' ; ' : '.'
-                    }}
-                  </template>
-                  Aucune année n’est reprise de deux éditions.
-                </p>
-                <p v-if="tollMmp.history.length">
-                  Un cumul antérieur de la même année reste dans le tableau des données, pour
-                  mémoire ; il n’est ni tracé, ni soustrait du dernier cumul.
-                </p>
-              </template>
-            </MigrationsFigure>
-          </div>
-        </MigrationsSection>
-
-        <!-- ══ 04 · Qui part du Sénégal ? — ouverture claire : chiffres et littoral ══ -->
+        <!-- ══ 03 · Qui part du Sénégal ? — ouverture claire : chiffres et littoral ══ -->
         <MigrationsSection
           id="profils"
-          numero="04"
+          numero="03"
           kicker="Départs signalés"
           title="Qui part du Sénégal ?"
         >
@@ -1938,10 +1938,10 @@ useHead({
           <p v-else class="obs-empty">Aucun départ signalé n’est disponible.</p>
         </MigrationsSection>
 
-        <!-- ══ 05 · La carte des départs et des événements : séquence bleu nuit ══ -->
+        <!-- ══ 04 · La carte des départs et des événements : séquence bleu nuit ══ -->
         <MigrationsSection
           id="carte"
-          numero="05"
+          numero="04"
           kicker="Carte"
           title="La carte des départs et des événements"
         >
@@ -1958,10 +1958,10 @@ useHead({
           </div>
         </MigrationsSection>
 
-        <!-- ══ 06 · Actualités et chronologie ══ -->
+        <!-- ══ 05 · Actualités et chronologie ══ -->
         <MigrationsSection
           id="actualites"
-          numero="06"
+          numero="05"
           kicker="Actualités"
           title="Actualités et chronologie"
         >
@@ -2006,10 +2006,10 @@ useHead({
           </p>
         </MigrationsSection>
 
-        <!-- ══ 07 · Les visages du drame : quatre portraits, l'annuaire a sa page ══ -->
+        <!-- ══ 06 · Les visages du drame : quatre portraits, l'annuaire a sa page ══ -->
         <MigrationsSection
           id="visages"
-          numero="07"
+          numero="06"
           kicker="Portraits"
           title="Les visages du drame"
           lead="Des familles recherchent un proche parti vers les Canaries et dont elles sont sans nouvelles."

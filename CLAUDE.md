@@ -86,7 +86,8 @@ Règles qui ne se devinent pas dans le code :
   atlantique vers les Canaries ; d'autres routes viendront plus tard, rien n'est développé pour elles.
 
 - **Quatre pages générales + les fiches**, toutes dans le layout `migrations` : `/migrations`
-  (tableau de bord, 7 sections au défilement continu, centré sur les données),
+  (tableau de bord : ouverture et chiffres clés, puis 6 sections numérotées au défilement
+  continu, dans l'ordre bilan humain · arrivées · départs · carte · actualités · visages),
   `/migrations/ressources` (bibliothèque, catalogue des sources, méthodologie, glossaire),
   `/migrations/visages` (annuaire) et `/migrations/visages/<slug>`, `/migrations/evenements`
   (chronologie) et `/migrations/evenements/<slug>`. Ancres publiques stables
@@ -113,7 +114,7 @@ Règles qui ne se devinent pas dans le code :
   sur la fiche, avec légende et crédit ; pas sur les vignettes de la chronologie).
 - **Chaque route ne charge que ses données** : `bibliotheque.json` = Ressources seulement ;
   `portraits.json` (récits) = fiche seulement, par `import()` dans `useAsyncData` ; le tableau
-  de bord ne reçoit qu'un sous-ensemble de `portraits-index.json` (4 cartes de la section 07, 4 du
+  de bord ne reçoit qu'un sous-ensemble de `portraits-index.json` (4 cartes de la section 06, 4 du
   bandeau, cartes rattachées à un événement ou à un lieu de départ). Liens entre pages via
   `MigrationsNavLink` (`prefetch-on="interaction"`), sinon Nuxt précharge l'autre page.
 - **Données = instantané local** `app/assets/data/migrations/snapshot.json`, produit par
@@ -129,7 +130,7 @@ Règles qui ne se devinent pas dans le code :
   déclare (`typePublication` dans `editorial.json`), jamais parce qu'il finit en décembre ; un
   bilan arrêté au 15 décembre n'est jamais appelé année civile. Libellés d'origine intacts dans
   les données, tableaux, CSV et la page Ressources.
-- **Bilan humain (section 03)** : le bloc d'ouverture montre le bilan le plus récent par période
+- **Bilan humain (section 01)** : le bloc d'ouverture montre le bilan le plus récent par période
   couverte (`latestTollPeriod`), avec sa période et son statut au-dessus du chiffre. Graphique
   principal (`#fig-bilan-humain`, 20/12/2026) en **colonnes empilées** : route atlantique +
   autres routes vers l'Espagne (= total − atlantique, calculé), **total publié au-dessus** ;
@@ -187,7 +188,7 @@ Règles qui ne se devinent pas dans le code :
   liste blanche de `shared/migrations-editorial.ts`. Jamais de collecte sur les réseaux, jamais
   de contact familial, de preuve d'accord ni d'information administrative (validation, accord,
   minorité, autorisations) dans le dépôt ou le HTML.
-- **Carte (section 05)** : trois vues dans l'ordre Départs au Sénégal (défaut) · Événements ·
+- **Carte (section 04)** : trois vues dans l'ordre Départs au Sénégal (défaut) · Événements ·
   Route atlantique ; identifiants d'URL `vue=departs|evenements|route` inchangés. Zoom et
   déplacement par `d3-zoom` **chargé à la demande** dans `Map.vue` (pas de moteur cartographique,
   rendu serveur = vue d'ensemble). La carte intégrée **ne retient jamais le défilement** (molette
@@ -201,7 +202,7 @@ Règles qui ne se devinent pas dans le code :
   Mois sans bulletin = « n. d. », jamais zéro, jamais interpolé. L'import refuse un cumul qui
   décroît, un trou, ou un écart avec le bilan annuel / le cumul à date déjà publiés. Toutes
   nationalités : **jamais rapprochée des détections Frontex ni du HCR**.
-- **Interceptions (section 04, `#fig-operations`)** : série annuelle `model.operations`
+- **Interceptions (section 03, `#fig-operations`)** : série annuelle `model.operations`
   (CILB + MINT26). Une valeur par année ; deux sources d'accord = une référence + une
   confirmation, en désaccord = import refusé. Jamais additionnées aux départs signalés, aux
   sauvetages ni aux arrivées ; jamais dites « personnes distinctes » ; **jamais de taux
@@ -222,7 +223,7 @@ Règles qui ne se devinent pas dans le code :
 - **Hommes / femmes / enfants** : jamais d'effectif par catégorie calculé depuis un pourcentage ;
   forme retenue = l'anneau (`ShareDonut.vue`) ; la grille de silhouettes et `?hfe` sont supprimées.
 - **Carte des départs** : s'ouvre sur le **cumul des bulletins**, sauf période demandée (bouton
-  de la section 04, lien partagé `periode=` / `cumul=`) ; cadrage initial resserré (`home`,
+  de la section 03, lien partagé `periode=` / `cumul=`) ; cadrage initial resserré (`home`,
   ≤ ×1,6) et zoom automatique sur les repères qui se chevauchent (`clearScale`) — jamais de
   coordonnée modifiée. `d3-zoom` / `d3-selection` sont déclarés dans `package.json`.
 - **Zones de départ hors cartes de l'OIM** (20/12/2026, `source/territoires.json`,
