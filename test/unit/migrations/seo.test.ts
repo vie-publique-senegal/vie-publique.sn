@@ -76,7 +76,10 @@ describe('référencement : configuration', () => {
 
   it('le sitemap n’exclut ni la section ni les portraits', () => {
     const exclude = nuxt.match(/exclude:\s*\[([\s\S]*?)\]/)?.[1] ?? '';
-    expect(exclude).not.toContain('migrations');
+    // Seules exceptions : deux pages `noindex` hors navigation (support de conférence,
+    // récit immersif à l'essai). Aucun motif large, rien sur les pages référencées.
+    const excluded = [...exclude.matchAll(/'(\/migrations[^']*)'/g)].map((m) => m[1]);
+    expect(excluded).toEqual(['/migrations/conference-dakar-2026', '/migrations/traversee']);
   });
 
   it('plus de noindex systématique : ni règle de route, ni drapeau, ni en-tête global des photos', () => {

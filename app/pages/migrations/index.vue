@@ -1037,6 +1037,9 @@ useHead({
     <!-- Les visages du drame : quatre portraits publiés, ou rien -->
     <MigrationsFacesBand v-if="portraits.featured.length" :portraits="portraits.featured" />
 
+    <!-- La Traversée (récit immersif, à l'essai) : entrée visible en développement seulement -->
+    <MigrationsCrossingTeaser />
+
     <!-- ══ Après l'ouverture : sommaire latéral collant + sections ══ -->
     <div class="obs-wrap lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14">
       <aside class="hidden pt-16 lg:block">

@@ -2,6 +2,7 @@
 import { isPortraitSheetPath } from '#shared/migrations-privacy';
 import { SOCIAL_LINKS } from '~/config/social-links';
 import {
+  MIGRATIONS_CROSSING,
   MIGRATIONS_EXPLORE,
   MIGRATIONS_NAME,
   MIGRATIONS_NAME_SHORT,
@@ -9,6 +10,7 @@ import {
   MIGRATIONS_PATHS,
   MIGRATIONS_RESOURCE_SECTIONS,
   MIGRATIONS_SECTIONS,
+  migrationsCrossingVisible,
   parseMigrationsCompat,
   useMigrationsActiveSection,
   useMigrationsCompat,
@@ -45,6 +47,8 @@ const onEvents = computed(() => path.value.startsWith(MIGRATIONS_PATHS.events));
 
 const active = useMigrationsActiveSection();
 const presenting = useMigrationsPresenting();
+// Entrées vers « La Traversée » : ouvertes par la rédaction, ou en développement.
+const crossingVisible = migrationsCrossingVisible();
 
 // Mode de compatibilité (`?compat=1` ou `2`) : lu ici, au rendu serveur, pour que la classe
 // soit dans le HTML dès le premier affichage, sans attendre JavaScript. L'état est conservé
@@ -348,13 +352,26 @@ useHead({
                 Ressources
               </MigrationsNavLink>
             </li>
+            <!-- Récit immersif (à l'essai) : chargement complet, la page n'a pas de layout -->
+            <li v-if="crossingVisible">
+              <a :href="MIGRATIONS_CROSSING.path" class="obs-mainlink">
+                {{ MIGRATIONS_CROSSING.label }}
+              </a>
+            </li>
           </ul>
         </nav>
 
         <div class="hidden shrink-0 items-center gap-5 min-[1100px]:flex">
-          <button v-if="onDashboard" type="button" class="obs-headlink" @click="presenting = true">
+          <button
+            v-if="onDashboard"
+            type="button"
+            class="obs-headlink"
+            :title="crossingVisible ? 'Mode présentation' : undefined"
+            @click="presenting = true"
+          >
             <UIcon name="i-heroicons-presentation-chart-bar" class="h-4 w-4" />
-            Mode présentation
+            <!-- Avec le lien du récit dans la barre, il ne reste que la place de l'icône -->
+            <span :class="{ 'sr-only': crossingVisible }">Mode présentation</span>
           </button>
           <!-- Depuis une autre page : le tableau de bord s'ouvre en présentation -->
           <NuxtLink
@@ -362,9 +379,11 @@ useHead({
             :to="{ path: MIGRATIONS_PATHS.dashboard, query: { presentation: '1' } }"
             prefetch-on="interaction"
             class="obs-headlink"
+            :title="crossingVisible ? 'Mode présentation' : undefined"
           >
             <UIcon name="i-heroicons-presentation-chart-bar" class="h-4 w-4" />
-            Mode présentation
+            <!-- Avec le lien du récit dans la barre, il ne reste que la place de l'icône -->
+            <span :class="{ 'sr-only': crossingVisible }">Mode présentation</span>
           </NuxtLink>
           <NuxtLink to="/" class="obs-headlink">Vie-Publique.sn</NuxtLink>
         </div>
@@ -450,6 +469,11 @@ useHead({
               >
                 {{ entry.label }}
               </MigrationsNavLink>
+            </li>
+            <li v-if="crossingVisible">
+              <a :href="MIGRATIONS_CROSSING.path" class="obs-t2 block py-2.5 text-[15px]">
+                {{ MIGRATIONS_CROSSING.label }} · récit immersif
+              </a>
             </li>
             <li class="obs-rule mt-1 border-t pt-1">
               <NuxtLink to="/" class="obs-t2 block py-2.5 text-sm">Vie-Publique.sn</NuxtLink>

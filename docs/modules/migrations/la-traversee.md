@@ -1,6 +1,10 @@
 # La Traversée — récit documentaire interactif (projet)
 
-> **Statut : projet, rien n'est développé.** Ce document remplace l'onglet « La Traversée » du
+> **Statut (21/12/2026) : à l'essai sur le site, entrées fermées.** La page
+> `/migrations/traversee` montre le récit dans un cadre ; elle n'est ni indexée, ni dans le
+> sitemap, et aucun lien n'y mène en production tant que `MIGRATIONS_CROSSING_LIVE` vaut
+> `false` (voir [Intégration à l'essai](#intégration-à-lessai-21122026)). Le contenu n'est
+> **pas validé pour publication**. Ce document remplace l'onglet « La Traversée » du
 > cahier des charges partagé (Google Docs) depuis le 19/12/2026 : on itère désormais ici.
 > Le contenu repris du CDC est un **brainstorm** : chaque choix y est une proposition, à
 > confirmer ou à remplacer dans le [journal](#journal-des-décisions).
@@ -192,6 +196,34 @@ documentaires**, avec quatre garde-fous :
 4. **Un reportage n'est pas une série statistique.** Un chiffre cité dans un reportage n'entre
    pas dans les données de l'Observatoire. Il peut orienter vers la source d'origine.
 
+### Version à deux récits (21/12/2026)
+
+Branche locale `recit-fass-boye` du dépôt `migration-la-traversee` (non poussée). C'est la
+version copiée dans le site ; la branche `conference-bornes` (récit de Djiby Sy) reste à part.
+
+| Récit | Période | Sources du récit (pages relues en entier) | Fiche de l'Observatoire |
+| --- | --- | --- | --- |
+| Fass Boye | 10 juillet – 14 août 2023 | AP (reprise Tribune India), bilan de l'OIM (Al Jazeera), communiqué du ministère sénégalais (Dakaractu), Reuters | **À créer** : ces chiffres ne sont pas dans les données |
+| Bargny | 19 – 28 novembre 2026 | Dépêche AFP du 17/12/2026 (reprise Le360 Afrique), recensement de la mairie | `pirogue-bargny-novembre-2026` |
+
+- **Accueil** : carte des routes d'origine du prototype, une carte à photo par récit (nom,
+  période, résumé, « Récit · 2 min »).
+- **Chaque récit** : dix étapes d'environ douze secondes en lecture guidée, carte de situation
+  au départ (zoom sur la localité) et au bilan (tracé de la dérive ou de la route). La source
+  de chaque étape est citée **en texte** sous le récit ; les liens sont regroupés dans la
+  fenêtre « Sources » (rien ne fait sortir du récit).
+- **Silhouettes** : leur nombre est celui des personnes à bord tel qu'il a été publié (101 ;
+  395 selon la mairie). La taille des pirogues, la mer, le ciel et les navires sont simulés ;
+  les tracés et les positions de la carte sont schématiques (fond non géoréférencé).
+- **Commandes** regroupées à droite (Scènes · Vue haute · Carte), logo de l'Observatoire.
+- **Mode site** (`?site=1`) : ajoute le lien de retour vers le tableau de bord. **Mode borne**
+  (`?borne=1`) inchangé.
+- **Contrôles** (`outils/controle-ecrans.js`, `outils/controle-borne.js`) : 15 tailles d'écran
+  sans débordement ni erreur de script, lecture guidée complète des deux récits.
+
+Réserves connues, à lever avant toute ouverture : voir
+[Avant d'ouvrir les entrées](#avant-douvrir-les-entrées).
+
 ### Registre des sources
 
 À tenir dans ce document. Les coordonnées, contacts et pièces sensibles restent hors du dépôt.
@@ -282,17 +314,32 @@ soit d'après ce que les sources disent des jours du récit (« mauvais temps au
 soit d'après des données océanographiques relevées aux dates et positions connues, à chercher
 (Copernicus Marine, bouées de Puertos del Estado).
 
-### Documentaires à transcrire
+### Documentaires et reportages transcrits (21/12/2026)
 
-| Titre | Média · date | État |
-| --- | --- | --- |
-| « Dark Waters: Africa's Deadliest Migration Route » | BBC Africa Eye · octobre 2024 · 52 min | Lien YouTube repéré, non vérifié |
-| « Sénégal : l'exode des pêcheurs » | ARTE Reportage · 10/11/2023 · 25 min | Lien vidéo non trouvé |
-| Reportage du 20 heures sur une traversée depuis le Sénégal | France Télévisions · décembre 2026 | Connu par une reprise seulement |
+**Méthode.** Piste audio téléchargée avec `yt-dlp`, transcrite sur le poste par `mlx-whisper`
+(modèle `whisper-large-v3-turbo`), en forçant la langue quand la détection échoue (générique
+musical, piste doublée). Les transcriptions restent **hors dépôt** (dossier des livrables,
+`la-traversee/transcriptions/`). Ce sont des **aides au repérage** : une transcription
+automatique se trompe sur les noms, les nombres et les passages non traduits. Toute citation
+se vérifie à l'écoute, au minutage indiqué. On cite ces films et on y renvoie ; ni leurs images
+ni leur son ne sont repris sans accord du média.
 
-Aucune traversée du Sénégal aux Canaries filmée de l'intérieur par un journaliste n'a été
-trouvée. On cite ces documentaires et on y renvoie ; ni leurs images ni leur son ne sont repris
-sans accord du média.
+| Réf. | Titre · média · date · durée | Ce que le film apporte (minutage) | Limites |
+| --- | --- | --- | --- |
+| D1 | [« Migrants : la dangereuse traversée de l'Atlantique pour rejoindre les îles Canaries »](https://www.youtube.com/watch?v=UAH9O9dg9so) · France Info, 20 heures · 15/12/2026 · 8 min 20 | Durée annoncée de la traversée « entre 6 et 12 jours, si tout va bien » (01:22) ; pirogues filmées d'avion par une ONG (00:23) ; **images tournées à bord par des passagers**, entassés, certains debout (01:33) ; à Bargny, un habitant montre une pirogue : **23 m de long, 2 m de profondeur, 100, 150 « voire même 200 » personnes** (06:48), **femmes et enfants au fond, hommes sur les bancs** (07:02), plus rien à manger ni à boire au bout de trois jours (07:08) | Ses chiffres d'arrivées et de victimes ne sont **pas** repris (seules les données de l'Observatoire font foi) ; la mesure de la pirogue est celle d'une embarcation montrée sur la plage, pas de celle du drame |
+| D2 | [« Dark Waters: Africa's Deadliest Migration Route »](https://www.youtube.com/watch?v=ajX6NaVks3w) · BBC Africa Eye · 13/10/2024 · 52 min 50 | Un homme suivi du départ au demi-tour : provisions achetées (20:14), cache des passeurs (29:12), **vidéo qu'il tourne à bord** (46:07), debout faute de place, sommeil dans l'eau de mer mêlée de carburant, eau salée bue (47:18), révolte contre le capitaine à moins d'un jour des Canaries (48:33) ; pirogue retrouvée en route vers le Brésil (33:46) | Narration en anglais bien transcrite ; **passages en wolof et en français inexploitables** (traduits par des sous-titres incrustés) : à regarder |
+| D3 | [« Des pêcheurs devenus migrants : le prix de la surpêche européenne en Afrique »](https://youtu.be/1u-syI9Lt78) · Free Documentary Français · mis en ligne le 27/09/2026 · 51 min 22 | Contexte : crise de la pêche artisanale, accords de pêche, farine de poisson ; un témoignage d'arrivée en Espagne en 2018 dans une pirogue de 61 personnes (47:46) | Tournage antérieur à la mise en ligne (repères jusqu'en 2018) ; presque rien sur la traversée elle-même |
+| D4 | [« Un survivant raconte sa traversée maudite, hanté par 219 morts en mer »](https://afrique.le360.ma/societe/migration-au-senegal-un-survivant-raconte-sa-traversee-maudite-hante-par-219-morts-en-mer_V5OC36DJURFMVIQ3ACCHVYYWLE/) · AFP, 17/12/2026 (texte, lu en entier dans la reprise de Le360 Afrique ; la page de TV5 Monde refuse la lecture automatique) | Source du récit de Bargny. Éléments **non encore utilisés** : femmes servies en premier aux repas ; une tasse d'eau de mer par jour et quelques biscuits ; ceux qui ne connaissaient pas la mer sont morts les premiers ; des heures à parler aux passagers paniqués ; personnes tombées à l'eau non secourues (vitesse, vagues hautes, risque de chavirer en faisant demi-tour) ; plus de 120 familles endeuillées à Bargny selon la mairie | Un seul témoin ; le nom du rescapé n'est pas repris dans le récit |
+
+Non trouvé : « Sénégal : l'exode des pêcheurs » (ARTE Reportage, 10/11/2023), lien vidéo
+introuvable.
+
+**Ce que la collecte change pour la suite.** (1) La pirogue de Bargny est aujourd'hui dessinée
+avec toutes ses silhouettes sur des bancs : D1 donne un ordre de grandeur (23 m) et une
+disposition (femmes et enfants au fond) à étudier, sans présenter la mesure comme celle de
+l'embarcation du drame. (2) D1 et D2 contiennent les seules images tournées à bord repérées :
+références visuelles pour l'entassement et la mer. (3) D4 permet d'enrichir le récit de Bargny
+sans nouvelle source.
 
 ## Parcours proposé (à tester, environ 3 minutes)
 
@@ -337,6 +384,68 @@ texte ».
 Accueil du tableau de bord (CDC) : tester le titre avec « Le drame migratoire » en blanc cassé
 et « sur la route des Canaries » en italique sable ; garder les deux boutons et la visibilité
 des premiers chiffres. La grande composition en plein écran est réservée à La Traversée.
+
+## Intégration à l'essai (21/12/2026)
+
+Premier essai sur le site, décidé le 21/12/2026 sans attendre la fin de la conférence. Choix :
+**montrer le prototype tel quel dans un cadre**, plutôt que le réécrire en composants. Il
+reste ainsi identique sur le site et sur les bornes, et isolé du reste (ses styles et ses
+scripts sont globaux). La réécriture décrite dans « Technique » reste la cible si le format
+est retenu.
+
+| Élément | Fichier | Rôle |
+| --- | --- | --- |
+| Page | `app/pages/migrations/traversee.vue` | Sans layout ; un cadre plein écran ; `noindex, nofollow` ; aucun chiffre écrit |
+| Récit | `public/migrations-media/traversee/` | **Copie** du dossier `dist/` du dépôt `migration-la-traversee` — ne rien y retoucher |
+| Copie | `npm run migrations:traversee` (`scripts/migrations/traversee-sync.mjs`) | Recopie le récit depuis le dépôt voisin (ou le dossier donné en argument) |
+| Réglages | `MIGRATIONS_CROSSING`, `MIGRATIONS_CROSSING_LIVE` (`app/config/migrations.ts`) | Adresse, intitulé, ouverture des entrées |
+| Entrées | `MigrationsCrossingTeaser` (sous le bandeau des visages), lien « La Traversée » dans la barre de l'en-tête (après « Ressources »), menu du téléphone | Visibles si `MIGRATIONS_CROSSING_LIVE`, ou en développement |
+| En-têtes | `nuxt.config.ts` (`routeRules`, `sitemap.exclude`) | Le récit accepte d'être encadré par le site lui-même ; page et récit hors sitemap et hors moteurs |
+
+Règles :
+
+- **Le dépôt du prototype reste la source.** Toute retouche s'y fait, puis
+  `npm run migrations:traversee`. Le mode site (`?site=1`) ajoute le lien « ← Tableau de bord ».
+- **Liens vers la page = chargement complet** (`<a href>`, pas `NuxtLink`) : la page n'a pas de
+  layout et rien n'est préchargé depuis le tableau de bord.
+- **Lien dans la barre de l'en-tête** (demandé le 21/12/2026, à la place de la ligne du menu
+  « Explorer ») : la barre n'a pas la place d'un libellé de plus (contenu plafonné), donc
+  « Mode présentation » y est réduit à son icône **tant que le lien est affiché** (libellé
+  conservé pour les lecteurs d'écran et en infobulle). Entrées fermées = en-tête inchangé.
+- Le bloc d'entrée ne s'affiche **ni dans un cadre, ni en mode présentation** : le support de
+  conférence n'est pas modifié.
+- Aucun outil de mesure ne s'exécute dans le récit ; aucun événement `migrations_*` n'est
+  ajouté pour l'instant.
+- Le récit pèse 2,4 Mo (carte 1,4 Mo, son 0,8 Mo chargé seulement si on l'active).
+
+Contrôles du 21/12/2026 (serveur de développement) : page et retour au tableau de bord sur
+quatre largeurs (1 440, 1 100, 390, 320 px), lien de l'en-tête (1 100 à 1 920 px, sans chevauchement) et menu du téléphone, lecture
+guidée complète dans le cadre sans erreur de script, sitemap sans la page, 291 tests de la
+section passés. **Non vérifié : le cadre en production.** Les en-têtes de sécurité sont
+désactivés en développement ; seul `npm run build && npm run preview` ou la préproduction le
+prouve (la règle a été écrite d'après le fonctionnement du module, lu dans son code).
+
+### Avant d'ouvrir les entrées
+
+`MIGRATIONS_CROSSING_LIVE` ne passe à `true` qu'une fois ces points levés :
+
+1. **Chiffres de Fass Boye** : créer la fiche d'événement dans l'Observatoire (source,
+   validation). Aujourd'hui le récit affiche des chiffres que les données n'ont pas, ce qui
+   contredit la règle « uniquement les chiffres validés ».
+2. **Bargny** : le drame date d'un mois, le bilan n'est pas stabilisé et le deuil est en
+   cours. Décision de la rédaction sur l'opportunité, et sur l'étape « Ceux qui meurent ».
+3. **Passages sur les personnes qui se jettent à l'eau** (étape 7 de Fass Boye) : décision de
+   la rédaction.
+4. **Droits** : les deux photographies de l'accueil (reprises des fiches d'événement, « photo
+   d'illustration », celle de Bargny est générique), `atlas.webp` et `ocean.mp3` (origine à
+   demander à l'auteur du prototype).
+5. **Carte** : positions et tracés approximatifs ; remplacer le fond par une carte
+   géoréférencée ou garder la mention « Carte schématique · positions approximatives ».
+6. **Mention « Maquette de travail, non publiée »** de l'accueil : à retirer au moment de
+   l'ouverture, pas avant.
+7. **Version légère** (texte rendu côté serveur, sans JavaScript) : absente. Nécessaire avant
+   toute indexation ; l'indexation est une décision séparée.
+8. **Vérifier le cadre sur un build**, puis essai sur téléphone réel et en connexion limitée.
 
 ## Technique
 
@@ -431,3 +540,7 @@ la vidéo locale, **sans page publique ni lien dans l'en-tête**.
 | 20/12/2026 | Trois supports : site (téléphone, tablette, ordinateur), bornes tactiles à la conférence, diffusion vidéo envisagée. Le prototype est repris (Ousmane Barry fait partie de l'équipe) | Usage prévu à la conférence |
 | 20/12/2026 | Prototype corrigé : récit sénégalais seul, lecture vocale désactivée, uniquement les chiffres validés du tableau de bord (donc aucun dans la scène), mentions à l'écran, mode borne. Intégration au site (`/migrations/traversee`) après la conférence | Décisions de la rédaction ; ne pas toucher au dépôt de production avant la conférence |
 | 20/12/2026 | Le récit s'oriente vers des **traversées réelles documentées** (drames, sauvetages, arrivées) plutôt que vers un seul profil ; collecte documentaire consignée (événements, pirogue et vie à bord, mer et ciel). La version de la conférence reste le prototype actuel | Lever la dépendance à l'accord d'une personne, s'appuyer sur les fiches d'événement de l'Observatoire ; la vérification ne peut pas être bâclée avant le 21 décembre |
+| 20/12/2026 | Premier rendu du récit fondé sur un événement : pirogue de Fass Boye (10 juillet – 14 août 2023), branche `recit-fass-boye` du dépôt du prototype. Dix étapes d'après l'AP, l'OIM et le ministère sénégalais (pages relues), 101 silhouettes, dérive vers le Cap-Vert sur la carte. La branche `conference-bornes` (récit de Djiby Sy) reste la version de la conférence | Tester la forme avant d'itérer. Avant toute publication : créer la fiche d'événement dans l'Observatoire (ces chiffres n'y sont pas encore), relire l'article d'origine de l'AP, décider du sort des passages sur les personnes qui se jettent à l'eau |
+| 21/12/2026 | Version à deux récits (Fass Boye 2023, Bargny 2026) : cartes à photo sur l'accueil, carte des routes d'origine, récit en 2 minutes, zoom de situation, commandes à droite, sources en texte | Retours de test : 4 minutes trop longues, démarrage statique, lien qui faisait sortir du récit |
+| 21/12/2026 | Documentaires transcrits sur le poste (France Info, BBC Africa Eye, Free Documentary) ; transcriptions hors dépôt, citations à vérifier à l'écoute | Trouver des références sur la vie à bord et la taille des pirogues |
+| 21/12/2026 | **Intégration à l'essai** : page `/migrations/traversee` (cadre plein écran sur le récit copié du dépôt du prototype), non indexée, hors sitemap. Entrées commandées par `MIGRATIONS_CROSSING_LIVE` (`false` : visibles en développement seulement) | Tester le récit dans le site sans attendre la réécriture, et sans rien publier de non validé |

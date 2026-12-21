@@ -29,6 +29,27 @@ export const MIGRATIONS_PATHS = {
 } as const;
 
 /**
+ * La Traversée — récit immersif (`/migrations/traversee`), À L'ESSAI depuis le 21/12/2026.
+ * La page montre, dans un cadre, le récit copié du dépôt `migration-la-traversee`
+ * (`npm run migrations:traversee`). Non indexée, hors sitemap.
+ *
+ * `MIGRATIONS_CROSSING_LIVE` commande les ENTRÉES (en-tête, menu du téléphone, bloc du
+ * tableau de bord) : tant qu'il vaut `false`, elles n'apparaissent qu'en développement et
+ * la page n'est atteignable en production que par son adresse. Ne le passer à `true`
+ * qu'après la validation éditoriale décrite dans `docs/modules/migrations/la-traversee.md`
+ * (« Avant d'ouvrir les entrées »).
+ */
+export const MIGRATIONS_CROSSING = {
+  path: '/migrations/traversee',
+  label: 'La Traversée',
+  /** Le récit lui-même : fichiers statiques, `?site=1` y ajoute le lien de retour. */
+  src: '/migrations-media/traversee/index.html?site=1',
+} as const;
+export const MIGRATIONS_CROSSING_LIVE = false;
+/** Entrées visibles : validées, ou serveur de développement (jamais dans un cadre). */
+export const migrationsCrossingVisible = (): boolean => MIGRATIONS_CROSSING_LIVE || import.meta.dev;
+
+/**
  * Référencement de la section, ouvert le 16/12/2026. `true` : le tableau de bord, la page
  * Ressources, la chronologie et les fiches d'événement documentées sont indexables — sur
  * l'hôte public de production seulement. Depuis la doctrine du 16/12/2026, l'annuaire

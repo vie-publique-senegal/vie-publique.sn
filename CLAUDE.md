@@ -55,12 +55,12 @@ cd test/locust && locust       # Run load tests (Python required)
 L'en-tête, le pied de page et la navigation mobile vivent dans les **layouts** (`app/layouts/`),
 **pas** dans `app/app.vue` (qui ne garde que le global : indicateur de chargement, toasts, PWA).
 
-| Layout | Habillage | Pages |
-| --- | --- | --- |
-| `default` | en-tête + pied de page + nav mobile | toutes, sauf mention contraire |
-| `fullscreen` | en-tête seul, contenu sur toute la hauteur | cartes, tableaux de bord, conversations `/chat/<variante>` |
-| `dashboard` | en-tête seul, contenu centré qui défile | `/dashboard/conseil-ministre`, `/dashboard/corruption/**` |
-| `migrations` | **habillage et thème propres** à la section | `/migrations/**` |
+| Layout       | Habillage                                   | Pages                                                      |
+| ------------ | ------------------------------------------- | ---------------------------------------------------------- |
+| `default`    | en-tête + pied de page + nav mobile         | toutes, sauf mention contraire                             |
+| `fullscreen` | en-tête seul, contenu sur toute la hauteur  | cartes, tableaux de bord, conversations `/chat/<variante>` |
+| `dashboard`  | en-tête seul, contenu centré qui défile     | `/dashboard/conseil-ministre`, `/dashboard/corruption/**`  |
+| `migrations` | **habillage et thème propres** à la section | `/migrations/**`                                           |
 
 - Une page plein écran se déclare par `definePageMeta({ layout: 'fullscreen' })` — il n'y a plus
   de test sur le chemin dans `app.vue`.
@@ -107,6 +107,16 @@ Règles qui ne se devinent pas dans le code :
   `app/config/migrations-conference.ts` ; **aucun chiffre écrit**. PDF et version hors
   connexion : `npm run migrations:presentation`. Doc :
   `docs/modules/migrations/presentation-conference-dakar.md`.
+- **La Traversée** (`/migrations/traversee`, **à l'essai** depuis le 21/12/2026) : récit
+  immersif montré dans un cadre, **sans layout**, non indexé, hors sitemap. Le récit est une
+  **copie** du dépôt `migration-la-traversee` dans `public/migrations-media/traversee/`
+  (`npm run migrations:traversee`) : **ne jamais le retoucher dans ce dépôt**. Entrées (bloc
+  du tableau de bord, lien de l'en-tête, menu du téléphone) commandées par
+  `MIGRATIONS_CROSSING_LIVE` (`app/config/migrations.ts`) : `false` = visibles en
+  développement seulement ; **ne pas le passer à `true`** sans les validations listées dans
+  `docs/modules/migrations/la-traversee.md` (« Avant d'ouvrir les entrées »). Liens vers la
+  page en `<a href>` (chargement complet). Quand le lien est dans l'en-tête, « Mode présentation »
+  y est réduit à son icône (pas la place pour les deux libellés).
 - **Événements** : `validation = publie` dans `evenements.csv` → `evenements.json` (public) ;
   `brouillon` → `evenements-brouillons.json`, chargé **uniquement** en développement
   (`useMigrationsEvents`). Fiche en JSON-LD `Article`, jamais `Event`. Une photo qui montre le
@@ -422,15 +432,15 @@ pour les rédacteurs (pas de JSON brut à saisir).
 > autres docs y renvoient). Nommage : **kebab-case minuscule ASCII** (sans espaces/accents),
 > TODO actifs préfixés `todo-`, exception `README.md`.
 
-| Type de contenu | Destination |
-| --- | --- |
+| Type de contenu                                                              | Destination                                                                           |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Doc d'une **feature du site** (modèle Directus, archi pages, logique métier) | `docs/modules/<module>/` (1 dossier par feature, index dans `docs/modules/README.md`) |
-| **Règle transversale dev** (API, URLs, design, flags, proxy…) | `docs/guidelines/` |
-| **SEO** (stratégie, audits, conventions) | `docs/seo/` |
-| **Infra / déploiement / CI-CD / monitoring** | `docs/infra/` |
-| **Rapport d'audit daté** | `docs/audits/audit-<sujet>-AAAA-MM.md` |
-| Identité projet (roadmap, open-source…) | `docs/project/` |
-| Chantier **terminé et vérifié** | `docs/archive/` (+ ligne dans sa table, avec référence vivante) |
+| **Règle transversale dev** (API, URLs, design, flags, proxy…)                | `docs/guidelines/`                                                                    |
+| **SEO** (stratégie, audits, conventions)                                     | `docs/seo/`                                                                           |
+| **Infra / déploiement / CI-CD / monitoring**                                 | `docs/infra/`                                                                         |
+| **Rapport d'audit daté**                                                     | `docs/audits/audit-<sujet>-AAAA-MM.md`                                                |
+| Identité projet (roadmap, open-source…)                                      | `docs/project/`                                                                       |
+| Chantier **terminé et vérifié**                                              | `docs/archive/` (+ ligne dans sa table, avec référence vivante)                       |
 
 Règles : (1) nouveau doc canonique → l'ajouter dans la table de `docs/README.md` (et
 `docs/modules/README.md` si module) ; (2) ne PAS créer de doc pour ce que git/le code documente

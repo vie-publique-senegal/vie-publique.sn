@@ -334,6 +334,27 @@ export default defineNuxtConfig({
         },
       },
     },
+    // La Traversée (à l'essai) : la page montre le récit immersif dans un cadre. Le récit est
+    // un dossier statique : il accepte d'être encadré par le site lui-même, et par lui seul,
+    // et n'est proposé à aucun moteur (la page qui le porte est elle-même en `noindex`).
+    // ⚠️ Même réserve que ci-dessus : seul un build prouve que le cadre s'affiche.
+    '/migrations/traversee': {
+      security: {
+        headers: {
+          xFrameOptions: 'SAMEORIGIN',
+          contentSecurityPolicy: { 'frame-ancestors': ["'self'"], 'frame-src': ["'self'"] },
+        },
+      },
+    },
+    '/migrations-media/traversee/**': {
+      headers: { 'X-Robots-Tag': 'noindex, nofollow' },
+      security: {
+        headers: {
+          xFrameOptions: 'SAMEORIGIN',
+          contentSecurityPolicy: { 'frame-ancestors': ["'self'"] },
+        },
+      },
+    },
     // Fiche nominative : la page suivante (et tout site lié) ne reçoit que l'origine comme
     // provenance, jamais l'adresse qui porte le nom — ni `document.referrer`, ni `Referer`.
     '/migrations/visages/**': {
@@ -838,7 +859,15 @@ export default defineNuxtConfig({
     // Observatoire des migrations : référencé depuis le 16/12/2026, annuaire et fiches de
     // portrait compris. Les pages référencées et leurs dates réelles sont poussées par la
     // source dynamique (`shared/migrations-seo.ts`) : une fiche retirée en disparaît.
-    exclude: ['/recherche', '/chat', '/chat/**'],
+    // Le support de conférence et La Traversée (à l'essai) sont des pages `noindex` : le
+    // module les ajoutait pourtant de lui-même (toute page de `app/pages/`).
+    exclude: [
+      '/recherche',
+      '/chat',
+      '/chat/**',
+      '/migrations/conference-dakar-2026',
+      '/migrations/traversee',
+    ],
   },
 
   // Robots.txt

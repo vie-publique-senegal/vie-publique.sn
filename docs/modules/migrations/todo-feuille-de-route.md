@@ -463,9 +463,29 @@ fichiers et solutions de secours :
 - [ ] P2 — Généraliser le format (`MigrationsDeckStage`) à d'autres présentations, parcours
       éditoriaux personnalisés.
 
-## 10. Plus tard
+## 10. La Traversée, récit immersif (à l'essai depuis le 21/12/2026)
+
+Page `/migrations/traversee` en place, entrées fermées. État, règles et sources :
+[`la-traversee.md`](./la-traversee.md).
+
+- [ ] Vérifier le cadre sur un build (`npm run build && npm run preview`) : les en-têtes de
+      sécurité sont désactivés en développement.
+- [ ] Créer la fiche d'événement **Fass Boye, été 2023** (les chiffres du récit ne sont pas
+      encore dans les données).
+- [ ] Décision de la rédaction : récit de Bargny un mois après le drame ; passages sur les
+      décès à bord et sur les personnes qui se jettent à l'eau.
+- [ ] Droits : photographies de l'accueil, fond de carte et son du prototype.
+- [ ] Pirogue de Bargny : étudier la disposition décrite par le reportage de France Info
+      (femmes et enfants au fond) et l'ordre de grandeur de 23 m ; enrichir le récit avec les
+      éléments non utilisés de la dépêche AFP.
+- [ ] Mer plus physique (houle, écume, pluie), passage du jour à la nuit, compteur de jours.
+- [ ] Version légère rendue côté serveur, puis décision d'indexation.
+- [ ] Pousser ou non les branches du dépôt du prototype ; version à installer sur les bornes.
+- [ ] Ouvrir les entrées (`MIGRATIONS_CROSSING_LIVE`), retirer « Maquette de travail », ajouter
+      l'événement de mesure d'audience, puis mettre à jour `CLAUDE.md`.
+
+## 11. Plus tard
 
 Chantiers documentés mais non décidés — formulaire de signalement, recherche de personnes,
 circuit de validation, automatisation, collections Directus, cartographie historique, site
-indépendant : [`site-dedie-pistes.md`](./site-dedie-pistes.md). Récit immersif :
-[`la-traversee.md`](./la-traversee.md).
+indépendant : [`site-dedie-pistes.md`](./site-dedie-pistes.md).
