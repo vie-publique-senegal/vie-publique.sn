@@ -31,7 +31,7 @@
 | 13 références historiques non archivées | R + D | `recupere: false`, lien seul, sans couverture ; leurs adresses ne sont pas contrôlées par script. Les télécharger et passer `recupere` à `true`, ou décider de les laisser ainsi. |
 | Frontex, octobre 2026 | R | Décision « à confirmer » à réexaminer avec le prochain fichier (`frontexStatutsMensuels`). |
 | CCADM et CILMI | R | Date d'arrêté du CCADM à confirmer ; rapport complet du CILMI à obtenir ; `cilmi.gouv.sn` inaccessible le 16/12/2026, à revérifier. |
-| Bulletin OIM juin – juillet 2026 | R | Graphie et localité de « Wandié », Ziguinchor ville ou région, affichage éventuel des compléments (incidents, haute mer, recrutements). |
+| Bulletin OIM juin – juillet 2026 | R | Localité visée par « Wandié » (graphie relue sur le PDF le 21/12/2026), Ziguinchor ville ou région, affichage éventuel des compléments (incidents, haute mer, recrutements). |
 | Carte | R | Tracé Maroc / Sahara occidental à valider ; localités « probables » (Thialane, Bakous, Diamniadio du Saloum) à confirmer avec l'OIM ou à laisser en pointillé. |
 
 ## 3. Les visages du drame
@@ -362,8 +362,9 @@ Côte au nord de Joal et le littoral de Kafountine en étaient absents. Détail 
 
 - [x] **Audit des quatre bulletins** : totaux relus dans le texte (712 / 5, 336 / 2,
       1 295 / 8, 478 / 5), cumul 2 821 personnes et 20 embarcations sans double compte
-      (périodes disjointes). Chiffres par localité relus sur les cartes agrandies de trois
-      bulletins (décembre – janvier, février – mars, avril – mai) : conformes.
+      (périodes disjointes). Chiffres par localité relus sur les cartes agrandies des quatre
+      bulletins : conformes (celui de juin – juillet relu le 21/12/2026 sur la copie
+      archivée par la rédaction : Dakar 2 / 173, Wandié 1 / 150, Ziguinchor 2 / 155).
 - [x] **Aucune donnée mensuelle** dans les bulletins (totaux bimestriels, l'OIM dit elle-même
       que la date exacte manque souvent) : rien n'est réparti entre deux mois.
 - [x] **Aucun bulletin postérieur à juin – juillet 2026** trouvé (recherche du 20/12/2026).
@@ -380,9 +381,6 @@ Côte au nord de Joal et le littoral de Kafountine en étaient absents. Détail 
 
 ### À confirmer par la rédaction
 
-- [ ] **Bulletin juin – juillet 2026** : ouvrir le PDF dans un navigateur pour relire la carte
-      (Dakar 2 / 173, Wandié 1 / 150, Ziguinchor 2 / 155) et la graphie « Wandié » ; le site
-      de l'OIM refuse les lectures automatiques.
 - [ ] **Liste du plan national d'urgence** : elle n'est connue que par Le Soleil (12/12/2026).
       Obtenir le document du Conseil interministériel pour passer la source en « officielle ».
 - [ ] **Ndayane / Ndangane** : un départ du 6 décembre 2025 est rapporté de « Ndayane », mais

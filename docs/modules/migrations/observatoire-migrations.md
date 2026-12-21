@@ -720,7 +720,11 @@ un bilan humain de la route (voir section 03, autre source, autre périmètre).
 « Sénégal — Outil de suivi des lieux de départ — Mouvements vers les îles Canaries (juin –
 juillet 2026) », OIM / DTM-DAMT, publié le 7 décembre 2026, 2 pages, en français. Lien public
 de référence : le PDF officiel (`#page=1`). Document lu en entier, couverture dans
-`public/migrations-media/couvertures/oim-jj.jpg`. Citation demandée par l'éditeur, reprise
+`public/migrations-media/couvertures/oim-jj.jpg`. **Relu le 21/12/2026 sur la copie archivée
+par la rédaction** (PDF de 2 pages, archivé le 18/12/2026 ; son adresse est tenue dans la
+feuille « Catalogue des sources » du classeur de travail, **hors dépôt** — jamais dans le
+dépôt ni sur le site, où seul le lien officiel de l'OIM est publié) : texte des deux pages et
+carte 1 agrandie, toutes les valeurs ci-dessous sont conformes, aucune n'a été modifiée. Citation demandée par l'éditeur, reprise
 dans la bibliothèque : « Organisation internationale pour les migrations (OIM), Décembre 2026.
 DTM Outil de surveillance des zones de départ. OIM, Sénégal. »
 
@@ -760,8 +764,9 @@ bulletin n'en publie pas ou l'inverse). Aucun de ces chiffres ne s'ajoute aux in
 des autorités sénégalaises (5 192 / 6 662 / 16 287), qui restent une autre mesure.
 
 Remarques sur le document : la définition « Construction d'une embarcation » du bulletin
-reprend par erreur celle du départ (p. 2) ; le libellé de Wandié sur la carte 1 est presque
-illisible. Le pays d'embarquement (« Maroc, Mauritanie, Sénégal, Gambie ») reste lu dans le
+reprend par erreur celle du départ (p. 2) ; le libellé de Wandié sur la carte 1 est très
+petit mais se lit sans doute possible à l'agrandissement (« Wandié », relu le 21/12/2026) :
+la graphie est confirmée, la localité visée reste à établir (voir « Lieux »). Le pays d'embarquement (« Maroc, Mauritanie, Sénégal, Gambie ») reste lu dans le
 bulletin d'avril – mai : celui de juin – juillet cite les mêmes pays dans son introduction.
 
 ### Section 05 : carte interactive
@@ -2098,3 +2103,4 @@ Une page techniquement indexable n'est pas une page indexée : seul l'outil du m
 | 20/12/2026 | Séries longues : ouverture sur **5 ans sur téléphone**, 10 ans ailleurs (`compactHistorySpan`, appliqué après le montage) | Dix colonnes sur 390 px cachent presque toutes les valeurs ; cinq se lisent d'un coup d'œil, l'historique reste à un geste |
 | 20/12/2026 | Fiches d'événement mises à jour après relecture des articles : **Yenne** 4 → 13 corps retrouvés au 22 novembre (L'Observateur, repris par Ndarinfo et Senego ; aucun bilan officiel), départ de Saint-Louis laissé au conditionnel dans le résumé, nombre à bord et disparus toujours « inconnu » ; **Bargny** 171 → 176 survivants et 224 → 219 personnes sans nouvelles (recensement de la mairie rapporté par l'AFP le 17 décembre), décès toujours « inconnu », anciens chiffres gardés en révisions | Bilans publiés depuis la dernière mise à jour des fiches ; « 219 morts en mer » est une formulation de l'AFP, la fiche garde « personnes sans nouvelles » (jamais un décès déduit d'une disparition) ; les « dizaines de disparus » de Yenne ne sont chiffrés par aucune autorité |
 | 20/12/2026 | **Zones de départ documentées hors des cartes de l'OIM** : 16 localités en anneaux sans effectif (Saint-Louis, Kayar, Mbour, Yoff, Kafountine…), fiche par localité avec sources, dates et limites ; mention « Carte partielle » ; audit des quatre bulletins (totaux et cumul confirmés, aucune donnée mensuelle, aucun bulletin plus récent) ; `territoires.json`, `shared/migrations-territories.ts` | La carte laissait croire que les départs se limitaient aux dix localités chiffrées par l'OIM ; un chiffre de presse ne doit jamais entrer dans un cumul statistique |
+| 21/12/2026 | Bulletin OIM-JJ **relu sur la copie archivée par la rédaction** : 478 personnes / 5 embarcations, 353 / 2 en haute mer, 967 personnes interceptées, 616 « traversée échouée », 11 points focaux, aucun profil ; carte 1 : Dakar 2 / 173, Wandié 1 / 150, Ziguinchor 2 / 155. Instantané, classeur et PDF concordent : aucune valeur modifiée. Réserve « PDF à rouvrir dans un navigateur » levée | Le site de l'OIM refuse les lectures automatiques ; la copie archivée permet la relecture. Son adresse reste dans le classeur (règle : aucun lien Drive dans le dépôt ni dans le rendu) |
