@@ -476,8 +476,9 @@ Page `/migrations/traversee` en place, entrées ouvertes le 21/12/2026 (points c
 
 - [ ] Vérifier le cadre sur un build (`npm run build && npm run preview`) : les en-têtes de
       sécurité sont désactivés en développement.
-- [ ] Créer la fiche d'événement **Fass Boye, été 2023** (les chiffres du récit ne sont pas
-      encore dans les données).
+- [x] Fiche d'événement **Fass Boye, juillet 2023** créée (`EVT-008`) — 21/12/2026.
+- [ ] Faire pointer le récit de Fass Boye vers cette fiche (source « Observatoire », comme
+      pour Bargny), dans le dépôt du prototype.
 - [ ] Décision de la rédaction : récit de Bargny un mois après le drame ; passages sur les
       décès à bord et sur les personnes qui se jettent à l'eau.
 - [ ] Droits : photographies de l'accueil, fond de carte et son du prototype.

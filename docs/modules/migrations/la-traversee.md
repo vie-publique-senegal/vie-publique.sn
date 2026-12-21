@@ -203,7 +203,7 @@ version copiée dans le site ; la branche `conference-bornes` (récit de Djiby S
 
 | Récit | Période | Sources du récit (pages relues en entier) | Fiche de l'Observatoire |
 | --- | --- | --- | --- |
-| Fass Boye | 10 juillet – 14 août 2023 | AP (reprise Tribune India), bilan de l'OIM (Al Jazeera), communiqué du ministère sénégalais (Dakaractu), Reuters | **À créer** : ces chiffres ne sont pas dans les données |
+| Fass Boye | 10 juillet – 14 août 2023 | AP (reprise Tribune India), bilan de l'OIM (Al Jazeera), communiqué du ministère sénégalais (Dakaractu), Reuters | Fiche `EVT-008` créée le 21/12/2026 (`pirogue-fass-boye-juillet-2023`) |
 | Bargny | 19 – 28 novembre 2026 | Dépêche AFP du 17/12/2026 (reprise Le360 Afrique), recensement de la mairie | `pirogue-bargny-novembre-2026` |
 
 - **Accueil** : carte des routes d'origine du prototype, une carte à photo par récit (nom,
@@ -432,9 +432,10 @@ Les entrées ont été ouvertes le 21/12/2026 (`MIGRATIONS_CROSSING_LIVE = true`
 responsable du site, pour montrer le récit pendant la conférence. Ces points, prévus comme
 préalables, **ne sont pas levés** et restent à traiter :
 
-1. **Chiffres de Fass Boye** : créer la fiche d'événement dans l'Observatoire (source,
-   validation). Aujourd'hui le récit affiche des chiffres que les données n'ont pas, ce qui
-   contredit la règle « uniquement les chiffres validés ».
+1. ~~Chiffres de Fass Boye~~ — **levé le 21/12/2026** : fiche `EVT-008`
+   (`/migrations/evenements/pirogue-fass-boye-juillet-2023`), chiffres relus le jour même
+   dans les quatre articles cités (101 à bord, 38 rescapés, 7 dépouilles, 56 personnes
+   portées disparues). Reste à faire pointer le récit vers la fiche.
 2. **Bargny** : le drame date d'un mois, le bilan n'est pas stabilisé et le deuil est en
    cours. Décision de la rédaction sur l'opportunité, et sur l'étape « Ceux qui meurent ».
 3. **Passages sur les personnes qui se jettent à l'eau** (étape 7 de Fass Boye) : décision de
@@ -548,3 +549,4 @@ la vidéo locale, **sans page publique ni lien dans l'en-tête**.
 | 21/12/2026 | Documentaires transcrits sur le poste (France Info, BBC Africa Eye, Free Documentary) ; transcriptions hors dépôt, citations à vérifier à l'écoute | Trouver des références sur la vie à bord et la taille des pirogues |
 | 21/12/2026 | **Intégration à l'essai** : page `/migrations/traversee` (cadre plein écran sur le récit copié du dépôt du prototype), non indexée, hors sitemap. Entrées commandées par `MIGRATIONS_CROSSING_LIVE` (`false` : visibles en développement seulement) | Tester le récit dans le site sans attendre la réécriture, et sans rien publier de non validé |
 | 21/12/2026 | Récit de Bargny : pirogue de la scène ramenée de 30 m (choix de dessin, sans source) à **23 m**, ordre de grandeur des pirogues de la plage de Bargny montrées par France Info (23 m × 2 m, « 100, 150, voire 200 personnes » selon un habitant) ; deux repères attribués à France Info (dimensions et capacité ; femmes et enfants au fond, hommes sur les bancs, faim et soif après trois jours) | La pirogue du 19 novembre n'a pas été mesurée : le repère l'écrit, la scène reste « schématique ». Le recensement de la mairie (395) est donné à côté de la capacité dite par l'habitant, sans les rapprocher |
+| 21/12/2026 | Fiche d'événement **Fass Boye, juillet 2023** (`EVT-008`, publiée) : les chiffres du premier récit entrent dans les données de l'Observatoire | Quatre pages relues le jour même (communiqué du ministère repris par Dakaractu, Al Jazeera avec les agences, Reuters, reconstitution de l'AP). Date de départ attribuée à Caminando Fronteras (le communiqué ne la donne pas) ; dépouilles et personnes portées disparues gardées séparées, comme l'OIM ; le « 63 morts » de l'AP n'est pas repris |

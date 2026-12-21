@@ -526,6 +526,97 @@
       "articles": [],
       "lies": [],
       "a_la_une": false
+    },
+    {
+      "id": "EVT-008",
+      "slug": "pirogue-fass-boye-juillet-2023",
+      "validation": "publie",
+      "titre": "Partie de Fass Boye, une pirogue dérive plus d’un mois avant d’être secourue au large du Cap-Vert",
+      "type": "Drame en mer",
+      "resume": "Une pirogue de pêche a quitté Fass Boye, dans la région de Thiès, avec 101 personnes à bord, selon le ministère sénégalais des Affaires étrangères ; le départ date du 10 juillet 2023, d’après l’ONG Caminando Fronteras, alertée par des familles le 20 juillet. À court de carburant, elle a dérivé plusieurs semaines avant d’être repérée le 14 août par un navire de pêche espagnol, au large de l’île de Sal, au Cap-Vert. L’OIM a fait état de 38 rescapés, dont quatre enfants de 12 à 16 ans, des dépouilles de sept personnes et de 56 personnes portées disparues ; 37 rescapés ont été ramenés au Sénégal le 21 août.",
+      "recit_texte": "",
+      "date_fait": "2023-07-10",
+      "date_libelle": "départ le 10 juillet 2023, selon l’ONG Caminando Fronteras",
+      "date_maj": "2023-08-22",
+      "date_publication": "",
+      "attribution": "Ministère sénégalais des Affaires étrangères pour le nombre de personnes à bord ; OIM, citée par les agences le 16 août 2023, pour les rescapés, les dépouilles et les personnes portées disparues",
+      "lieu": {
+        "nom": "Fass Boye",
+        "nature": "depart",
+        "cle": "fass-boye"
+      },
+      "chiffres": [
+        {
+          "cle": "embarcations",
+          "libelle": "Embarcation",
+          "valeur": 1,
+          "statut": "confirme"
+        },
+        {
+          "cle": "a-bord",
+          "libelle": "Personnes à bord",
+          "valeur": 101,
+          "statut": "confirme"
+        },
+        {
+          "cle": "secourus",
+          "libelle": "Personnes secourues ou rescapées",
+          "valeur": 38,
+          "statut": "confirme"
+        },
+        {
+          "cle": "deces",
+          "libelle": "Décès rapportés",
+          "valeur": 7,
+          "statut": "confirme"
+        },
+        {
+          "cle": "disparus",
+          "libelle": "Personnes sans nouvelles",
+          "valeur": 56,
+          "statut": "confirme"
+        }
+      ],
+      "revisions": [],
+      "sources": [
+        {
+          "media": "Dakaractu",
+          "titre": "Immigration irrégulière : « Sur une embarcation de 101 passagers qui a quitté Fass Boye (Thiès), 38 ont été secourus » (MAESE)",
+          "url": "https://www.dakaractu.com/Immigration-irreguliere-Sur-une-embarcation-de-101-passagers-qui-a-quitte-Fass-Boye-Thies--38-ont-ete-secourus-MAESE_a237032.html",
+          "date": "2023-08-15"
+        },
+        {
+          "media": "Al Jazeera, avec les agences",
+          "titre": "Dozens feared dead after boat incident off Cape Verde",
+          "url": "https://www.aljazeera.com/news/2023/8/16/dozens-feared-dead-after-boat-capsizes-off-cape-verde",
+          "date": "2023-08-16"
+        },
+        {
+          "media": "The Star, avec Reuters",
+          "titre": "Senegal brings back survivors of drifting migrant boat",
+          "url": "https://www.thestar.com.my/news/world/2023/08/22/senegal-brings-back-survivors-of-drifting-migrant-boat",
+          "date": "2023-08-22"
+        },
+        {
+          "media": "The Tribune, avec l’AP",
+          "titre": "Hallucinations, thirst and desperation: How migrants endured 36 days at sea",
+          "url": "https://www.tribuneindia.com/news/world/hallucinations-thirst-and-desperation-how-migrants-endured-36-days-at-sea-573145",
+          "date": "2023-12-18"
+        }
+      ],
+      "photo": {
+        "src": "/migrations-media/evenements/fass-boye-pirogues.jpg",
+        "credit": "Ouest-France (auteur non précisé)",
+        "alt": "Pirogues de pêche peintes sur le sable, face à l’océan.",
+        "legende": "Les pirogues de pêche de Fass Boye, en 2023.",
+        "illustration": true,
+        "source": "Ouest-France",
+        "source_url": ""
+      },
+      "videos": [],
+      "articles": [],
+      "lies": [],
+      "a_la_une": false
     }
   ]
 }
