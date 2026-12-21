@@ -320,9 +320,16 @@ useHead({
       <template #sources="{ slide }">
         <div class="deck-pad s-src">
           <h2 class="deck-title">{{ slide.title }}</h2>
-          <p class="lead">
-            <b>{{ publications }} publications de {{ organisations }} organismes.</b>
-            {{ CONFERENCE_SOURCES.lead }}
+          <p class="counts">
+            <span>
+              <b>{{ publications }}</b>
+              {{ CONFERENCE_SOURCES.publications }}
+            </span>
+            <span>
+              <b>{{ organisations }}</b>
+              {{ CONFERENCE_SOURCES.organismes }}
+            </span>
+            <em>{{ CONFERENCE_SOURCES.lead }}</em>
           </p>
           <ul>
             <li v-for="org in sourceOrgs" :key="org.id">
@@ -880,13 +887,28 @@ useHead({
 }
 
 /* ── D'où viennent les données : les organismes, en bref ── */
-.s-src .lead {
-  margin: 14px 0 0;
+.s-src .counts {
+  display: flex;
+  align-items: baseline;
+  gap: 56px;
+  margin: 18px 0 0;
   font-size: 27px;
   color: var(--ink-2);
 }
-.s-src .lead b {
-  font-weight: 600;
+.s-src .counts b {
+  margin-right: 12px;
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.is-dark .s-src .counts b {
+  color: var(--sand);
+}
+.s-src .counts em {
+  margin-left: auto;
+  font-style: normal;
   color: var(--ink);
 }
 .s-src ul {
@@ -917,6 +939,10 @@ useHead({
   color: var(--data);
   background: var(--surface-2);
   border-radius: 6px;
+}
+/* Un logo garde son fond blanc : dessiné pour lui, illisible sur le bleu nuit. */
+.s-src .mark:has(img) {
+  background: #fff;
 }
 .s-src .mark img {
   max-width: 104px;
@@ -978,6 +1004,9 @@ useHead({
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--ink);
+}
+.is-dark .s-limits .pair .value {
+  color: var(--sand);
 }
 .s-limits .rule {
   margin: 0;

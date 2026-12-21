@@ -92,6 +92,17 @@ l'initiative #PortésDisparus, et donne le nombre de portraits et la période de
 signalements (lus dans `portraits-index.json`). Un signalement n'est jamais présenté comme
 un décès.
 
+## Fonds et gros plans (21/12/2026)
+
+- **Fonds** : les écrans rédigés 2, 10, 12, 13 et 17 sont en bleu nuit (`tone: 'dark'`), avec
+  l'ouverture, la carte et La Traversée ; les écrans qui montrent le site restent clairs. Sur
+  fond sombre, les grands chiffres sont en sable (comme le chiffre d'ouverture du site).
+- **Écran 10** : nombre de publications et d'organismes en grand, lus dans l'instantané et
+  la bibliothèque. Un logo garde son fond blanc.
+- **Vue d'une section** (bilan humain) : le sommaire latéral du site est masqué dans le
+  cadre (`deck-section`, `Embed.vue`) et la section est calée au bord haut, sans le bandeau
+  des visages. Rien n'est changé dans le tableau de bord.
+
 ## Ce que le support ne montre pas (décision du 21/12/2026)
 
 Une visite guidée montre **quelques éléments choisis, en gros plan** : elle ne reproduit pas

@@ -58,6 +58,8 @@ html.deck-anon a[href*="/migrations/visages/"]{pointer-events:none !important}
 html.deck-anon a[href*="/migrations/visages/"] img{filter:blur(22px) !important;clip-path:inset(0)}
 html.deck-anon a[href*="/migrations/visages/"] :is(.obs-serif,.obs-t2){filter:blur(7px) !important}
 html.deck-anon input[type="search"],html.deck-anon .obs-input:not(select){visibility:hidden}
+html.deck-section aside:has(> .obs-sommaire){display:none !important}
+html.deck-section .obs-wrap:has(> aside > .obs-sommaire){display:block !important}
 html.deck-inert{scrollbar-width:none}
 html.deck-inert::-webkit-scrollbar{display:none}
 `;
@@ -109,6 +111,8 @@ function apply() {
   html.classList.toggle('deck-no-assistant', !props.assistant);
   html.classList.toggle('deck-inert', !!props.inert);
   html.classList.toggle('deck-anon', !!props.anonymous);
+  // Vue d'une section : le sommaire latéral du site n'a rien à faire à l'écran.
+  html.classList.toggle('deck-section', !!props.anchor && !props.figure);
   doc.body.style.zoom = props.zoom && !props.figure ? String(props.zoom) : '';
 
   const target = props.figure ? doc.getElementById(props.figure) : null;

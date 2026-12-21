@@ -179,7 +179,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     part: 3,
     title: 'D’où viennent les données ?',
     speakers: ['thierno'],
-    tone: 'light',
+    tone: 'dark',
   },
   {
     id: 'methode',
@@ -193,7 +193,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     part: 3,
     title: 'Quelles données nous manquent encore ?',
     speakers: ['thierno'],
-    tone: 'light',
+    tone: 'dark',
   },
   {
     id: 'limites',
@@ -248,9 +248,8 @@ export const CONFERENCE_WHY = {
     'Combien meurent ou disparaissent en mer ?',
   ],
   constat:
-    'Les données disponibles sont dispersées entre plusieurs institutions et organisations, avec des méthodes de collecte, des périmètres et des périodes différents.',
-  reponse:
-    'Vie Publique rassemble, recoupe et visualise ces données pour permettre à chacun de mieux comprendre le phénomène migratoire.',
+    'Les chiffres existent, mais dispersés\u00a0: à chaque organisme sa méthode, son périmètre, sa période.',
+  reponse: 'Vie Publique les rassemble, les recoupe et les rend lisibles par tous.',
   /**
    * Couvertures montrées : première page de rapports de la bibliothèque, de producteurs
    * différents (fichiers de `public/migrations-media/couvertures/`, nommés par identifiant
@@ -426,6 +425,8 @@ export const CONFERENCE_SOURCE_MARKS: Record<string, string> = {
   'caminando-fronteras': 'ONG',
 };
 export const CONFERENCE_SOURCES = {
+  publications: 'publications lues',
+  organismes: 'organismes producteurs',
   lead: 'Aucun ne mesure la même chose.',
   more: 'Publications, périmètres et limites de chaque source : vie-publique.sn/migrations/ressources',
 } as const;
