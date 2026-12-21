@@ -2,6 +2,7 @@
 import { formatNumber } from '#shared/format';
 import { MONTH_NAMES } from '#shared/migrations';
 import { cutoffLabel, parseStatPeriod } from '#shared/migrations-periods';
+import libraryJson from '~/assets/data/migrations/bibliotheque.json';
 import photosJson from '~/assets/data/migrations/photos.json';
 import portraitsIndex from '~/assets/data/migrations/portraits-index.json';
 import { MIGRATIONS_NAME } from '~/config/migrations';
@@ -21,6 +22,8 @@ import {
   CONFERENCE_SPEAKERS,
   CONFERENCE_TARGET,
   CONFERENCE_TERRITORIES,
+  CONFERENCE_SOURCE_MARKS,
+  CONFERENCE_SOURCES,
   CONFERENCE_WHY,
   type ConferenceSlide,
 } from '~/config/migrations-conference';
@@ -64,6 +67,31 @@ const bulletinPlacesSum = bulletin.places.reduce((sum, p) => sum + p.personnes, 
 // le tableau de bord cite : même décompte que la page Ressources.
 const publications = snapshot.sources.length;
 const organisations = new Set(snapshot.sources.map((s) => s.groupe)).size;
+
+// Écran « D’où viennent les données ? » : les organismes du catalogue, en bref. Logo
+// seulement s'il est librement réutilisable (`photos.json`), sinon sigle ou repère court.
+const sourceLogos = ((photosJson as { logos?: unknown }).logos ?? {}) as Record<
+  string,
+  { src: string; alt: string } | null
+>;
+const sourceOrgs = (
+  libraryJson as {
+    organismes: {
+      id: string;
+      nom: string;
+      sigle: string | null;
+      donnees: string;
+      documents: unknown[];
+    }[];
+  }
+).organismes.map((org) => ({
+  id: org.id,
+  nom: org.nom,
+  donnees: org.donnees,
+  documents: org.documents.length,
+  logo: sourceLogos[org.id] ?? null,
+  mark: org.sigle ?? CONFERENCE_SOURCE_MARKS[org.id] ?? '',
+}));
 
 // ─── Annuaire : nombre de portraits publiés et période des signalements ───
 const portraitCount = portraitsIndex.portraits.length;
@@ -289,6 +317,28 @@ useHead({
       </template>
 
       <!-- ═══ Quelles données nous manquent encore ? ═══ -->
+      <template #sources="{ slide }">
+        <div class="deck-pad s-src">
+          <h2 class="deck-title">{{ slide.title }}</h2>
+          <p class="lead">
+            <b>{{ publications }} publications de {{ organisations }} organismes.</b>
+            {{ CONFERENCE_SOURCES.lead }}
+          </p>
+          <ul>
+            <li v-for="org in sourceOrgs" :key="org.id">
+              <span class="mark">
+                <img v-if="org.logo" :src="org.logo.src" :alt="org.logo.alt" />
+                <template v-else>{{ org.mark }}</template>
+              </span>
+              <div>
+                <h3>{{ org.nom }}</h3>
+                <p>{{ org.donnees }}</p>
+              </div>
+            </li>
+          </ul>
+          <p class="deck-source">{{ CONFERENCE_SOURCES.more }}</p>
+        </div>
+      </template>
       <template #lacunes="{ slide }">
         <div class="deck-pad s-gaps">
           <h2 class="deck-title">{{ slide.title }}</h2>
@@ -396,7 +446,7 @@ useHead({
         </div>
       </template>
 
-      <!-- ═══ La Traversée (prototype) ═══ -->
+      <!-- ═══ La Traversée (à l'essai) ═══ -->
       <template #traversee>
         <div class="s-cross">
           <img src="/migrations-media/conference/la-traversee.jpg" alt="" />
@@ -444,7 +494,7 @@ useHead({
             <template v-else>
               <img src="/migrations-media/conference/assistant.png" alt="" />
               <figcaption class="deck-source">
-                Capture de l’assistant en essai : question posée et réponse obtenue le
+                Capture de l’assistant à l’essai : question posée et réponse obtenue le
                 {{ CONFERENCE_EVENT.date }}.
               </figcaption>
             </template>
@@ -594,14 +644,15 @@ useHead({
 }
 .s-open-sub {
   margin: 22px 0 0;
-  font-size: 62px;
+  font-size: 54px;
+  text-wrap: balance;
   font-style: italic;
   line-height: 1.12;
   color: var(--sand);
 }
 .s-open-focus {
   margin: 40px 0 0;
-  font-size: 38px;
+  font-size: 30px;
   color: #c9d8de;
 }
 .s-open-event {
@@ -822,6 +873,69 @@ useHead({
   color: var(--ink-2);
 }
 .s-gaps .deck-source {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* ── D'où viennent les données : les organismes, en bref ── */
+.s-src .lead {
+  margin: 14px 0 0;
+  font-size: 27px;
+  color: var(--ink-2);
+}
+.s-src .lead b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.s-src ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 72px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.s-src li {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 26px;
+  align-items: center;
+  min-height: 164px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.s-src .mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 84px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--data);
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+.s-src .mark img {
+  max-width: 104px;
+  max-height: 52px;
+  object-fit: contain;
+}
+.s-src h3 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.s-src li p {
+  margin: 6px 0 0;
+  font-size: 20px;
+  line-height: 1.32;
+  color: var(--ink-2);
+}
+.s-src .deck-source {
   position: absolute;
   left: 0;
   right: 0;

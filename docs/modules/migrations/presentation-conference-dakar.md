@@ -43,7 +43,7 @@ Une vue d'un écran (`views` dans la configuration) est l'une de ces trois chose
 | `figure` | La figure passe au premier plan avec les **classes du mode présentation du tableau de bord** (`obs-presenting` sur `<html>`, `is-presented` sur la figure), sans sa barre de commande | arrivées, mois par mois, Frontex, bilan humain, départs |
 | `anchor` | La page défile jusqu'à la section | section « Bilan humain » avec sa photo |
 | `fullMap` | La carte s'ouvre dans **son propre mode plein écran** (bouton « Plein écran » de la section 04) | zones de départ |
-| aucune | La page telle quelle | annuaire, bibliothèque |
+| aucune | La page telle quelle | annuaire |
 
 Le cadre n'ajoute au site qu'une feuille de style de quelques lignes (en-tête du site masqué,
 bouton de l'assistant masqué, retrait bas du mode présentation supprimé). **Aucun code du
@@ -92,6 +92,18 @@ l'initiative #PortésDisparus, et donne le nombre de portraits et la période de
 signalements (lus dans `portraits-index.json`). Un signalement n'est jamais présenté comme
 un décès.
 
+## Ce que le support ne montre pas (décision du 21/12/2026)
+
+Une visite guidée montre **quelques éléments choisis, en gros plan** : elle ne reproduit pas
+le tableau de bord. Retirés du support à la demande de la rédaction (ils restent sur le
+site) : « Sénégalais arrivés aux Canaries, selon la source », la série OIM des décès et
+disparitions, la répartition hommes / femmes / enfants. L'écran « D'où viennent les
+données ? » n'encadre plus la page Ressources : il liste les organismes du catalogue (nom et
+données exploitées, lus dans `bibliotheque.json`), sans description, filtre ni limites.
+**Logo** seulement s'il figure dans `photos.json` (librement réutilisable) ; sinon le sigle
+ou un repère court (`CONFERENCE_SOURCE_MARKS`) — ne jamais copier un logo sans vérifier sa
+licence.
+
 ## Décomptes affichés
 
 - Écran 2 : « N publications de N organismes » = **toutes** les sources de l'instantané
@@ -112,11 +124,14 @@ un décès.
 - **Territoires** : projet, annoncé comme tel ; aucun indicateur ni résultat.
 - **La Traversée** : capture réelle du prototype (branche `conference-bornes`), prise
   **sans son texte ni ses commandes** — le récit nomme un témoin dont l'accord reste à
-  recueillir et porte des durées non validées. Mention « Prototype en cours de validation ».
+  recueillir et porte des durées non validées. Présentée **à l'essai** : « à essayer sur le
+  tableau de bord dès le 22 décembre » (décision du 21/12/2026 ; à corriger si l'ouverture
+  est reportée).
   Décisions : `la-traversee.md`.
 - **Assistant** : en direct là où il est allumé (`NUXT_MIGRATIONS_ASSISTANT_KEY`), sinon une
-  capture de sa vraie réponse à l'une des deux questions de l'écran. Français « en essai »,
-  wolof « en développement, à valider ». Jamais de réponse simulée. **La capture porte des chiffres** :
+  capture de sa vraie réponse à l'une des deux questions de l'écran. Présenté **à l'essai**,
+  ouvert au public sur le tableau de bord le 22 décembre (décision du 21/12/2026) ; wolof à
+  l'essai aussi, « réponses pas encore relues par la rédaction ». Jamais de réponse simulée. **La capture porte des chiffres** :
   la refaire après toute mise à jour de l'instantané.
 
 ## Secours et contrôles

@@ -121,10 +121,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     tone: 'light',
     embed: {
       src: DASHBOARD,
-      views: [
-        { label: 'Détections mensuelles', figure: 'fig-frontex-senegal' },
-        { label: 'Selon la source', figure: 'fig-ecarts-senegalais' },
-      ],
+      views: [{ label: 'Détections mensuelles', figure: 'fig-frontex-senegal' }],
     },
   },
   {
@@ -138,7 +135,6 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
       views: [
         { label: 'La section', anchor: 'bilan-humain', zoom: 1.3 },
         { label: 'Caminando Fronteras', figure: 'fig-bilan-humain' },
-        { label: 'OIM', figure: 'fig-bilan-humain-oim' },
       ],
     },
   },
@@ -150,10 +146,7 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     tone: 'light',
     embed: {
       src: DASHBOARD,
-      views: [
-        { label: 'Par période', figure: 'fig-departs-signales' },
-        { label: 'Hommes, femmes, enfants', figure: 'fig-hommes-femmes-enfants' },
-      ],
+      views: [{ label: 'Par période', figure: 'fig-departs-signales' }],
     },
   },
   {
@@ -181,7 +174,6 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     title: 'D’où viennent les données ?',
     speakers: ['thierno'],
     tone: 'light',
-    embed: { src: '/migrations/ressources' },
   },
   {
     id: 'methode',
@@ -237,8 +229,9 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
 /** Écran 1. */
 export const CONFERENCE_OPENING = {
   title: 'Observatoire des migrations',
-  subtitle: 'La route atlantique vers les îles Canaries',
-  focus: 'Focus sur le Sénégal',
+  subtitle: 'Départs, arrivées, vies perdues\u00a0: ce que disent les données',
+  // Le périmètre reste écrit : tous les chiffres montrés ensuite concernent cette seule route.
+  focus: 'Première étape\u00a0: la route atlantique vers les Canaries, depuis le Sénégal',
 };
 
 /** Écran 2 : les trois questions, puis ce que fait Vie Publique. */
@@ -373,11 +366,14 @@ export const CONFERENCE_CROSSING = {
   subtitle: 'Un récit documentaire immersif',
   texte:
     'Donner à comprendre les conditions de la traversée et l’attente des proches, à partir de récits documentés.',
-  statut: 'Prototype en cours de validation',
-  mention: 'Capture du prototype · scène reconstituée, silhouettes illustratives',
+  statut: 'À l’essai · à essayer sur le tableau de bord dès le 22 décembre',
+  mention: 'Capture de la version à l’essai · scène reconstituée, silhouettes illustratives',
 };
 
-/** Écran de l'assistant : ce qui fonctionne, ce qui reste à faire. Jamais de réponse simulée. */
+/**
+ * Écran de l'assistant : présenté À L'ESSAI, ouvert au public sur le tableau de bord le
+ * 22/12/2026 (décision du 21/12/2026). Jamais de réponse simulée.
+ */
 export const CONFERENCE_ASSISTANT = {
   questions: [
     'Combien de personnes sont arrivées aux Canaries en 2025 ?',
@@ -386,8 +382,16 @@ export const CONFERENCE_ASSISTANT = {
   principe:
     'L’assistant répond à partir des seules données du tableau de bord, et cite les figures d’où vient chaque réponse.',
   etats: [
-    { langue: 'Français', etat: 'En essai', detail: 'pas encore ouvert au public' },
-    { langue: 'Wolof', etat: 'En développement', detail: 'à valider avant toute ouverture' },
+    {
+      langue: 'Français',
+      etat: 'À l’essai',
+      detail: 'à essayer sur le tableau de bord dès le 22 décembre',
+    },
+    {
+      langue: 'Wolof',
+      etat: 'À l’essai',
+      detail: 'réponses pas encore relues par la rédaction',
+    },
   ],
 };
 
@@ -405,3 +409,19 @@ export const CONFERENCE_QR = {
   size: 29,
   d: 'M0 0h7v1h-7zM9 0h2v1h-2zM13 0h1v1h-1zM16 0h1v1h-1zM19 0h2v1h-2zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM12 1h5v1h-5zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM16 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM12 3h3v1h-3zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM12 5h2v1h-2zM15 5h2v1h-2zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h2v1h-2zM14 7h2v1h-2zM0 8h1v1h-1zM2 8h5v1h-5zM11 8h1v1h-1zM17 8h3v1h-3zM22 8h5v1h-5zM1 9h3v1h-3zM5 9h1v1h-1zM8 9h3v1h-3zM13 9h1v1h-1zM16 9h5v1h-5zM22 9h3v1h-3zM28 9h1v1h-1zM0 10h2v1h-2zM5 10h2v1h-2zM8 10h4v1h-4zM13 10h3v1h-3zM17 10h1v1h-1zM1 11h1v1h-1zM4 11h2v1h-2zM7 11h1v1h-1zM11 11h3v1h-3zM15 11h2v1h-2zM18 11h1v1h-1zM20 11h4v1h-4zM25 11h1v1h-1zM27 11h1v1h-1zM3 12h4v1h-4zM8 12h1v1h-1zM10 12h3v1h-3zM14 12h4v1h-4zM19 12h1v1h-1zM25 12h2v1h-2zM2 13h1v1h-1zM4 13h1v1h-1zM8 13h2v1h-2zM16 13h1v1h-1zM19 13h4v1h-4zM24 13h1v1h-1zM28 13h1v1h-1zM1 14h8v1h-8zM10 14h3v1h-3zM15 14h4v1h-4zM21 14h3v1h-3zM25 14h2v1h-2zM0 15h2v1h-2zM5 15h1v1h-1zM7 15h2v1h-2zM10 15h3v1h-3zM14 15h2v1h-2zM19 15h1v1h-1zM23 15h2v1h-2zM27 15h1v1h-1zM0 16h2v1h-2zM3 16h9v1h-9zM15 16h1v1h-1zM17 16h1v1h-1zM23 16h1v1h-1zM25 16h2v1h-2zM0 17h1v1h-1zM4 17h2v1h-2zM7 17h1v1h-1zM10 17h1v1h-1zM13 17h2v1h-2zM16 17h9v1h-9zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h3v1h-3zM9 18h2v1h-2zM12 18h4v1h-4zM17 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM26 18h1v1h-1zM0 19h1v1h-1zM2 19h2v1h-2zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h2v1h-2zM27 19h1v1h-1zM0 20h1v1h-1zM3 20h1v1h-1zM6 20h1v1h-1zM9 20h3v1h-3zM14 20h5v1h-5zM20 20h5v1h-5zM26 20h3v1h-3zM8 21h2v1h-2zM11 21h2v1h-2zM16 21h5v1h-5zM24 21h5v1h-5zM0 22h7v1h-7zM11 22h2v1h-2zM15 22h3v1h-3zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h3v1h-3zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h2v1h-2zM24 23h1v1h-1zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM14 25h1v1h-1zM16 25h3v1h-3zM21 25h1v1h-1zM23 25h1v1h-1zM25 25h4v1h-4zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM12 26h1v1h-1zM14 26h3v1h-3zM21 26h7v1h-7zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM12 27h4v1h-4zM19 27h2v1h-2zM22 27h2v1h-2zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h4v1h-4zM17 28h1v1h-1zM19 28h1v1h-1zM23 28h4v1h-4z',
 };
+
+/**
+ * Écran « D’où viennent les données ? » : repère court affiché à la place du logo quand
+ * l’organisme n’a ni logo librement réutilisable (`photos.json`) ni sigle. Noms et données
+ * exploitées viennent de `bibliotheque.json`, jamais d’ici.
+ */
+export const CONFERENCE_SOURCE_MARKS: Record<string, string> = {
+  'interieur-espagne': 'Espagne',
+  'defenseur-du-peuple-espagne': 'Espagne',
+  'interieur-senegal': 'Sénégal',
+  'caminando-fronteras': 'ONG',
+};
+export const CONFERENCE_SOURCES = {
+  lead: 'Aucun ne mesure la même chose.',
+  more: 'Publications, périmètres et limites de chaque source : vie-publique.sn/migrations/ressources',
+} as const;
