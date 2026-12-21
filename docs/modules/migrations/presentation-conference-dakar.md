@@ -68,6 +68,13 @@ précédent · Début / Fin · numéro + Entrée : écran précis · F ou F5 : p
 Échap : sommaire · B ou « . » : écran noir · **R : recharger la page montrée** (retour à
 l'état d'origine après une fiche ouverte, une période changée, un zoom).
 
+Le site interdit le plein écran sur toutes ses pages (`Permissions-Policy: fullscreen=()`) :
+il est autorisé **pour cette page seulement** (`routeRules`, `fullscreen=(self)`). Sans cette
+exception, le bouton et la touche F ne font rien en production, sans message (constaté le
+21/12/2026) ; en développement les en-têtes sont absents, donc le défaut ne s'y voit pas.
+Repli en salle : F11 (plein écran du navigateur). Le bouton ↺ recharge la page montrée dans
+le cadre : sur une page déjà dans son état d'origine, rien ne change à l'écran.
+
 Les touches frappées **dans** un cadre sont rendues à la scène : changer d'écran ne dépend
 pas de ce qu'on a cliqué. Exceptions, laissées à la page montrée : Espace, Entrée, Échap,
 ↑ ↓, Retour arrière, et toute saisie dans un champ (sauf PagePréc / PageSuiv, toujours

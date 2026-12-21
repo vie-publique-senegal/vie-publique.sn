@@ -331,6 +331,10 @@ export default defineNuxtConfig({
         headers: {
           xFrameOptions: 'SAMEORIGIN',
           contentSecurityPolicy: { 'frame-ancestors': ["'self'"], 'frame-src': ["'self'"] },
+          // Bouton « Plein écran » du support (touche F) : le site interdit le plein écran
+          // partout (`fullscreen=()`), le navigateur refusait donc la demande sans rien dire
+          // (constaté en production le 21/12/2026). Autorisé pour cette page seulement.
+          permissionsPolicy: { fullscreen: ['self'] },
         },
       },
     },
