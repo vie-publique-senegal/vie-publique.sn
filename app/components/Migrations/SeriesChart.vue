@@ -40,6 +40,8 @@ const W = 720;
 const LAYOUTS = [
   { key: 'large', H: 320, left: 62, right: 150, bottom: 30, line: 2, strong: 3, dot: 4 },
   { key: 'compact', H: 420, left: 86, right: 22, bottom: 40, line: 3.5, strong: 5, dot: 7 },
+  // Projection : tracé plus plat, donc plus large et plus lisible à hauteur d'écran égale.
+  { key: 'wide', H: 250, left: 58, right: 140, bottom: 28, line: 2, strong: 3, dot: 4 },
 ] as const;
 type Layout = (typeof LAYOUTS)[number];
 const TOP = 16;
@@ -274,8 +276,8 @@ const dashOf = (s: SeriesChartLine, index: number) =>
           </template>
         </g>
 
-        <!-- Nom au bout de chaque courbe : grand format seulement -->
-        <template v-if="plot.layout.key === 'large'">
+        <!-- Nom au bout de chaque courbe : grand format et projection -->
+        <template v-if="plot.layout.key !== 'compact'">
           <text
             v-for="e in plot.ends"
             :key="e.key"
@@ -314,7 +316,11 @@ const dashOf = (s: SeriesChartLine, index: number) =>
         v-if="active !== null"
         class="obs-sr-tip"
         :class="active > lastIndex / 2 ? 'is-left' : 'is-right'"
-        :style="{ '--tip-large': tipLeft(0), '--tip-compact': tipLeft(1) }"
+        :style="{
+          '--tip-large': tipLeft(0),
+          '--tip-compact': tipLeft(1),
+          '--tip-wide': tipLeft(2),
+        }"
         aria-hidden="true"
       >
         <p class="obs-t1 font-semibold">{{ yearLabel(active) }}</p>

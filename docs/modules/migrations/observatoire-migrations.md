@@ -7,8 +7,8 @@
 > « Le drame migratoire sur la route des Canaries »). L'Observatoire pourra couvrir plus tard
 > d'autres routes — Méditerranée, Amériques — : **rien n'est développé pour elles**, et aucune
 > donnée d'une autre route ne doit entrer dans les figures actuelles (voir « Séparation des
-> données par route »). Seule exception, depuis le 21/12/2026 : la lecture « Par route » de
-> `#fig-frontex-nationalites`, qui compare les routes définies par Frontex. Les URL `/migrations/**` ne changent pas.
+> données par route »). Les détections par route de Frontex sont dans le modèle
+> (`frontexRoutes`) mais **ne sont pas affichées**. Les URL `/migrations/**` ne changent pas.
 
 > **État au 20/12/2026.** Section en ligne et référencée depuis le 16/12/2026. Les évolutions
 > des 18, 19 et 20/12/2026 (second lot de portraits, arrivées mois par mois, séries longues,
@@ -537,7 +537,7 @@ lectures de plus dans des figures existantes. Logique pure et contrôles dans
 | Série | Onglet du classeur | Bloc de l'instantané | Où elle s'affiche |
 | --- | --- | --- | --- |
 | Détections par nationalité, route ouest-africaine, 61 catégories, 2009–2025 + janv.–sept. 2026 | « Frontex - Annuel nationalités » | `frontexNationalites` | `#fig-frontex-nationalites` (section 02, après `#fig-frontex-senegal`) |
-| Détections par route et type de frontière, 13 combinaisons | « Frontex - Annuel routes » | `frontexRoutes` | même figure, lecture « Par route » (`?detections=routes`) |
+| Détections par route et type de frontière, 13 combinaisons | « Frontex - Annuel routes » | `frontexRoutes` | **dans le modèle, non affichée** (lecture « Par route » masquée le 21/12/2026, `DETECTION_ROUTES_SHOWN`) |
 | Bilan humain par zone de départ, bilans annuels 2023–2025 et janvier – mai 2024–2026 | « CF - Routes de départ », « CF - Routes janvier-mai » | `bilanZonesDepart` | `#fig-bilan-humain-zones` (section 01, entre le graphique principal et le bloc OIM) |
 | Départs signalés du Sénégal, 15 périodes de nov. 2020 à août 2023 | « OIM - Historique départs » | `departsHistoriqueOIM` | `#fig-departs-signales`, lecture « Historique » (`?departs=historique`) |
 
@@ -548,10 +548,21 @@ lectures de plus dans des figures existantes. Logique pure et contrôles dans
   nationalité ne dit pas d'où l'embarcation est partie. C'est pour cette raison que la figure
   est rangée avec les détections de Sénégalais (section 02) et **non** dans « Qui part du
   Sénégal ? » (section 03), qui décrit les départs du littoral sénégalais.
-- Ouverture : cinq dernières années, Sénégal présélectionné avec les deux nationalités les plus
-  détectées de la fenêtre (règle mécanique, `rankDetectionSeries`). Cinq séries au plus ;
-  la couleur suit la série tant qu'elle est choisie (Sénégal toujours `--obs-data-1`).
-  Sur téléphone, seules les séries choisies restent en boutons : les autres sont dans la liste.
+- **Première lecture simple** (validée le 21/12/2026) : cinq dernières années, trois
+  nationalités présélectionnées = la série mise en avant et les plus détectées de la
+  **dernière année complète** (règle mécanique, `rankDetectionSeries` ; aujourd'hui Sénégal,
+  Mali, Guinée). Les séries tracées sont des boutons qui se retirent ; **« + Comparer »**
+  ouvre la liste native de toutes les autres (les plus détectées, les catégories sans
+  nationalité identifiée, puis l'ordre alphabétique). Cinq séries au plus ; la couleur suit
+  la série tant qu'elle est choisie. Pas de rangée de boutons par nationalité.
+- **Mode présentation** : tracé propre à la projection (`wide`, 720 × 250, dans
+  `SeriesChart.vue`), plus plat donc plus large à hauteur égale ; le choix des séries est
+  masqué (la légende dit ce qui est tracé), la précaution de lecture, la source et la période
+  restent visibles. Règles dans `Presenter.vue`. Le mode présentation général garde ses
+  15 figures ; il est distinct du support de conférence, qui n'a pas changé.
+- **Deux précautions visibles, une ligne chacune**, y compris en présentation : année en
+  cours incomplète ; années où les nationalités sont en partie non identifiées. Le détail
+  (octobre exclu, seuil, zéros) est dans « Méthode ».
 - **« Unknown » et « Unspecified sub-Saharan nationals » sont conservées** (grises, en pointillé,
   jamais dans la sélection d'ouverture). Quand elles pèsent au moins un cinquième des
   détections d'une année affichée, une note calculée le dit : de 2019 à 2022 les valeurs par
@@ -566,6 +577,8 @@ lectures de plus dans des figures existantes. Logique pure et contrôles dans
 - **Lecture « Par route »** : seule exception à la règle « aucune donnée d'une autre route dans
   les figures ». Elle n'est jamais la vue d'ouverture, ne nourrit ni chiffre clé ni autre
   figure, et son sous-titre dit qu'une route de Frontex n'est pas un pays d'embarquement.
+  **Masquée depuis le 21/12/2026** (`DETECTION_ROUTES_SHOWN = false` dans `index.vue`,
+  `?detections=routes` sans effet) : les données restent dans l'instantané et le modèle.
 - La série mensuelle sénégalaise et sa matrice (`#fig-frontex-senegal`) sont inchangées.
 
 **Bilan humain par zone de départ (`#fig-bilan-humain-zones`).**
@@ -583,9 +596,19 @@ lectures de plus dans des figures existantes. Logique pure et contrôles dans
   « Agadir–Dakhla » et « Sénégal + Gambie » en 2025) : ils sont conservés, la légende les donne
   avec leur année. **2026 n'a pas de répartition publiée** : colonne grise hachurée, total
   seul, aucune zone à zéro.
+- L'explication de l'astérisque reste affichée en mode présentation.
+- **Proportionnalité stricte** (`ZoneColumns.vue`) : la hauteur d'une barre est une part de la
+  « piste » (hauteur du graphique moins la place réservée au total) et le total est posé sur
+  la barre, hors flux. Ne pas remettre l'étiquette dans le flux au-dessus de la barre : quand
+  le graphique est bas (projection), elle comprimait la plus haute colonne. Segments = parts
+  de la barre, filets de 2 px absorbés en proportion, minimum d'un pixel. Contrôle par mesure
+  du rendu : `tmp/captures-migrations/series-senegal-2026-12-21/presentation.cjs`.
 
 **Historique des départs signalés (`#fig-departs-signales`, lecture « Historique »).**
 
+- Sur téléphone, un sélecteur Personnes / Embarcations montre un indicateur à la fois (les
+  périodes ne sont pas répétées) ; deux colonnes à partir de 640 px. Les bulletins récents
+  restent la vue d'ouverture.
 - Périodes de deux mois telles que publiées ; une période sans bulletin est une ligne
   « aucun bulletin intégré » (mai – août 2021), jamais une estimation ni un zéro ; nov.–déc.
   2020 a des embarcations mais pas de personnes publiées (« n. d. »).
@@ -599,8 +622,9 @@ lectures de plus dans des figures existantes. Logique pure et contrôles dans
 - **Réserve à conserver** : 14 des 15 périodes ont été lues dans l'index de l'éditeur, leurs PDF
   ne sont **pas encore archivés** par la rédaction (`archive: false`, source `recupere: false`,
   mention dans les limites de chaque source et dans la colonne `lecture` du CSV). Seul
-  `OIM-MJ23` est archivé. Plusieurs liens du catalogue pointent vers un PDF dont le nom
-  désigne une autre période : voir la feuille de route, § 2.
+  `OIM-MJ23` est archivé. Les sept références dont le lien désignait un autre bulletin
+  (`OIM-JF21`, `-MA22`, `-MJ22`, `-JA22`, `-SO22`, `-ND22`, `-JF23`) ont été corrigées dans
+  le classeur et réimportées le 21/12/2026 : 22 adresses, aucune valeur modifiée.
 
 **Références.** `CF24-JM` et `CF25-JM` (bilans janvier – mai, `typePublication: intermediaire`) ;
 douze bulletins OIM historiques (onze non archivés) ; `ES-NAT24` = **référence méthodologique** (`typePublication:
@@ -1733,7 +1757,7 @@ d'Ariane ; lien de correction ou de retrait en tête de fiche. La formule suit l
 ### Paramètres d'adresse
 
 Chaque page déclare une adresse canonique **sans paramètre**. Période (`periode`, `cumul`,
-`indicateur`), lecture d'une figure (`detections=routes`, `nationalites=`, `zones=janvier-mai`,
+`indicateur`), lecture d'une figure (`nationalites=`, `zones=janvier-mai`,
 `departs=historique`), vue de carte (`vue`), lien de partage d'une figure (fragment), filtres de la
 chronologie (`annee`, `localite`), `?compat=1` / `?compat=2`, `?presentation=1`, balises `utm_*`
 désignent donc tous la même page : pas de variante concurrente, et les liens de partage
@@ -2198,3 +2222,5 @@ Une page techniquement indexable n'est pas une page indexée : seul l'outil du m
 | 21/12/2026 | **Ordre et numéros des sections** : le bilan humain passe avant les arrivées (décès · arrivées · départs) ; l'ouverture et les chiffres clés ne sont plus numérotés. Numéros : 01 bilan humain, 02 arrivées, 03 qui part du Sénégal, 04 carte, 05 actualités, 06 visages. Ancres publiques inchangées. **Toute la documentation, y compris les lignes antérieures de ce journal, emploie désormais ces numéros** | Demande de la rédaction : le coût humain d'abord ; une première section numérotée « 02 » ne se comprenait pas |
 | 21/12/2026 | **La Traversée à l'essai** : page `/migrations/traversee` (récit immersif dans un cadre, copié du dépôt du prototype par `npm run migrations:traversee`), sans layout, `noindex`, hors sitemap. Entrées (bloc sous le bandeau des visages, menu « Voir autrement » de l'en-tête, menu du téléphone) fermées en production tant que `MIGRATIONS_CROSSING_LIVE` vaut `false`. Le support de conférence sort lui aussi du sitemap (il y figurait malgré son `noindex`) | Tester le format dans le site sans publier un contenu non validé ; détail et conditions d'ouverture : [`la-traversee.md`](./la-traversee.md) |
 | 21/12/2026 | **Séries complémentaires « focus Sénégal »** : détections Frontex par nationalité (61 catégories, 2009–2026) et par route (13) dans une nouvelle figure `#fig-frontex-nationalites` ; bilan humain par zone de départ (`#fig-bilan-humain-zones`, annuel et janvier – mai) ; historique 2020–2023 des départs signalés en seconde lecture de `#fig-departs-signales` ; 15 références de plus au catalogue. Figure des nationalités rangée en section 02 et non en section 03 | Renforcer le focus Sénégal sans alourdir la page : des sélecteurs dans les figures plutôt que des sections. Une détection par nationalité placée sous « Qui part du Sénégal ? » se lirait comme un pays de départ |
+| 21/12/2026 | **Simplification avant publication** : lecture « Par route » masquée (données conservées) ; présélection Sénégal, Mali, Guinée (dernière année complète) ; rangée de boutons remplacée par les séries tracées + « + Comparer » ; notes visibles réduites à deux lignes, détail dans « Méthode » ; astérisque des zones expliqué en présentation ; historique OIM : un indicateur à la fois sur téléphone. Figure des nationalités confirmée en section 02 | Principe éditorial de la rédaction : une première lecture simple pour le grand public, l'approfondissement à la demande pour chercheurs et journalistes |
+| 21/12/2026 | **Adresses OIM corrigées et projection** : sept références historiques réimportées avec leur adresse primaire (22 adresses, aucune valeur modifiée ; réserve « PDF non archivés » maintenue) ; en mode présentation, tracé Frontex agrandi (tracé `wide`) et colonnes par zone plus hautes ; colonnes rendues strictement proportionnelles quelle que soit la hauteur du graphique | Correction du classeur par la rédaction ; lisibilité en salle. Le contrôle par mesure a montré que la plus haute colonne était comprimée par son étiquette quand le graphique était bas |

@@ -607,9 +607,10 @@ const zonesRows = computed(() =>
 
 // ─── 02 · Détections par nationalité, puis par route (Frontex, séries annuelles) ───
 
-// Comparateur : la nationalité sénégalaise est présélectionnée, les autres s'ajoutent au choix
-// (cinq séries au plus). Les routes sont une seconde lecture de la même figure, jamais la
-// vue d'ouverture : le parcours principal reste la route atlantique.
+// Comparateur : trois nationalités présélectionnées, les autres s'ajoutent par « + Comparer »
+// (cinq séries au plus). La lecture par route reste dans le modèle mais n'est PAS proposée
+// (décision du 21/12/2026 : première lecture simple) ; `DETECTION_ROUTES_SHOWN` la rouvre.
+const DETECTION_ROUTES_SHOWN = false;
 const DETECTION_MODES = [
   { id: 'nationalites', label: 'Par nationalité' },
   { id: 'routes', label: 'Par route' },
@@ -619,9 +620,13 @@ const detectionSets: Record<DetectionMode, MigrationsDetectionSet | null> = {
   nationalites: model.frontexNationalities,
   routes: model.frontexRoutes,
 };
-const detectionModes = DETECTION_MODES.filter((m) => detectionSets[m.id]);
+const detectionModes = DETECTION_MODES.filter(
+  (m) => detectionSets[m.id] && (m.id !== 'routes' || DETECTION_ROUTES_SHOWN),
+);
 const detectionMode = ref<DetectionMode>(
-  queryValue('detections') === 'routes' && detectionSets.routes ? 'routes' : 'nationalites',
+  DETECTION_ROUTES_SHOWN && queryValue('detections') === 'routes' && detectionSets.routes
+    ? 'routes'
+    : 'nationalites',
 );
 const detectionSet = computed(() => detectionSets[detectionMode.value]);
 const detectionAllYears = computed(() =>
@@ -653,13 +658,10 @@ const placeDetection = (set: MigrationsDetectionSet, slots: (string | null)[], k
   slots[at] = key;
   return true;
 };
-/** Ouverture : la série mise en avant et les deux plus fortes des cinq dernières années (règle mécanique). */
+/** Ouverture : la série mise en avant et les deux plus fortes de la dernière année complète (règle mécanique). */
 const defaultDetectionKeys = (set: MigrationsDetectionSet | null) =>
   set
-    ? rankDetectionSeries(
-        set,
-        filterHistorySpan(detectionYears(set), (y) => y, '5'),
-      )
+    ? rankDetectionSeries(set, set.years.slice(-1))
         .filter((s) => !s.unknown)
         .slice(0, 3)
         .map((s) => s.key)
@@ -709,29 +711,22 @@ const toggleDetection = (key: string) => {
     if (slots.filter(Boolean).length > 1) slots[at] = null;
   } else if (detectionSet.value) placeDetection(detectionSet.value, slots, key);
 };
-/** Séries proposées en boutons : les plus fortes de la fenêtre, les catégories sans nationalité
- *  identifiée qui y comptent, et celles déjà choisies. Les autres sont dans la liste. */
+/** Liste de « + Comparer » : les plus détectées de la fenêtre, les catégories sans nationalité
+ *  identifiée, puis toutes les autres par ordre alphabétique. Rien n'est retiré de la source. */
 const detectionRanked = computed(() =>
   detectionSet.value ? rankDetectionSeries(detectionSet.value, detectionShownYears.value) : [],
 );
-const detectionChips = computed(() => {
-  const set = detectionSet.value;
-  if (!set) return [];
-  const known = detectionRanked.value.filter((s) => !s.unknown).slice(0, DETECTION_SUGGESTED);
-  const unknown = detectionRanked.value.filter(
-    (s) => s.unknown && detectionShownYears.value.some((y) => (detectionValue(set, s, y) ?? 0) > 0),
-  );
-  const picked = detectionPicked.value.map((p) => p.series);
-  return [...new Set([...known, ...unknown, ...picked])];
+const detectionChoices = computed(() => {
+  const free = detectionRanked.value.filter((s) => !isDetectionPicked(s.key) && canAddDetection(s));
+  const top = free.filter((s) => !s.unknown).slice(0, DETECTION_SUGGESTED);
+  return {
+    top,
+    unknown: free.filter((s) => s.unknown),
+    others: free
+      .filter((s) => !s.unknown && !top.includes(s))
+      .sort((a, b) => a.label.localeCompare(b.label, 'fr')),
+  };
 });
-const detectionSuggested = computed(() =>
-  detectionChips.value.filter((s) => !isDetectionPicked(s.key) && canAddDetection(s)),
-);
-const detectionOthers = computed(() =>
-  detectionRanked.value
-    .filter((s) => !detectionChips.value.includes(s))
-    .sort((a, b) => a.label.localeCompare(b.label, 'fr')),
-);
 const addDetection = (event: Event) => {
   const select = event.target as HTMLSelectElement;
   if (select.value) toggleDetection(select.value);
@@ -756,17 +751,21 @@ const detectionPeriod = computed(() => {
  * nationalité identifiée : les valeurs par nationalité y sont minorées d'autant. Règle
  * mécanique, calculée sur toutes les catégories de la source.
  */
-const detectionUnknownYears = computed(() => {
+const unknownHeavyYears = (years: number[]) => {
   const set = detectionSets.nationalites;
   if (!set || detectionMode.value !== 'nationalites') return [];
-  return detectionShownYears.value.filter((year) => {
+  return years.filter((year) => {
     const total = (unknown: boolean | null) =>
       set.series
         .filter((s) => unknown === null || s.unknown === unknown)
         .reduce((acc, s) => acc + (detectionValue(set, s, year) ?? 0), 0);
     return total(null) > 0 && total(true) / total(null) >= 0.2;
   });
-});
+};
+const detectionUnknownYears = computed(() => unknownHeavyYears(detectionShownYears.value));
+const detectionUnknownAll = computed(() => unknownHeavyYears(detectionAllYears.value));
+const monthSpanLong = (start: string, end: string) =>
+  `${MONTH_NAMES[Number(start.slice(5, 7)) - 1]} – ${MONTH_NAMES[Number(end.slice(5, 7)) - 1]}`;
 /** « de 2019 à 2022 » pour des années qui se suivent, sinon la liste. */
 const yearsPhrase = (years: number[]) =>
   years.length > 2 && years.at(-1)! - years[0]! === years.length - 1
@@ -889,6 +888,11 @@ const departuresViews = departuresHistory
       },
     ] as const)
   : [];
+const HISTORY_METRICS = [
+  { id: 'personnes', label: 'Personnes' },
+  { id: 'embarcations', label: 'Embarcations' },
+] as const;
+const historyMetric = ref<(typeof HISTORY_METRICS)[number]['id']>('personnes');
 const historyBars = (pick: 'personnes' | 'embarcations'): BarRow[] =>
   (departuresHistory?.periods ?? []).flatMap((p) => {
     const gap = departuresHistory!.gaps.find((g) => g.after === p.key);
@@ -1507,7 +1511,10 @@ useHead({
               "
               total-label="total de la route atlantique"
             />
-            <p class="obs-t3 obs-present-hide mt-4 text-[13px] leading-relaxed">
+            <p
+              class="obs-t3 obs-fig-note mt-4 text-[13px] leading-relaxed"
+              :class="{ 'obs-present-hide': zonesView !== 'annuel' || !zonesMerged.summed.length }"
+            >
               <template v-if="zonesView === 'annuel' && zonesMerged.summed.length">
                 * Sénégal–Gambie : somme des deux zones publiées séparément en
                 {{ joinYears(zonesMerged.summed)
@@ -1956,49 +1963,59 @@ useHead({
                     detectionMode === 'nationalites' ? 'Nationalités comparées' : 'Routes comparées'
                   "
                 >
+                  <!-- Séries tracées : un bouton les retire (la dernière reste) -->
                   <button
-                    v-for="s in detectionChips"
+                    v-for="{ series: s } in detectionPicked"
                     :key="s.key"
                     type="button"
-                    class="obs-chip is-small"
-                    :class="{ 'is-on': isDetectionPicked(s.key) }"
-                    :aria-pressed="isDetectionPicked(s.key)"
-                    :disabled="!isDetectionPicked(s.key) && !canAddDetection(s)"
+                    class="obs-chip is-small is-on obs-pick"
+                    :disabled="detectionPicked.length < 2"
+                    :aria-label="`Retirer ${s.label} du graphique`"
                     @click="toggleDetection(s.key)"
                   >
                     {{ s.label }}
+                    <UIcon
+                      v-if="detectionPicked.length > 1"
+                      name="i-heroicons-x-mark-20-solid"
+                      class="h-3.5 w-3.5"
+                      aria-hidden="true"
+                    />
                   </button>
-                  <label class="obs-picks-more">
-                    <span class="sr-only">
-                      {{
+                  <!-- « + Comparer » : la liste native du navigateur, sous l'apparence d'un bouton -->
+                  <label class="obs-compare" :class="{ 'is-off': detectionFull }">
+                    <span aria-hidden="true">+ Comparer</span>
+                    <select
+                      :disabled="detectionFull"
+                      :aria-label="
                         detectionMode === 'nationalites'
-                          ? 'Ajouter une nationalité'
-                          : 'Ajouter une route'
-                      }}
-                    </span>
-                    <select :disabled="detectionFull" @change="addDetection">
-                      <option value="">
-                        {{
-                          detectionMode === 'nationalites'
-                            ? 'Ajouter une nationalité…'
-                            : 'Ajouter une route…'
-                        }}
-                      </option>
-                      <!-- Sur téléphone, les boutons non choisis sont masqués : la liste les reprend. -->
-                      <optgroup v-if="detectionSuggested.length" label="Les plus fréquentes">
-                        <option v-for="s in detectionSuggested" :key="s.key" :value="s.key">
+                          ? 'Comparer avec une autre nationalité'
+                          : 'Comparer avec une autre route'
+                      "
+                      @change="addDetection"
+                    >
+                      <option value="">Choisir…</option>
+                      <optgroup v-if="detectionChoices.top.length" label="Les plus détectées">
+                        <option v-for="s in detectionChoices.top" :key="s.key" :value="s.key">
                           {{ s.label }}
                         </option>
                       </optgroup>
-                      <optgroup v-if="detectionOthers.length" label="Autres">
-                        <option v-for="s in detectionOthers" :key="s.key" :value="s.key">
+                      <optgroup
+                        v-if="detectionChoices.unknown.length"
+                        label="Nationalité non identifiée"
+                      >
+                        <option v-for="s in detectionChoices.unknown" :key="s.key" :value="s.key">
+                          {{ s.label }}
+                        </option>
+                      </optgroup>
+                      <optgroup v-if="detectionChoices.others.length" label="Autres">
+                        <option v-for="s in detectionChoices.others" :key="s.key" :value="s.key">
                           {{ s.label }}
                         </option>
                       </optgroup>
                     </select>
                   </label>
                   <span v-if="detectionFull" class="obs-t3 text-xs">
-                    {{ DETECTION_MAX }} séries au plus : retirez-en une pour en ajouter une autre.
+                    {{ DETECTION_MAX }} séries au plus.
                   </span>
                 </div>
               </div>
@@ -2011,26 +2028,17 @@ useHead({
                 :partial-note="detectionPartial?.span"
               />
 
+              <!-- Deux précautions, en une ligne chacune ; le détail est dans « Méthode » -->
               <p
                 v-if="detectionPartial || detectionUnknownYears.length"
-                class="obs-t3 obs-present-hide mt-4 text-[13px] leading-relaxed"
+                class="obs-t3 obs-fig-note mt-4 text-[13px] leading-relaxed"
               >
                 <template v-if="detectionPartial">
-                  {{ detectionPartial.year }} : {{ detectionPartial.span }} seulement<template
-                    v-if="detectionPartial.excluded.length"
-                    >. {{ cap(detectionPartial.excluded.map(monthLabel).join(', ')) }} n’est pas
-                    retenu : le fichier donne zéro pour
-                    {{
-                      detectionMode === 'nationalites'
-                        ? 'toute la route'
-                        : 'la route ouest-africaine'
-                    }}
-                    ce mois-là, une valeur à confirmer et non une absence de traversées</template
-                  >.
+                  {{ detectionPartial.year }} : année incomplète ({{ detectionPartial.span }}).
                 </template>
                 <template v-if="detectionUnknownYears.length">
-                  {{ cap(yearsPhrase(detectionUnknownYears)) }}, une part importante des détections
-                  n’a pas de nationalité identifiée : les valeurs par pays y sont minorées.
+                  {{ cap(yearsPhrase(detectionUnknownYears)) }} : nationalités en partie non
+                  identifiées, valeurs par pays incomplètes.
                 </template>
               </p>
 
@@ -2053,8 +2061,19 @@ useHead({
                   de la source : elles sont conservées et peuvent être ajoutées au graphique.
                 </p>
                 <p v-if="detectionSet.partial">
-                  L’année {{ detectionSet.partial.year }} est incomplète : elle n’est pas comparée
-                  en pourcentage à une année entière.
+                  L’année {{ detectionSet.partial.year }} est incomplète ({{
+                    monthSpanLong(detectionSet.partial.start, detectionSet.partial.end)
+                  }}) : elle n’est pas comparée en pourcentage à une année entière.
+                  <template v-if="detectionSet.partial.excluded.length">
+                    {{ cap(detectionSet.partial.excluded.map(monthLabel).join(', ')) }} n’est pas
+                    retenu : le fichier donne zéro pour toute la route ce mois-là, une valeur à
+                    confirmer et non une absence de traversées.
+                  </template>
+                </p>
+                <p v-if="detectionUnknownAll.length">
+                  {{ cap(yearsPhrase(detectionUnknownAll)) }}, au moins un cinquième des détections
+                  de la route n’a pas de nationalité identifiée : les valeurs par pays y sont
+                  minorées, et un pays à zéro peut y figurer sous une catégorie non précisée.
                 </p>
               </template>
             </MigrationsFigure>
@@ -2352,8 +2371,32 @@ useHead({
                     {{ v.label }}
                   </button>
                 </div>
+                <!-- Téléphone, historique : un indicateur à la fois, les périodes ne sont pas répétées -->
+                <div
+                  v-if="departuresView === 'historique'"
+                  class="obs-export-hide mb-5 flex gap-2 sm:hidden"
+                  role="group"
+                  aria-label="Indicateur affiché"
+                >
+                  <button
+                    v-for="m in HISTORY_METRICS"
+                    :key="m.id"
+                    type="button"
+                    class="obs-chip is-small"
+                    :class="{ 'is-on': historyMetric === m.id }"
+                    :aria-pressed="historyMetric === m.id"
+                    @click="historyMetric = m.id"
+                  >
+                    {{ m.label }}
+                  </button>
+                </div>
                 <div class="grid gap-8 sm:grid-cols-2">
-                  <div>
+                  <div
+                    :class="{
+                      'max-sm:hidden':
+                        departuresView === 'historique' && historyMetric !== 'personnes',
+                    }"
+                  >
                     <p class="obs-axis-title">Personnes à bord</p>
                     <MigrationsBarRows
                       :items="
@@ -2363,7 +2406,12 @@ useHead({
                       "
                     />
                   </div>
-                  <div>
+                  <div
+                    :class="{
+                      'max-sm:hidden':
+                        departuresView === 'historique' && historyMetric !== 'embarcations',
+                    }"
+                  >
                     <p class="obs-axis-title">Embarcations</p>
                     <MigrationsBarRows
                       :items="
@@ -3218,7 +3266,7 @@ useHead({
   line-height: 1.6;
 }
 
-/* Comparateur de séries : boutons des nationalités proposées, puis la liste des autres. */
+/* Comparateur de séries : les séries tracées, puis « + Comparer ». */
 .theme-migrations .obs-picks {
   display: flex;
   flex-wrap: wrap;
@@ -3226,36 +3274,51 @@ useHead({
   gap: 0.5rem;
 }
 
-.theme-migrations .obs-picks .obs-chip:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.theme-migrations .obs-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
-/* Téléphone : seules les séries choisies restent en boutons, les autres sont dans la liste. */
-@media (max-width: 639px) {
-  .theme-migrations .obs-picks .obs-chip:not(.is-on) {
-    display: none;
-  }
+.theme-migrations .obs-pick:disabled {
+  cursor: default;
 }
 
-.theme-migrations .obs-picks-more select {
-  max-width: 13.5rem;
-  padding: 0.3rem 1.6rem 0.3rem 0.7rem;
-  border: 1px solid var(--obs-rule);
+/* La liste native recouvre le libellé : un toucher ouvre le sélecteur du système. */
+.theme-migrations .obs-compare {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  border: 1px dashed var(--obs-accent);
   border-radius: 999px;
-  background-color: var(--obs-surface);
-  color: var(--obs-ink-2);
+  color: var(--obs-accent);
   font-size: 0.8125rem;
+  font-weight: 600;
   line-height: 1.4;
 }
 
-.theme-migrations .obs-picks-more select:focus-visible {
+.theme-migrations .obs-compare select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+  font-size: 1rem;
+}
+
+.theme-migrations .obs-compare:focus-within {
   outline: 2px solid var(--obs-accent);
   outline-offset: 2px;
 }
 
-.theme-migrations .obs-picks-more select:disabled {
+.theme-migrations .obs-compare.is-off {
   opacity: 0.45;
+}
+
+.theme-migrations .obs-compare.is-off select {
+  cursor: not-allowed;
 }
 
 .theme-migrations .obs-axis-title {
@@ -3418,6 +3481,11 @@ useHead({
 
 /* Mode présentation : le bloc tient dans l'écran, sans défilement. Le graphique est le
    seul élément qui cède de la hauteur (jusqu'à 7rem), le texte garde sa taille. */
+/* Titre long : sur une ligne en projection, la hauteur gagnée va aux colonnes. */
+html.obs-presenting #fig-bilan-humain-zones.is-presented .obs-figure-title {
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+}
+
 html.obs-presenting #fig-operations.is-presented {
   padding-block: clamp(0.75rem, 2vh, 2.5rem);
 }

@@ -43,8 +43,9 @@ const FAMILY_COLORS: Record<string, string> = {
 const colorOf = (family: string) => FAMILY_COLORS[family] ?? 'var(--obs-data-unknown)';
 
 const max = computed(() => Math.max(...props.items.map((i) => i.total), 1));
-// 86 % : réserve la place du total au-dessus de la plus haute colonne.
-const heightOf = (value: number) => `${(value / max.value) * 86}%`;
+// Part de la piste (l'espace sous le total écrit) : la plus haute colonne la remplit, les
+// autres en proportion exacte, quelle que soit la hauteur donnée au graphique.
+const heightOf = (value: number) => `${(value / max.value) * 100}%`;
 const shareOf = (value: number, total: number) => `${(value / total) * 100}%`;
 </script>
 
@@ -63,25 +64,27 @@ const shareOf = (value: number, total: number) => `${(value / total) * 100}%`;
       <li
         v-for="item in items"
         :key="item.label"
-        class="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+        class="obs-zc-track h-full min-w-0 flex-1"
         :title="item.hint"
       >
-        <span class="obs-num obs-t1 mb-1.5 whitespace-nowrap text-sm font-semibold sm:text-base">
-          <span class="sr-only">{{ item.label }} — {{ totalLabel }} : </span>
-          {{ formatNumber(item.total) }}
-        </span>
-        <span
-          class="obs-zc-col flex w-full max-w-[7.5rem] flex-col-reverse"
-          :class="{ 'is-unallocated': item.unallocated }"
-          :style="{ height: heightOf(item.total) }"
-          aria-hidden="true"
-        >
+        <!-- La barre : sa hauteur est une part exacte de la piste ; le total est posé dessus -->
+        <span class="obs-zc-bar w-full max-w-[7.5rem]" :style="{ height: heightOf(item.total) }">
+          <span class="obs-zc-total obs-num obs-t1 text-sm font-semibold sm:text-base">
+            <span class="sr-only">{{ item.label }} — {{ totalLabel }} : </span>
+            {{ formatNumber(item.total) }}
+          </span>
           <span
-            v-for="s in item.segments"
-            :key="s.family"
-            class="obs-zc-seg"
-            :style="{ height: shareOf(s.value, item.total), background: colorOf(s.family) }"
-          />
+            class="obs-zc-col flex flex-col-reverse"
+            :class="{ 'is-unallocated': item.unallocated }"
+            aria-hidden="true"
+          >
+            <span
+              v-for="s in item.segments"
+              :key="s.family"
+              class="obs-zc-seg"
+              :style="{ height: shareOf(s.value, item.total), background: colorOf(s.family) }"
+            />
+          </span>
         </span>
       </li>
     </ul>
@@ -95,7 +98,7 @@ const shareOf = (value: number, total: number) => `${(value / total) * 100}%`;
           <div
             v-for="s in item.segments"
             :key="s.family"
-            class="flex items-baseline gap-1.5"
+            class="relative flex items-baseline gap-1.5"
             :title="s.label"
           >
             <dt class="flex items-baseline">
@@ -126,12 +129,39 @@ const shareOf = (value: number, total: number) => `${(value / total) * 100}%`;
   border-color: var(--obs-ink-3);
 }
 
+/* Piste : la hauteur du graphique, moins la place réservée au total écrit. La hauteur d'une
+   barre est une part de cette piste — jamais comprimée par son étiquette, sinon elle ne
+   serait plus proportionnelle. */
+.obs-zc-track {
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 2rem;
+}
+
+.obs-zc-bar {
+  position: relative;
+  display: block;
+  flex: none;
+  min-height: 1px;
+}
+
+.obs-zc-total {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
 .obs-zc-col {
+  width: 100%;
+  height: 100%;
   /* Filet de la couleur du fond entre deux segments : ils restent distincts sans contour. */
   gap: 2px;
   border-radius: 3px 3px 0 0;
   overflow: hidden;
-  min-height: 1px;
 }
 
 .obs-zc-seg {

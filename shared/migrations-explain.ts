@@ -408,15 +408,10 @@ export function buildMigrationsExplanations(
         ...unknown.map((x) => `${x.label} en ${lastYear} : ${n(x.values.at(-1)!)} détections.`),
       ],
       lecture: [
-        'Chaque courbe est une nationalité. Le Sénégal est affiché d’office ; les autres nationalités s’ajoutent ou se retirent.',
+        'Chaque courbe est une nationalité. Le graphique s’ouvre sur les trois nationalités les plus détectées de la dernière année complète ; « + Comparer » en ajoute d’autres.',
         ...(partial
           ? [
               `Le dernier point, relié en pointillé, est l’année ${partial.year} en cours (${partialSpan}) : il ne se compare pas à une année entière.`,
-            ]
-          : []),
-        ...(model.frontexRoutes
-          ? [
-              'Le bouton « Par route » compare la route ouest-africaine aux autres routes définies par Frontex, toutes nationalités confondues.',
             ]
           : []),
       ],

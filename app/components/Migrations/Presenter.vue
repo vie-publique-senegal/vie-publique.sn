@@ -250,11 +250,24 @@ html.obs-presenting .is-presented .obs-ln-tip {
   left: var(--tip-wide);
 }
 
-/* Courbes comparées (tracé de 720 × 320) et colonnes par zone : hauteur donnée par l'écran,
-   pour que les sélecteurs, la légende et le pied restent visibles sans défilement. */
+/* Courbes comparées : tracé de projection (720 × 250), dont la hauteur suit celle de l'écran
+   pour que les sélecteurs, la légende, la précaution de lecture et le pied restent visibles. */
 html.obs-presenting .is-presented .obs-sr-wrap {
-  max-width: calc(40vh / var(--obs-present-zoom, 1) * 720 / 320);
+  max-width: calc(35vh / var(--obs-present-zoom, 1) * 720 / 250);
   margin-inline: auto;
+}
+
+html.obs-presenting .is-presented .obs-sr.is-large,
+html.obs-presenting .is-presented .obs-sr.is-compact {
+  display: none;
+}
+
+html.obs-presenting .is-presented .obs-sr.is-wide {
+  display: block;
+}
+
+html.obs-presenting .is-presented .obs-sr-tip {
+  left: var(--tip-wide);
 }
 
 /* Le choix des séries se fait avant la projection : la légende dit celles qui sont tracées. */
@@ -263,7 +276,13 @@ html.obs-presenting .is-presented .obs-picks {
 }
 
 html.obs-presenting .is-presented .obs-zc-plot {
-  height: calc(24vh / var(--obs-present-zoom, 1));
+  height: calc(23vh / var(--obs-present-zoom, 1));
+}
+
+/* Précaution de lecture gardée à l'écran (astérisque, année incomplète) : resserrée. */
+html.obs-presenting .is-presented .obs-fig-note {
+  margin-top: 0.35rem;
+  line-height: 1.4;
 }
 
 /* Valeurs de chaque zone : en ligne sous la colonne, au lieu d'une liste haute. */
