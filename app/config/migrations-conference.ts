@@ -80,6 +80,8 @@ export interface ConferenceSlide {
 }
 
 const DASHBOARD = '/migrations';
+/** Le récit de La Traversée (copie statique, voir docs/modules/migrations/la-traversee.md). */
+const CROSSING_STORY = '/migrations-media/traversee/index.html';
 
 /** L'ORDRE DE CE TABLEAU EST L'ORDRE DE PROJECTION. */
 export const CONFERENCE_SLIDES: ConferenceSlide[] = [
@@ -215,6 +217,9 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
     title: 'La Traversée',
     speakers: ['thierno'],
     tone: 'dark',
+    // Le vrai récit, dans un cadre : son accueil (carte des routes, un récit par carte), et
+    // un clic lance le récit sur place. Sans `?site=1` : pas de lien de sortie vers le site.
+    embed: { src: CROSSING_STORY },
   },
   {
     id: 'assistant',
@@ -365,19 +370,17 @@ export const CONFERENCE_TERRITORIES = {
   note: 'Ces données existent dans des organismes différents. Elles restent à réunir, territoire par territoire, avec ceux qui les produisent.',
 };
 
-/** Écran « La Traversée ». Décisions éditoriales : docs/modules/migrations/la-traversee.md. */
+/**
+ * Écran « La Traversée » : note sous le récit montré. Décisions éditoriales :
+ * docs/modules/migrations/la-traversee.md.
+ */
 export const CONFERENCE_CROSSING = {
-  title: 'La Traversée',
-  subtitle: 'Un récit documentaire immersif',
-  texte:
-    'Donner à comprendre les conditions de la traversée et l’attente des proches, à partir de récits documentés.',
-  statut: 'À l’essai',
-  mention: 'Capture de la version à l’essai · scène reconstituée, silhouettes illustratives',
+  subtitle: 'Un récit documentaire immersif : cliquer sur un récit pour le lancer.',
 };
 
 /**
- * Écran de l'assistant : présenté À L'ESSAI, sans autre mention (ni date d'ouverture, ni
- * réserve sur le wolof : décision du 21/12/2026). Jamais de réponse simulée.
+ * Écran de l'assistant : sans mention « à l'essai », ni date d'ouverture, ni réserve sur le
+ * wolof (décisions du 21/12/2026). Jamais de réponse simulée.
  */
 export const CONFERENCE_ASSISTANT = {
   questions: [
@@ -387,16 +390,6 @@ export const CONFERENCE_ASSISTANT = {
   ],
   principe:
     'L’assistant répond à partir des seules données du tableau de bord, et cite les figures d’où vient chaque réponse.',
-  etats: [
-    {
-      langue: 'Français',
-      etat: 'À l’essai',
-    },
-    {
-      langue: 'Wolof',
-      etat: 'À l’essai',
-    },
-  ],
 };
 
 /** Dernier écran. */

@@ -245,6 +245,9 @@ useHead({
           interceptions ni des arrivées : trois mesures distinctes, jamais additionnées.
         </p>
       </template>
+      <template #note-traversee>
+        <p>{{ CONFERENCE_CROSSING.subtitle }}</p>
+      </template>
       <template #note-visages>
         <p>
           <b>Un travail de documentation du journaliste Ayoba Faye, initiative #PortésDisparus.</b>
@@ -454,20 +457,6 @@ useHead({
         </div>
       </template>
 
-      <!-- ═══ La Traversée (à l'essai) ═══ -->
-      <template #traversee>
-        <div class="s-cross">
-          <img src="/migrations-media/conference/la-traversee.jpg" alt="" />
-          <div class="s-cross-text">
-            <p class="deck-status">{{ CONFERENCE_CROSSING.statut }}</p>
-            <h2 class="deck-serif">{{ CONFERENCE_CROSSING.title }}</h2>
-            <p class="sub">{{ CONFERENCE_CROSSING.subtitle }}</p>
-            <p class="texte">{{ CONFERENCE_CROSSING.texte }}</p>
-          </div>
-          <p class="s-cross-mention">{{ CONFERENCE_CROSSING.mention }}</p>
-        </div>
-      </template>
-
       <!-- ═══ Comprendre les données, en français et en wolof ═══ -->
       <template #assistant="{ slide, near }">
         <div class="deck-pad s-ask">
@@ -480,14 +469,6 @@ useHead({
                 {{ question }}
               </li>
             </ul>
-            <dl>
-              <div v-for="etat in CONFERENCE_ASSISTANT.etats" :key="etat.langue">
-                <dt>{{ etat.langue }}</dt>
-                <dd>
-                  <b>{{ etat.etat }}</b>
-                </dd>
-              </div>
-            </dl>
           </div>
           <figure class="s-ask-view">
             <!-- En direct là où l'assistant est allumé ; sinon, une capture de l'interface réelle -->
@@ -502,7 +483,7 @@ useHead({
             <template v-else>
               <img src="/migrations-media/conference/assistant.png" alt="" />
               <figcaption class="deck-source">
-                Capture de l’assistant à l’essai : question posée et réponse obtenue le
+                Capture de l’assistant : question posée et réponse obtenue le
                 {{ CONFERENCE_EVENT.date }}.
               </figcaption>
             </template>
@@ -864,13 +845,12 @@ useHead({
 .s-gaps .dot.is-documente {
   background: var(--data);
 }
+/* Une couleur par niveau (la colonne dit déjà le niveau : la couleur ne porte pas seule le sens). */
 .s-gaps .dot.is-partiel {
-  background: #a5d8d1;
-  box-shadow: inset 0 0 0 3px var(--data);
+  background: var(--sand);
 }
 .s-gaps .dot.is-insuffisant {
-  background: #fff;
-  box-shadow: inset 0 0 0 3px var(--data);
+  background: #f0876a;
 }
 .s-gaps .dot.is-absent {
   background: var(--unknown);
@@ -1081,66 +1061,6 @@ useHead({
   line-height: 1.35;
 }
 
-/* ── La Traversée ── */
-.s-cross {
-  position: absolute;
-  inset: 0;
-  background: var(--navy);
-  color: #fff;
-}
-.s-cross img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.s-cross::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to right,
-    rgba(7, 29, 43, 0.92) 0%,
-    rgba(7, 29, 43, 0.55) 42%,
-    rgba(7, 29, 43, 0) 70%
-  );
-}
-.s-cross-text {
-  position: absolute;
-  left: 120px;
-  bottom: 110px;
-  z-index: 1;
-  width: 820px;
-}
-.s-cross .deck-status {
-  color: var(--sand);
-}
-.s-cross h2 {
-  margin: 30px 0 0;
-  font-size: 112px;
-  line-height: 1.02;
-}
-.s-cross .sub {
-  margin: 12px 0 0;
-  font-size: 40px;
-  color: #c9d8de;
-}
-.s-cross .texte {
-  margin: 36px 0 0;
-  font-size: 32px;
-  line-height: 1.4;
-}
-.s-cross-mention {
-  position: absolute;
-  right: 40px;
-  bottom: 24px;
-  z-index: 1;
-  margin: 0;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.8);
-}
-
 /* ── Assistant ── */
 .s-ask {
   display: grid;
@@ -1162,26 +1082,6 @@ useHead({
   border-top: 1px solid var(--rule);
   font-size: 31px;
   font-weight: 600;
-}
-.s-ask dl {
-  margin: 0;
-}
-.s-ask dl > div {
-  display: grid;
-  grid-template-columns: 170px 1fr;
-  padding: 14px 0;
-  border-top: 1px solid var(--rule);
-  font-size: 27px;
-}
-.s-ask dt {
-  font-weight: 700;
-}
-.s-ask dd {
-  margin: 0;
-  color: var(--ink-2);
-}
-.s-ask dd b {
-  color: var(--ink);
 }
 .s-ask-view {
   position: relative;

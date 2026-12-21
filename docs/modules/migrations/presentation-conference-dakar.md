@@ -32,7 +32,7 @@ diaporama redessiné. Premier critère d'acceptation : la fidélité à l'Observ
 | `app/components/Migrations/Deck/Embed.vue` | Cadre qui montre une page réelle du site et la met dans l'état voulu |
 | `nuxt.config.ts` (`routeRules`) | `/migrations/**` accepte d'être encadrée **par le site lui-même** |
 | `scripts/migrations/presentation-conference.mjs` | Captures, PDF, planche, version hors connexion, contrôles |
-| `public/migrations-media/conference/` | Captures réelles : prototype de La Traversée, assistant |
+| `public/migrations-media/conference/` | Capture réelle de l'assistant ; `secours/` : captures de secours des pages montrées |
 
 ## Comment un écran montre le site
 
@@ -156,15 +156,18 @@ licence.
 ## Écrans de perspectives
 
 - **Territoires** : projet, annoncé comme tel ; aucun indicateur ni résultat.
-- **La Traversée** : capture réelle du prototype (branche `conference-bornes`), prise
-  **sans son texte ni ses commandes** — le récit nomme un témoin dont l'accord reste à
-  recueillir et porte des durées non validées. Présentée **à l'essai**, sans autre
-  mention : aucune date d'ouverture à l'écran (décision du 21/12/2026).
-  Décisions : `la-traversee.md`.
+- **La Traversée** (22/12/2026) : l'écran montre **le vrai récit dans un cadre**
+  (`/migrations-media/traversee/index.html`, sans `?site=1` : pas de lien de sortie), comme
+  les écrans de données. Il s'ouvre sur son accueil (carte des routes, une carte par récit) ;
+  un clic lance le récit sur place, ↺ ramène à l'accueil, les flèches du clavier restent
+  celles du support. Note sous le cadre : une ligne d'usage, sans mention « à l'essai » (retirée le 21/12/2026). Le récit projeté est
+  donc celui du site, **avec ses chiffres et ses passages non encore validés** (liste dans
+  `la-traversee.md`, « Avant d'ouvrir les entrées ») : c'est une décision de la rédaction,
+  à reprendre si l'un de ces points change. Capture de secours : `secours/traversee.jpg`.
+  L'ancienne image du prototype (`conference/la-traversee.jpg`) est supprimée.
 - **Assistant** : en direct là où il est allumé (`NUXT_MIGRATIONS_ASSISTANT_KEY`), sinon une
-  capture de sa vraie réponse à l'une des deux questions de l'écran. Présenté **à l'essai**,
-  en français comme en wolof, sans date d'ouverture ni autre réserve à l'écran (décision du
-  21/12/2026). Jamais de réponse simulée. **La capture porte des chiffres** :
+  capture de sa vraie réponse à l'une des deux questions de l'écran. Aucune mention « à l'essai »
+  à l'écran, ni date d'ouverture, ni réserve sur le wolof (décisions du 21/12/2026). Jamais de réponse simulée. **La capture porte des chiffres** :
   la refaire après toute mise à jour de l'instantané.
 
 ## Secours et contrôles
