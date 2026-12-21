@@ -93,11 +93,15 @@ Règles qui ne se devinent pas dans le code :
   (`app/config/migrations.ts`) ; pas d'onglets qui remplacent une page, pas de défilement
   capturé. `/migrations/actualites` n'existe pas.
 - **Support de conférence** (`/migrations/conference-dakar-2026`, 21/12/2026) : page
-  événementielle **sans layout**, non indexée, hors navigation et hors sitemap ; elle ne touche
-  ni au tableau de bord ni à son mode présentation. Ordre, titres, intervenants et textes dans
-  `app/config/migrations-conference.ts` ; **aucun chiffre écrit** dans la page ni la
-  configuration (tout vient du modèle). PDF et version hors connexion :
-  `npm run migrations:presentation`. Doc : `docs/modules/migrations/presentation-conference-dakar.md`.
+  événementielle **sans layout**, non indexée, hors navigation et hors sitemap. C'est une
+  **visite guidée du site** : les écrans de données montrent la vraie page dans un cadre
+  (`MigrationsDeckEmbed`, classes du mode présentation ou plein écran de la carte) — **ne
+  jamais y redessiner un graphique ni y copier un portrait**, et ne rien changer au tableau
+  de bord pour elle. `/migrations/**` accepte donc d'être encadrée par le site lui-même
+  (`routeRules`, `frame-ancestors 'self'`). Ordre, titres et textes dans
+  `app/config/migrations-conference.ts` ; **aucun chiffre écrit**. PDF et version hors
+  connexion : `npm run migrations:presentation`. Doc :
+  `docs/modules/migrations/presentation-conference-dakar.md`.
 - **Événements** : `validation = publie` dans `evenements.csv` → `evenements.json` (public) ;
   `brouillon` → `evenements-brouillons.json`, chargé **uniquement** en développement
   (`useMigrationsEvents`). Fiche en JSON-LD `Article`, jamais `Event`. Une photo qui montre le

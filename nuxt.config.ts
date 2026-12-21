@@ -308,6 +308,29 @@ export default defineNuxtConfig({
     // depuis la donnée publiée ; aucune tant qu'aucune exception n'existe). ⚠️ Ne PAS
     // doubler d'un Disallow robots.txt : un robot bloqué ne lit plus cette directive.
     ...portraitPhotoRobotsRules(migrationsPortraitsIndex.portraits as never),
+    // Support de conférence (`/migrations/conference-dakar-2026`) : il montre le VRAI tableau
+    // de bord, la vraie carte et le vrai annuaire dans des cadres. Les pages de la section
+    // acceptent donc d'être encadrées PAR LE SITE LUI-MÊME, et par lui seul (`SAMEORIGIN`,
+    // `frame-ancestors 'self'`) : un site tiers reste refusé comme partout ailleurs. Ces
+    // tableaux remplacent ceux de la règle générale (fusion `defuReplaceArray` du module).
+    // ⚠️ En dev les en-têtes sont désactivés : seul `npm run build && npm run preview`, ou
+    // la production, prouve que les cadres s'affichent.
+    '/migrations/**': {
+      security: {
+        headers: {
+          xFrameOptions: 'SAMEORIGIN',
+          contentSecurityPolicy: { 'frame-ancestors': ["'self'"] },
+        },
+      },
+    },
+    '/migrations/conference-dakar-2026': {
+      security: {
+        headers: {
+          xFrameOptions: 'SAMEORIGIN',
+          contentSecurityPolicy: { 'frame-ancestors': ["'self'"], 'frame-src': ["'self'"] },
+        },
+      },
+    },
     // Fiche nominative : la page suivante (et tout site lié) ne reçoit que l'origine comme
     // provenance, jamais l'adresse qui porte le nom — ni `document.referrer`, ni `Referer`.
     '/migrations/visages/**': {

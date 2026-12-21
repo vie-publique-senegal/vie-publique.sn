@@ -410,25 +410,31 @@ Côte au nord de Joal et le littoral de Kafountine en étaient absents. Détail 
 
 ## 9. Présentation de la Conférence de Dakar (ouvert le 21/12/2026)
 
-Support de conférence distinct du tableau de bord : `/migrations/conference-dakar-2026`,
-13 écrans, non indexé, hors navigation. Fonctionnement, fichiers, sources de chaque écran et
-solutions de secours : [`presentation-conference-dakar.md`](./presentation-conference-dakar.md).
+Support de conférence : `/migrations/conference-dakar-2026`, 17 écrans, non indexé, hors
+navigation. Révisé le 21/12/2026 : c'est une **visite guidée du site** (vrai tableau de bord,
+vraie carte, vrai annuaire dans un cadre), plus un diaporama redessiné. Fonctionnement,
+fichiers et solutions de secours :
+[`presentation-conference-dakar.md`](./presentation-conference-dakar.md).
 
 ### À valider avant la séance
 
+- [ ] **D** — **Après le déploiement, vérifier que les cadres s'affichent** (en-têtes
+      `SAMEORIGIN` / `frame-ancestors 'self'` sur `/migrations/**` ; commande dans le document
+      du support). En développement les en-têtes sont désactivés : rien n'y est prouvé.
 - [ ] **R** — Intervenants et répartition (`CONFERENCE_SPEAKERS`) : nom complet d'« Omar »,
       partage des écrans 3 à 8 entre Ayoba Faye et Omar.
-- [ ] **R** — Titres et textes des écrans sans données (2, 10, 11, 13), phrase de fin.
-- [ ] **R** — Écran 11 : qualification de chaque sujet (disponible, partiel, insuffisant,
+- [ ] **R** — Textes des écrans rédigés (2, 11 à 17) ; garder ou retirer l'écran 13.
+- [ ] **R** — Écran 12 : qualification de chaque sujet (disponible, partiel, insuffisant,
       absent du corpus), établie par le développement d'après l'audit du 20/12/2026.
-- [ ] **R + P** — Écran 9 : les quatre portraits sont ceux du bandeau du tableau de bord, dont
-      la validation par le journaliste partenaire est encore attendue (§ 1).
-- [ ] **R** — Titre de l'ouverture « Observatoire des migrations » (le nom officiel,
-      « Observatoire des migrations irrégulières », reste en tête des écrans).
-- [ ] **D + R** — Essai dans la salle : vidéoprojecteur, télécommande, plein écran, lecture du
-      QR code au téléphone depuis le fond ; PDF et version hors connexion sur une clé.
-- [ ] **D** — Déploiement (manuel) si la présentation doit être servie par le site ; sinon
-      projection depuis le poste local ou depuis la version hors connexion.
+- [ ] **R + P** — Écran 9 : il montre l'annuaire public tel que le site le publie. Les
+      accords de diffusion ne sont pas dans le dépôt et **n'ont pas pu être vérifiés** par le
+      développement : toute fiche dont l'accord est incertain doit être retirée du site (elle
+      disparaît alors du support). Portraits floutés dans le PDF et la version hors connexion.
+- [ ] **R** — Écran 15 : accord pour montrer l'image du prototype de La Traversée (sans son
+      texte) ; écran 16 : accord pour montrer l'assistant « en essai ».
+- [ ] **D + R** — Essai dans la salle : vidéoprojecteur, télécommande, plein écran, débit du
+      réseau (chaque écran de données charge le site), lecture du QR code depuis le fond ;
+      PDF et version hors connexion sur une clé.
 
 ### Données demandées à l'atelier du 20/12/2026 et non affichées
 

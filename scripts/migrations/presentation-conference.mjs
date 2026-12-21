@@ -1,15 +1,20 @@
 /**
- * Présentation de la Conférence de Dakar : PDF de secours, capture de chaque écran, planche
- * récapitulative et contrôle des débordements.
+ * Présentation de la Conférence de Dakar : capture de chaque écran (et de chaque vue d'un
+ * écran qui en a plusieurs), PDF de secours, planche, version hors connexion et contrôles.
  *
  *   npm run migrations:presentation            (serveur local démarré sur le port 3000)
  *
+ * Les écrans de données sont de VRAIES pages de l'Observatoire dans un cadre : hors
+ * connexion elles n'existent pas, d'où ces captures fidèles (PDF et HTML autonome).
+ *
  * Variables : BASE_URL, OUT (dossier de sortie, défaut `tmp/conference-dakar-2026`),
- * SIZES=1920x1080,1366x768,… (la première sert au PDF et à la planche).
- * Sorties (non versionnées) : `presentation-conference-dakar-2026.pdf` (un écran par page),
- * `ecrans-<taille>/NN-<id>.png`, `planche.png`, `presentation-hors-connexion.html` (écrans en
- * images, aucune dépendance au réseau). Sortie non nulle si un écran déborde.
- * Outils de développement : `playwright-core` (Chrome installé), `sharp`.
+ * SIZES=1920x1080,1366x768 (la première sert au PDF et à la planche), PORTRAITS=1 (garde
+ * l'annuaire net dans le PDF et la version hors connexion ; par défaut, les portraits y
+ * sont floutés : un fichier circule et ne suit pas un retrait décidé sur le site).
+ * Sorties (non versionnées) : `presentation-conference-dakar-2026.pdf` (une vue par page),
+ * `ecrans-<taille>/NN-<id>[-vue].png`, `planche.png`, `presentation-hors-connexion.html`.
+ * Sortie non nulle si un écran rédigé déborde, si un cadre ne s'affiche pas ou si le clavier
+ * ne répond pas. Outils de développement : `playwright-core` (Chrome installé), `sharp`.
  */
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -17,7 +22,7 @@ import { join } from 'node:path';
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
 const PATH = '/migrations/conference-dakar-2026';
 const OUT = process.env.OUT || 'tmp/conference-dakar-2026';
-const SIZES = (process.env.SIZES || '1920x1080,1366x768,1280x720')
+const SIZES = (process.env.SIZES || '1920x1080,1366x768')
   .split(',')
   .map((s) => s.split('x').map(Number));
 
@@ -38,8 +43,10 @@ for (const [index, [width, height]] of SIZES.entries()) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`${BASE}${PATH}?complet=1`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}${PATH}?complet=1`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForSelector('.deck.is-ready');
+  // Les commandes qui suivent la souris n'ont pas leur place sur une capture.
+  await page.addStyleTag({ content: '.deck-controls{display:none!important}' });
   const slides = await page.$$eval('.deck-slide', (nodes) => nodes.map((n) => n.dataset.slide));
   const dir = join(OUT, `ecrans-${width}x${height}`);
   await mkdir(dir, { recursive: true });
@@ -47,35 +54,59 @@ for (const [index, [width, height]] of SIZES.entries()) {
   for (const [i, id] of slides.entries()) {
     await page.evaluate((n) => (window.location.hash = `#${n}`), i + 1);
     await page.waitForSelector(`#ecran-${i + 1}.is-current`);
-    await page.waitForFunction(
-      (n) =>
-        [...document.querySelectorAll(`#ecran-${n} img`)].every((img) => img.complete && img.naturalWidth > 0),
-      i + 1,
-    );
-    await page.waitForTimeout(150);
-    const file = join(dir, `${String(i + 1).padStart(2, '0')}-${id}.png`);
-    await page.screenshot({ path: file });
-    if (index === 0) shots.push(file);
-
-    // Débordements : aucun texte ne doit sortir de la toile ni être coupé par son cadre.
-    const overflow = await page.evaluate((n) => {
-      const slide = document.querySelector(`#ecran-${n} .deck-slide`);
-      const box = slide.getBoundingClientRect();
-      const out = [];
-      for (const el of slide.querySelectorAll('p, h1, h2, li, text, b, i, span, figcaption')) {
-        if (!el.textContent.trim() || el.closest('.deck-step.is-off')) continue;
-        const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) continue;
-        if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1) {
-          out.push(`${el.tagName.toLowerCase()} « ${el.textContent.trim().slice(0, 40)} »`);
-        }
+    const views = Math.max(1, await page.locator(`#ecran-${i + 1} .deck-views button`).count());
+    const embedded = (await page.locator(`#ecran-${i + 1} .deck-embed`).count()) > 0;
+    for (let view = 0; view < views; view += 1) {
+      if (view) await page.locator(`#ecran-${i + 1} .deck-views button`).nth(view).click();
+      // Cadres : la page réelle doit être chargée et mise dans l'état voulu.
+      let framed = true;
+      if (embedded) {
+        framed = await page
+          .waitForFunction(
+            (n) =>
+              [...document.querySelectorAll(`#ecran-${n} .deck-embed`)].every((e) =>
+                e.classList.contains('is-ready'),
+              ),
+            i + 1,
+            { timeout: 60000 },
+          )
+          .then(() => true, () => false);
+        await page.waitForTimeout(view ? 1500 : 3500);
       }
-      return out;
-    }, i + 1);
-    if (overflow.length) failures += 1;
-    console.log(
-      `${overflow.length ? '✖' : '✔'} ${width}×${height} écran ${i + 1} (${id})${overflow.length ? ` — hors cadre : ${overflow.join(' ; ')}` : ''}`,
-    );
+      await page.waitForFunction(
+        (n) =>
+          [...document.querySelectorAll(`#ecran-${n} img`)].every((img) => img.complete && img.naturalWidth > 0),
+        i + 1,
+        { timeout: 120000 },
+      );
+      await page.waitForTimeout(200);
+      const name = `${String(i + 1).padStart(2, '0')}-${id}${view ? `-${view + 1}` : ''}`;
+      const file = join(dir, `${name}.png`);
+      await page.screenshot({ path: file });
+      if (index === 0) shots.push({ file, id, name });
+
+      // Débordements des écrans rédigés : aucun texte ne sort de la toile. (Le contenu d'un
+      // cadre est une page du site : elle a ses propres contrôles.)
+      const overflow = await page.evaluate((n) => {
+        const slide = document.querySelector(`#ecran-${n} .deck-slide`);
+        const box = slide.getBoundingClientRect();
+        const out = [];
+        for (const el of slide.querySelectorAll('p, h1, h2, h3, li, dt, dd, th, td, b, span, figcaption')) {
+          if (!el.textContent.trim() || el.closest('.deck-step.is-off, .sr-only')) continue;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1) {
+            out.push(`${el.tagName.toLowerCase()} « ${el.textContent.trim().slice(0, 40)} »`);
+          }
+        }
+        return out;
+      }, i + 1);
+      const bad = overflow.length || !framed;
+      if (bad) failures += 1;
+      console.log(
+        `${bad ? '✖' : '✔'} ${width}×${height} ${name}${embedded ? ' (page réelle)' : ''}${framed ? '' : ' — cadre non affiché'}${overflow.length ? ` — hors cadre : ${overflow.join(' ; ')}` : ''}`,
+      );
+    }
   }
   const scroll = await page.evaluate(() => ({
     x: document.documentElement.scrollWidth > window.innerWidth,
@@ -101,19 +132,60 @@ for (const [index, [width, height]] of SIZES.entries()) {
     await page.keyboard.type('5');
     await page.keyboard.press('Enter');
     const fifth = await page.$('#ecran-5.is-current');
-    const ok = second && last && first && fifth;
+    // Une touche frappée DANS la page montrée change quand même d'écran.
+    await page.keyboard.type('3');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ecran-3.is-current .deck-embed.is-ready', { timeout: 60000 });
+    const inner = await (await page.$('#ecran-3 iframe')).contentFrame();
+    await inner.evaluate(() => {
+      window.focus();
+      document.querySelector('button')?.focus();
+    });
+    await page.keyboard.press('PageDown');
+    const fromFrame = await page
+      .waitForSelector('#ecran-4.is-current', { timeout: 3000 })
+      .catch(() => null);
+    const ok = second && last && first && fifth && fromFrame;
     if (!ok) failures += 1;
-    console.log(`${ok ? '✔' : '✖'} clavier : PageSuiv, Fin, Début, « 5 + Entrée »`);
+    console.log(
+      `${ok ? '✔' : '✖'} clavier : PageSuiv, Fin, Début, « 5 + Entrée », PageSuiv depuis une page montrée`,
+    );
   }
   await context.close();
 }
 
-// PDF de secours : un écran par page, 16:9.
+const { writeFile } = await import('node:fs/promises');
+
+// Fichiers qui circulent (PDF, HTML autonome) : les portraits de l'annuaire y sont floutés,
+// sauf PORTRAITS=1. La projection en direct, elle, montre l'annuaire tel que le site le publie.
+const published = await Promise.all(
+  shots.map(async ({ file, id }) => {
+    if (id !== 'visages' || process.env.PORTRAITS === '1') return file;
+    const top = 520;
+    const blurred = await sharp(file)
+      .extract({ left: 0, top, width: 1920, height: 1080 - top - 62 })
+      .blur(26)
+      .toBuffer();
+    const out = file.replace('.png', '-anonyme.png');
+    await sharp(file).composite([{ input: blurred, left: 0, top }]).toFile(out);
+    return out;
+  }),
+);
+const images = await Promise.all(
+  published.map(async (file) => {
+    const jpeg = await sharp(file).jpeg({ quality: 88 }).toBuffer();
+    return `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+  }),
+);
+
+// PDF de secours : une vue par page, 16:9.
 {
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await context.newPage();
-  await page.goto(`${BASE}${PATH}?impression=1`, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => [...document.images].every((img) => img.complete && img.naturalWidth > 0));
+  await page.setContent(
+    `<style>@page{size:1920px 1080px;margin:0}body{margin:0}img{display:block;width:1920px;height:1080px;break-after:page}</style>${images.map((src) => `<img src="${src}">`).join('')}`,
+    { waitUntil: 'load' },
+  );
   const file = join(OUT, 'presentation-conference-dakar-2026.pdf');
   await page.pdf({ path: file, width: '1920px', height: '1080px', printBackground: true, preferCSSPageSize: true });
   console.log(`✔ PDF : ${file}`);
@@ -122,13 +194,13 @@ for (const [index, [width, height]] of SIZES.entries()) {
 
 // Planche récapitulative.
 {
-  const cols = 4;
-  const w = 640;
-  const h = 360;
+  const cols = 5;
+  const w = 576;
+  const h = 324;
   const gap = 16;
   const rows = Math.ceil(shots.length / cols);
   const composite = await Promise.all(
-    shots.map(async (file, i) => ({
+    shots.map(async ({ file }, i) => ({
       input: await sharp(file).resize(w, h).toBuffer(),
       left: gap + (i % cols) * (w + gap),
       top: gap + Math.floor(i / cols) * (h + gap),
@@ -151,10 +223,6 @@ for (const [index, [width, height]] of SIZES.entries()) {
 
 // Version HTML autonome (hors connexion) : les écrans en images, navigation au clavier.
 {
-  const { readFile, writeFile } = await import('node:fs/promises');
-  const images = await Promise.all(
-    shots.map(async (file) => `data:image/png;base64,${(await readFile(file)).toString('base64')}`),
-  );
   const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Observatoire des migrations — Conférence de Dakar (hors connexion)</title>
 <style>html,body{margin:0;height:100%;background:#03111a;overflow:hidden}img{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;display:none}img.on{display:block}

@@ -2,23 +2,22 @@
 import type { ConferenceSlide } from '~/config/migrations-conference';
 
 /**
- * Scène de projection d'un diaporama de l'Observatoire (support de conférence).
+ * Scène de projection du support de conférence de l'Observatoire.
  *
  * Chaque écran est dessiné sur une toile FIXE de 1 920 × 1 080 px, puis mise à l'échelle
- * de la fenêtre : le rendu est identique sur un portable 1 366 × 768, un vidéoprojecteur
- * 1 080p et dans le PDF de secours. Trois modes :
- *   - scène (défaut) : un écran à la fois, sans défilement ;
- *   - pile : tous les écrans l'un sous l'autre, à la largeur de la fenêtre (téléphone tenu
- *     droit : relecture par les intervenants) ;
- *   - impression (`?impression=1`) : un écran par page, sans échelle (PDF de secours).
+ * de la fenêtre : le rendu est identique sur un portable 1 366 × 768 et un vidéoprojecteur
+ * 1 080p. Deux sortes d'écrans :
+ *   - `embed` : une VRAIE page de l'Observatoire dans un cadre (`MigrationsDeckEmbed`),
+ *     avec une vue par étape (figure au premier plan, section, page entière) ;
+ *   - rédigé : le slot qui porte l'`id` de l'écran (il reçoit `step` et `active`).
+ * Sur un téléphone tenu droit, les écrans s'empilent et les cadres deviennent des liens.
  *
- * Clavier et télécommande : → ↓ PageSuiv Espace Entrée = suivant ; ← ↑ PagePréc Retour
- * arrière = précédent ; Début / Fin ; un numéro puis Entrée = écran précis ; F (ou F5, la
- * touche « lecture » des télécommandes) = plein écran ; S ou Échap = sommaire ; B ou « . »
- * = écran noir. Aucune progression automatique.
- *
- * Le contenu d'un écran est le slot qui porte son `id` ; il reçoit `step` (apparitions
- * progressives) et `active`. Tous les écrans restent dans le HTML servi.
+ * Clavier et télécommande : → PageSuiv Espace Entrée = suivant ; ← PagePréc Retour arrière
+ * = précédent ; Début / Fin ; un numéro puis Entrée = écran précis ; F (ou F5) = plein
+ * écran ; S ou Échap = sommaire ; B ou « . » = écran noir ; R = recharger la page montrée
+ * (retour à son état d'origine). Les mêmes touches frappées dans un cadre sont rendues à la
+ * scène, sauf celles qui servent à la page (Espace, Entrée, Échap, ↑ ↓). Aucune
+ * progression automatique.
  */
 const props = defineProps<{
   slides: ConferenceSlide[];
@@ -34,8 +33,6 @@ const HEIGHT = 1080;
 const ALL_STEPS = 99;
 
 const route = useRoute();
-/** Lu au rendu serveur : le PDF de secours n'attend aucun script. */
-const printing = computed(() => route.query.impression === '1');
 /** `?complet=1` : apparitions progressives déjà toutes affichées (captures de contrôle). */
 const complete = computed(() => route.query.complet === '1');
 
@@ -52,8 +49,17 @@ const root = ref<HTMLElement | null>(null);
 
 const total = computed(() => props.slides.length);
 const current = computed(() => props.slides[index.value]!);
-const piled = computed(() => printing.value || stacked.value);
-const stepsOf = (slide: ConferenceSlide) => slide.steps ?? 0;
+const reload = ref(0);
+const piled = computed(() => stacked.value);
+const viewsOf = (slide: ConferenceSlide) => slide.embed?.views ?? [];
+const stepsOf = (slide: ConferenceSlide) =>
+  slide.embed ? Math.max(0, viewsOf(slide).length - 1) : (slide.steps ?? 0);
+/** Étape d'un écran : la sienne s'il est à l'écran, la dernière s'il est passé. */
+const stepAt = (i: number) =>
+  i === index.value ? step.value : i < index.value ? stepsOf(props.slides[i]!) : 0;
+const viewAt = (i: number) => viewsOf(props.slides[i]!)[stepAt(i)];
+/** Un cadre n'est chargé que pour l'écran courant et ses deux voisins. */
+const loads = (i: number) => ready.value && !piled.value && Math.abs(i - index.value) <= 1;
 
 function writeHash() {
   if (!import.meta.client || piled.value) return;
@@ -87,8 +93,8 @@ function fit() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   // Téléphone tenu droit : une scène 16:9 y serait minuscule, on empile les écrans.
-  stacked.value = !printing.value && w < 900 && h > w;
-  scale.value = printing.value ? 1 : stacked.value ? w / WIDTH : Math.min(w / WIDTH, h / HEIGHT);
+  stacked.value = w < 900 && h > w;
+  scale.value = stacked.value ? w / WIDTH : Math.min(w / WIDTH, h / HEIGHT);
 }
 
 async function toggleFullscreen() {
@@ -102,21 +108,24 @@ async function toggleFullscreen() {
 
 let digits = '';
 let digitsTimer: ReturnType<typeof setTimeout> | undefined;
-function onKey(event: KeyboardEvent) {
-  if (piled.value || event.metaKey || event.ctrlKey || event.altKey) return;
+/** `embedded` : touche frappée dans un cadre. Rend `true` si la scène l'a prise. */
+function onKey(event: KeyboardEvent, embedded = false): boolean {
+  if (piled.value || event.metaKey || event.ctrlKey || event.altKey) return false;
   const key = event.key;
   if (/^\d$/.test(key)) {
     digits += key;
     clearTimeout(digitsTimer);
     digitsTimer = setTimeout(() => (digits = ''), 1800);
-    return;
+    return true;
   }
-  const handled = () => event.preventDefault();
   if (key === 'Enter' && digits) {
     go(Number(digits) - 1);
     digits = '';
-    return handled();
+    return true;
   }
+  // Dans un cadre, ces touches servent à la page montrée (boutons, défilement, fermeture).
+  if (embedded && [' ', 'Enter', 'Escape', 'ArrowUp', 'ArrowDown', 'Backspace'].includes(key))
+    return false;
   switch (key) {
     case 'ArrowRight':
     case 'ArrowDown':
@@ -125,44 +134,53 @@ function onKey(event: KeyboardEvent) {
     case 'Enter':
     case 'n':
       forward();
-      return handled();
+      return true;
     case 'ArrowLeft':
     case 'ArrowUp':
     case 'PageUp':
     case 'Backspace':
     case 'p':
       back();
-      return handled();
+      return true;
     case 'Home':
       go(0);
-      return handled();
+      return true;
     case 'End':
       go(total.value - 1);
-      return handled();
+      return true;
     case 'f':
     case 'F':
     case 'F5':
       toggleFullscreen();
-      return handled();
+      return true;
     case 's':
     case 'S':
     case 'g':
       summary.value = !summary.value;
-      return handled();
+      return true;
     case 'Escape':
       // En plein écran, le navigateur traite Échap lui-même (sortie du plein écran).
       if (summary.value || black.value) {
         summary.value = false;
         black.value = false;
       } else if (!document.fullscreenElement) summary.value = true;
-      return handled();
+      return true;
     case 'b':
     case 'B':
     case '.':
       black.value = !black.value;
-      return handled();
+      return true;
+    case 'r':
+    case 'R':
+      reload.value += 1;
+      return true;
   }
+  return false;
 }
+const onWindowKey = (event: KeyboardEvent) => {
+  if (onKey(event)) event.preventDefault();
+};
+provide('deckKey', (event: KeyboardEvent) => onKey(event, true));
 
 let controlsTimer: ReturnType<typeof setTimeout> | undefined;
 function wake() {
@@ -192,13 +210,13 @@ onMounted(() => {
   readHash();
   ready.value = true;
   window.addEventListener('resize', fit);
-  window.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onWindowKey);
   window.addEventListener('hashchange', readHash);
   document.addEventListener('fullscreenchange', onFullscreen);
 });
 onBeforeUnmount(() => {
   window.removeEventListener('resize', fit);
-  window.removeEventListener('keydown', onKey);
+  window.removeEventListener('keydown', onWindowKey);
   window.removeEventListener('hashchange', readHash);
   document.removeEventListener('fullscreenchange', onFullscreen);
   clearTimeout(controlsTimer);
@@ -212,12 +230,7 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
   <div
     ref="root"
     class="deck"
-    :class="{
-      'is-ready': ready,
-      'is-piled': piled,
-      'is-printing': printing,
-      'is-controls': controls,
-    }"
+    :class="{ 'is-ready': ready, 'is-piled': piled, 'is-controls': controls }"
     :style="{ '--deck-scale': scale }"
     @mousemove="wake"
     @touchstart.passive="onTouchStart"
@@ -234,34 +247,66 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
         :aria-label="`Écran ${i + 1} sur ${total} : ${slide.title}`"
       >
         <div class="deck-slide" :class="`is-${slide.tone}`" :data-slide="slide.id">
+          <!-- Bandeau : celui de l'Observatoire (bleu nuit), le même sur tous les écrans -->
           <header v-if="slide.part" class="deck-top">
             <span class="deck-brand">
-              <MigrationsLogo :size="34" />
+              <MigrationsLogo :size="30" />
               {{ brand }}
+            </span>
+            <span class="deck-top-title">{{ slide.title }}</span>
+            <span v-if="viewsOf(slide).length > 1" class="deck-views">
+              <button
+                v-for="(view, v) in viewsOf(slide)"
+                :key="view.label"
+                type="button"
+                :class="{ 'is-on': v === stepAt(i) }"
+                :tabindex="i === index ? undefined : -1"
+                @click="step = v"
+              >
+                {{ view.label }}
+              </button>
             </span>
             <ol class="deck-parts" aria-hidden="true">
               <li v-for="p in parts" :key="p.numero" :class="{ 'is-on': p.numero === slide.part }">
                 <span>{{ p.numero }}</span>
-                {{ p.label }}
+                <em>{{ p.label }}</em>
               </li>
             </ol>
+            <span class="deck-folio" aria-hidden="true"
+              >{{ i + 1 }}<i>/ {{ total }}</i></span
+            >
           </header>
           <div class="deck-body">
+            <template v-if="slide.embed">
+              <!-- Téléphone tenu droit : pas de cadre, un lien vers la page réelle -->
+              <p v-if="piled" class="deck-embed-link">
+                <b>{{ slide.title }}</b>
+                <a :href="slide.embed.src">Ouvrir cette page de l’Observatoire</a>
+              </p>
+              <MigrationsDeckEmbed
+                v-else
+                :src="slide.embed.src"
+                :title="slide.title"
+                :figure="viewAt(i)?.figure"
+                :anchor="viewAt(i)?.anchor"
+                :full-map="viewAt(i)?.fullMap"
+                :load="loads(i)"
+                :reload="i === index ? reload : 0"
+              />
+            </template>
             <slot
+              v-else
               :name="slide.id"
               :slide="slide"
-              :step="piled || complete ? ALL_STEPS : i === index ? step : i < index ? ALL_STEPS : 0"
+              :step="piled || complete ? ALL_STEPS : stepAt(i)"
               :active="piled || i === index"
+              :near="loads(i)"
             />
           </div>
-          <span v-if="slide.part" class="deck-folio" aria-hidden="true">
-            {{ i + 1 }}<i>/ {{ total }}</i>
-          </span>
-          <span
-            class="deck-progress"
-            aria-hidden="true"
-            :style="{ width: `${((i + 1) / total) * 100}%` }"
-          />
+          <!-- Note de lecture d'un écran de données : une ligne, sous la page montrée -->
+          <footer v-if="$slots[`note-${slide.id}`]" class="deck-note">
+            <slot :name="`note-${slide.id}`" :view="viewAt(i)" />
+          </footer>
         </div>
       </section>
     </div>
@@ -277,7 +322,7 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
           <li v-for="(slide, i) in slides" :key="slide.id">
             <button type="button" :class="{ 'is-on': i === index }" @click="go(i)">
               <span class="n">{{ i + 1 }}</span>
-              <span class="t">{{ slide.kicker || slide.title }}</span>
+              <span class="t">{{ slide.title }}</span>
               <span class="p">
                 {{ slide.part ? partLabel(slide.part) : 'Ouverture' }} · {{ speakersOf(slide) }}
               </span>
@@ -286,7 +331,7 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
         </ol>
         <p class="deck-summary-help">
           → suivant · ← précédent · numéro + Entrée : écran précis · F : plein écran · B : écran
-          noir · S : sommaire
+          noir · R : recharger la page montrée · S : sommaire
         </p>
       </div>
     </div>
@@ -309,6 +354,14 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
         ›
       </button>
       <button
+        v-if="current.embed"
+        type="button"
+        title="Recharger la page montrée (R)"
+        @click="reload += 1"
+      >
+        ↺
+      </button>
+      <button
         type="button"
         :title="fullscreen ? 'Quitter le plein écran (Échap)' : 'Plein écran (F)'"
         @click="toggleFullscreen"
@@ -320,8 +373,9 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
 </template>
 
 <style>
-/* Styles non « scoped » : préfixe `deck-` partout. Palette de l'Observatoire (mêmes valeurs
-   que `--obs-*` dans app/layouts/migrations.vue, que cette page sans layout ne charge pas). */
+/* Styles non « scoped » : préfixe `deck-` partout. Couleurs et polices = celles de
+   l'Observatoire (`--obs-*` dans app/layouts/migrations.vue, que cette page sans layout ne
+   charge pas) : fond blanc, encre, bleu nuit là où le tableau de bord est sombre. */
 .deck {
   --navy: #071d2b;
   --petrol: #103747;
@@ -330,11 +384,9 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
   --sand-soft: #faf5e9;
   --teal: #0b6b60;
   --data: #00897b;
-  --ochre: #c2761c;
   --unknown: #a7b1b7;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   /* Variables lues par le symbole de l'Observatoire (MigrationsLogo). */
-  --obs-accent: var(--accent);
+  --obs-accent: var(--turquoise);
   --obs-sand: var(--sand);
   position: fixed;
   inset: 0;
@@ -343,8 +395,7 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
   color: #fff;
   opacity: 0;
 }
-.deck.is-ready,
-.deck.is-printing {
+.deck.is-ready {
   opacity: 1;
 }
 .deck-viewport {
@@ -362,14 +413,14 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.45s ease,
-    visibility 0s linear 0.45s;
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
 }
 .deck-frame.is-current {
   opacity: 1;
   visibility: visible;
   transition:
-    opacity 0.45s ease,
+    opacity 0.3s ease,
     visibility 0s;
 }
 
@@ -382,167 +433,200 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
   --surface: #fff;
   --surface-2: #f3f7f8;
   --accent: var(--teal);
-  position: relative;
+  display: flex;
+  flex-direction: column;
   width: 1920px;
   height: 1080px;
   overflow: hidden;
   background: var(--surface);
   color: var(--ink);
   font-size: 30px;
-  line-height: 1.35;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
-}
-.deck-slide.is-sand {
-  --surface: var(--sand-soft);
-  --surface-2: #f2e9d3;
-  --rule: #e6dcc3;
 }
 .deck-slide.is-dark {
   --ink: #fff;
   --ink-2: #c9d8de;
   --ink-3: #9fb4bd;
-  --rule: rgba(255, 255, 255, 0.18);
+  --rule: rgba(255, 255, 255, 0.16);
   --surface: var(--navy);
   --surface-2: var(--petrol);
   --accent: var(--turquoise);
   --data: var(--turquoise);
 }
+/* Bandeau : l'en-tête de l'Observatoire, bleu nuit sur tous les écrans. */
 .deck-top {
-  position: absolute;
-  top: 44px;
-  left: 96px;
-  right: 96px;
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 21px;
-  color: var(--ink-3);
-  z-index: 2;
+  gap: 28px;
+  height: 68px;
+  padding: 0 40px;
+  background: var(--navy);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  color: #c9d8de;
+  font-size: 19px;
+  white-space: nowrap;
 }
 .deck-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  color: #fff;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--ink-2);
+  letter-spacing: -0.01em;
+}
+.deck-top-title {
+  padding-left: 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 600;
+}
+.deck-views {
+  display: flex;
+  gap: 8px;
+}
+.deck-views button {
+  padding: 5px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: none;
+  color: #c9d8de;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+.deck-views button.is-on {
+  border-color: var(--turquoise);
+  background: var(--turquoise);
+  color: var(--navy);
+  font-weight: 600;
 }
 .deck-parts {
   display: flex;
-  gap: 34px;
-  margin: 0;
+  gap: 14px;
+  margin: 0 0 0 auto;
   padding: 0;
   list-style: none;
+  font-size: 17px;
 }
 .deck-parts li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   opacity: 0.55;
 }
 .deck-parts li span {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border: 1.5px solid currentColor;
   border-radius: 50%;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
+}
+.deck-parts li em {
+  font-style: normal;
+}
+/* Seule la partie en cours est écrite : le bandeau reste sur une ligne. */
+.deck-parts li:not(.is-on) em {
+  display: none;
 }
 .deck-parts li.is-on {
   opacity: 1;
-  color: var(--ink);
-  font-weight: 700;
+  color: #fff;
+  font-weight: 600;
 }
 .deck-parts li.is-on span {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--surface);
-}
-.deck-body {
-  position: absolute;
-  inset: 0;
+  background: var(--turquoise);
+  border-color: var(--turquoise);
+  color: var(--navy);
 }
 .deck-folio {
-  position: absolute;
-  right: 96px;
-  bottom: 38px;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--ink-2);
-  z-index: 2;
+  min-width: 70px;
+  text-align: right;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
 }
 .deck-folio i {
-  margin-left: 6px;
+  margin-left: 5px;
   font-style: normal;
   font-weight: 400;
-  color: var(--ink-3);
+  color: #9fb4bd;
 }
-.deck-progress {
+.deck-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.deck-note {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 62px;
+  padding: 10px 40px;
+  border-top: 1px solid var(--rule);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 23px;
+  line-height: 1.3;
+}
+.deck-note b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.deck-embed-link {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 6px;
-  background: var(--accent);
-  opacity: 0.85;
-  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 24px;
+  margin: 0;
+  text-align: center;
+  font-size: 54px;
+}
+.deck-embed-link a {
+  color: var(--accent);
+  text-decoration: underline;
 }
 
-/* ── Éléments de composition communs aux écrans ── */
+/* ── Éléments de composition des écrans rédigés (titres du tableau de bord : sans serif) ── */
 .deck-pad {
   position: absolute;
-  inset: 128px 96px 96px;
-}
-.deck-kicker {
-  margin: 0 0 14px;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
+  inset: 64px 120px 56px;
 }
 .deck-title {
   margin: 0;
-  font-family: var(--serif);
-  font-size: 62px;
-  font-weight: 600;
+  font-size: 58px;
+  font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
+/* Serif éditorial de l'Observatoire (`.obs-serif`) : titres d'ouverture seulement. */
+.deck-serif {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
 .deck-source {
-  position: absolute;
-  left: 96px;
-  right: 260px;
-  bottom: 36px;
   margin: 0;
-  font-size: 20px;
-  line-height: 1.3;
+  font-size: 21px;
+  line-height: 1.35;
   color: var(--ink-3);
-  z-index: 2;
 }
 .deck-source b {
   font-weight: 600;
   color: var(--ink-2);
 }
-.deck-big {
-  font-family: var(--serif);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-}
 .deck-step {
-  transition:
-    opacity 0.5s ease,
-    transform 0.5s ease;
+  transition: opacity 0.4s ease;
 }
 .deck-step.is-off {
   opacity: 0;
-  transform: translateY(14px);
-}
-.deck-slide svg text {
-  font-family: inherit;
 }
 
 /* ── Écran noir, sommaire, commandes ── */
@@ -658,7 +742,7 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
   cursor: default;
 }
 
-/* ── Pile (téléphone tenu droit) et impression (PDF de secours) ── */
+/* ── Pile (téléphone tenu droit) ── */
 .deck.is-piled {
   position: static;
   overflow: visible;
@@ -678,15 +762,6 @@ const partLabel = (numero: number) => props.parts.find((p) => p.numero === numer
   visibility: visible;
   transition: none;
 }
-.deck.is-printing .deck-frame {
-  margin: 0;
-  transform: none;
-  break-after: page;
-  break-inside: avoid;
-}
-.deck.is-printing .deck-step {
-  transition: none;
-}
 
 /* La présentation occupe tout l'écran : rien du site ne doit passer par-dessus. */
 html.obs-deck,
@@ -704,17 +779,6 @@ html.obs-deck [id^='vue-inspector'] {
   .deck-frame,
   .deck-step {
     transition: none !important;
-  }
-}
-@media print {
-  .deck-controls,
-  .deck-summary,
-  .deck-black {
-    display: none !important;
-  }
-  .deck-slide {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
   }
 }
 </style>

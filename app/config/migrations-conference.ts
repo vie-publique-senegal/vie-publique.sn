@@ -1,13 +1,15 @@
 /**
  * Présentation de l'Observatoire à la Conférence de Dakar (21/12/2026, UCAD 2).
  *
- * Support événementiel, distinct du tableau de bord et de son mode présentation :
+ * Le support est une VISITE GUIDÉE de l'Observatoire : les écrans de données montrent le
+ * vrai tableau de bord, la vraie carte et le vrai annuaire dans un cadre (aucun graphique
+ * redessiné) ; les autres écrans reprennent son identité. Adresse :
  * `/migrations/conference-dakar-2026` (non indexée, absente de la navigation).
  * Doc : docs/modules/migrations/presentation-conference-dakar.md.
  *
  * TOUT CE QUI SE RETOUCHE EN RÉPÉTITION EST ICI : ordre des écrans (ordre du tableau
- * `CONFERENCE_SLIDES`), titres, intervenants, textes des écrans sans données. Les chiffres,
- * eux, ne sont jamais écrits ici : la page les lit dans l'instantané de l'Observatoire.
+ * `CONFERENCE_SLIDES`), titres, intervenants, figure montrée, textes des écrans sans
+ * données. Aucun chiffre n'est écrit ici : la page les lit dans l'instantané.
  */
 
 export const CONFERENCE_PATH = '/migrations/conference-dakar-2026';
@@ -36,31 +38,47 @@ export type ConferenceSpeaker = keyof typeof CONFERENCE_SPEAKERS;
 export const CONFERENCE_PARTS = [
   { numero: 1, label: 'Pourquoi' },
   { numero: 2, label: 'Les données' },
-  { numero: 3, label: 'Méthode et suites' },
+  { numero: 3, label: 'Méthode et perspectives' },
 ] as const;
+
+/** Ce qu'un cadre montre : une figure au premier plan, une section, ou la page telle quelle. */
+export interface ConferenceView {
+  /** Libellé du bouton, quand l'écran a plusieurs vues. */
+  label: string;
+  /** Identifiant d'une figure du tableau de bord (`[data-obs-figure]`). */
+  figure?: string;
+  /** Ancre d'une section : la page défile jusque-là, sans rien isoler. */
+  anchor?: string;
+  /** La carte dans son propre mode plein écran (bouton « Plein écran » de la section 05). */
+  fullMap?: boolean;
+}
 
 export interface ConferenceSlide {
   /** Identifiant stable : nom du bloc de contenu dans la page. */
   id: string;
-  /** Partie de la présentation (1 à 3) ; 0 = ouverture, sans bandeau. */
+  /** Partie de la présentation (1 à 3) ; 0 = ouverture. */
   part: 0 | 1 | 2 | 3;
-  /** Rubrique, en petites capitales au-dessus du titre. */
-  kicker: string;
-  /** Titre affiché : court, lisible du fond de la salle. */
+  /** Titre court : bandeau de l'écran et sommaire. */
   title: string;
   speakers: ConferenceSpeaker[];
-  /** Fond : `dark` = bleu nuit, `light` = blanc, `sand` = sable clair. */
-  tone: 'dark' | 'light' | 'sand';
-  /** Apparitions progressives : nombre d'étapes après l'affichage de l'écran. */
+  /** `dark` seulement là où l'Observatoire est sombre (ouverture, carte). */
+  tone: 'dark' | 'light';
+  /**
+   * Écran qui montre une vraie page de l'Observatoire. `views` : une vue par étape
+   * (→ passe à la suivante) ; sans `views`, la page est montrée telle quelle.
+   */
+  embed?: { src: string; views?: ConferenceView[] };
+  /** Écran rédigé : nombre d'apparitions progressives après l'affichage. */
   steps?: number;
 }
+
+const DASHBOARD = '/migrations';
 
 /** L'ORDRE DE CE TABLEAU EST L'ORDRE DE PROJECTION. */
 export const CONFERENCE_SLIDES: ConferenceSlide[] = [
   {
     id: 'ouverture',
     part: 0,
-    kicker: '',
     title: 'Observatoire des migrations',
     speakers: ['thierno'],
     tone: 'dark',
@@ -68,166 +86,202 @@ export const CONFERENCE_SLIDES: ConferenceSlide[] = [
   {
     id: 'pourquoi',
     part: 1,
-    kicker: 'Pourquoi cet Observatoire ?',
-    title: 'On n’améliore pas ce que l’on ne mesure pas.',
+    title: 'Pourquoi ce tableau de bord ?',
     speakers: ['thierno'],
-    tone: 'sand',
+    tone: 'light',
   },
   {
     id: 'arrivees',
     part: 2,
-    kicker: 'Les arrivées aux Canaries',
-    title: 'Des vagues successives, un record en 2024',
+    title: 'Les arrivées aux Canaries, année par année',
     speakers: ['ayoba', 'omar'],
     tone: 'light',
+    embed: { src: DASHBOARD, views: [{ label: 'Par année', figure: 'fig-arrivees-annuelles' }] },
   },
   {
     id: 'mensuel',
     part: 2,
-    kicker: 'Que se passe-t-il en 2026 ?',
-    title: 'Une année concentrée sur l’automne',
+    title: 'Les arrivées, mois par mois',
     speakers: ['ayoba', 'omar'],
     tone: 'light',
+    embed: { src: DASHBOARD, views: [{ label: 'Par mois', figure: 'fig-arrivees-mensuelles' }] },
   },
   {
     id: 'senegalais',
     part: 2,
-    kicker: 'Et les Sénégalais ?',
-    title: 'Qui est arrivé pendant le pic de l’automne ? On ne le sait pas encore.',
+    title: 'Les Sénégalais dans les données de Frontex',
     speakers: ['ayoba', 'omar'],
     tone: 'light',
+    embed: {
+      src: DASHBOARD,
+      views: [
+        { label: 'Détections mensuelles', figure: 'fig-frontex-senegal' },
+        { label: 'Selon la source', figure: 'fig-ecarts-senegalais' },
+      ],
+    },
   },
   {
     id: 'bilan-humain',
     part: 2,
-    kicker: 'Le bilan humain',
-    title: 'Combien de personnes sont mortes ou ont disparu sur cette route ?',
+    title: 'Le bilan humain des traversées',
     speakers: ['ayoba', 'omar'],
-    tone: 'dark',
+    tone: 'light',
+    embed: {
+      src: DASHBOARD,
+      views: [
+        { label: 'La section', anchor: 'bilan-humain' },
+        { label: 'Caminando Fronteras', figure: 'fig-bilan-humain' },
+        { label: 'OIM', figure: 'fig-bilan-humain-oim' },
+      ],
+    },
   },
   {
     id: 'departs',
     part: 2,
-    kicker: 'Les départs depuis le Sénégal',
-    title: 'Des départs observés depuis peu, et en partie seulement',
+    title: 'Les départs signalés depuis le Sénégal',
     speakers: ['ayoba', 'omar'],
     tone: 'light',
+    embed: {
+      src: DASHBOARD,
+      views: [
+        { label: 'Par période', figure: 'fig-departs-signales' },
+        { label: 'Hommes, femmes, enfants', figure: 'fig-hommes-femmes-enfants' },
+      ],
+    },
   },
   {
     id: 'carte',
     part: 2,
-    kicker: 'La géographie des départs',
-    title: 'Du fleuve Sénégal à la Casamance, tout le littoral est concerné',
+    title: 'Les zones de départ',
     speakers: ['ayoba', 'omar'],
-    tone: 'light',
-    steps: 1,
+    tone: 'dark',
+    embed: {
+      src: `${DASHBOARD}?vue=departs#carte`,
+      views: [{ label: 'Carte', fullMap: true }],
+    },
   },
   {
     id: 'visages',
     part: 2,
-    kicker: 'Les visages du drame',
-    title: 'Derrière chaque chiffre, un nom, une famille qui attend',
+    title: 'Les visages du drame',
     speakers: ['ayoba'],
-    tone: 'dark',
+    tone: 'light',
+    embed: { src: '/migrations/visages' },
+  },
+  {
+    id: 'sources',
+    part: 3,
+    title: 'D’où viennent les données ?',
+    speakers: ['thierno'],
+    tone: 'light',
+    embed: { src: '/migrations/ressources' },
   },
   {
     id: 'methode',
     part: 3,
-    kicker: 'Comment avons-nous travaillé ?',
-    title: 'Chaque chiffre se retrouve dans son document d’origine',
+    title: 'Du rapport au graphique',
     speakers: ['thierno'],
     tone: 'light',
   },
   {
     id: 'lacunes',
     part: 3,
-    kicker: 'Ce que nous ignorons encore',
-    title: 'Plus on s’approche des personnes, moins il y a de données',
+    title: 'Quelles données nous manquent encore ?',
     speakers: ['thierno'],
-    tone: 'sand',
+    tone: 'light',
   },
   {
-    id: 'angles-morts',
+    id: 'limites',
     part: 3,
-    kicker: 'Trois exemples',
-    title: 'Trois angles morts, mesurés dans nos propres données',
+    title: 'Ce que mesure chaque chiffre',
+    speakers: ['thierno'],
+    tone: 'light',
+  },
+  {
+    id: 'territoires',
+    part: 3,
+    title: 'Mieux connaître les territoires',
+    speakers: ['thierno'],
+    tone: 'light',
+  },
+  {
+    id: 'traversee',
+    part: 3,
+    title: 'La Traversée',
     speakers: ['thierno'],
     tone: 'dark',
   },
   {
-    id: 'perspectives',
+    id: 'assistant',
     part: 3,
-    kicker: 'Et maintenant ?',
-    title: 'Un Observatoire ouvert, à enrichir ensemble',
+    title: 'Comprendre les données, en français et en wolof',
+    speakers: ['thierno'],
+    tone: 'light',
+  },
+  {
+    id: 'acces',
+    part: 3,
+    title: 'Accéder à l’Observatoire',
     speakers: ['thierno'],
     tone: 'light',
   },
 ];
 
-// ─── Écran « Pourquoi » ───────────────────────────────────────────────────────────
+/** Écran 1. */
+export const CONFERENCE_OPENING = {
+  title: 'Observatoire des migrations',
+  subtitle: 'La route atlantique vers les îles Canaries',
+  focus: 'Focus sur le Sénégal',
+};
 
-/** Les difficultés auxquelles répond l'Observatoire (constat). */
-export const CONFERENCE_WHY_PROBLEMS = [
-  'Des données dispersées entre plusieurs organismes',
-  'Des définitions et des périodes qui diffèrent',
-  'Des chiffres difficiles à retrouver et à comparer',
-  'Une connaissance encore partielle au Sénégal',
-  'Des statistiques loin des réalités humaines',
-];
-
-/** La réponse de Vie Publique : cinq verbes. */
-export const CONFERENCE_WHY_VERBS = [
-  { verb: 'Centraliser', hint: 'les publications de référence' },
-  { verb: 'Documenter', hint: 'source, période, définition' },
-  { verb: 'Vérifier', hint: 'dans le document d’origine' },
-  { verb: 'Visualiser', hint: 'graphiques et cartes' },
-  { verb: 'Ouvrir', hint: 'à tous, gratuitement' },
-];
-
-// ─── Écran « Méthode » ────────────────────────────────────────────────────────────
-
-export const CONFERENCE_METHOD_STEPS = [
-  { label: 'Collecte', hint: 'rapports, bulletins, bilans officiels' },
-  { label: 'Qualification', hint: 'qui publie, quoi, sur quel périmètre' },
-  { label: 'Vérification', hint: 'relecture page par page, recoupement' },
-  { label: 'Consolidation', hint: 'une valeur, une source, une période' },
-  { label: 'Publication', hint: 'graphiques, cartes, données ouvertes' },
-];
+/** Écran 2 : les trois questions, puis ce que fait Vie Publique. */
+export const CONFERENCE_WHY = {
+  questions: [
+    'Combien de personnes quittent les côtes sénégalaises ?',
+    'Combien arrivent aux Canaries ?',
+    'Combien disparaissent en mer ?',
+  ],
+  constat:
+    'Les réponses sont dispersées entre plusieurs organismes, rapports et publications, avec des méthodes et des périodes différentes.',
+  reponse: 'Vie Publique rassemble, vérifie et rend accessibles ces données.',
+};
 
 /**
- * Familles de sources et ce que chacune mesure. `ids` : documents du catalogue de
- * l'Observatoire ; la page en déduit le dernier mois couvert en 2026 (jamais saisi ici).
+ * Écran « Du rapport au graphique » : le parcours d'UN chiffre, celui du dernier bulletin
+ * de l'OIM sur les départs. Les valeurs et la période sont lues dans l'instantané.
  */
-export const CONFERENCE_METHOD_SOURCES = [
-  { key: 'es', organisme: 'Ministère espagnol de l’Intérieur', mesure: 'Arrivées aux Canaries' },
-  { key: 'sn', organisme: 'Autorités sénégalaises, CILMI', mesure: 'Interceptions au Sénégal' },
-  { key: 'mmp', organisme: 'OIM · Missing Migrants Project', mesure: 'Décès et disparitions' },
-  { key: 'frontex', organisme: 'Frontex', mesure: 'Détections par nationalité' },
+export const CONFERENCE_CHAIN = [
   {
-    key: 'dtm',
-    organisme: 'OIM · suivi des lieux de départ',
-    mesure: 'Départs signalés au Sénégal',
+    titre: 'Le rapport publié',
+    texte: 'Le bulletin est lu en entier, dans sa version d’origine.',
   },
-  { key: 'cf', organisme: 'Caminando Fronteras', mesure: 'Décès et disparitions' },
-] as const;
-
-export const CONFERENCE_METHOD_RULES = [
-  'Un indicateur, une définition',
-  'Une source, un périmètre',
-  'Des séries jamais additionnées entre elles',
+  {
+    titre: 'Les données extraites',
+    texte: 'Personnes et embarcations sont relevées séparément, avec la page et la période.',
+  },
+  {
+    titre: 'La vérification',
+    texte: 'Le total publié est rapproché du détail par localité.',
+  },
+  {
+    titre: 'Les localités',
+    texte:
+      'Chaque lieu reçoit une position référencée et un niveau de confiance, ou n’est pas placé.',
+  },
+  {
+    titre: 'Le graphique et la carte',
+    texte: 'Le chiffre paraît avec sa source, sa période et le lien vers le rapport.',
+  },
 ];
 
-// ─── Écran « Ce que nous ignorons encore » ────────────────────────────────────────
-
 /**
- * Niveaux de disponibilité DANS LE CORPUS DE L'OBSERVATOIRE (pas « dans le monde »).
- * Qualification établie le 20/12/2026 à partir de l'audit des sources intégrées ; aucun
- * score, aucun pourcentage de couverture.
+ * Écran « Quelles données nous manquent encore ? » : état du corpus DE L'OBSERVATOIRE (pas
+ * « dans le monde »), établi le 20/12/2026 à partir des sources intégrées. Aucun score.
  */
 export const CONFERENCE_GAP_LEVELS = [
-  { id: 'documente', label: 'Disponible et documenté' },
+  { id: 'documente', label: 'Disponible' },
   { id: 'partiel', label: 'Partiel' },
-  { id: 'insuffisant', label: 'Insuffisamment documenté' },
+  { id: 'insuffisant', label: 'Insuffisant' },
   { id: 'absent', label: 'Absent de notre corpus' },
 ] as const;
 export type ConferenceGapLevel = (typeof CONFERENCE_GAP_LEVELS)[number]['id'];
@@ -236,27 +290,32 @@ export const CONFERENCE_GAPS: { sujet: string; niveau: ConferenceGapLevel; const
   {
     sujet: 'Arrivées aux Canaries',
     niveau: 'documente',
-    constat: 'Série officielle depuis 1994, mois par mois depuis 2025',
+    constat: 'Série officielle du ministère espagnol de l’Intérieur',
   },
   {
-    sujet: 'Décès et disparitions',
+    sujet: 'Départs réels depuis le Sénégal',
     niveau: 'partiel',
-    constat: 'Deux séries, deux méthodes ; des naufrages non signalés',
+    constat: 'Seulement les départs signalés à l’OIM, sur certaines périodes',
   },
   {
-    sujet: 'Nationalités des arrivants',
+    sujet: 'Nationalités des personnes arrivées',
     niveau: 'partiel',
-    constat: 'Détections Frontex seulement, publiées avec retard',
+    constat: 'Détections de Frontex ; pas de répartition complète des arrivées',
   },
   {
-    sujet: 'Départs depuis le Sénégal',
+    sujet: 'Localités de départ',
     niveau: 'partiel',
-    constat: 'Huit mois observés, par périodes de deux mois',
+    constat: 'Quelques localités chiffrées ; ailleurs, des zones citées sans effectif',
   },
   {
-    sujet: 'Localités d’embarquement',
+    sujet: 'Décès et disparitions non documentés',
     niveau: 'partiel',
-    constat: 'Quelques localités chiffrées ; ailleurs, des faits isolés',
+    constat: 'Deux séries, deux méthodes : des bilans documentés, pas un recensement',
+  },
+  {
+    sujet: 'Origine géographique des personnes',
+    niveau: 'insuffisant',
+    constat: 'Connue au cas par cas ; le lieu d’embarquement ne la dit pas',
   },
   {
     sujet: 'Situation des familles',
@@ -264,61 +323,60 @@ export const CONFERENCE_GAPS: { sujet: string; niveau: ConferenceGapLevel; const
     constat: 'Des signalements individuels, aucun recensement',
   },
   {
-    sujet: 'Territoires d’origine des candidats',
-    niveau: 'insuffisant',
-    constat: 'Au cas par cas ; l’embarquement ne le dit pas',
-  },
-  {
     sujet: 'Profils socio-économiques',
     niveau: 'absent',
-    constat: 'Sexe et âge seulement, en pourcentages',
+    constat: 'Sexe et âge seulement, en parts',
   },
   {
-    sujet: 'Motivations des départs',
+    sujet: 'Motivations du départ',
     niveau: 'absent',
-    constat: 'Aucune enquête dans les sources intégrées',
-  },
-  {
-    sujet: 'Vulnérabilité des territoires',
-    niveau: 'absent',
-    constat: 'Croisement avec les données locales à construire',
+    constat: 'Aucune donnée chiffrée',
   },
 ];
 
-// ─── Écran « Perspectives » ───────────────────────────────────────────────────────
+/** Écran « Mieux connaître les territoires » : un PROJET, aucun indicateur ni résultat. */
+export const CONFERENCE_TERRITORIES = {
+  statut: 'Projet · aucune donnée publiée à ce jour',
+  intention:
+    'Une cartographie des territoires de vulnérabilité, pour comprendre d’où viennent les personnes qui partent et dans quelles conditions.',
+  distinctions: [
+    { terme: 'Lieu de résidence', texte: 'où la personne vivait avant le départ' },
+    { terme: 'Territoire d’origine', texte: 'd’où elle vient, où est sa famille' },
+    { terme: 'Lieu d’embarquement', texte: 'd’où la pirogue est partie' },
+    { terme: 'Facteurs de vulnérabilité', texte: 'ce qui, sur place, pèse sur la décision' },
+  ],
+  donnees: ['Emploi', 'Éducation', 'Conditions socio-économiques', 'Activités économiques locales'],
+  note: 'Ces données existent dans des organismes différents. Elles restent à réunir, territoire par territoire, avec ceux qui les produisent.',
+};
 
-/** Ne jamais annoncer comme disponible ce qui ne l'est pas : trois colonnes distinctes. */
-export const CONFERENCE_ROADMAP = [
-  {
-    statut: 'En ligne aujourd’hui',
-    items: [
-      'Tableau de bord, séries depuis 1994',
-      'Carte des départs et des événements',
-      'Annuaire « Les visages du drame »',
-      'Sources, méthode, données à télécharger',
-    ],
-  },
-  {
-    statut: 'En cours',
-    items: [
-      'Explication des graphiques, en langage clair',
-      'Zones de départ : enrichissement territorial',
-      'Récit immersif de la traversée',
-      'Actualisation à chaque nouvelle publication',
-    ],
-  },
-  {
-    statut: 'Nos ambitions',
-    items: [
-      'Carte des territoires de vulnérabilité',
-      'Profils et territoires d’origine',
-      'Accès en wolof, assistant conversationnel',
-      'Travail commun : chercheurs, administrations, associations, journalistes',
-    ],
-  },
-];
+/** Écran « La Traversée ». Décisions éditoriales : docs/modules/migrations/la-traversee.md. */
+export const CONFERENCE_CROSSING = {
+  title: 'La Traversée',
+  subtitle: 'Un récit documentaire immersif',
+  texte:
+    'Donner à comprendre les conditions de la traversée et l’attente des proches, à partir de récits documentés.',
+  statut: 'Prototype en cours de validation',
+  mention: 'Capture du prototype · scène reconstituée, silhouettes illustratives',
+};
 
-export const CONFERENCE_CLOSING = 'Compter, c’est déjà refuser l’oubli.';
+/** Écran de l'assistant : ce qui fonctionne, ce qui reste à faire. Jamais de réponse simulée. */
+export const CONFERENCE_ASSISTANT = {
+  questions: [
+    'Combien de personnes sont arrivées aux Canaries en 2025 ?',
+    'Que savons-nous des départs depuis le Sénégal ?',
+  ],
+  principe:
+    'L’assistant répond à partir des seules données du tableau de bord, et cite les figures d’où vient chaque réponse.',
+  etats: [
+    { langue: 'Français', etat: 'En essai', detail: 'pas encore ouvert au public' },
+    { langue: 'Wolof', etat: 'À développer', detail: 'à faire valider avant toute ouverture' },
+  ],
+};
+
+/** Dernier écran. */
+export const CONFERENCE_ACCESS = {
+  invitation: 'Consultez les données, les sources et les portraits.',
+};
 
 /**
  * QR code de `CONFERENCE_TARGET.url` (niveau de correction M), en tracé SVG : aucun
