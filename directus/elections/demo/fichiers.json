@@ -1,0 +1,27 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "fichier": "document.pdf",
+    "title": "Document de démonstration"
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "fichier": "parti-du-baobab.png",
+    "title": "Logo fictif : Parti du Baobab"
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "fichier": "coalition-du-grand-fleuve.png",
+    "title": "Logo fictif : Coalition du Grand Fleuve"
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "fichier": "union-des-dunes.png",
+    "title": "Logo fictif : Union des Dunes"
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "fichier": "liste-independante-de-la-lagune.png",
+    "title": "Logo fictif : Liste indépendante de la Lagune"
+  }
+]

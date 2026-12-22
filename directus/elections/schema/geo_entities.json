@@ -1,0 +1,1117 @@
+{
+  "collection": "geo_entities",
+  "meta": {
+    "collection": "geo_entities",
+    "icon": "public",
+    "note": "Identité stable d'une entité administrative (région, département, arrondissement, commune, ville) - indépendante de son nom et de son rattachement.",
+    "display_template": "{{name_current}} ({{level}})",
+    "hidden": false,
+    "singleton": false,
+    "translations": [
+      {
+        "language": "fr-FR",
+        "translation": "Entités géographiques"
+      }
+    ],
+    "archive_field": "status",
+    "archive_app_filter": true,
+    "archive_value": "archived",
+    "unarchive_value": "draft",
+    "sort_field": "sort",
+    "accountability": "all",
+    "color": null,
+    "item_duplication_fields": null,
+    "sort": 1,
+    "group": "Geography",
+    "collapse": "open",
+    "preview_url": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "geo_entities"
+  },
+  "fields": [
+    {
+      "field": "contact_address",
+      "type": "text",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "contact_address",
+        "special": null,
+        "interface": "input-multiline",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 1,
+        "width": "full",
+        "translations": null,
+        "note": "Adresse postale de l'institution (siège de la mairie, du conseil départemental...).",
+        "conditions": null,
+        "required": false,
+        "group": "contact",
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "contact_address",
+        "table": "geo_entities",
+        "data_type": "text",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "id",
+      "type": "integer",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "id",
+        "special": null,
+        "interface": null,
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 1,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "id",
+        "table": "geo_entities",
+        "data_type": "integer",
+        "default_value": "nextval('geo_entities_id_seq'::regclass)",
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": true,
+        "is_indexed": false,
+        "is_primary_key": true,
+        "has_auto_increment": true,
+        "comment": null
+      }
+    },
+    {
+      "field": "contact_phone",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "contact_phone",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 2,
+        "width": "half",
+        "translations": null,
+        "note": "Téléphone du standard de l'institution.",
+        "conditions": null,
+        "required": false,
+        "group": "contact",
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "contact_phone",
+        "table": "geo_entities",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "sort",
+      "type": "integer",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "sort",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": true,
+        "sort": 2,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "sort",
+        "table": "geo_entities",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "contact_email",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "contact_email",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "placeholder": "contact@mairie-exemple.sn"
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 3,
+        "width": "half",
+        "translations": null,
+        "note": "Adresse électronique de contact de l'institution.",
+        "conditions": null,
+        "required": false,
+        "group": "contact",
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "contact_email",
+        "table": "geo_entities",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "status",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "status",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published"
+            },
+            {
+              "text": "Brouillon",
+              "value": "draft"
+            },
+            {
+              "text": "Archivé",
+              "value": "archived"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published"
+            },
+            {
+              "text": "Brouillon",
+              "value": "draft"
+            },
+            {
+              "text": "Archivé",
+              "value": "archived"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 3,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "status",
+        "table": "geo_entities",
+        "data_type": "character varying",
+        "default_value": "draft",
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "contact_website",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "contact_website",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "placeholder": "https://..."
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 4,
+        "width": "full",
+        "translations": null,
+        "note": "Site web officiel de l'institution, URL complète (avec https://).",
+        "conditions": null,
+        "required": false,
+        "group": "contact",
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "contact_website",
+        "table": "geo_entities",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "slug",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "slug",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "slug": true,
+          "trim": true
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 4,
+        "width": "half",
+        "translations": null,
+        "note": "Identifiant public stable (URL, exports, upsert). Construit à la création : <level>-<nom>-<parent-departement>. Ne change jamais, même en cas de renommage.",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "slug",
+        "table": "geo_entities",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": true,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "level",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "level",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Région",
+              "value": "region"
+            },
+            {
+              "text": "Département",
+              "value": "departement"
+            },
+            {
+              "text": "Arrondissement",
+              "value": "arrondissement"
+            },
+            {
+              "text": "Commune",
+              "value": "commune"
+            },
+            {
+              "text": "Ville",
+              "value": "ville"
+            }
+          ],
+          "allowOther": true
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Région",
+              "value": "region"
+            },
+            {
+              "text": "Département",
+              "value": "departement"
+            },
+            {
+              "text": "Arrondissement",
+              "value": "arrondissement"
+            },
+            {
+              "text": "Commune",
+              "value": "commune"
+            },
+            {
+              "text": "Ville",
+              "value": "ville"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 5,
+        "width": "half",
+        "translations": null,
+        "note": "Liste extensible (autres valeurs possibles plus tard).",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "level",
+        "table": "geo_entities",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "logo",
+      "type": "uuid",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "logo",
+        "special": ["file"],
+        "interface": "file-image",
+        "options": null,
+        "display": "image",
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 5,
+        "width": "half",
+        "translations": null,
+        "note": "Emblème institutionnel de l'entité : le logo de la mairie, du conseil départemental ou du conseil régional.",
+        "conditions": null,
+        "required": false,
+        "group": "contact",
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "logo",
+        "table": "geo_entities",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "country",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "country",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 6,
+        "width": "half",
+        "translations": null,
+        "note": "Code pays ISO 3166-1 alpha-2. Prépare la généricité géographique (ex. BJ pour le Bénin).",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "country",
+        "table": "geo_entities",
+        "data_type": "character varying",
+        "default_value": "SN",
+        "generation_expression": null,
+        "max_length": 2,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "cover_image",
+      "type": "uuid",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "cover_image",
+        "special": ["file"],
+        "interface": "file-image",
+        "options": null,
+        "display": "image",
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 6,
+        "width": "half",
+        "translations": null,
+        "note": "Photo de couverture illustrant le territoire ou l'institution (la forêt pour Ziguinchor, les Niayes pour Thiès...).",
+        "conditions": null,
+        "required": false,
+        "group": "contact",
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "cover_image",
+        "table": "geo_entities",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "name_current",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "name_current",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 7,
+        "width": "full",
+        "translations": null,
+        "note": "Dénormalisation du nom de la version courante (geo_entity_version en vigueur).",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "name_current",
+        "table": "geo_entities",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "social_networks",
+      "type": "json",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "social_networks",
+        "special": ["cast-json"],
+        "interface": "list",
+        "options": {
+          "template": "{{ platform }} : {{ url }}",
+          "fields": [
+            {
+              "field": "platform",
+              "name": "platform",
+              "type": "string",
+              "meta": {
+                "field": "platform",
+                "type": "string",
+                "interface": "select-dropdown",
+                "width": "half",
+                "required": true,
+                "options": {
+                  "choices": [
+                    {
+                      "text": "Facebook",
+                      "value": "facebook"
+                    },
+                    {
+                      "text": "Twitter / X",
+                      "value": "twitter"
+                    },
+                    {
+                      "text": "LinkedIn",
+                      "value": "linkedin"
+                    },
+                    {
+                      "text": "TikTok",
+                      "value": "tiktok"
+                    },
+                    {
+                      "text": "YouTube",
+                      "value": "youtube"
+                    },
+                    {
+                      "text": "Instagram",
+                      "value": "instagram"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "field": "url",
+              "name": "url",
+              "type": "string",
+              "meta": {
+                "field": "url",
+                "type": "string",
+                "interface": "input",
+                "width": "half",
+                "required": true,
+                "options": {
+                  "placeholder": "https://…"
+                }
+              }
+            }
+          ]
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 7,
+        "width": "full",
+        "translations": [
+          {
+            "language": "fr-FR",
+            "translation": "Réseaux sociaux"
+          }
+        ],
+        "note": "Comptes officiels de l'institution sur les réseaux sociaux. Une nouvelle plateforme = une valeur à ajouter au menu « platform » (voir ref-geo/docs/modele-de-donnees.md).",
+        "conditions": null,
+        "required": false,
+        "group": "contact",
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "social_networks",
+        "table": "geo_entities",
+        "data_type": "json",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "official_code",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "official_code",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 8,
+        "width": "half",
+        "translations": null,
+        "note": "Accueil d'une future codification officielle (ANSD ou autre) - identifiant complémentaire, jamais clé de rapprochement.",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "official_code",
+        "table": "geo_entities",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "notes",
+      "type": "text",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "notes",
+        "special": null,
+        "interface": "input-multiline",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 9,
+        "width": "full",
+        "translations": null,
+        "note": "Remarques éditoriales.",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "notes",
+        "table": "geo_entities",
+        "data_type": "text",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "contact",
+      "type": "alias",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "contact",
+        "special": ["alias", "no-data", "group"],
+        "interface": "group-detail",
+        "options": {
+          "start": "open"
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 10,
+        "width": "full",
+        "translations": [
+          {
+            "language": "fr-FR",
+            "translation": "Contact institutionnel"
+          }
+        ],
+        "note": "Coordonnées de l'institution qui administre ce territoire (mairie, conseil départemental, conseil régional).",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": null
+    },
+    {
+      "field": "user_created",
+      "type": "uuid",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "user_created",
+        "special": ["user-created"],
+        "interface": "select-dropdown-m2o",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 11,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "user_created",
+        "table": "geo_entities",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_created",
+      "type": "timestamp",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "date_created",
+        "special": ["date-created"],
+        "interface": "datetime",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 12,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_created",
+        "table": "geo_entities",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "user_updated",
+      "type": "uuid",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "user_updated",
+        "special": ["user-updated"],
+        "interface": "select-dropdown-m2o",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 13,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "user_updated",
+        "table": "geo_entities",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_updated",
+      "type": "timestamp",
+      "meta": {
+        "collection": "geo_entities",
+        "field": "date_updated",
+        "special": ["date-updated"],
+        "interface": "datetime",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 14,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_updated",
+        "table": "geo_entities",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    }
+  ],
+  "relations": [
+    {
+      "collection": "geo_entities",
+      "field": "cover_image",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "geo_entities",
+        "many_field": "cover_image",
+        "one_collection": "directus_files",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "geo_entities",
+      "field": "logo",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "geo_entities",
+        "many_field": "logo",
+        "one_collection": "directus_files",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "geo_entities",
+      "field": "user_created",
+      "related_collection": "directus_users",
+      "meta": {
+        "many_collection": "geo_entities",
+        "many_field": "user_created",
+        "one_collection": "directus_users",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "geo_entities",
+      "field": "user_updated",
+      "related_collection": "directus_users",
+      "meta": {
+        "many_collection": "geo_entities",
+        "many_field": "user_updated",
+        "one_collection": "directus_users",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    }
+  ]
+}
