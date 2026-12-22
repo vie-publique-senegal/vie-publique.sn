@@ -89,7 +89,7 @@ wrapper lives in its own repository:
 ⚠️ Because the apps consume this site live, a few things here are **load-bearing for already
 installed apps** — `assetlinks.json`, the PWA icons, the manifest, the `/sw.js` route, the
 domain. Breaking one breaks the shipped apps. Read
-[`docs/project/pwa-mobile.md`](docs/project/pwa-mobile.md) (§3 invariants, §4 when a rebuild is
+[`docs/project/pwa-mobile.md`](docs/project/pwa-mobile.md) (section 3 invariants, section 4 when a rebuild is
 actually required) **before touching any of them**. Push notifications span both channels and
 share a single message format:
 [`docs/modules/notifications/push-notifications.md`](docs/modules/notifications/push-notifications.md).
@@ -121,7 +121,9 @@ share a single message format:
 - Node.js **22 or higher** (`engines` in `package.json`; CI and the Docker image use Node 24)
 - npm
 - A [Directus](https://directus.io) instance with the expected collections: the site reads all
-  its content from the CMS (see `CMS_API_URL` and `NUXT_CMS_API_KEY` in `.env.example`)
+  its content from the CMS (see `CMS_API_URL` and `NUXT_CMS_API_KEY` in `.env.example`).
+  To try the elections module without any real data, use the ready-made local Directus (schema,
+  import scripts, fictional dataset) in [`directus/elections/`](./directus/elections/README.md)
 - Docker (optional)
 
 ### Installation

@@ -1,0 +1,68 @@
+# Environnement de démonstration du module électoral : Directus + PostgreSQL/PostGIS.
+# Mêmes images et mêmes versions que la production (Directus, PostGIS, Redis). Seule
+# différence : les fichiers vont sur un volume local, et non dans un stockage S3.
+# Écoute sur la machine locale uniquement.
+name: vpsn-elections-demo
+
+services:
+  base:
+    image: postgis/postgis:16-3.4-alpine
+    environment:
+      POSTGRES_DB: directus
+      POSTGRES_USER: directus
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?copier .env.example en .env}
+    volumes:
+      - base:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U directus -d directus -h 127.0.0.1']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  directus:
+    image: directus/directus:${DIRECTUS_VERSION:-11.12.0}
+    depends_on:
+      base:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${DIRECTUS_PORT:-8055}:8055'
+    environment:
+      SECRET: ${DIRECTUS_SECRET:?copier .env.example en .env}
+      PUBLIC_URL: http://localhost:${DIRECTUS_PORT:-8055}
+      DB_CLIENT: pg
+      DB_HOST: base
+      DB_PORT: 5432
+      DB_DATABASE: directus
+      DB_USER: directus
+      DB_PASSWORD: ${DB_PASSWORD}
+      CACHE_ENABLED: 'true'
+      CACHE_AUTO_PURGE: 'true'
+      CACHE_STORE: redis
+      REDIS: redis://cache:6379
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_TOKEN: ${DIRECTUS_ADMIN_TOKEN}
+      # Le site demande parfois toutes les lignes d'une collection (limit=-1).
+      QUERY_LIMIT_MAX: '-1'
+      TELEMETRY: 'false'
+    volumes:
+      - fichiers:/directus/uploads
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8055/server/ping || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+volumes:
+  base:
+  fichiers:

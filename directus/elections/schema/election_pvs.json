@@ -1,0 +1,975 @@
+{
+  "collection": "election_pvs",
+  "meta": {
+    "collection": "election_pvs",
+    "icon": "how_to_vote",
+    "note": "Procès-verbaux des bureaux de vote soumis par les observateurs électoraux",
+    "display_template": "{{municipality}} · Bureau {{bureau}}",
+    "hidden": false,
+    "singleton": false,
+    "translations": null,
+    "archive_field": "status",
+    "archive_app_filter": true,
+    "archive_value": "rejected",
+    "unarchive_value": "draft",
+    "sort_field": null,
+    "accountability": "all",
+    "color": null,
+    "item_duplication_fields": null,
+    "sort": 14,
+    "group": "Election",
+    "collapse": "open",
+    "preview_url": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "election_pvs"
+  },
+  "fields": [
+    {
+      "field": "id",
+      "type": "integer",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "id",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 1,
+        "width": "full",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "id",
+        "table": "election_pvs",
+        "data_type": "integer",
+        "default_value": "nextval('election_pvs_id_seq'::regclass)",
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": true,
+        "is_indexed": false,
+        "is_primary_key": true,
+        "has_auto_increment": true,
+        "comment": null
+      }
+    },
+    {
+      "field": "status",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "status",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published",
+              "color": "var(--theme--primary)"
+            },
+            {
+              "text": "En attente",
+              "value": "draft",
+              "color": "var(--theme--foreground)"
+            },
+            {
+              "text": "Rejeté",
+              "value": "rejected",
+              "color": "var(--theme--danger)"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published",
+              "foreground": "var(--theme--primary)",
+              "background": "var(--theme--primary-background)"
+            },
+            {
+              "text": "En attente",
+              "value": "draft",
+              "foreground": "var(--theme--foreground)",
+              "background": "var(--theme--background-normal)"
+            },
+            {
+              "text": "Rejeté",
+              "value": "rejected",
+              "foreground": "var(--theme--danger)",
+              "background": "var(--theme--danger-background)"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 2,
+        "width": "half",
+        "translations": null,
+        "note": "Les PVs soumis arrivent en 'En attente'. Un admin publie ou rejette.",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "status",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": "draft",
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "user_created",
+      "type": "uuid",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "user_created",
+        "special": ["user-created"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "template": "{{avatar.$thumbnail}} {{first_name}} {{last_name}}",
+          "enableLink": true
+        },
+        "display": "user",
+        "display_options": null,
+        "readonly": true,
+        "hidden": false,
+        "sort": 3,
+        "width": "half",
+        "translations": null,
+        "note": "Observateur ayant soumis le PV",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "user_created",
+        "table": "election_pvs",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_created",
+      "type": "timestamp",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "date_created",
+        "special": ["date-created"],
+        "interface": "datetime",
+        "options": null,
+        "display": "datetime",
+        "display_options": {
+          "relative": true
+        },
+        "readonly": true,
+        "hidden": false,
+        "sort": 4,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_created",
+        "table": "election_pvs",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "user_updated",
+      "type": "uuid",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "user_updated",
+        "special": ["user-updated"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "template": "{{avatar.$thumbnail}} {{first_name}} {{last_name}}"
+        },
+        "display": "user",
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 5,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "user_updated",
+        "table": "election_pvs",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_updated",
+      "type": "timestamp",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "date_updated",
+        "special": ["date-updated"],
+        "interface": "datetime",
+        "options": null,
+        "display": "datetime",
+        "display_options": {
+          "relative": true
+        },
+        "readonly": true,
+        "hidden": true,
+        "sort": 6,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_updated",
+        "table": "election_pvs",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "election",
+      "type": "integer",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "election",
+        "special": ["m2o"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "template": "{{name}} ({{year}})"
+        },
+        "display": "related-values",
+        "display_options": {
+          "template": "{{name}} ({{year}})"
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 7,
+        "width": "full",
+        "translations": null,
+        "note": "Élection concernée — rempli automatiquement depuis l'élection active",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "election",
+        "table": "election_pvs",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "source",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "source",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "National",
+              "value": "national"
+            },
+            {
+              "text": "Diaspora",
+              "value": "diaspora"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "National",
+              "value": "national",
+              "foreground": "var(--theme--primary)",
+              "background": "var(--theme--primary-background)"
+            },
+            {
+              "text": "Diaspora",
+              "value": "diaspora",
+              "foreground": "var(--theme--success)",
+              "background": "var(--theme--success-background)"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 8,
+        "width": "full",
+        "translations": null,
+        "note": "Détermine si le PV vient du territoire national ou de la diaspora",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "source",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": "national",
+        "generation_expression": null,
+        "max_length": 50,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "tour",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "tour",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "1er tour",
+              "value": "1"
+            },
+            {
+              "text": "2ème tour",
+              "value": "2"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "1er tour",
+              "value": "1",
+              "foreground": "var(--theme--primary)",
+              "background": "var(--theme--primary-background)"
+            },
+            {
+              "text": "2ème tour",
+              "value": "2",
+              "foreground": "var(--theme--warning)",
+              "background": "var(--theme--warning-background)"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 9,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "tour",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": "1",
+        "generation_expression": null,
+        "max_length": 1,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "region",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "region",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "trim": true,
+          "placeholder": "ex: Dakar, Thiès..."
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 10,
+        "width": "half",
+        "translations": null,
+        "note": "Région du bureau de vote (pour source=national)",
+        "conditions": [
+          {
+            "name": "Visible si National",
+            "rule": {
+              "source": {
+                "_eq": "national"
+              }
+            },
+            "hidden": false
+          }
+        ],
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "region",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "department",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "department",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "trim": true
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 11,
+        "width": "half",
+        "translations": null,
+        "note": "Département du bureau de vote",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "department",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "municipality",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "municipality",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "trim": true
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 12,
+        "width": "half",
+        "translations": null,
+        "note": "Commune du bureau de vote",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "municipality",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "bureau",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "bureau",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "placeholder": "ex: Bureau 003",
+          "trim": true
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 13,
+        "width": "half",
+        "translations": null,
+        "note": "Numéro ou nom du bureau de vote",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "bureau",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "country",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "country",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "trim": true,
+          "placeholder": "ex: France, États-Unis..."
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 14,
+        "width": "half",
+        "translations": null,
+        "note": "Pays du bureau de vote (pour source=diaspora)",
+        "conditions": [
+          {
+            "name": "Visible si Diaspora",
+            "rule": {
+              "source": {
+                "_eq": "diaspora"
+              }
+            },
+            "hidden": false
+          }
+        ],
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "country",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "diplomatic_representation",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "diplomatic_representation",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "trim": true,
+          "placeholder": "ex: Ambassade de France, Consulat à New York..."
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 15,
+        "width": "half",
+        "translations": null,
+        "note": "Ambassade, Consulat, etc. (pour source=diaspora)",
+        "conditions": [
+          {
+            "name": "Visible si Diaspora",
+            "rule": {
+              "source": {
+                "_eq": "diaspora"
+              }
+            },
+            "hidden": false
+          }
+        ],
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "diplomatic_representation",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "locality",
+      "type": "string",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "locality",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "trim": true,
+          "placeholder": "ex: Paris, Lyon..."
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 16,
+        "width": "half",
+        "translations": null,
+        "note": "Ville ou localité (pour source=diaspora, optionnel)",
+        "conditions": [
+          {
+            "name": "Visible si Diaspora",
+            "rule": {
+              "source": {
+                "_eq": "diaspora"
+              }
+            },
+            "hidden": false
+          }
+        ],
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "locality",
+        "table": "election_pvs",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "image",
+      "type": "uuid",
+      "meta": {
+        "collection": "election_pvs",
+        "field": "image",
+        "special": ["file"],
+        "interface": "file-image",
+        "options": {
+          "folder": null,
+          "crop": false
+        },
+        "display": "image",
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 17,
+        "width": "full",
+        "translations": null,
+        "note": "Photo du PV (JPG, PNG, WEBP uniquement)",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "image",
+        "table": "election_pvs",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    }
+  ],
+  "relations": [
+    {
+      "collection": "election_pvs",
+      "field": "election",
+      "related_collection": "elections",
+      "meta": {
+        "many_collection": "election_pvs",
+        "many_field": "election",
+        "one_collection": "elections",
+        "one_field": "pvs",
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "election_pvs",
+      "field": "image",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "election_pvs",
+        "many_field": "image",
+        "one_collection": "directus_files",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "election_pvs",
+      "field": "user_created",
+      "related_collection": "directus_users",
+      "meta": {
+        "many_collection": "election_pvs",
+        "many_field": "user_created",
+        "one_collection": "directus_users",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION"
+      }
+    },
+    {
+      "collection": "election_pvs",
+      "field": "user_updated",
+      "related_collection": "directus_users",
+      "meta": {
+        "many_collection": "election_pvs",
+        "many_field": "user_updated",
+        "one_collection": "directus_users",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION"
+      }
+    }
+  ]
+}

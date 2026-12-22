@@ -1,0 +1,646 @@
+{
+  "collection": "election_programs",
+  "meta": {
+    "collection": "election_programs",
+    "icon": "menu_book",
+    "note": "Programmes des participations aux élections (par langue, versionnable)",
+    "display_template": "{{participation}} ({{language}})",
+    "hidden": false,
+    "singleton": false,
+    "translations": [
+      {
+        "language": "fr-FR",
+        "translation": "Programmes"
+      }
+    ],
+    "archive_field": "status",
+    "archive_app_filter": true,
+    "archive_value": "archived",
+    "unarchive_value": "draft",
+    "sort_field": null,
+    "accountability": "all",
+    "color": null,
+    "item_duplication_fields": null,
+    "sort": 12,
+    "group": "Election",
+    "collapse": "open",
+    "preview_url": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "election_programs"
+  },
+  "fields": [
+    {
+      "field": "id",
+      "type": "integer",
+      "meta": {
+        "collection": "election_programs",
+        "field": "id",
+        "special": null,
+        "interface": null,
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 1,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "id",
+        "table": "election_programs",
+        "data_type": "integer",
+        "default_value": "nextval('election_programs_id_seq'::regclass)",
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": true,
+        "is_indexed": false,
+        "is_primary_key": true,
+        "has_auto_increment": true,
+        "comment": null
+      }
+    },
+    {
+      "field": "status",
+      "type": "string",
+      "meta": {
+        "collection": "election_programs",
+        "field": "status",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published"
+            },
+            {
+              "text": "Brouillon",
+              "value": "draft"
+            },
+            {
+              "text": "Archivé",
+              "value": "archived"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published"
+            },
+            {
+              "text": "Brouillon",
+              "value": "draft"
+            },
+            {
+              "text": "Archivé",
+              "value": "archived"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 2,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "status",
+        "table": "election_programs",
+        "data_type": "character varying",
+        "default_value": "draft",
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "sort",
+      "type": "integer",
+      "meta": {
+        "collection": "election_programs",
+        "field": "sort",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": true,
+        "sort": 3,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "sort",
+        "table": "election_programs",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "document",
+      "type": "integer",
+      "meta": {
+        "collection": "election_programs",
+        "field": "document",
+        "special": ["m2o"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "template": "{{title}}",
+          "enableLink": true
+        },
+        "display": "related-values",
+        "display_options": {
+          "template": "{{title}}"
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 4,
+        "width": "full",
+        "translations": null,
+        "note": "Document programme (collection documents, type « programme »)",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "document",
+        "table": "election_programs",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "participation",
+      "type": "integer",
+      "meta": {
+        "collection": "election_programs",
+        "field": "participation",
+        "special": ["m2o"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "enableLink": true,
+          "template": "{{political_entity.name}}"
+        },
+        "display": "related-values",
+        "display_options": {
+          "template": "{{political_entity.name}}"
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 5,
+        "width": "full",
+        "translations": null,
+        "note": "La participation (election_coalition) dont c’est le programme",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "participation",
+        "table": "election_programs",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "language",
+      "type": "string",
+      "meta": {
+        "collection": "election_programs",
+        "field": "language",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Français",
+              "value": "french"
+            },
+            {
+              "text": "Anglais",
+              "value": "english"
+            },
+            {
+              "text": "Arabe",
+              "value": "arabe"
+            },
+            {
+              "text": "Wolof",
+              "value": "wolof"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Français",
+              "value": "french"
+            },
+            {
+              "text": "Anglais",
+              "value": "english"
+            },
+            {
+              "text": "Arabe",
+              "value": "arabe"
+            },
+            {
+              "text": "Wolof",
+              "value": "wolof"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 6,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "language",
+        "table": "election_programs",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "version",
+      "type": "string",
+      "meta": {
+        "collection": "election_programs",
+        "field": "version",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 7,
+        "width": "half",
+        "translations": null,
+        "note": "Null tant qu’il n’y a pas de versions",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "version",
+        "table": "election_programs",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "user_created",
+      "type": "uuid",
+      "meta": {
+        "collection": "election_programs",
+        "field": "user_created",
+        "special": ["user-created"],
+        "interface": "select-dropdown-m2o",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 8,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "user_created",
+        "table": "election_programs",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_created",
+      "type": "timestamp",
+      "meta": {
+        "collection": "election_programs",
+        "field": "date_created",
+        "special": ["date-created"],
+        "interface": "datetime",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 9,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_created",
+        "table": "election_programs",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "user_updated",
+      "type": "uuid",
+      "meta": {
+        "collection": "election_programs",
+        "field": "user_updated",
+        "special": ["user-updated"],
+        "interface": "select-dropdown-m2o",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 10,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "user_updated",
+        "table": "election_programs",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_updated",
+      "type": "timestamp",
+      "meta": {
+        "collection": "election_programs",
+        "field": "date_updated",
+        "special": ["date-updated"],
+        "interface": "datetime",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 11,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_updated",
+        "table": "election_programs",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    }
+  ],
+  "relations": [
+    {
+      "collection": "election_programs",
+      "field": "document",
+      "related_collection": "documents",
+      "meta": {
+        "many_collection": "election_programs",
+        "many_field": "document",
+        "one_collection": "documents",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "election_programs",
+      "field": "participation",
+      "related_collection": "election_coalition",
+      "meta": {
+        "many_collection": "election_programs",
+        "many_field": "participation",
+        "one_collection": "election_coalition",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "election_programs",
+      "field": "user_created",
+      "related_collection": "directus_users",
+      "meta": {
+        "many_collection": "election_programs",
+        "many_field": "user_created",
+        "one_collection": "directus_users",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "election_programs",
+      "field": "user_updated",
+      "related_collection": "directus_users",
+      "meta": {
+        "many_collection": "election_programs",
+        "many_field": "user_updated",
+        "one_collection": "directus_users",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    }
+  ]
+}

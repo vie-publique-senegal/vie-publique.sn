@@ -1,0 +1,992 @@
+{
+  "collection": "geo_entity_versions",
+  "meta": {
+    "collection": "geo_entity_versions",
+    "icon": "history",
+    "note": "Snapshot daté de l'état d'une entité (nom, rattachement, chef-lieu, ville). L'état du découpage à une date D = versions où valid_from <= D et (valid_to null ou > D).",
+    "display_template": "{{name}} - {{valid_from}}",
+    "hidden": false,
+    "singleton": false,
+    "translations": [
+      {
+        "language": "fr-FR",
+        "translation": "Versions d'entités"
+      }
+    ],
+    "archive_field": "status",
+    "archive_app_filter": true,
+    "archive_value": "archived",
+    "unarchive_value": "draft",
+    "sort_field": null,
+    "accountability": "all",
+    "color": null,
+    "item_duplication_fields": null,
+    "sort": 2,
+    "group": "Geography",
+    "collapse": "open",
+    "preview_url": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "geo_entity_versions"
+  },
+  "fields": [
+    {
+      "field": "id",
+      "type": "integer",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "id",
+        "special": null,
+        "interface": null,
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 1,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "id",
+        "table": "geo_entity_versions",
+        "data_type": "integer",
+        "default_value": "nextval('geo_entity_versions_id_seq'::regclass)",
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": true,
+        "is_indexed": false,
+        "is_primary_key": true,
+        "has_auto_increment": true,
+        "comment": null
+      }
+    },
+    {
+      "field": "status",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "status",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published"
+            },
+            {
+              "text": "Brouillon",
+              "value": "draft"
+            },
+            {
+              "text": "Archivé",
+              "value": "archived"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published"
+            },
+            {
+              "text": "Brouillon",
+              "value": "draft"
+            },
+            {
+              "text": "Archivé",
+              "value": "archived"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 2,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "status",
+        "table": "geo_entity_versions",
+        "data_type": "character varying",
+        "default_value": "draft",
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "entity",
+      "type": "integer",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "entity",
+        "special": ["m2o"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "template": "{{name_current}} ({{level}})",
+          "enableLink": true
+        },
+        "display": "related-values",
+        "display_options": {
+          "template": "{{name_current}} ({{level}})"
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 3,
+        "width": "half",
+        "translations": null,
+        "note": "L'entité dont cette ligne décrit un état.",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "entity",
+        "table": "geo_entity_versions",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "name",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "name",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 4,
+        "width": "half",
+        "translations": null,
+        "note": "Nom officiel sur la période.",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "name",
+        "table": "geo_entity_versions",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "parent",
+      "type": "integer",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "parent",
+        "special": ["m2o"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "template": "{{name_current}} ({{level}})",
+          "enableLink": true
+        },
+        "display": "related-values",
+        "display_options": {
+          "template": "{{name_current}} ({{level}})"
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 5,
+        "width": "half",
+        "translations": null,
+        "note": "Rattachement hiérarchique : commune -> arrondissement OU département (communes hors arrondissement), arrondissement -> département, département -> région. Null pour une région. Pas de contrainte de niveau au niveau SGBD : cohérence validée par les scripts d'import.",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "parent",
+        "table": "geo_entity_versions",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "chef_lieu",
+      "type": "integer",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "chef_lieu",
+        "special": ["m2o"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "template": "{{name_current}} ({{level}})",
+          "enableLink": true
+        },
+        "display": "related-values",
+        "display_options": {
+          "template": "{{name_current}} ({{level}})"
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 6,
+        "width": "half",
+        "translations": null,
+        "note": "Pour région/département/arrondissement : la commune chef-lieu. Laisser null si le chef-lieu n'est pas une commune (utiliser alors chef_lieu_name).",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "chef_lieu",
+        "table": "geo_entity_versions",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "chef_lieu_name",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "chef_lieu_name",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 7,
+        "width": "half",
+        "translations": null,
+        "note": "Nom du chef-lieu quand ce n'est pas une commune (localité non référencée comme entité) - ex. certains chefs-lieux d'arrondissement du décret 2021-689.",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "chef_lieu_name",
+        "table": "geo_entity_versions",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "ville",
+      "type": "integer",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "ville",
+        "special": ["m2o"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "template": "{{name_current}} ({{level}})",
+          "enableLink": true
+        },
+        "display": "related-values",
+        "display_options": {
+          "template": "{{name_current}} ({{level}})"
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 8,
+        "width": "half",
+        "translations": null,
+        "note": "Pour une commune membre d'une ville (Dakar, Pikine, Guédiawaye, Rufisque, Thiès) : l'entité ville correspondante. La ville elle-même a pour parent son département.",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "ville",
+        "table": "geo_entity_versions",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "valid_from",
+      "type": "date",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "valid_from",
+        "special": null,
+        "interface": "datetime",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 9,
+        "width": "half",
+        "translations": null,
+        "note": "Date d'effet (pas la date de signature du texte).",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "valid_from",
+        "table": "geo_entity_versions",
+        "data_type": "date",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "valid_to",
+      "type": "date",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "valid_to",
+        "special": null,
+        "interface": "datetime",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 10,
+        "width": "half",
+        "translations": null,
+        "note": "Null = version en vigueur. Contrainte métier (scripts, pas SGBD) : les intervalles [valid_from, valid_to) d'une même entité ne se chevauchent pas ; une seule version avec valid_to null.",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "valid_to",
+        "table": "geo_entity_versions",
+        "data_type": "date",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "valid_from_precision",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "valid_from_precision",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Date exacte - établie par un texte",
+              "value": "exacte"
+            },
+            {
+              "text": "Borne supérieure - état attesté au plus tard à cette date",
+              "value": "borne_superieure"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Date exacte - établie par un texte",
+              "value": "exacte"
+            },
+            {
+              "text": "Borne supérieure - état attesté au plus tard à cette date",
+              "value": "borne_superieure"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 11,
+        "width": "half",
+        "translations": null,
+        "note": "Qualifie valid_from : exacte = la date de changement est établie par un texte (ex. rattachement de Nguidjilone au 29/06/2021, décret 2021-855) ; borne_superieure = l'état est seulement attesté au plus tard à cette date, faute de texte plus ancien (ex. la Ville de Dakar apparaît « au 28/05/2021 » via le décret 2021-689 alors qu'elle existe depuis 2014). Défaut volontairement prudent : borne_superieure.",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "valid_from_precision",
+        "table": "geo_entity_versions",
+        "data_type": "character varying",
+        "default_value": "borne_superieure",
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "source_event",
+      "type": "integer",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "source_event",
+        "special": ["m2o"],
+        "interface": "select-dropdown-m2o",
+        "options": {
+          "template": "{{description}}",
+          "enableLink": true
+        },
+        "display": "related-values",
+        "display_options": {
+          "template": "{{description}}"
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 12,
+        "width": "full",
+        "translations": null,
+        "note": "Événement qui a créé cette version - requis, traçabilité obligatoire.",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "source_event",
+        "table": "geo_entity_versions",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": true,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "user_created",
+      "type": "uuid",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "user_created",
+        "special": ["user-created"],
+        "interface": "select-dropdown-m2o",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 13,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "user_created",
+        "table": "geo_entity_versions",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_created",
+      "type": "timestamp",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "date_created",
+        "special": ["date-created"],
+        "interface": "datetime",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 14,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_created",
+        "table": "geo_entity_versions",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "user_updated",
+      "type": "uuid",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "user_updated",
+        "special": ["user-updated"],
+        "interface": "select-dropdown-m2o",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 15,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "user_updated",
+        "table": "geo_entity_versions",
+        "data_type": "uuid",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_updated",
+      "type": "timestamp",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "date_updated",
+        "special": ["date-updated"],
+        "interface": "datetime",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 16,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_updated",
+        "table": "geo_entity_versions",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "uk",
+      "type": "string",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "uk",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 17,
+        "width": "full",
+        "translations": null,
+        "note": "Clé technique d'unicité : <entity>|<valid_from>. Porte l'unicité composite (entité, date de début). Champ technique renseigné par les scripts d'import : masqué dans l'admin et à exclure des exports open data.",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "uk",
+        "table": "geo_entity_versions",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": true,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "open_key",
+      "type": "integer",
+      "meta": {
+        "collection": "geo_entity_versions",
+        "field": "open_key",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 18,
+        "width": "full",
+        "translations": null,
+        "note": "Clé technique portant l'invariant « une seule version en vigueur par entité » : vaut l'id de l'entité tant que valid_to est null, null dès que la version est close. Nullable et UNIQUE - Postgres autorisant plusieurs NULL dans un index unique, la contrainte ne mord que sur les versions ouvertes. Conséquence pour les scripts : clore la version courante AVANT de créer la suivante. Champ technique renseigné par les scripts d'import : masqué dans l'admin et à exclure des exports open data.",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "open_key",
+        "table": "geo_entity_versions",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": true,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    }
+  ],
+  "relations": [
+    {
+      "collection": "geo_entity_versions",
+      "field": "chef_lieu",
+      "related_collection": "geo_entities",
+      "meta": {
+        "many_collection": "geo_entity_versions",
+        "many_field": "chef_lieu",
+        "one_collection": "geo_entities",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "geo_entity_versions",
+      "field": "entity",
+      "related_collection": "geo_entities",
+      "meta": {
+        "many_collection": "geo_entity_versions",
+        "many_field": "entity",
+        "one_collection": "geo_entities",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "CASCADE"
+      }
+    },
+    {
+      "collection": "geo_entity_versions",
+      "field": "parent",
+      "related_collection": "geo_entities",
+      "meta": {
+        "many_collection": "geo_entity_versions",
+        "many_field": "parent",
+        "one_collection": "geo_entities",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "geo_entity_versions",
+      "field": "source_event",
+      "related_collection": "geo_events",
+      "meta": {
+        "many_collection": "geo_entity_versions",
+        "many_field": "source_event",
+        "one_collection": "geo_events",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "RESTRICT"
+      }
+    },
+    {
+      "collection": "geo_entity_versions",
+      "field": "user_created",
+      "related_collection": "directus_users",
+      "meta": {
+        "many_collection": "geo_entity_versions",
+        "many_field": "user_created",
+        "one_collection": "directus_users",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "geo_entity_versions",
+      "field": "user_updated",
+      "related_collection": "directus_users",
+      "meta": {
+        "many_collection": "geo_entity_versions",
+        "many_field": "user_updated",
+        "one_collection": "directus_users",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "geo_entity_versions",
+      "field": "ville",
+      "related_collection": "geo_entities",
+      "meta": {
+        "many_collection": "geo_entity_versions",
+        "many_field": "ville",
+        "one_collection": "geo_entities",
+        "one_field": null,
+        "one_collection_field": null,
+        "one_allowed_collections": null,
+        "junction_field": null,
+        "sort_field": null,
+        "one_deselect_action": "nullify"
+      },
+      "schema": {
+        "on_update": "NO ACTION",
+        "on_delete": "SET NULL"
+      }
+    }
+  ]
+}

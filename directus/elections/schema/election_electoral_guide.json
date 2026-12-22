@@ -1,0 +1,612 @@
+{
+  "collection": "election_electoral_guide",
+  "meta": {
+    "collection": "election_electoral_guide",
+    "icon": "video_library",
+    "note": "Guides vidéos YouTube pour chaque type d'élection",
+    "display_template": "{{titre}}",
+    "hidden": false,
+    "singleton": false,
+    "translations": [
+      {
+        "language": "fr-FR",
+        "translation": "Guide Électoral"
+      }
+    ],
+    "archive_field": "status",
+    "archive_app_filter": true,
+    "archive_value": "archived",
+    "unarchive_value": "draft",
+    "sort_field": "sort",
+    "accountability": "all",
+    "color": null,
+    "item_duplication_fields": null,
+    "sort": 11,
+    "group": "Election",
+    "collapse": "open",
+    "preview_url": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "election_electoral_guide"
+  },
+  "fields": [
+    {
+      "field": "id",
+      "type": "integer",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "id",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": true,
+        "hidden": true,
+        "sort": 1,
+        "width": "full",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "id",
+        "table": "election_electoral_guide",
+        "data_type": "integer",
+        "default_value": "nextval('election_electoral_guide_id_seq'::regclass)",
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": true,
+        "is_indexed": false,
+        "is_primary_key": true,
+        "has_auto_increment": true,
+        "comment": null
+      }
+    },
+    {
+      "field": "status",
+      "type": "string",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "status",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published",
+              "color": "var(--theme--primary)"
+            },
+            {
+              "text": "Brouillon",
+              "value": "draft",
+              "color": "var(--theme--foreground)"
+            },
+            {
+              "text": "Archivé",
+              "value": "archived",
+              "color": "var(--theme--warning)"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Publié",
+              "value": "published",
+              "foreground": "var(--theme--primary)",
+              "background": "var(--theme--primary-background)"
+            },
+            {
+              "text": "Brouillon",
+              "value": "draft",
+              "foreground": "var(--theme--foreground)",
+              "background": "var(--theme--background-normal)"
+            },
+            {
+              "text": "Archivé",
+              "value": "archived",
+              "foreground": "var(--theme--warning)",
+              "background": "var(--theme--warning-background)"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 2,
+        "width": "half",
+        "translations": [
+          {
+            "language": "fr-FR",
+            "translation": "Statut"
+          }
+        ],
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "status",
+        "table": "election_electoral_guide",
+        "data_type": "character varying",
+        "default_value": "draft",
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "sort",
+      "type": "integer",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "sort",
+        "special": null,
+        "interface": "input",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": true,
+        "sort": 3,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "sort",
+        "table": "election_electoral_guide",
+        "data_type": "integer",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "titre",
+      "type": "string",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "titre",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "trim": true
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 4,
+        "width": "full",
+        "translations": [
+          {
+            "language": "fr-FR",
+            "translation": "Titre"
+          }
+        ],
+        "note": "Titre de la vidéo du guide électoral",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "titre",
+        "table": "election_electoral_guide",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "description",
+      "type": "text",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "description",
+        "special": null,
+        "interface": "input-rich-text-md",
+        "options": null,
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 5,
+        "width": "full",
+        "translations": [
+          {
+            "language": "fr-FR",
+            "translation": "Description"
+          }
+        ],
+        "note": "Description de la vidéo",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "description",
+        "table": "election_electoral_guide",
+        "data_type": "text",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "url_youtube",
+      "type": "string",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "url_youtube",
+        "special": null,
+        "interface": "input",
+        "options": {
+          "trim": true,
+          "placeholder": "https://www.youtube.com/watch?v=..."
+        },
+        "display": null,
+        "display_options": null,
+        "readonly": false,
+        "hidden": false,
+        "sort": 6,
+        "width": "full",
+        "translations": [
+          {
+            "language": "fr-FR",
+            "translation": "URL YouTube"
+          }
+        ],
+        "note": "Lien de la vidéo YouTube",
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": {
+          "_and": [
+            {
+              "url_youtube": {
+                "_starts_with": "http"
+              }
+            }
+          ]
+        },
+        "validation_message": "L'URL doit commencer par http ou https"
+      },
+      "schema": {
+        "name": "url_youtube",
+        "table": "election_electoral_guide",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 500,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "type_election",
+      "type": "string",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "type_election",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Présidentielles",
+              "value": "presidential"
+            },
+            {
+              "text": "Législatives",
+              "value": "legislative"
+            },
+            {
+              "text": "Locales",
+              "value": "locale"
+            }
+          ],
+          "allowOther": true
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Présidentielles",
+              "value": "presidential"
+            },
+            {
+              "text": "Législatives",
+              "value": "legislative"
+            },
+            {
+              "text": "Locales",
+              "value": "locale"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 7,
+        "width": "half",
+        "translations": [
+          {
+            "language": "fr-FR",
+            "translation": "Type d'élection"
+          }
+        ],
+        "note": "Type d'élection concerné par ce guide",
+        "conditions": null,
+        "required": true,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "type_election",
+        "table": "election_electoral_guide",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_created",
+      "type": "timestamp",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "date_created",
+        "special": ["date-created"],
+        "interface": "datetime",
+        "options": null,
+        "display": "datetime",
+        "display_options": {
+          "relative": true
+        },
+        "readonly": true,
+        "hidden": true,
+        "sort": 8,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_created",
+        "table": "election_electoral_guide",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "date_updated",
+      "type": "timestamp",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "date_updated",
+        "special": ["date-updated"],
+        "interface": "datetime",
+        "options": null,
+        "display": "datetime",
+        "display_options": {
+          "relative": true
+        },
+        "readonly": true,
+        "hidden": true,
+        "sort": 9,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "date_updated",
+        "table": "election_electoral_guide",
+        "data_type": "timestamp with time zone",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    },
+    {
+      "field": "langue",
+      "type": "string",
+      "meta": {
+        "collection": "election_electoral_guide",
+        "field": "langue",
+        "special": null,
+        "interface": "select-dropdown",
+        "options": {
+          "choices": [
+            {
+              "text": "Wolof",
+              "value": "wolof"
+            },
+            {
+              "text": "Diola",
+              "value": "diola"
+            },
+            {
+              "text": "Sérère",
+              "value": "serere"
+            },
+            {
+              "text": "Pular",
+              "value": "pular"
+            },
+            {
+              "text": "Manjak",
+              "value": "manjak"
+            },
+            {
+              "text": "Français",
+              "value": "francais"
+            }
+          ]
+        },
+        "display": "labels",
+        "display_options": {
+          "choices": [
+            {
+              "text": "Wolof",
+              "value": "wolof"
+            },
+            {
+              "text": "Diola",
+              "value": "diola"
+            },
+            {
+              "text": "Sérère",
+              "value": "serere"
+            },
+            {
+              "text": "Pular",
+              "value": "pular"
+            },
+            {
+              "text": "Manjak",
+              "value": "manjak"
+            },
+            {
+              "text": "Français",
+              "value": "francais"
+            }
+          ]
+        },
+        "readonly": false,
+        "hidden": false,
+        "sort": 12,
+        "width": "half",
+        "translations": null,
+        "note": null,
+        "conditions": null,
+        "required": false,
+        "group": null,
+        "validation": null,
+        "validation_message": null
+      },
+      "schema": {
+        "name": "langue",
+        "table": "election_electoral_guide",
+        "data_type": "character varying",
+        "default_value": null,
+        "generation_expression": null,
+        "max_length": 255,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_generated": false,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "has_auto_increment": false,
+        "comment": null
+      }
+    }
+  ],
+  "relations": []
+}
