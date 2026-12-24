@@ -426,7 +426,7 @@ Les réalisations associées :
 | --- | --- | --- |
 | Plateforme électorale du Sénégal | <https://www.vie-publique.sn/elections-senegal> | ce dépôt (AGPL v3) |
 | Plateforme électorale du Bénin | <https://election.blogueurs.bj> | [election.blogueurs.bj](https://github.com/vie-publique-senegal/election.blogueurs.bj) (AGPL v3) ; plateforme du projet béninois *Vigilant Civic Voice*, suivi séparément par le Fonds |
-| Observatoire numérique de la décentralisation | — | [ectf-observatoire](https://github.com/vie-publique-senegal/ectf-observatoire) (infrastructure de déploiement ; licence non encore déclarée) |
+| Observatoire numérique de la décentralisation | — | [ectf-observatoire](https://github.com/vie-publique-senegal/ectf-observatoire) (AGPL v3) |
 
 Répartition chronologique, établie à partir de l'historique Git et des dates de création des
 dépôts (le rattachement budgétaire détaillé relève des rapports au bailleur, non publiés ici) :
