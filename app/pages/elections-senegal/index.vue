@@ -33,11 +33,7 @@ const { coalitions } = useElectoralCoalitions({
   search: ref(''),
 });
 
-const {
-  articles: electionNews,
-  loading: loadingNews,
-  error: errorNews,
-} = useNews({
+const { articles: electionNews } = useNews({
   category: 'Election',
   limit: 3,
   sort: '-date_published',
@@ -399,8 +395,8 @@ useHead({
         </NuxtLink>
       </div>
 
-      <!-- Section Actualités électorales -->
-      <section class="mt-6 md:mt-8">
+      <!-- Section Actualités électorales : masquée tant qu'aucun article n'est disponible -->
+      <section v-if="electionNews.length" class="mt-6 md:mt-8">
         <div class="mb-4 flex items-center justify-between">
           <h2 class="text-lg font-bold text-gray-900 dark:text-white">Actualités Électorales</h2>
         </div>
@@ -409,11 +405,8 @@ useHead({
         >
           <NewsGrid
             :articles="electionNews"
-            :loading="loadingNews"
-            :error="errorNews"
             :limit="3"
             :show-view-all="true"
-            empty-message="Aucune actualité électorale disponible pour le moment"
             view-all-text="Voir toutes les actualités"
             view-all-link="/actualites"
           />
