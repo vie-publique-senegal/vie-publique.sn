@@ -425,6 +425,7 @@ useHead({
         class="mt-8 border-t border-gray-200 pt-6 text-center text-[10px] text-gray-500 dark:border-gray-800"
       >
         Toutes les informations sont issues de sources officielles : DGE, Conseil Constitutionnel.
+        <NuxtLink to="/api-publique" class="underline">Télécharger et réutiliser les données</NuxtLink>
       </p>
     </main>
 

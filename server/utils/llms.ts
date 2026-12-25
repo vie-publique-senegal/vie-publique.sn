@@ -364,6 +364,7 @@ export const buildLlmsSections = (siteUrl: string, stats: LlmsStats): string => 
 - [Carte électorale](${siteUrl}/elections-senegal/carte-electorale) : circonscriptions nationales et de la diaspora
 - [Guide électoral](${siteUrl}/elections-senegal/guide-electoral) : comprendre le processus électoral sénégalais
 - [Résultats des législatives 2024](${siteUrl}/elections-senegal/dashboard/legislative/2024?tab=resultats) : résultats détaillés des élections législatives du 17 novembre 2024
+- [API publique](${siteUrl}/api-publique) : scrutins, candidatures, résultats et bureaux de vote en JSON et en CSV, sans clé, sous licence CC BY 4.0
 
 ## L'association
 
