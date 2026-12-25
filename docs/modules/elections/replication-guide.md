@@ -420,6 +420,12 @@ supprimé en juillet 2026 et ses adresses redirigées
 [Election Civic Tech Fund](https://electioncivictechfund.africtivistes.com/fr/projects/4)
 d'AfricTivistes, sur la période **novembre 2025 – octobre 2026** (source : page
 [Financement et indépendance](https://www.vie-publique.sn/a-propos/financement-independance)).
+**Mention de financement sur le site.** Les rubriques `/elections-senegal/**` et
+`/collectivites-territoriales/**` affichent, au-dessus du pied de page, les logos du Fonds et
+d'AfricTivistes et la mention institutionnelle (`AppFundingNotice`, inséré par
+`app/layouts/default.vue`). Texte, logos et liste des rubriques : `app/config/funding.ts`,
+source unique. Les pages en plein écran (cartes) n'ont pas de pied de page, donc pas de mention.
+
 Les réalisations associées :
 
 | Réalisation | Lien | Code |

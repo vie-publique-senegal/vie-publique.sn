@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ECTF_FUNDING_LOGOS, ECTF_FUNDING_NOTICE, isEctfFundedPath } from '~/config/funding';
 import { mainNavLinks } from '~/config/navigation';
 
 // Layout standard du site : en-tête, contenu centré, promo appli, pied de page et
@@ -9,6 +10,10 @@ const route = useRoute();
 // Le chat historique garde la mise en page du site, mais sans la nav mobile fixe,
 // qui mangerait la zone de saisie.
 const isChatPage = computed(() => route.path === '/chatbot');
+
+// Mention de financement ECTF : rubriques Élections et Collectivités territoriales
+// seulement (liste dans `app/config/funding.ts`).
+const showEctfFunding = computed(() => isEctfFundedPath(route.path));
 </script>
 
 <template>
@@ -28,6 +33,13 @@ const isChatPage = computed(() => route.path === '/chatbot');
 
       <!-- Promo app mobile : visible uniquement côté web (masquée dans l'app/PWA) -->
       <AppMobileAppBanner />
+
+      <!-- Hors de `AppFooter`, masqué sur téléphone : la mention reste visible partout -->
+      <AppFundingNotice
+        v-if="showEctfFunding"
+        :logos="ECTF_FUNDING_LOGOS"
+        :notice="ECTF_FUNDING_NOTICE"
+      />
 
       <AppFooter />
 
