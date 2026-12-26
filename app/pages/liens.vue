@@ -1,57 +1,36 @@
 <script setup lang="ts">
 import { formatFollowers } from '#shared/social-networks';
-import type { VpLink, VpLinkSection, VpLinksResponse } from '~~/types/vp-link';
+import type { VpLinkSection, VpLinksResponse } from '~~/types/vp-link';
 
 // Page « tous nos liens » : remplace le Linktree. Cible du QR code imprimé sur les
-// t-shirts et supports de com → vitrine courte des PRODUITS VP (site, apps, …),
-// pas un plan du site. Contenu piloté par /api/liens (JSON, puis Directus `vp_links`).
+// t-shirts et supports de com → vitrine courte des sites et services VP, pas un plan
+// du site. Contenu piloté par /api/liens (JSON, puis Directus `vp_links`).
+// Toujours en clair : le thème par défaut du site est sombre, la page n'a pas de bouton
+// pour en changer, et un QR code se scanne souvent en plein jour.
+definePageMeta({ layout: 'vitrine', colorMode: 'light' });
 
 const { siteUrl } = useSiteMetadata();
-const router = useRouter();
 const { trackLinkClick } = useAnalytics();
 
 const { data } = await useFetch<VpLinksResponse>('/api/liens', { key: 'vp-links' });
 
-const links = computed(() => data.value?.data ?? []);
-
 const bySection = (section: VpLinkSection) =>
-  links.value.filter((link) => link.section === section);
+  (data.value?.data ?? []).filter((link) => link.section === section);
 
+// « Nos sites et services » : le site, l'application (badges des stores), puis le reste
 const featured = computed(() => bySection('featured'));
 const apps = computed(() => bySection('app'));
+const products = computed(() => bySection('products'));
+
+// « Suivez-nous » : newsletter en pleine largeur, puis la grille des réseaux
+const newsletter = computed(() => bySection('newsletter'));
 const socials = computed(() => bySection('social'));
 
-// Blocs affichés en liste sous les apps, dans cet ordre (vides = masqués)
-const listSections = computed(() =>
-  (
-    [
-      { key: 'products', title: 'Nos autres produits' },
-      { key: 'social', title: 'Suivez-nous' },
-      { key: 'about', title: "L'association" },
-    ] as { key: VpLinkSection; title: string }[]
-  )
-    .map((section) => ({ ...section, links: bySection(section.key) }))
-    .filter((section) => section.links.length > 0),
-);
-
-// Réseaux : le nombre d'abonnés tient lieu de description
-const linkDescription = (link: VpLink) =>
-  link.followers ? `${formatFollowers(link.followers)} abonnés` : link.description;
-
-const isAbsolute = (url: string) => /^https?:\/\//.test(url);
-
-// Un chemin interne qui n'est pas une page Vue (`/docs/…` = route Nitro) doit
-// être chargé en navigation classique, sinon vue-router cherche une page absente.
-const isVueRoute = (url: string) => !isAbsolute(url) && router.resolve(url).matched.length > 0;
-
-const linkAttrs = (link: VpLink) =>
-  isAbsolute(link.url)
-    ? { to: link.url, external: true, target: '_blank', rel: 'noopener noreferrer' }
-    : { to: link.url, external: !isVueRoute(link.url) };
+const about = computed(() => bySection('about'));
 
 const title = 'Tous nos liens';
 const description =
-  "Retrouvez les produits de Vie Publique Sénégal : le site vie-publique.sn, l'application mobile Android et iPhone, la chaîne YouTube, la newsletter et nos réseaux sociaux.";
+  "Les sites et services de Vie Publique Sénégal : vie-publique.sn, l'application mobile Android et iPhone, archives.sn, les pétitions de kaddu.org, le tableau de bord du drame migratoire, la newsletter et nos réseaux sociaux.";
 
 useSeoMeta({
   title,
@@ -66,132 +45,110 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="mx-auto min-h-screen max-w-md px-4 pb-16 pt-8">
-    <!-- En-tête -->
+  <div class="mx-auto max-w-md px-4 pb-10 pt-6">
     <header class="text-center">
-      <!-- Pas de logo : il est déjà dans la barre de navigation -->
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Vie Publique Sénégal</h1>
-      <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+      <!-- Pas de logo : il est déjà en tête du layout `vitrine` -->
+      <h1 class="text-xl font-bold text-gray-900 dark:text-white">Vie Publique Sénégal</h1>
+      <p class="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
         L'information publique du Sénégal, en accès libre.
       </p>
+    </header>
 
-      <nav v-if="socials.length" aria-label="Réseaux sociaux" class="mt-5">
-        <ul class="flex flex-wrap items-center justify-center gap-1">
-          <li v-for="social in socials" :key="social.id">
+    <section
+      v-if="featured.length || apps.length || products.length"
+      class="mt-8"
+      aria-labelledby="liens-services"
+    >
+      <h2 id="liens-services" class="links-title">Nos sites et services</h2>
+      <ul class="links-card bg-white dark:bg-gray-800">
+        <li v-for="link in featured" :key="link.id">
+          <LinksRow :link="link" />
+        </li>
+
+        <li v-if="apps.length" class="px-4 py-3.5">
+          <p class="flex items-center gap-3 font-medium text-gray-900 dark:text-white">
+            <UIcon
+              name="i-heroicons-device-phone-mobile"
+              class="h-5 w-5 flex-shrink-0 text-sky-600 dark:text-sky-400"
+            />
+            Application mobile
+          </p>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <a
+              v-for="app in apps"
+              :key="app.id"
+              :href="app.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center"
+              @click="trackLinkClick(app.id, app.section)"
+            >
+              <img v-if="app.image" :src="app.image" :alt="app.title" class="h-11 w-auto" />
+              <span
+                v-else
+                class="w-full rounded-lg bg-gray-900 px-3 py-3 text-center text-sm font-medium text-white dark:bg-gray-700"
+              >
+                {{ app.title }}
+              </span>
+            </a>
+          </div>
+        </li>
+
+        <li v-for="link in products" :key="link.id">
+          <LinksRow :link="link" />
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="newsletter.length || socials.length" class="mt-8" aria-labelledby="liens-suivre">
+      <h2 id="liens-suivre" class="links-title">Suivez-nous</h2>
+      <div class="links-card bg-white dark:bg-gray-800">
+        <LinksRow v-for="link in newsletter" :key="link.id" :link="link" />
+
+        <!-- Quatre par rangée ; la dernière, incomplète, est centrée -->
+        <ul v-if="socials.length" class="flex flex-wrap justify-center p-2">
+          <li v-for="social in socials" :key="social.id" class="w-1/4">
             <a
               :href="social.url"
               target="_blank"
               rel="noopener noreferrer"
-              :aria-label="social.title"
-              :title="social.title"
-              class="flex h-11 w-11 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
+              class="flex flex-col items-center rounded-lg px-1 py-3 text-center transition-colors hover:bg-gray-50 dark:hover:bg-gray-700"
               @click="trackLinkClick(social.id, social.section)"
             >
-              <UIcon :name="social.icon || 'i-heroicons-link'" class="h-5 w-5" />
+              <UIcon
+                :name="social.icon || 'i-heroicons-link'"
+                class="h-6 w-6 text-sky-600 dark:text-sky-400"
+              />
+              <span class="mt-2 text-xs font-medium text-gray-900 dark:text-white">
+                {{ social.title }}
+              </span>
+              <span v-if="social.followers" class="text-xs text-gray-600 dark:text-gray-300">
+                {{ formatFollowers(social.followers) }}<span class="sr-only"> abonnés</span>
+              </span>
             </a>
           </li>
         </ul>
-      </nav>
-    </header>
-
-    <!-- Mis en avant -->
-    <!-- Même style que les blocs « Nos autres produits » : la mise en avant tient
-         à la position en tête de page, pas à la couleur -->
-    <ul
-      v-if="featured.length"
-      class="mt-8 divide-y divide-gray-100 overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 dark:divide-gray-700 dark:bg-gray-800 dark:ring-gray-700"
-    >
-      <li v-for="link in featured" :key="link.id">
-        <NuxtLink
-          v-bind="linkAttrs(link)"
-          class="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700"
-          @click="trackLinkClick(link.id, link.section)"
-        >
-          <UIcon
-            :name="link.icon || 'i-heroicons-link'"
-            class="h-5 w-5 flex-shrink-0 text-sky-600 dark:text-sky-400"
-          />
-          <span class="min-w-0 flex-1">
-            <span class="block font-medium text-gray-900 dark:text-white">{{ link.title }}</span>
-            <span
-              v-if="link.description"
-              class="block truncate text-sm text-gray-500 dark:text-gray-400"
-            >
-              {{ link.description }}
-            </span>
-          </span>
-          <UIcon name="i-heroicons-chevron-right" class="h-4 w-4 flex-shrink-0 text-gray-400" />
-        </NuxtLink>
-      </li>
-    </ul>
-
-    <!-- Application mobile : badges officiels des stores -->
-    <section v-if="apps.length" class="mt-8" aria-labelledby="liens-app">
-      <h2
-        id="liens-app"
-        class="mb-3 text-center text-sm font-semibold text-gray-900 dark:text-white"
-      >
-        Téléchargez l'application mobile
-      </h2>
-      <div class="grid grid-cols-2 gap-3">
-        <a
-          v-for="app in apps"
-          :key="app.id"
-          :href="app.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center justify-center transition-transform hover:scale-105"
-          @click="trackLinkClick(app.id, app.section)"
-        >
-          <img v-if="app.image" :src="app.image" :alt="app.title" class="h-12 w-auto" />
-          <span
-            v-else
-            class="w-full rounded-lg bg-gray-900 px-3 py-3 text-center text-sm font-medium text-white dark:bg-gray-700"
-          >
-            {{ app.title }}
-          </span>
-        </a>
       </div>
     </section>
 
-    <!-- Blocs de liens -->
-    <section v-for="section in listSections" :key="section.key" class="mt-8">
-      <h2
-        class="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
-      >
-        {{ section.title }}
-      </h2>
-      <ul
-        class="divide-y divide-gray-100 overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 dark:divide-gray-700 dark:bg-gray-800 dark:ring-gray-700"
-      >
-        <li v-for="link in section.links" :key="link.id">
-          <NuxtLink
-            v-bind="linkAttrs(link)"
-            class="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700"
-            @click="trackLinkClick(link.id, link.section)"
-          >
-            <UIcon
-              :name="link.icon || 'i-heroicons-link'"
-              class="h-5 w-5 flex-shrink-0 text-sky-600 dark:text-sky-400"
-            />
-            <span class="min-w-0 flex-1">
-              <span class="block font-medium text-gray-900 dark:text-white">{{ link.title }}</span>
-              <span
-                v-if="linkDescription(link)"
-                class="block truncate text-sm text-gray-500 dark:text-gray-400"
-              >
-                {{ linkDescription(link) }}
-              </span>
-            </span>
-            <UIcon
-              :name="
-                isAbsolute(link.url) ? 'i-heroicons-arrow-up-right' : 'i-heroicons-chevron-right'
-              "
-              class="h-4 w-4 flex-shrink-0 text-gray-400"
-            />
-          </NuxtLink>
+    <section v-if="about.length" class="mt-8" aria-labelledby="liens-association">
+      <h2 id="liens-association" class="links-title">L'association</h2>
+      <ul class="links-card bg-white dark:bg-gray-800">
+        <li v-for="link in about" :key="link.id">
+          <LinksRow :link="link" />
         </li>
       </ul>
     </section>
   </div>
 </template>
+
+<style scoped>
+.links-title {
+  @apply mb-2 px-1 text-sm font-semibold text-gray-900 dark:text-white;
+}
+
+/* Le fond reste en classes dans le template : `@apply` ignorerait la palette sombre de app.css */
+.links-card {
+  @apply divide-y divide-gray-100 overflow-hidden rounded-xl ring-1 ring-gray-200 dark:divide-gray-700 dark:ring-gray-700;
+}
+</style>

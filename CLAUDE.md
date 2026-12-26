@@ -60,6 +60,7 @@ L'en-tête, le pied de page et la navigation mobile vivent dans les **layouts** 
 | `default`    | en-tête + pied de page + nav mobile         | toutes, sauf mention contraire                             |
 | `fullscreen` | en-tête seul, contenu sur toute la hauteur  | cartes, tableaux de bord, conversations `/chat/<variante>` |
 | `dashboard`  | en-tête seul, contenu centré qui défile     | `/dashboard/conseil-ministre`, `/dashboard/corruption/**`  |
+| `vitrine`    | logo seul + pied de page réduit             | `/liens` (page ouverte depuis un QR code ou une bio)       |
 | `migrations` | **habillage et thème propres** à la section | `/migrations/**`                                           |
 
 - Une page plein écran se déclare par `definePageMeta({ layout: 'fullscreen' })` — il n'y a plus

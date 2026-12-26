@@ -2,15 +2,25 @@
 
 Page unique qui présente les **produits de Vie Publique** : cible du **QR code** (t-shirts,
 supports de com) et du lien en **bio des réseaux sociaux**, à la place de
-`linktr.ee/ViePubliqueSN`. Le trafic reste sur le site (navigation, SEO, mesure GA4).
+`linktr.ee/ViePubliqueSN`. Le trafic reste sur le site (SEO, mesure GA4).
 
-**Parti pris** : une vitrine courte, pas un plan du site. En tête, l'app mobile, puis les produits (site, archives.sn, newsletter) ;
-peu de liens en dessous. La navigation du site (en-tête) donne déjà accès aux rubriques.
+**Parti pris** : une vitrine courte, pas un plan du site. Deux blocs : « Nos sites et services »
+(vie-publique.sn, application mobile, archives.sn, kaddu.org, et `/migrations` sous le libellé
+« Tableau de bord du drame migratoire »), puis « Suivez-nous » (newsletter, puis réseaux en grille).
+Chaque lien n'apparaît qu'une fois. Pas de menu du site autour : les rubriques s'atteignent par le
+logo ou le lien vie-publique.sn.
 
-- Page : `app/pages/liens.vue` — `/links` et `/linktree` redirigent en 301 (`routeRules`).
+- Page : `app/pages/liens.vue`, ligne de lien : `app/components/Links/Row.vue` —
+  `/links` et `/linktree` redirigent en 301 (`routeRules`).
+- Habillage : layout `vitrine` (`app/layouts/vitrine.vue`) — logo vertical de la charte (marine / blanc en sombre) sans
+  bandeau, pied de page réduit
+  (accueil, confidentialité, code source exigé par l'AGPL), ni menu, ni navigation mobile, ni promo
+  de l'application. La fenêtre d'activation des notifications y est bloquée (`app/app.vue`).
+- Thème : **clair imposé** (`colorMode: 'light'`), quel que soit le choix fait sur le site : la page
+  n'a pas de bouton de thème et se lit souvent dehors (QR code).
 - Données : `GET /api/liens` (`server/api/liens.get.ts`), type `VpLink` (`types/vp-link.ts`).
 - Mesure : événement GA4 `liens_click` (`link_id`, `link_section`) sur chaque clic.
-- **Réseaux sociaux** (icônes de l'en-tête + section « Suivez-nous » avec le nombre d'abonnés) :
+- **Réseaux sociaux** (grille de « Suivez-nous », avec le nombre d'abonnés) :
   lus dans la collection Directus **`vp_social_stats`**, la même que la home. Pour changer un
   lien ou un nombre d'abonnés, c'est **dans Directus**, pas dans le JSON. Les entrées `social`
   du JSON ne servent que de repli si le CMS est injoignable (affichées sans chiffres).
@@ -22,7 +32,7 @@ peu de liens en dessous. La navigation du site (en-tête) donne déjà accès au
 | Champ | Rôle |
 | --- | --- |
 | `id` | Identifiant stable (sert de `link_id` dans GA4 — ne pas le renommer) |
-| `section` | Ordre à l'écran : `featured` (tout en haut, facultatif — vide aujourd'hui), `app` (badges des stores), `products` (« Nos autres produits »), `about` (« L'association », en bas : rapport d'impact…) ; `social` = repli des réseaux (voir plus haut) |
+| `section` | Ordre à l'écran : `featured` (vie-publique.sn), `app` (badges des stores), `products` (autres sites et services), `newsletter` (en tête de « Suivez-nous »), `about` (« L'association », en bas ; vide aujourd'hui) ; `social` = repli des réseaux (voir plus haut) |
 | `title`, `description` | Libellés (`description` facultative) |
 | `url` | Chemin interne (`/actualites`) ou URL absolue (ouverte dans un nouvel onglet) |
 | `icon` | Icône Iconify : `i-heroicons-*` ou `i-simple-icons-*` |
@@ -46,7 +56,7 @@ Collection **`vp_links`** (famille `vp_` : contenu de l'association), mêmes cha
 | --- | --- | --- |
 | `id` | integer (auto) | — |
 | `status` | string | Dropdown `draft` / `published` / `archived` |
-| `section` | string | Dropdown `featured` / `app` / `products` / `about` / `social` |
+| `section` | string | Dropdown `featured` / `app` / `products` / `newsletter` / `social` / `about` |
 | `title` | string | Input |
 | `description` | string, nullable | Input |
 | `url` | string | Input |

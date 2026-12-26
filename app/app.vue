@@ -13,9 +13,11 @@ const route = useRoute();
 
 // Jamais de fenêtre de consentement sur /chat/** : elle s'ouvrait par-dessus une
 // conversation en cours (micro, lecture). Ni sur l'Observatoire des migrations,
-// qui a son propre univers (et se lit en présentation).
+// qui a son propre univers (et se lit en présentation). Ni sur /liens, page
+// d'atterrissage du QR code : elle masquerait les liens à un premier visiteur.
 const hideNotificationConsent = computed(
   () =>
+    route.path === '/liens' ||
     route.path === '/chat' ||
     route.path.startsWith('/chat/') ||
     route.path === '/migrations' ||

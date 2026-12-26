@@ -8,9 +8,10 @@
 
 /**
  * Bloc de la page où le lien s'affiche (valeur du dropdown `section` dans Directus).
- * Ordre à l'écran : featured → app → products → about ; `social` = icônes de l'en-tête.
+ * Ordre à l'écran : featured → app → products (« Nos sites et services »), puis
+ * newsletter → social (« Suivez-nous »), puis about.
  */
-export type VpLinkSection = 'featured' | 'app' | 'products' | 'about' | 'social';
+export type VpLinkSection = 'featured' | 'app' | 'products' | 'newsletter' | 'social' | 'about';
 
 export interface VpLink {
   id: string | number;

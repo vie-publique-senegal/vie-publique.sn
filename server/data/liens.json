@@ -1,7 +1,7 @@
 [
   {
     "id": "site-web",
-    "section": "products",
+    "section": "featured",
     "title": "vie-publique.sn",
     "description": "Actualités, Journal officiel, budget",
     "url": "/",
@@ -43,12 +43,12 @@
   },
   {
     "id": "newsletter",
-    "section": "products",
+    "section": "newsletter",
     "title": "Newsletter",
     "description": "L'essentiel par email, gratuit",
     "url": "/newsletter",
     "icon": "i-heroicons-envelope",
-    "sort": 30,
+    "sort": 10,
     "status": "published"
   },
   {
@@ -62,6 +62,26 @@
     "status": "published"
   },
   {
+    "id": "kaddu",
+    "section": "products",
+    "title": "kaddu.org",
+    "description": "Pétitions en ligne pour le Sénégal",
+    "url": "https://www.kaddu.org",
+    "icon": "i-heroicons-megaphone",
+    "sort": 30,
+    "status": "published"
+  },
+  {
+    "id": "observatoire-migrations",
+    "section": "products",
+    "title": "Tableau de bord du drame migratoire",
+    "description": "Chiffres, carte, chronologie et visages",
+    "url": "/migrations",
+    "icon": "i-heroicons-map",
+    "sort": 40,
+    "status": "published"
+  },
+  {
     "id": "rapport-impact-2025-2026",
     "section": "about",
     "title": "Rapport d'impact 2025-2026",
@@ -69,7 +89,7 @@
     "url": "/docs/cf3af162-8223-47fb-a778-79fff8beaf83",
     "icon": "i-heroicons-document-chart-bar",
     "sort": 10,
-    "status": "published"
+    "status": "archived"
   },
   {
     "id": "social-instagram",
