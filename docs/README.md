@@ -59,6 +59,7 @@
 | **Global settings** | [`guidelines/global-settings.md`](./guidelines/global-settings.md) | — |
 | **Modules du site** | [`modules/README.md`](./modules/README.md) | 1 dossier par feature |
 | **Plateforme électorale — réplication / réutilisation** | [`modules/elections/replication-guide.md`](./modules/elections/replication-guide.md) (architecture, modèle, adaptation à un autre pays, état réel API / open data / OCR, Election Civic Tech Fund) | détail du module : [`modules/elections/`](./modules/elections/) |
+| **API publique des données électorales** | [`modules/elections/api-publique.md`](./modules/elections/api-publique.md) (routes, contrat v1, limite de requêtes) | page publique `/api-publique` |
 
 ## 🚧 Chantiers en cours
 

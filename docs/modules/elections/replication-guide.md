@@ -1,6 +1,6 @@
 # Guide de réplication de la plateforme électorale
 
-**Mis à jour le** : 22/12/2026
+**Mis à jour le** : 24/12/2026
 
 Ce guide sert de point d'entrée à toute équipe qui veut **comprendre, reprendre ou adapter** la
 plateforme électorale de Vie Publique Sénégal ([`/elections-senegal`](https://www.vie-publique.sn/elections-senegal)),
@@ -11,6 +11,7 @@ Il ne remplace pas la documentation détaillée du module : il l'organise et ren
 
 | Besoin | Document de référence |
 | --- | --- |
+| Réutiliser les données : API publique, JSON et CSV | [api-publique.md](./api-publique.md) |
 | Lancer la plateforme en local : schéma Directus, scripts d'import, démonstration | [directus/elections/](../../../directus/elections/README.md) |
 | Collections Directus, champs, relations | [elections-model.md](./elections-model.md) |
 | Règles métier du tableau de bord (statuts, onglets, second tour, sièges, statistiques) | [elections-dashboard.md](./elections-dashboard.md) |
@@ -39,12 +40,13 @@ les **législatives 2024** (seules élections publiées dans le CMS au 16/12/202
 | Carte des résultats (coalition arrivée en tête par circonscription) | `/elections-senegal/<slug>/carte` | onglet affiché seulement pour une élection non terminée (règle de la section 3.4 de [elections-dashboard.md](./elections-dashboard.md)) |
 | Guide de l'électeur (vidéos, par type de scrutin et par langue) | `/elections-senegal/guide-electoral` | en ligne |
 | Documents et textes électoraux | `/documents/elections` | en ligne |
+| API publique des données électorales, en JSON et en CSV | `/api-publique` | développé ; en ligne après déploiement |
 | Dépôt de photos de PV par des observateurs authentifiés | `/elections-senegal/<slug>/pvs` | développé ; s'active par élection (`pv_upload_active`) |
 | Élections locales : une page par liste communale | `/elections-senegal/<slug>/candidats/circonscription/<département>/<commune>/coalition/<coalition>` | développé ; aucun scrutin local publié à ce jour |
 
 Ce que la plateforme **ne fait pas** : remontée des résultats bureau par bureau, détail des voix
-de chaque coalition dans chaque bureau, résultats en temps réel le soir du scrutin, API publique
-documentée, OCR des procès-verbaux (voir [section 11](#11-api-open-data-et-ocr-des-pv--état-réel)).
+de chaque coalition dans chaque bureau, résultats en temps réel le soir du scrutin, OCR des
+procès-verbaux (voir [section 11](#11-api-open-data-et-ocr-des-pv--état-réel)).
 
 ---
 
@@ -286,16 +288,16 @@ met à jour la version publiée ; son option `--verifier` signale tout écart.
 
 ## 11. API, open data et OCR des PV : état réel
 
-| Élément | État au 16/12/2026 |
+| Élément | État au 24/12/2026 |
 | --- | --- |
-| **API publique documentée** | **Non disponible.** Les endpoints `/api/elections/**` répondent en JSON sans authentification, mais ce sont des routes internes au site : non documentées pour un usage externe, non versionnées, susceptibles de changer, limitées à 60 requêtes par minute et par adresse IP en production. |
-| **Open data (jeux téléchargeables)** | **Non disponible** pour le module électoral : pas d'export CSV ni JSON ni de catalogue. Les contours `public/geo/*.geojson` sont téléchargeables (sous leurs licences d'origine, [section 7](#7-cartographie-et-référentiels-géographiques)). |
+| **API publique documentée** | **Disponible** sous `/api/public/v1` : scrutins, candidatures, résultats par circonscription, carte électorale et bureaux de vote, en JSON et en CSV, sans clé, avec une description OpenAPI ([api-publique.md](./api-publique.md)). Les routes `/api/elections/**` restent internes au site : non documentées pour un usage externe, elles peuvent changer. |
+| **Open data (jeux téléchargeables)** | **Partiel** : chaque jeu de l'API se télécharge en CSV (`?format=csv`). Pas de catalogue ni de dépôt sur un portail de données ouvertes. Les contours `public/geo/*.geojson` sont téléchargeables (sous leurs licences d'origine, [section 7](#7-cartographie-et-référentiels-géographiques)). |
 | **OCR des procès-verbaux** | **Non implémenté.** Le module PV collecte des **photos** de PV déposées par des observateurs authentifiés, enregistrées en brouillon ; aucune extraction automatique des chiffres. L'OCR mentionné dans le README général concerne la chaîne de traitement des documents publics, pas les PV. |
 | Dépôt de PV par des observateurs | Implémenté ([pvs-upload-system.md](./pvs-upload-system.md)). |
 
-Ces trois éléments apparaissent dans la présentation du projet sur la
+Les trois premiers éléments apparaissent dans la présentation du projet sur la
 [fiche de l'Election Civic Tech Fund](https://electioncivictechfund.africtivistes.com/fr/projects/4) :
-ils restent à livrer et ne doivent pas être présentés comme disponibles d'ici là.
+l'OCR reste à livrer et ne doit pas être présenté comme disponible d'ici là.
 
 ---
 
@@ -352,7 +354,7 @@ fonctionnement de Vie Publique sont détaillés publiquement sur
 | Limite ou dépendance | Conséquence |
 | --- | --- |
 | Scripts de reprise des **données réelles** du Sénégal non publiés | un autre déploiement écrit ses propres imports, sur le modèle du jeu de démonstration ([section 10](#10-scripts-dimportation-et-données-de-démonstration)) |
-| Pas d'**API publique** documentée, pas d'**export open data**, pas d'**OCR** | voir [section 11](#11-api-open-data-et-ocr-des-pv--état-réel) |
+| **Open data** limité aux exports CSV de l'API, pas d'**OCR** | voir [section 11](#11-api-open-data-et-ocr-des-pv--état-réel) |
 | Résultats au niveau **circonscription** seulement (gagnant + classement facultatif) | pas de résultats par bureau de vote |
 | **Directus** | dépendance forte : modèle, droits et API reposent sur lui |
 | Fond de carte en **tuiles CARTO** (`app/config/map-presets.ts`) | service externe, conditions d'usage à vérifier pour un autre déploiement |
