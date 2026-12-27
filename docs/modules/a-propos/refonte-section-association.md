@@ -34,7 +34,7 @@ Adresse du site et nom de l'association dans le code : `shared/association.ts`, 
 
 | Page | Sort |
 | --- | --- |
-| `/a-propos/qui-sommes-nous` | **Garder**, à raccourcir (§3). Conserver l'avertissement (site non gouvernemental, sources officielles) et la licence : ils concernent la plateforme et son application |
+| `/a-propos/qui-sommes-nous` | **Garder** : raccourcie le 27/12/2026, elle ne présente que la plateforme. Conserver la liste des contributeurs, l'avertissement (site non gouvernemental, sources officielles) et la licence : ils concernent la plateforme et son application |
 | `/a-propos/gouvernance` | **À rediriger** (§3) |
 | `/a-propos/travailler-avec-nous` | **À rediriger** (§3) |
 | `/a-propos/recrutement` et fiches | **Garder** : offres `vp_jobs`, `JobPosting` sur les offres ouvertes seulement, adresses conservées |
@@ -55,8 +55,8 @@ Adresse du site et nom de l'association dans le code : `shared/association.ts`, 
 - [ ] Mettre à jour les liens : `app/pages/menu.vue`, `qui-sommes-nous.vue`,
       `recrutement/index.vue`, `server/utils/llms.ts` ; ajouter les deux adresses à `REMOVED_PAGES`
       (procédure : [`cache-strategy.md`](../../guidelines/cache-strategy.md), « Retirer une page »)
-- [ ] Raccourcir `qui-sommes-nous.vue` : ne garder que la plateforme, remplacer la liste des
-      contributeurs par un lien vers la page Collectif
+- [x] Raccourcir `qui-sommes-nous.vue` (27/12/2026) : financement en un paragraphe, sans lien ;
+      contributeurs conservés, ce sont ceux de la plateforme
 - [x] Données structurées : l'association éditrice du site, sur toutes les pages (27/12/2026,
       `shared/association.ts`, règle dans `CLAUDE.md` § SEO, point 7)
 

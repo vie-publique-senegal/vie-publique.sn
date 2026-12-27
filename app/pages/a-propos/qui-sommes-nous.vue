@@ -122,110 +122,47 @@ useHead({
     <article class="prose prose-sm mx-auto dark:prose-invert sm:prose lg:prose-lg">
       <h1>À Propos</h1>
 
-      <p class="text-sm text-gray-600 dark:text-gray-400">Dernière modification: 5 juillet 2026</p>
-
-      <h3>Projet Citoyen, Ouvert et Open Source</h3>
-
-      <p>
-        Vie-publique.sn est une plateforme citoyenne indépendante, dédiée à la promotion de la
-        transparence et de l'accessibilité à l'information publique au Sénégal.
+      <p class="text-sm text-gray-600 dark:text-gray-400">
+        Dernière modification : 27 décembre 2026
       </p>
 
       <p>
-        C'est une plateforme participative, collective, ouverte et open source visant à rendre
-        accessible au grand public les informations publiques (rapports d'audit, budget, journal
-        officiel, lois et règlements, code général, nominations etc.).
-      </p>
-
-      <p>Ce projet n'est affilié à aucun gouvernement ou organisation politique.</p>
-
-      <p>
-        Lancée en 2024, l’initiative a d’abord fonctionné grâce au bénévolat et aux contributions de
-        ses membres, avant de nouer des partenariats de projets à partir de fin 2025.
+        Vie-publique.sn est une plateforme citoyenne, indépendante et open source. Elle rassemble
+        les informations publiques du Sénégal (Journal officiel, lois et règlements, budget,
+        rapports d'audit, nominations…) et les rend faciles à trouver et à comprendre. Notre
+        objectif : des citoyens mieux informés, qui peuvent suivre l'action publique et y prendre
+        part.
       </p>
 
       <p>
-        Vie-publique.sn est éditée par l'association Vie Publique Sénégal, financée par des appels à
-        projets ouverts aux associations et par les contributions de ses membres. Aucun partenaire
-        financier n'intervient dans le choix de nos sujets.
-        <a :href="`${ASSOCIATION_URL}/fr/l-association/gouvernance/#financement`"
-          >En savoir plus sur notre indépendance et notre financement</a
-        >. Voir aussi la page <NuxtLink to="/a-propos/gouvernance">Gouvernance</NuxtLink>.
+        Lancée en 2024 comme initiative citoyenne, elle est aujourd'hui éditée par l'association Vie
+        Publique Sénégal. Voir la page <NuxtLink to="/a-propos/gouvernance">Gouvernance</NuxtLink>.
       </p>
 
+      <h3>Indépendance et financement</h3>
+
       <p>
-        Pour toute question ou suggestion, envoyez-nous un mail à
-        <a href="mailto:contact@vie-publique.sn">contact@vie-publique.sn</a>
+        Vie Publique Sénégal n'est affiliée à aucun gouvernement ni à aucune organisation politique.
+        Elle est financée par des appels à projets ouverts aux associations et par les contributions
+        de ses membres, et s'appuie aussi sur leur engagement bénévole. Aucun partenaire financier
+        ne siège dans nos instances ni n'intervient dans le choix de nos sujets.
       </p>
 
-      <h3>Objectif du Projet</h3>
+      <h3>Participer</h3>
 
       <p>
-        L'objectif de vie-publique.sn est de fournir un accès facile aux informations
-        gouvernementales afin de promouvoir l'engagement civique, la responsabilisation et une
-        meilleure compréhension des affaires publiques par les citoyens. En consolidant ces
-        informations et en facilitant leur accès à un seul endroit, nous espérons contribuer à une
-        société plus informée et plus engagée.
-      </p>
-
-      <p><strong>Notre passage à la RTS</strong></p>
-
-      <div class="video-container my-8">
-        <iframe
-          class="mx-auto w-full rounded-lg"
-          width="100%"
-          height="400"
-          src="https://www.youtube.com/embed/D7Q5R_a4abU?rel=0&modestbranding=1&origin=https://www.vie-publique.sn"
-          frameborder="0"
-          allow="autoplay; encrypted-media"
-          allowfullscreen
-        ></iframe>
-      </div>
-
-      <h3>Nos valeurs</h3>
-
-      <p>
-        <strong>Transparence</strong> L'objectif est de permettre un accès libre et ouvert aux
-        informations publiques pour tous
-      </p>
-
-      <p>
-        <strong>Indépendance</strong> Vie-publique.sn n'est affiliée à aucun gouvernement ou
-        organisation politique.
-      </p>
-
-      <p>
-        <strong>Participation citoyenne</strong> L'initiative est collective, open source, et invite
-        à la contribution de tous.
-      </p>
-
-      <p>
-        <strong>Responsabilité</strong> Promouvoir la responsabilisation des institutions publiques
-        et des citoyens en rendant les informations clés accessibles.
-      </p>
-
-      <p>
-        <strong>Ouverture</strong> Utiliser une approche open source pour favoriser l'innovation et
-        l'amélioration continue de la plateforme par la communauté.
-      </p>
-
-      <h3>Participation et Contributions</h3>
-
-      <p>
-        Nous encourageons la communauté à participer et à contribuer à l'amélioration de cette
-        plateforme. Si vous avez des compétences en développement web, en analyse de données, ou si
-        vous souhaitez simplement nous transmettre des informations, suggérer des améliorations ou
-        signaler des erreurs, n'hésitez pas à:
+        Une question, une erreur à signaler, une information à transmettre ou l'envie de
+        contribuer&nbsp;?
       </p>
 
       <ul>
-        <li>par téléphone : +221 78 436 44 44</li>
         <li>
-          nous contacter par mail à
+          Par mail :
           <a href="mailto:contact@vie-publique.sn">contact@vie-publique.sn</a>
         </li>
+        <li>Par téléphone : <a href="tel:+221784364444">+221 78 436 44 44</a></li>
         <li>
-          contribuer sur le code source sur
+          Sur le code source :
           <a
             href="https://github.com/vie-publique-senegal/vie-publique.sn"
             target="_blank"
@@ -233,26 +170,23 @@ useHead({
             >GitHub</a
           >
         </li>
+        <li>
+          Comme membre :
+          <a :href="`${ASSOCIATION_URL}/fr/collaborer/rejoindre-l-association/`"
+            >rejoindre l'association</a
+          >
+        </li>
       </ul>
-
-      <p>
-        Nous sommes ouverts à toutes les formes de collaboration qui peuvent enrichir ce projet et
-        servir au mieux les intérêts des citoyens sénégalais.
-      </p>
 
       <h3>Les coulisses techniques</h3>
 
       <p>
-        Curieux de savoir comment la plateforme est construite&nbsp;? Nous racontons son démarrage
-        (mise en ligne en une heure), l'évolution de notre architecture, notre stack technique,
-        notre DevOps et notre manière de développer avec l'IA — ainsi que nos coûts de
-        fonctionnement, par transparence — sur
-        <NuxtLink to="/tech/coulisses-civic-tech">la page « Les coulisses techniques »</NuxtLink>.
+        Architecture, outils, usage de l'IA et coûts de fonctionnement : tout est raconté sur la
+        page
+        <NuxtLink to="/tech/coulisses-civic-tech">Les coulisses techniques</NuxtLink>.
       </p>
 
       <h3>Contributeurs</h3>
-
-      <p>Les personnes qui contribuent au projet</p>
 
       <ProjectContributors class="w-full" />
 
@@ -345,26 +279,6 @@ useHead({
         Pour toute information officielle et juridiquement opposable, les utilisateurs doivent
         consulter directement les sites gouvernementaux concernés.
       </p>
-
-      <p>
-        La plateforme met en œuvre un service d’ingestion de données encadré, reposant sur des
-        mécanismes de limitation des requêtes (quotas), de journalisation sécurisée et de mise en
-        cache, afin de garantir la traçabilité des opérations, le respect des conditions
-        d’utilisation des sources et la stabilité des systèmes interrogés. Fonctionnalités
-        principales :
-      </p>
-      <ul>
-        <li>Consultation des politiques publiques</li>
-        <li>Accès aux documents officiels</li>
-        <li>Tableaux de bord de suivi</li>
-        <li>Visualisation des indicateurs</li>
-      </ul>
     </article>
   </div>
 </template>
-
-<style scoped>
-.video-container {
-  max-width: 100%;
-}
-</style>
