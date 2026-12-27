@@ -1,3 +1,4 @@
+export interface Contributor {
   id: number;
   name: string;
   first_name: string;

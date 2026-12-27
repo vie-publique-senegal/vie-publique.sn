@@ -1,4 +1,4 @@
-import type { Contributor } from '~/types/contributor';
+import type { Contributor } from '~~/types/contributor';
 
 /**
  * Interface pour la réponse de l'API contributors

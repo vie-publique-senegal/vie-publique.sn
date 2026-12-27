@@ -1,5 +1,5 @@
 import { readItems } from '@directus/sdk';
-import type { Contributor } from '~/types/contributor';
+import type { Contributor } from '~~/types/contributor';
 
 /**
  * Endpoint pour récupérer la liste des contributeurs depuis Directus
