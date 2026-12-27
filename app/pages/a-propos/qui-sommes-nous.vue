@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ASSOCIATION_URL } from '~/config/association';
+
 const { siteName, siteUrl, keywords, themeColor } = useSiteMetadata();
 
 const title = 'À Propos de Vie Publique Sénégal | Qui Sommes-Nous';
@@ -153,10 +155,13 @@ useHead({
         2025.
       </p>
 
-      <p class="hidden">
-        Dans un souci de transparence vis-à-vis de notre communauté, nous publions nos principes de
-        gouvernance sur une page dédiée :
-        <NuxtLink to="/a-propos/gouvernance">Gouvernance</NuxtLink>.
+      <p>
+        Vie-publique.sn est éditée par l'association Vie Publique Sénégal, financée par des appels à
+        projets ouverts aux associations et par les contributions de ses membres. Aucun partenaire
+        financier n'intervient dans le choix de nos sujets.
+        <a :href="`${ASSOCIATION_URL}/fr/l-association/gouvernance/#financement`"
+          >En savoir plus sur notre indépendance et notre financement</a
+        >. Voir aussi la page <NuxtLink to="/a-propos/gouvernance">Gouvernance</NuxtLink>.
       </p>
 
       <p>

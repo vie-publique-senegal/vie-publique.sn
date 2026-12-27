@@ -390,7 +390,7 @@ Tous les documents publiés sont des documents officiels authentiques, reproduit
 - Rapports publics des corps de contrôle : Cour des comptes, OFNAC, IGE, ARMP, CENTIF
 - Décrets de nomination et textes d'organisation de l'État
 
-Chaque document est daté, catégorisé et relié à sa source. Le site est édité par une association indépendante : non gouvernementale, sans affiliation politique, à but non lucratif, financée par les dons et animée par des bénévoles — voir ${siteUrl}/a-propos/qui-sommes-nous.
+Chaque document est daté, catégorisé et relié à sa source. Le site est édité par une association indépendante : non gouvernementale, sans affiliation politique, à but non lucratif, financée par des appels à projets ouverts aux associations et par les contributions de ses membres — voir ${siteUrl}/a-propos/qui-sommes-nous.
 
 ## Licence et réutilisation
 
