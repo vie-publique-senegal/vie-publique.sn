@@ -27,7 +27,7 @@ Créer un compte sur wikidata.org puis « Créer un nouvel élément » :
 | nature de l'élément (P31)    | site web (Q35127) **et** organisation à but non lucratif (Q163740) |
 | pays (P17)                   | Sénégal (Q1041)                                                 |
 | langue (P407)                | français (Q150)                                                 |
-| date de fondation (P571)     | 2024 (lancement public : avril 2024 — précision « année » suffit)   |
+| date de fondation (P571)     | 2024 (précision « année » suffit)   |
 | site officiel (P856)         | https://www.vie-publique.sn                                     |
 | compte X (P2002)             | viepubliquesn                                                   |
 | page Facebook (P2013)        | ViePubliqueSenegal                                              |
@@ -128,7 +128,7 @@ section qui porte l'admissibilité de l'article. -->
 
 ## 5. Suivi
 
-- [x] Date de fondation tranchée : **2024** (lancement public avril 2024) — llms.txt harmonisé
+- [x] Date de fondation tranchée : **2024** — llms.txt harmonisé
 - [x] Créer l'item Wikidata + reporter le QID dans le `sameAs` du schema Organization —
       **[Q140571616](https://www.wikidata.org/wiki/Q140571616)**, ajouté le 2026-07-16 dans
       `schemaOrg.identity` (nuxt.config.ts, nœud global) + schéma local de `qui-sommes-nous.vue`

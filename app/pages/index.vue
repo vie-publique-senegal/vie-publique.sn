@@ -126,7 +126,7 @@ const newsMediaSchema = {
     addressCountry: 'SN',
     addressLocality: 'Dakar',
   },
-  foundingDate: '2020',
+  foundingDate: '2024',
   missionCoveragePrioritiesPolicy: `${siteUrl}/a-propos/qui-sommes-nous`,
 };
 

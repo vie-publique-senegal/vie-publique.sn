@@ -150,9 +150,8 @@ useHead({
       <p>Ce projet n'est affilié à aucun gouvernement ou organisation politique.</p>
 
       <p>
-        Lancée en avril 2024, l’initiative a d’abord fonctionné grâce au bénévolat et aux
-        contributions de ses membres, avant de nouer des partenariats de projets à partir de fin
-        2025.
+        Lancée en 2024, l’initiative a d’abord fonctionné grâce au bénévolat et aux contributions de
+        ses membres, avant de nouer des partenariats de projets à partir de fin 2025.
       </p>
 
       <p>
