@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import { dossierTypeLabel } from '~/config/dossiers.config';
 
 const { siteName, siteUrl, defaultImage, keywords, themeColor } = useSiteMetadata();
@@ -108,13 +109,8 @@ const articleSchema = computed(() => {
     dateModified: formatDateISO(
       dossier.value.date_updated || dossier.value.publish_date || dossier.value.date_created,
     ),
-    author: { '@type': 'Organization', name: siteName, url: siteUrl },
-    publisher: {
-      '@type': 'Organization',
-      name: siteName,
-      url: siteUrl,
-      logo: { '@type': 'ImageObject', url: defaultImage },
-    },
+    author: ASSOCIATION_SCHEMA,
+    publisher: ASSOCIATION_SCHEMA,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url.value },
     about: { '@type': 'GovernmentOrganization', name: 'République du Sénégal' },
     articleSection: dossierTypeLabel(dossier.value.type) || 'Dossier',

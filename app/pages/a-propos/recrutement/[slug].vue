@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import {
   contractTypeLabel,
   deadlineHint,
@@ -12,7 +13,7 @@ import {
 // Un helper déclaré après un schéma qui l'appelle compile, mais plante à
 // l'hydratation client (500 en accès direct, invisible au curl).
 
-const { siteName, siteUrl } = useSiteMetadata();
+const { siteUrl } = useSiteMetadata();
 const route = useRoute();
 
 const slug = computed(() => route.params.slug as string);
@@ -115,10 +116,9 @@ const jobPostingSchema = computed(() => {
     ...(j.deadline ? { validThrough: j.deadline } : {}),
     ...(employmentType ? { employmentType } : {}),
     hiringOrganization: {
-      '@type': 'Organization',
-      name: siteName,
-      sameAs: siteUrl,
-      logo: `${siteUrl}/logos/logo-transparent-carre.png`,
+      ...ASSOCIATION_SCHEMA,
+      sameAs: ASSOCIATION_SCHEMA.url,
+      logo: ASSOCIATION_SCHEMA.logo.url,
     },
     ...(jobLocation ? { jobLocation } : {}),
     ...(j.remote

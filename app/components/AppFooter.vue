@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ASSOCIATION_NAME, ASSOCIATION_URL } from '~/config/association';
+import { ASSOCIATION_NAME, ASSOCIATION_URL } from '#shared/association';
 import { MAIN_FOOTER_SOCIAL_LINKS } from '~/config/social-links';
 import { SOURCE_CODE_LABEL, SOURCE_CODE_URL } from '~/config/source-code';
 

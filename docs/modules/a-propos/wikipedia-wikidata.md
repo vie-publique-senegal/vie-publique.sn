@@ -130,7 +130,8 @@ section qui porte l'admissibilité de l'article. -->
 
 - [x] Date de fondation tranchée : **2024** — llms.txt harmonisé
 - [x] Créer l'item Wikidata + reporter le QID dans le `sameAs` du schema Organization —
-      **[Q140571616](https://www.wikidata.org/wiki/Q140571616)**, ajouté le 2026-07-16 dans
+      **[Q140571616](https://www.wikidata.org/wiki/Q140571616)**, ajouté le 2026-07-16, porté depuis le 27/12/2026 par le nœud `WebSite` de l'accueil
+      (`PLATFORM_PROFILES`, `shared/association.ts`) ; auparavant dans
       `schemaOrg.identity` (nuxt.config.ts, nœud global) + schéma local de `qui-sommes-nous.vue`
 - [ ] Constituer le tableau des sources presse (et provoquer 1–2 articles via relations presse)
 - [ ] Brouillon Wikipédia + relecture Projet:Sénégal

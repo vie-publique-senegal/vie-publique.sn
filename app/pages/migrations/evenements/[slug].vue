@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import { truncateText } from '#shared/clean-text';
 import { buildMigrationsBreadcrumb, eventLastmod, isEventIndexable } from '#shared/migrations-seo';
 import { formatNumber } from '#shared/format';
@@ -111,8 +112,8 @@ const articleSchema = {
   dateModified: eventLastmod(event) ?? event.dateMaj,
   inLanguage: 'fr',
   contentLocation: { '@type': 'Place', name: `${event.lieu.nom}, Sénégal` },
-  author: { '@type': 'Organization', name: 'Vie-Publique.sn', url: siteUrl },
-  publisher: { '@type': 'Organization', name: 'Vie-Publique.sn', url: siteUrl },
+  author: ASSOCIATION_SCHEMA,
+  publisher: ASSOCIATION_SCHEMA,
   citation: event.sources.map((source) => source.url),
 };
 

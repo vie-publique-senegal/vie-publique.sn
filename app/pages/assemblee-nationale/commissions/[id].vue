@@ -204,6 +204,8 @@ useSchemaOrg([
   // Breadcrumb émis par <AppBreadcrumb> (source unique) — pas de defineBreadcrumb ici
   // pour éviter la fusion @graph qui dupliquait les items (§7 CLAUDE.md).
   defineOrganization({
+    // `@id` propre : sans lui, le module en ferait l'éditeur du site (voir nuxt.config.ts)
+    '@id': `${url.value}#commission`,
     '@type': 'GovernmentOrganization',
     name: () => commission.value?.name,
     description: () =>

@@ -191,6 +191,8 @@
 </template>
 
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
+
 const { siteName, siteUrl, themeColor } = useSiteMetadata();
 
 const route = useRoute();
@@ -260,8 +262,8 @@ const articleSchema = computed(() => {
     inLanguage: 'fr-SN',
     url: url.value,
     image: ogImage,
-    author: { '@type': 'Organization', name: siteName, url: siteUrl },
-    publisher: { '@type': 'Organization', name: siteName, url: siteUrl },
+    author: ASSOCIATION_SCHEMA,
+    publisher: ASSOCIATION_SCHEMA,
     isPartOf: {
       '@type': 'CollectionPage',
       name: "Votes de l'Assemblée nationale",

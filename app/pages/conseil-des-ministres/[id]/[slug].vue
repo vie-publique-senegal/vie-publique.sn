@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import { useNews } from '~/composables/news/useNews';
 
 const { siteName, siteUrl, keywords, themeColor } = useSiteMetadata();
@@ -91,22 +92,8 @@ const articleSchema = computed(() => ({
   datePublished: publishedDate.value || undefined,
   dateModified: modifiedDate.value || publishedDate.value || undefined,
   inLanguage: 'fr-SN',
-  author: {
-    '@type': 'Organization',
-    name: siteName,
-    url: siteUrl,
-  },
-  publisher: {
-    '@type': 'Organization',
-    name: siteName,
-    url: siteUrl,
-    logo: {
-      '@type': 'ImageObject',
-      // Logo Vie Publique à jour, URL publique stable + raster (requis par Google
-      // pour le logo éditeur ; le SVG de app/assets a une URL hashée non stable).
-      url: `${siteUrl}/logos/logo-transparent-carre.png`,
-    },
-  },
+  author: ASSOCIATION_SCHEMA,
+  publisher: ASSOCIATION_SCHEMA,
   articleSection: 'Conseil des ministres',
   keywords: ['Conseil des ministres', 'Sénégal', 'Gouvernement', 'Communiqué officiel'],
   // Sujet de l'article (l'organe de l'État) — on PARLE de lui, on ne l'EST pas.

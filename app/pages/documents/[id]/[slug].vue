@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import type { Document } from '~~/types/document';
 
 const route = useRoute();
@@ -96,7 +97,7 @@ const pageDescription = computed(() => {
   return base ? `${base} — ${suffix}` : suffix;
 });
 
-const { siteUrl, siteName, defaultImage } = useSiteMetadata();
+const { siteUrl } = useSiteMetadata();
 
 // Date ISO 8601 AVEC fuseau horaire (Google exige tz sur datePublished/dateModified)
 const toISO = (d?: string) => {
@@ -148,12 +149,7 @@ const articleSchema = computed(() => ({
     name: 'République du Sénégal',
     url: siteUrl,
   },
-  publisher: {
-    '@type': 'Organization',
-    name: siteName,
-    url: siteUrl,
-    logo: { '@type': 'ImageObject', url: defaultImage },
-  },
+  publisher: ASSOCIATION_SCHEMA,
 }));
 
 useHead({

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
+
 const { siteName, siteUrl, keywords, themeColor } = useSiteMetadata();
 
 const title = 'Vie Publique Sénégal — App gratuite | Budget, Lois, Journal Officiel';
@@ -54,11 +56,7 @@ const softwareAppSchema = {
   description,
   url,
   image,
-  author: {
-    '@type': 'Organization',
-    name: siteName,
-    url: siteUrl,
-  },
+  author: ASSOCIATION_SCHEMA,
 };
 
 useHead({

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { isPortraitSheetPath } from '#shared/migrations-privacy';
-import { ASSOCIATION_NAME, ASSOCIATION_URL } from '~/config/association';
+import { ASSOCIATION_NAME, ASSOCIATION_URL } from '#shared/association';
 import { SOCIAL_LINKS } from '~/config/social-links';
 import {
   MIGRATIONS_CROSSING,

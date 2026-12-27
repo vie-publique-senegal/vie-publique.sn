@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
+
 const { siteName, siteUrl, keywords, themeColor } = useSiteMetadata();
 
 /**
@@ -239,8 +241,8 @@ const articleSchema = {
   image: [image],
   datePublished,
   inLanguage: 'fr',
-  author: { '@type': 'Organization', name: siteName, url: siteUrl },
-  publisher: { '@type': 'Organization', name: siteName, url: siteUrl },
+  author: ASSOCIATION_SCHEMA,
+  publisher: ASSOCIATION_SCHEMA,
   mainEntityOfPage: { '@type': 'WebPage', '@id': url },
   video: {
     '@type': 'VideoObject',

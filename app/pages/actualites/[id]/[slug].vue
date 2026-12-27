@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import { useNews } from '~/composables/news/useNews';
 
 const { siteName, siteUrl, defaultImage, keywords, themeColor } = useSiteMetadata();
@@ -89,21 +90,8 @@ const articleSchema = computed(() => {
     dateModified: article.value.date_updated
       ? formatDateISO(article.value.date_updated)
       : formatDateISO(article.value.date_published),
-    author: {
-      '@type': 'Organization',
-      name: siteName,
-      url: siteUrl,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: siteName,
-      url: siteUrl,
-      logo: {
-        '@type': 'ImageObject',
-        // Logo Vie Publique à jour, URL publique stable + raster (cf. conseil-des-ministres).
-        url: `${siteUrl}/logos/logo-transparent-carre.png`,
-      },
-    },
+    author: ASSOCIATION_SCHEMA,
+    publisher: ASSOCIATION_SCHEMA,
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': url.value,
@@ -161,14 +149,8 @@ const digitalDocumentSchema = computed(() => {
     datePublished: formatDateISO(article.value.date_published),
     inLanguage: 'fr-SN',
     isAccessibleForFree: true,
-    creator: {
-      '@type': 'Organization',
-      name: siteName,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: siteName,
-    },
+    creator: ASSOCIATION_SCHEMA,
+    publisher: ASSOCIATION_SCHEMA,
   };
 });
 

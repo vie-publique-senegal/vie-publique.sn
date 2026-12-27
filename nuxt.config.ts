@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import migrationsPortraitsIndex from './app/assets/data/migrations/portraits-index.json';
+import { ASSOCIATION_PROFILES, ASSOCIATION_SCHEMA } from './shared/association';
 import { IDENTIFYING_PAGE_JS } from './shared/migrations-privacy';
 import { portraitPhotoRobotsRules } from './shared/migrations-seo';
 
@@ -917,23 +918,16 @@ export default defineNuxtConfig({
   },
 
   // Schema.org
+  // L'organisation du site = l'association, éditrice de la plateforme (`publisher` du WebSite).
+  // ⚠️ Son `@id` n'étant pas `#identity`, toute page qui appelle `defineOrganization` ou
+  // `definePerson` doit donner son propre `@id` : sinon le module prend cette entité pour
+  // l'éditeur du site.
   schemaOrg: {
     identity: {
+      ...ASSOCIATION_SCHEMA,
       type: 'Organization',
-      name: 'Vie Publique Sénégal',
-      url: 'https://www.vie-publique.sn',
-      logo: 'https://www.vie-publique.sn/social-image.png',
-      // Entité Wikidata + profils officiels (voir docs/modules/a-propos/wikipedia-wikidata.md)
-      sameAs: [
-        'https://www.wikidata.org/wiki/Q140571616',
-        'https://x.com/ViePubliqueSN',
-        'https://www.facebook.com/ViePubliqueSenegal',
-        'https://www.instagram.com/viepubliquesn/',
-        'https://www.linkedin.com/company/vie-publique-sn/',
-        'https://github.com/Code-for-Senegal/vie-publique.sn',
-        'https://play.google.com/store/apps/details?id=sn.viepublique.app',
-        'https://apps.apple.com/app/id6757257552',
-      ],
+      logo: ASSOCIATION_SCHEMA.logo.url,
+      sameAs: ASSOCIATION_PROFILES,
     },
   },
   gtag: {

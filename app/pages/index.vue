@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PLATFORM_PROFILES } from '#shared/association';
 import HomeFeaturedDocuments from '~/components/HomeFeaturedDocuments.vue';
 
 const { siteName, siteUrl, defaultTitle, defaultDescription, defaultImage, keywords, themeColor } =
@@ -23,83 +24,26 @@ useSeoMeta({
   ].join(', '),
 });
 
-const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: siteName,
-  url: siteUrl,
-  logo: defaultImage,
-  description: defaultDescription,
-  address: {
-    '@type': 'PostalAddress',
-    addressCountry: 'SN',
-    addressLocality: 'Dakar',
-    addressRegion: 'Dakar',
-  },
-  areaServed: {
-    '@type': 'Country',
-    name: 'Sénégal',
-    identifier: 'SN',
-  },
-  knowsAbout: [
-    'Journal officiel du Sénégal',
-    'Lois et décrets sénégalais',
-    'Codes juridiques du Sénégal',
-    'Budget du Sénégal',
-    'Assemblée nationale du Sénégal',
-    'Rapports OFNAC',
-    'Cour des Comptes du Sénégal',
-    'IGE',
-    'CENTIF',
-    'ARMP',
-    'Conseil des ministres du Sénégal',
-    'Nominations gouvernementales',
-  ],
-  sameAs: ['https://twitter.com/viepubliquesn'],
-};
-
-const websiteSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: siteName,
-  url: siteUrl,
-  description: defaultDescription,
-  inLanguage: 'fr-SN',
-  isAccessibleForFree: true,
-  copyrightYear: new Date().getFullYear(),
-  publisher: {
-    '@type': 'Organization',
-    name: siteName,
-    url: siteUrl,
-    logo: defaultImage,
-  },
-  mainEntity: {
-    '@type': 'GovernmentOrganization',
-    name: 'République du Sénégal',
-  },
-  about: [
-    {
-      '@type': 'Thing',
-      name: 'Politique sénégalaise',
-    },
-    {
-      '@type': 'Thing',
-      name: 'Institutions démocratiques',
-    },
-    {
-      '@type': 'Thing',
-      name: 'Transparence gouvernementale',
-    },
-  ],
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: `${siteUrl}/recherche?q={search_term_string}`,
-    },
-    'query-input': 'required name=search_term_string',
-  },
-};
+// Complète le nœud WebSite du `@graph` global (même `@id`) : un seul WebSite sur la page. Son
+// éditeur, l'association, vient de `schemaOrg.identity` (nuxt.config.ts).
+useSchemaOrg([
+  defineWebSite({
+    alternateName: 'Vie-Publique.sn',
+    description: defaultDescription,
+    isAccessibleForFree: true,
+    sameAs: PLATFORM_PROFILES,
+    potentialAction: [
+      {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${siteUrl}/recherche?q={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
+    ],
+  }),
+]);
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -112,22 +56,6 @@ const breadcrumbSchema = {
       item: siteUrl,
     },
   ],
-};
-
-const newsMediaSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'NewsMediaOrganization',
-  name: siteName,
-  url: siteUrl,
-  logo: defaultImage,
-  sameAs: ['https://twitter.com/viepubliquesn'],
-  address: {
-    '@type': 'PostalAddress',
-    addressCountry: 'SN',
-    addressLocality: 'Dakar',
-  },
-  foundingDate: '2024',
-  missionCoveragePrioritiesPolicy: `${siteUrl}/a-propos/qui-sommes-nous`,
 };
 
 useHead({
@@ -147,19 +75,7 @@ useHead({
   script: [
     {
       type: 'application/ld+json',
-      innerHTML: JSON.stringify(organizationSchema),
-    },
-    {
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(websiteSchema),
-    },
-    {
-      type: 'application/ld+json',
       innerHTML: JSON.stringify(breadcrumbSchema),
-    },
-    {
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(newsMediaSchema),
     },
   ],
 });

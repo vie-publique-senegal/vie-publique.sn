@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import { useNews } from '~/composables/news/useNews';
 
 const { siteName, siteUrl, defaultImage, keywords, themeColor } = useSiteMetadata();
@@ -90,21 +91,8 @@ const articleSchema = computed(() => ({
       ? formatDateISO(article.value.date_published)
       : undefined,
   // Éditeur = Vie Publique (on republie/structure l'info), l'Assemblée est le SUJET cité.
-  author: {
-    '@type': 'Organization',
-    name: siteName,
-    url: siteUrl,
-  },
-  publisher: {
-    '@type': 'Organization',
-    name: siteName,
-    url: siteUrl,
-    logo: {
-      '@type': 'ImageObject',
-      // Logo Vie Publique à jour, URL publique stable + raster (cf. conseil-des-ministres).
-      url: `${siteUrl}/logos/logo-transparent-carre.png`,
-    },
-  },
+  author: ASSOCIATION_SCHEMA,
+  publisher: ASSOCIATION_SCHEMA,
   articleSection: 'Politique',
   keywords: article.value?.tags?.join(', ') || 'Assemblée nationale, Sénégal, politique',
   about: {

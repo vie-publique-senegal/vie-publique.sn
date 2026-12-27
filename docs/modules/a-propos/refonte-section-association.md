@@ -28,7 +28,7 @@ Conséquence : pas de page d'accueil `/a-propos`, ni de sous-pages actualités, 
 rapports, textes ou « nous rejoindre » ; pas de collections Directus `vp_news` et `vp_projects`
 pour ce site.
 
-Adresse du site et nom de l'association dans le code : `app/config/association.ts`, source unique.
+Adresse du site et nom de l'association dans le code : `shared/association.ts`, source unique.
 
 ## 2. Pages de la section
 
@@ -43,13 +43,11 @@ Adresse du site et nom de l'association dans le code : `app/config/association.t
 
 ## 3. Reste à faire
 
-### À l'ouverture de viepubliquesenegal.org aux moteurs
+### Quand les pages de viepubliquesenegal.org apparaîtront dans Google
 
-> ⚠️ Relevé du 27/12/2026 : le site est en ligne, mais ses pages portent `noindex, nofollow` et son
-> `robots.txt` contient `Disallow: /`. Rediriger avant ferait sortir ces pages de Google sans
-> remplaçante. Vérifier :
-> `curl -s https://viepubliquesenegal.org/fr/ | grep -i 'name="robots"'` et
-> `curl -s https://viepubliquesenegal.org/robots.txt`.
+> Le site est ouvert aux moteurs depuis le 27/12/2026 (`robots.txt` ouvert, 104 pages sans
+> `noindex`). Ouvert ne veut pas dire indexé : attendre le feu vert du responsable du site avant de
+> rediriger, sinon ces pages sortiraient de Google sans remplaçante.
 
 - [ ] 301 `/a-propos/gouvernance` → `https://viepubliquesenegal.org/fr/l-association/gouvernance/`
 - [ ] 301 `/a-propos/travailler-avec-nous` →
@@ -59,10 +57,8 @@ Adresse du site et nom de l'association dans le code : `app/config/association.t
       (procédure : [`cache-strategy.md`](../../guidelines/cache-strategy.md), « Retirer une page »)
 - [ ] Raccourcir `qui-sommes-nous.vue` : ne garder que la plateforme, remplacer la liste des
       contributeurs par un lien vers la page Collectif
-- [ ] Données structurées : l'association éditrice du site, avec l'identifiant
-      `https://viepubliquesenegal.org/#association`. Sur l'accueil, un seul `WebSite` et une seule
-      organisation (retirer `Organization` et `NewsMediaOrganization` de `app/pages/index.vue`,
-      adapter `schemaOrg.identity`), puis aligner les autres pages qui déclarent un `publisher`
+- [x] Données structurées : l'association éditrice du site, sur toutes les pages (27/12/2026,
+      `shared/association.ts`, règle dans `CLAUDE.md` § SEO, point 7)
 
 ### Nettoyage SEO, à tout moment
 

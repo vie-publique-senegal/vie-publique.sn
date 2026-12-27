@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import { usePodcasts } from '~/composables/podcasts/usePodcasts';
 
 const { siteName, siteUrl, defaultImage, keywords, themeColor } = useSiteMetadata();
@@ -121,11 +122,7 @@ const videoSchema = computed(() => {
     duration: podcast.value.duration ? `PT${formatDurationISO(podcast.value.duration)}` : undefined,
     embedUrl: youtubeEmbedUrl.value,
     contentUrl: podcast.value.youtube_url,
-    publisher: {
-      '@type': 'Organization',
-      name: siteName,
-      url: siteUrl,
-    },
+    publisher: ASSOCIATION_SCHEMA,
     inLanguage: 'fr-SN',
     ...(podcast.value.view_count
       ? {

@@ -256,6 +256,8 @@ useSchemaOrg([
   // Breadcrumb émis par <AppBreadcrumb> (source unique) — pas de defineBreadcrumb ici
   // pour éviter la fusion @graph qui dupliquait les items (§7 CLAUDE.md).
   definePerson({
+    // `@id` propre : sans lui, le module en ferait l'éditeur du site (voir nuxt.config.ts)
+    '@id': `${url.value}#depute`,
     name: () => deputyFullName.value,
     givenName: () => getSafeString(deputy.value?.first_name),
     familyName: () => getSafeString(deputy.value?.last_name),

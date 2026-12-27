@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import { budgetVersionOf, describeBudgetVersion } from '#shared/budget-version';
 
 // L'exercice par défaut doit être connu AVANT le rendu serveur, sinon le
@@ -69,10 +70,7 @@ const datasetSchema = computed(() => ({
     '@type': 'Organization',
     name: 'Ministère des Finances et du Budget du Sénégal',
   },
-  publisher: {
-    '@type': 'Organization',
-    name: siteName,
-  },
+  publisher: ASSOCIATION_SCHEMA,
   datePublished: new Date().toISOString().split('T')[0],
   dateModified: new Date().toISOString().split('T')[0],
   license: 'https://creativecommons.org/licenses/by/4.0/',

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
+
 const { siteName, siteUrl, keywords, themeColor } = useSiteMetadata();
 
 /**
@@ -122,7 +124,7 @@ const videoSchemas = computed(() =>
       uploadDate: s.startDate,
       contentUrl: s.replayUrl,
       embedUrl: `https://www.youtube-nocookie.com/embed/${s.youtubeId}`,
-      publisher: { '@type': 'Organization', name: 'Vie Publique Sénégal', url: siteUrl },
+      publisher: ASSOCIATION_SCHEMA,
       inLanguage: 'fr',
     })),
 );
@@ -141,7 +143,7 @@ const eventSchemas = computed(() =>
     eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
     eventStatus: 'https://schema.org/EventScheduled',
     location: { '@type': 'VirtualLocation', url },
-    organizer: { '@type': 'Organization', name: 'Vie Publique Sénégal', url: siteUrl },
+    organizer: ASSOCIATION_SCHEMA,
     inLanguage: 'fr',
     isAccessibleForFree: true,
     offers: {

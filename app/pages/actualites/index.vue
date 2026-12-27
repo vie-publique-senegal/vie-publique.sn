@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { ASSOCIATION_SCHEMA } from '#shared/association';
 import { useNews } from '~/composables/news/useNews';
 
-const { siteName, siteUrl, defaultImage, keywords, themeColor } = useSiteMetadata();
+const { siteName, siteUrl, keywords, themeColor } = useSiteMetadata();
 
 const title = 'Actualités de la République du Sénégal | Vie-Publique.sn';
 const description =
@@ -52,23 +53,6 @@ const breadcrumbSchema = {
   ],
 };
 
-const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'NewsMediaOrganization',
-  name: siteName,
-  url: siteUrl,
-  logo: defaultImage,
-  sameAs: ['https://twitter.com/viepubliquesn'],
-  address: {
-    '@type': 'PostalAddress',
-    addressCountry: 'SN',
-    addressLocality: 'Dakar',
-  },
-  publishingPrinciples: `${siteUrl}/ethique`,
-  correctionsPolicy: `${siteUrl}/corrections`,
-  missionCoveragePrioritiesPolicy: `${siteUrl}/mission`,
-};
-
 const webSiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -77,10 +61,7 @@ const webSiteSchema = {
   description: "Site d'information sur la vie publique et politique du Sénégal",
   inLanguage: 'fr-SN',
   isAccessibleForFree: true,
-  publisher: {
-    '@type': 'Organization',
-    name: siteName,
-  },
+  publisher: ASSOCIATION_SCHEMA,
   potentialAction: {
     '@type': 'SearchAction',
     target: {
@@ -148,10 +129,6 @@ useHead({
     {
       type: 'application/ld+json',
       innerHTML: JSON.stringify(breadcrumbSchema),
-    },
-    {
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(organizationSchema),
     },
     {
       type: 'application/ld+json',

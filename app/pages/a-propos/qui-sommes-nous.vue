@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { ASSOCIATION_URL } from '~/config/association';
+import {
+  ASSOCIATION_ID,
+  ASSOCIATION_PROFILES,
+  ASSOCIATION_SCHEMA,
+  ASSOCIATION_URL,
+} from '#shared/association';
 
 const { siteName, siteUrl, keywords, themeColor } = useSiteMetadata();
 
@@ -53,11 +58,8 @@ const breadcrumbSchema = {
 
 const organizationSchema = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Vie Publique Sénégal',
-  url: siteUrl,
-  logo: `${siteUrl}/logo.png`,
-  description,
+  ...ASSOCIATION_SCHEMA,
+  foundingDate: '2024',
   address: {
     '@type': 'PostalAddress',
     addressCountry: 'SN',
@@ -68,16 +70,7 @@ const organizationSchema = {
     telephone: '+221784364444',
     contactType: 'Customer Service',
   },
-  sameAs: [
-    'https://www.wikidata.org/wiki/Q140571616',
-    'https://x.com/ViePubliqueSN',
-    'https://www.facebook.com/ViePubliqueSenegal',
-    'https://www.instagram.com/viepubliquesn/',
-    'https://www.linkedin.com/company/vie-publique-sn/',
-    'https://github.com/vie-publique-senegal/vie-publique.sn',
-    'https://play.google.com/store/apps/details?id=sn.viepublique.app',
-    'https://apps.apple.com/app/id6757257552',
-  ],
+  sameAs: ASSOCIATION_PROFILES,
 };
 
 const aboutPageSchema = {
@@ -91,11 +84,8 @@ const aboutPageSchema = {
     name: siteName,
     url: siteUrl,
   },
-  about: {
-    '@type': 'Organization',
-    name: 'Vie Publique Sénégal',
-    url: siteUrl,
-  },
+  about: { '@id': ASSOCIATION_ID },
+  publisher: { '@id': ASSOCIATION_ID },
   primaryImageOfPage: {
     '@type': 'ImageObject',
     url: image,

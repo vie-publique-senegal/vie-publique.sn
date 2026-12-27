@@ -1,3 +1,4 @@
+import { ASSOCIATION_SCHEMA } from './association';
 import { periodYear } from './migrations';
 import type {
   MigrationsEvent,
@@ -255,12 +256,6 @@ export function portraitSeo(
 
 type Json = Record<string, unknown>;
 
-const PUBLISHER = (siteUrl: string): Json => ({
-  '@type': 'Organization',
-  name: 'Vie Publique Sénégal',
-  url: siteUrl,
-});
-
 /** Fil d'Ariane de la section (elle n'utilise pas `<AppBreadcrumb>` : aucun doublon). */
 export function buildMigrationsBreadcrumb(
   siteUrl: string,
@@ -316,7 +311,7 @@ export function buildDashboardDataset(
     temporalCoverage: yearsCoverage(years),
     spatialCoverage: { '@type': 'Place', name: options.spatial },
     variableMeasured: [...new Set(snapshot.observations.map((o) => o.indicateur))],
-    publisher: PUBLISHER(siteUrl),
+    publisher: ASSOCIATION_SCHEMA,
     includedInDataCatalog: { '@id': `${siteUrl}/migrations/ressources#catalogue` },
     isBasedOn: snapshot.sources.map((source) => ({
       '@type': 'CreativeWork',
@@ -391,7 +386,7 @@ export function buildResourcesGraph(
         url: `${pageUrl}#sources`,
         inLanguage: 'fr',
         dateModified: library.dateConsolidation,
-        publisher: PUBLISHER(siteUrl),
+        publisher: ASSOCIATION_SCHEMA,
         dataset: datasets.map((d) => ({ '@id': d['@id'] })),
       },
       ...datasets,
