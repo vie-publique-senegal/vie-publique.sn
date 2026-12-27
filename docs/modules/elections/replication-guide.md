@@ -419,7 +419,7 @@ supprimé en juillet 2026 et ses adresses redirigées
 **Financement.** La « Plateforme électorale citoyenne » a été soutenue par l'
 [Election Civic Tech Fund](https://electioncivictechfund.africtivistes.com/fr/projects/4)
 d'AfricTivistes, sur la période **novembre 2025 – octobre 2026** (source : ancienne page
-« Financement et indépendance », supprimée du site le 27/12/2026 ; texte dans l'historique Git,
+« Financement et indépendance », supprimée du site le 27/12/2026 et redirigée vers viepubliquesenegal.org ; texte dans l'historique Git,
 `app/pages/a-propos/financement-independance.vue`).
 **Mention de financement sur le site.** Les rubriques `/elections-senegal/**` et
 `/collectivites-territoriales/**` affichent, au-dessus du pied de page, les logos du Fonds et

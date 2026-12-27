@@ -38,7 +38,7 @@ La séparation est **éditoriale, pas technique** :
 | --- | --- | --- | --- |
 | `qui-sommes-nous` | Contributeurs via `/api/contributors` (`vp_team`), reste hardcodé | Complet (Org + AboutPage + Breadcrumb JSON-LD) | Doublon BreadcrumbList (cf. §6) |
 | `gouvernance` | Docs via `/api/vp-documents` (`vp_documents`), reste hardcodé | **Minimal** : pas de JSON-LD, description pauvre | SEO à compléter |
-| ~~`financement-independance`~~ | — | — | **Supprimée le 27/12/2026** (410, `shared/gone-pages.ts`) ; nouvelle version à écrire sur viepubliquesenegal.org |
+| ~~`financement-independance`~~ | — | — | **Supprimée le 27/12/2026** ; redirigée (301, `nuxt.config.ts`) vers la section `#financement` de la page Gouvernance de viepubliquesenegal.org |
 | `charte-dons` | 100 % hardcodé | Complet | En `Disallow` robots.txt (à reconsidérer) |
 | `confidentialite` | 100 % hardcodé | Complet | — |
 | `barometre-politique` | 100 % hardcodé | noindex (volontaire, projet en dev) | — |

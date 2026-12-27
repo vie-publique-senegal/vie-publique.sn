@@ -5,7 +5,6 @@ import { NavigationRoute, registerRoute, setCatchHandler } from 'workbox-routing
 import { NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'workbox-strategies';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { ExpirationPlugin } from 'workbox-expiration';
-import { GONE_PAGES } from '../../shared/gone-pages';
 
 declare let self: ServiceWorkerGlobalScope;
 
@@ -19,6 +18,10 @@ const CACHE_NAMES = {
   FONTS: 'google-fonts',
   STATIC: 'static-assets',
 } as const;
+
+// Pages retirées du site : leur copie est effacée à l'activation, sinon elle resterait
+// servie hors ligne ou sur réseau lent (NetworkFirst, 8 s) à la place de la redirection.
+const REMOVED_PAGES = ['/a-propos/financement-independance'];
 
 const KNOWN_CACHES = new Set(Object.values(CACHE_NAMES));
 
@@ -79,10 +82,6 @@ if (import.meta.env.PROD) {
 
       // Seulement pour les navigations (pages HTML)
       if (request.mode !== 'navigate') return response;
-
-      // 410 = page supprimée volontairement, pas une panne : montrer la réponse du serveur,
-      // surtout pas l'ancienne copie ni l'accueil.
-      if (response.status === 410) return response;
 
       console.warn(`[SW] Serveur a renvoyé ${response.status} pour ${request.url}`);
 
@@ -323,10 +322,9 @@ self.addEventListener('activate', (event) => {
             }),
         ),
       )
-      // Pages supprimées du site : effacer leur copie, sinon elle resterait lisible hors ligne
       .then(() => caches.open(CACHE_NAMES.HTML))
       .then((cache) =>
-        Promise.all(GONE_PAGES.map((path) => cache.delete(path, { ignoreSearch: true }))),
+        Promise.all(REMOVED_PAGES.map((path) => cache.delete(path, { ignoreSearch: true }))),
       )
       .then(() => self.clients.claim())
       .then(() => {

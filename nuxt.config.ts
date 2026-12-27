@@ -399,6 +399,14 @@ export default defineNuxtConfig({
       redirect: { to: '/a-propos/qui-sommes-nous', statusCode: 301 },
       prerender: true,
     },
+    // Page supprimée le 27/12/2026 : le sujet est traité sur le site de l'association.
+    // Copie locale effacée par le service worker (`REMOVED_PAGES`, app/service-worker/sw.ts).
+    '/a-propos/financement-independance': {
+      redirect: {
+        to: 'https://viepubliquesenegal.org/fr/l-association/gouvernance/#financement',
+        statusCode: 301,
+      },
+    },
     // Apple touch icons (requêtes automatiques iOS)
     '/apple-touch-icon.png': { redirect: '/pwa-192x192.png' },
     '/apple-touch-icon-precomposed.png': { redirect: '/pwa-192x192.png' },
