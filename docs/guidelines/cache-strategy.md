@@ -17,6 +17,14 @@ chantier `getCacheMaxAge()` dev/prod : [`todo-cache-optimization.md`](./todo-cac
 **Fraîcheur pire-cas d'une page = TTL SWR (couche 2) + maxAge API (couche 3)** : le HTML peut
 être re-rendu à partir d'une réponse API elle-même encore cachée.
 
+### Supprimer une page sans redirection (410)
+
+Ajouter son adresse à `shared/gone-pages.ts` : le serveur répond 410
+(`server/middleware/gone-pages.ts`) et le service worker efface sa copie. Sans cette liste, le
+service worker prend un 404 pour une panne et ressert l'ancienne page, ou l'accueil. Retirer
+aussi les liens et `server/utils/llms.ts` (et bumper le `name` des routes `llms*.txt`) ; jamais
+de `Disallow` dans robots.txt, qui cacherait le 410 aux moteurs.
+
 ## 2. Valeurs actuelles (16/07/2026)
 
 | Page | SWR HTML | maxAge API | Fraîcheur pire-cas |

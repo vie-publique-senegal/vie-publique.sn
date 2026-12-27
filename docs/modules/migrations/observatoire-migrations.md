@@ -679,7 +679,9 @@ dans `tmp/captures-migrations/series-senegal-2026-12-21/`).
   Publique (Facebook, X, Instagram, YouTube, TikTok, LinkedIn) lus dans
   `app/config/social-links.ts` (source unique, partagée avec `AppFooter.vue` qui n'en affiche
   que trois ; adresses contrôlées par un test contre `server/data/liens.json`), trois liens
-  secondaires (Sources et méthodologie, À propos, Contact).
+  secondaires (Sources et méthodologie, À propos, Contact), puis « Édité par l'association Vie
+  Publique Sénégal » avec un lien vers viepubliquesenegal.org (`app/config/association.ts`,
+  27/12/2026). Marge basse plus haute sous 768 px : le bouton de l'assistant couvrirait la mention.
 
 ### Section 03 : indicateurs et répartition hommes / femmes / enfants
 

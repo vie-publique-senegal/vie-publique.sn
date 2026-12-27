@@ -155,10 +155,7 @@ useHead({
 
       <p class="hidden">
         Dans un souci de transparence vis-à-vis de notre communauté, nous publions nos principes de
-        financement, de gouvernance et nos garanties d'indépendance éditoriale sur des pages dédiées
-        :
-        <NuxtLink to="/a-propos/financement-independance">Financement & indépendance</NuxtLink>
-        et
+        gouvernance sur une page dédiée :
         <NuxtLink to="/a-propos/gouvernance">Gouvernance</NuxtLink>.
       </p>
 

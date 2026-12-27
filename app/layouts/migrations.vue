@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { isPortraitSheetPath } from '#shared/migrations-privacy';
+import { ASSOCIATION_NAME, ASSOCIATION_URL } from '~/config/association';
 import { SOCIAL_LINKS } from '~/config/social-links';
 import {
   MIGRATIONS_CROSSING,
@@ -606,7 +607,12 @@ useHead({
           <li><NuxtLink to="/contact">Contact</NuxtLink></li>
         </ul>
       </div>
-      <p class="obs-wrap obs-t3 pb-10 text-xs">© {{ currentYear }} Vie Publique Sénégal</p>
+      <!-- Marge basse plus haute sur petit écran : le bouton flottant de l'assistant
+           recouvrirait la mention -->
+      <p class="obs-wrap obs-t3 pb-28 text-xs md:pb-10">
+        © {{ currentYear }} · Édité par l'association
+        <a :href="ASSOCIATION_URL" class="obs-link">{{ ASSOCIATION_NAME }}</a>
+      </p>
     </footer>
 
     <!-- Assistant : bouton flottant, affiché après le montage et seulement s'il est allumé. -->

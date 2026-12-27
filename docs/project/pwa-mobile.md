@@ -34,12 +34,12 @@ l'`appID` de l'AASA (`SHJMC27623.sn.viepublique.app`) lisible.
 > `xcodebuild -showBuildSettings`. Non corrigé (ça touche à l'identité de l'app).
 
 **Où ces liens sont exposés sur le site** — page dédiée [`/app`](../../app/pages/app/index.vue),
-plus `HomeAppPromo.vue`, `AppMobileAppBanner.vue`, `a-propos/qui-sommes-nous.vue`,
-`a-propos/financement-independance.vue`, et le gabarit de newsletter.
+plus `HomeAppPromo.vue`, `AppMobileAppBanner.vue`, `a-propos/qui-sommes-nous.vue`
+et le gabarit de newsletter.
 
-> ⚠️ **Les deux URLs sont dupliquées en dur dans ces 5 fichiers**, sous deux formes différentes
+> ⚠️ **Les deux URLs sont dupliquées en dur dans ces fichiers**, sous deux formes différentes
 > (`/app/id…` et `/us/app/vie-publique-sénégal/id…`). Changer d'app, ajouter un paramètre de
-> suivi ou corriger la locale `us/` (inutile pour une app sénégalaise) demande donc 5 éditions.
+> suivi ou corriger la locale `us/` (inutile pour une app sénégalaise) demande donc autant d'éditions.
 > À regrouper dans une constante partagée à la prochaine occasion d'y toucher.
 
 **Principe clé** : les deux apps affichent le site **en direct**. Un déploiement web met à jour

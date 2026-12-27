@@ -368,7 +368,6 @@ export const buildLlmsSections = (siteUrl: string, stats: LlmsStats): string => 
 ## L'association
 
 - [Qui sommes-nous](${siteUrl}/a-propos/qui-sommes-nous) : mission, histoire et équipe de l'association Vie Publique
-- [Financement et indépendance](${siteUrl}/a-propos/financement-independance) : principes de financement et garanties d'indépendance éditoriale
 - [Gouvernance](${siteUrl}/a-propos/gouvernance) : fonctionnement et instances de l'association
 - [Recrutement](${siteUrl}/a-propos/recrutement) : offres d'emploi et de mission de l'association (postes ouverts et archives)
 - [Contact](${siteUrl}/contact) : signaler une erreur, proposer une contribution, demander un accès aux données`;
@@ -391,7 +390,7 @@ Tous les documents publiés sont des documents officiels authentiques, reproduit
 - Rapports publics des corps de contrôle : Cour des comptes, OFNAC, IGE, ARMP, CENTIF
 - Décrets de nomination et textes d'organisation de l'État
 
-Chaque document est daté, catégorisé et relié à sa source. Le site est édité par une association indépendante : non gouvernementale, sans affiliation politique, à but non lucratif, financée par les dons et animée par des bénévoles — voir ${siteUrl}/a-propos/financement-independance.
+Chaque document est daté, catégorisé et relié à sa source. Le site est édité par une association indépendante : non gouvernementale, sans affiliation politique, à but non lucratif, financée par les dons et animée par des bénévoles — voir ${siteUrl}/a-propos/qui-sommes-nous.
 
 ## Licence et réutilisation
 

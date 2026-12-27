@@ -5,6 +5,7 @@ import { NavigationRoute, registerRoute, setCatchHandler } from 'workbox-routing
 import { NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'workbox-strategies';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { ExpirationPlugin } from 'workbox-expiration';
+import { GONE_PAGES } from '../../shared/gone-pages';
 
 declare let self: ServiceWorkerGlobalScope;
 
@@ -78,6 +79,10 @@ if (import.meta.env.PROD) {
 
       // Seulement pour les navigations (pages HTML)
       if (request.mode !== 'navigate') return response;
+
+      // 410 = page supprimée volontairement, pas une panne : montrer la réponse du serveur,
+      // surtout pas l'ancienne copie ni l'accueil.
+      if (response.status === 410) return response;
 
       console.warn(`[SW] Serveur a renvoyé ${response.status} pour ${request.url}`);
 
@@ -317,6 +322,11 @@ self.addEventListener('activate', (event) => {
               return caches.delete(name);
             }),
         ),
+      )
+      // Pages supprimées du site : effacer leur copie, sinon elle resterait lisible hors ligne
+      .then(() => caches.open(CACHE_NAMES.HTML))
+      .then((cache) =>
+        Promise.all(GONE_PAGES.map((path) => cache.delete(path, { ignoreSearch: true }))),
       )
       .then(() => self.clients.claim())
       .then(() => {

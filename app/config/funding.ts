@@ -4,9 +4,8 @@
  *
  * Le Fonds a soutenu la « Plateforme électorale citoyenne » (novembre 2025 –
  * octobre 2026) : la mention ne s'affiche donc que sur les rubriques listées dans
- * `ECTF_FUNDED_SECTIONS`, jamais sur le reste du site (voir
- * `/a-propos/financement-independance` : le Fonds ne finance pas la structure
- * globale de l'association).
+ * `ECTF_FUNDED_SECTIONS`, jamais sur le reste du site : le Fonds ne finance pas la
+ * structure globale de l'association.
  *
  * Texte : formule institutionnelle du Fonds, reprise de la plateforme sœur
  * `election.blogueurs.bj` — ne pas la reformuler. Logos : fichiers officiels du

@@ -32,13 +32,13 @@ La séparation est **éditoriale, pas technique** :
 
 ## 2. État des lieux (audit 2026-07-05)
 
-### Pages existantes (9)
+### Pages existantes (8)
 
 | Page | Données | SEO | Problèmes |
 | --- | --- | --- | --- |
 | `qui-sommes-nous` | Contributeurs via `/api/contributors` (`vp_team`), reste hardcodé | Complet (Org + AboutPage + Breadcrumb JSON-LD) | Doublon BreadcrumbList (cf. §6) |
 | `gouvernance` | Docs via `/api/vp-documents` (`vp_documents`), reste hardcodé | **Minimal** : pas de JSON-LD, description pauvre | SEO à compléter |
-| `financement-independance` | **Partenaires hardcodés** (array local) | Complet (Org + FAQ + Breadcrumb) | Doit consommer `vp_partners` |
+| ~~`financement-independance`~~ | — | — | **Supprimée le 27/12/2026** (410, `shared/gone-pages.ts`) ; nouvelle version à écrire sur viepubliquesenegal.org |
 | `charte-dons` | 100 % hardcodé | Complet | En `Disallow` robots.txt (à reconsidérer) |
 | `confidentialite` | 100 % hardcodé | Complet | — |
 | `barometre-politique` | 100 % hardcodé | noindex (volontaire, projet en dev) | — |
@@ -80,7 +80,7 @@ La séparation est **éditoriale, pas technique** :
 ├── textes                       ← NOUVEAU — statuts, règlement intérieur, chartes internes
 │                                   (ou onglet de /gouvernance si peu de contenu au départ)
 ├── gouvernance                  ← existant (AG, CA, Bureau, docs vp_documents)
-├── financement-independance     ← existant (partenaires → migrer sur vp_partners)
+├── (financement-independance)   ← SUPPRIMÉE le 27/12/2026, ne pas recréer ici
 ├── nous-rejoindre               ← NOUVEAU — adhésion, bénévolat, recrutement.
 │                                   Absorbe travailler-avec-nous + recrutement/*
 ├── charte-dons                  ← existant
@@ -170,7 +170,7 @@ La séparation est **éditoriale, pas technique** :
 
 ### 4.5 Existantes à brancher (aucune modif de schéma)
 
-- `vp_partners` → page `/a-propos/partenaires` + section partenaires de `financement-independance`.
+- `vp_partners` → page `/a-propos/partenaires`.
   Champs à envisager en plus si besoin : `partner_type` (bailleur/technique/média), `description`, `period`.
 - `vp_team` → déjà consommée par qui-sommes-nous (`ProjectContributors`).
 - `vp_social_stats` → chiffres de communauté sur le hub (preuve sociale).
@@ -192,7 +192,7 @@ La séparation est **éditoriale, pas technique** :
 - [ ] Footer (`app/components/AppFooter.vue`) : colonne « L'association » — hub, actus (quand livré),
       projets (quand livré), rapports (quand livré), nous rejoindre, gouvernance
 - [ ] `llms.txt` : ajouter une rubrique « L'association » dans `buildLlmsSections()`
-      (`server/utils/llms.ts`) : hub, qui-sommes-nous, financement-independance, gouvernance
+      (`server/utils/llms.ts`) : hub, qui-sommes-nous, gouvernance
 - [ ] Vérif SSR : `curl -s https://www.vie-publique.sn/a-propos | grep -o "<h1" | wc -l` → 1 ;
       1 seul `BreadcrumbList` (cf. commande §6)
 
@@ -236,9 +236,7 @@ La séparation est **éditoriale, pas technique** :
 
 - [ ] Page `app/pages/a-propos/partenaires.vue` : consomme `/api/partners` (**API existante orpheline**),
       grille de logos + liens sites
-- [ ] `financement-independance.vue` : remplacer l'array hardcodé `partnersProjects` par les données
-      `vp_partners` (ajouter les champs manquants dans Directus si besoin : `partner_type`, `period`,
-      `finances` / `does_not_finance`)
+- ~~`financement-independance.vue` : partenaires depuis `vp_partners`~~ — page supprimée le 27/12/2026
 - [ ] Directus : étendre `vp_documents` avec `category` + `year` + `description` (§4.3) ;
       catégoriser les documents existants
 - [ ] API : ajouter le filtre `category` à `server/api/vp-documents/index.get.ts`
@@ -271,7 +269,7 @@ La séparation est **éditoriale, pas technique** :
 ### Phase 6 — Hygiène SEO transverse (peut se faire en continu)
 
 - [ ] Retirer les `BreadcrumbSchema` JSON-LD des pages a-propos (doublon avec `<AppBreadcrumb>` —
-      CLAUDE.md §7) : qui-sommes-nous, charte-dons, confidentialite, financement-independance,
+      CLAUDE.md §7) : qui-sommes-nous, charte-dons, confidentialite,
       travailler-avec-nous, barometre-politique
 - [ ] Reconsidérer le `Disallow` robots.txt sur `/a-propos/charte-dons` (contenu de confiance →
       candidat à l'indexation)

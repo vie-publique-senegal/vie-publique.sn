@@ -39,9 +39,11 @@ const links = [
   <UContainer class="py-8">
     <UContainer class="min-h-96">
       <section class="mx-auto flex max-w-4xl flex-col items-center space-y-6 py-32 text-center">
-        <div v-if="error?.statusCode == 404" class="space-y-6">
-          <h1 class="text-4xl font-bold sm:text-7xl">404</h1>
-          <div class="ml-2 font-semibold">Page non trouvée</div>
+        <div v-if="error?.statusCode === 404 || error?.statusCode === 410" class="space-y-6">
+          <h1 class="text-4xl font-bold sm:text-7xl">{{ error.statusCode }}</h1>
+          <div class="ml-2 font-semibold">
+            {{ error.statusCode === 410 ? 'Page supprimée' : 'Page non trouvée' }}
+          </div>
           <p class="text-xl text-gray-500">
             Le contenu auquel vous tentez d'accéder n'existe pas ou n'est plus disponible.
           </p>
